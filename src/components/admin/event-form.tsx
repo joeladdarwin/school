@@ -5,7 +5,7 @@ import { useFormState, useFormStatus } from "react-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { addEventAction } from "@/lib/actions";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   date: z.string().min(1, "Date is required"),
   description: z.string().min(10, "Description must be at least 10 characters"),
+  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required.'),
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -45,69 +46,65 @@ export function EventForm() {
       title: "",
       date: "",
       description: "",
+      image: new File([], ''),
     },
     context: initialState,
   });
 
+  const formRef = useRef<HTMLFormElement>(null);
+
   useEffect(() => {
     if (initialState.message && !initialState.errors) {
-      form.reset();
+      formRef.current?.reset();
     }
-  }, [initialState, form]);
+  }, [initialState]);
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <form action={formAction} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="title">Event Title</Label>
-            <Input id="title" {...form.register("title")} />
-            {form.formState.errors.title && (
-              <p className="text-sm text-destructive">{form.formState.errors.title.message}</p>
-            )}
-            {initialState?.errors?.title && (
-              <p className="text-sm text-destructive">{initialState.errors.title.join(", ")}</p>
-            )}
-          </div>
+    <form ref={formRef} action={formAction} className="space-y-6">
+      <div className="space-y-2">
+        <Label htmlFor="title">Event Title</Label>
+        <Input id="title" name="title" />
+        {initialState?.errors?.title && (
+          <p className="text-sm text-destructive">{initialState.errors.title.join(", ")}</p>
+        )}
+      </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="date">Event Date</Label>
-            <Input id="date" type="date" {...form.register("date")} />
-             {form.formState.errors.date && (
-              <p className="text-sm text-destructive">{form.formState.errors.date.message}</p>
-            )}
-            {initialState?.errors?.date && (
-              <p className="text-sm text-destructive">{initialState.errors.date.join(", ")}</p>
-            )}
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="date">Event Date</Label>
+        <Input id="date" name="date" type="date" />
+        {initialState?.errors?.date && (
+          <p className="text-sm text-destructive">{initialState.errors.date.join(", ")}</p>
+        )}
+      </div>
 
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-                <Label htmlFor="description">Event Description</Label>
-            </div>
-            <Textarea id="description" rows={5} {...form.register("description")} />
-            {form.formState.errors.description && (
-              <p className="text-sm text-destructive">{form.formState.errors.description.message}</p>
-            )}
-            {initialState?.errors?.description && (
-              <p className="text-sm text-destructive">{initialState.errors.description.join(", ")}</p>
-            )}
-          </div>
-          
-          <SubmitButton />
+      <div className="space-y-2">
+        <Label htmlFor="description">Event Description</Label>
+        <Textarea id="description" name="description" rows={5} />
+        {initialState?.errors?.description && (
+          <p className="text-sm text-destructive">{initialState.errors.description.join(", ")}</p>
+        )}
+      </div>
 
-          {initialState.message && (
-             <Alert variant={initialState.errors && Object.keys(initialState.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
-               <Terminal className="h-4 w-4" />
-               <AlertTitle>{initialState.errors && Object.keys(initialState.errors).length > 0 ? 'Error' : 'Success'}</AlertTitle>
-               <AlertDescription>
-                 {initialState.message}
-               </AlertDescription>
-             </Alert>
-          )}
+      <div className="space-y-2">
+        <Label htmlFor="image">Event Image</Label>
+        <Input id="image" name="image" type="file" accept="image/png, image/jpeg, image/webp" />
+        {initialState?.errors?.image && (
+            <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
+        )}
+      </div>
+      
+      <SubmitButton />
 
-        </form>
-      </CardContent>
-    </Card>
+      {initialState.message && (
+          <Alert variant={initialState.errors && Object.keys(initialState.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
+            <Terminal className="h-4 w-4" />
+            <AlertTitle>{initialState.errors && Object.keys(initialState.errors).length > 0 ? 'Error' : 'Success'}</AlertTitle>
+            <AlertDescription>
+              {initialState.message}
+            </AlertDescription>
+          </Alert>
+      )}
+
+    </form>
   );
 }
