@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Logo } from "@/components/logo";
+import { navLinks } from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
+import type { NavLink as NavLinkType } from "@/lib/types";
+
+export function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  const NavLink: React.FC<{ link: NavLinkType; isMobile?: boolean }> = ({ link, isMobile = false }) => (
+    <Link
+      href={link.href}
+      onClick={() => isMobile && setIsMenuOpen(false)}
+      className={cn(
+        "transition-colors hover:text-primary",
+        pathname === link.href ? "text-primary font-semibold" : "text-foreground/80",
+        isMobile && "block py-2 text-lg"
+      )}
+    >
+      {link.label}
+    </Link>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center">
+        <div className="mr-4 hidden md:flex">
+          <Logo />
+        </div>
+        
+        <div className="md:hidden">
+          <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Open Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+              <div className="p-4">
+                <div className="mb-8">
+                  <Logo />
+                </div>
+                <nav className="flex flex-col space-y-4">
+                  {navLinks.map((link) => (
+                    <NavLink key={link.href} link={link} isMobile />
+                  ))}
+                </nav>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+        
+        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-center">
+            <div className="md:hidden flex-1">
+                <Logo />
+            </div>
+            <nav className="hidden md:flex md:gap-6">
+                {navLinks.map((link) => (
+                    <NavLink key={link.href} link={link} />
+                ))}
+            </nav>
+        </div>
+      </div>
+    </header>
+  );
+}

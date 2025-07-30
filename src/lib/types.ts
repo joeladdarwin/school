@@ -1,0 +1,52 @@
+import type { LucideIcon } from "lucide-react";
+
+export type NavLink = {
+  href: string;
+  label: string;
+};
+
+export type Event = {
+  id: number;
+  title: string;
+  date: string;
+  description: string;
+  image: string;
+  imageHint: string;
+};
+
+export type Course = {
+  id: string;
+  title:string;
+  description: string;
+  faculty: {
+    name: string;
+    title: string;
+    avatar: string;
+    avatarHint: string;
+  }[];
+};
+
+export type Department = {
+    name: string;
+    email: string;
+    phone: string;
+    icon: LucideIcon;
+}
+
+export type AdmissionStep = {
+  step: number;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+};
+
+export type KeyDate = {
+  date: string;
+  event: string;
+};
+
+export type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
