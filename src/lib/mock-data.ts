@@ -17,6 +17,7 @@ export const navLinks: NavLink[] = [
         ] 
     },
     { href: "/contact", label: "Contact", labelKey: "contact" },
+    { href: "/faq", label: "FAQ", labelKey: "faq" },
 ];
 
 export const mainContact: Department = {
@@ -61,26 +62,36 @@ export const keyDates: KeyDate[] = [
   { date: "March 10, 2025", event: "Admission Decisions Released" },
 ];
 
-export const admissionFaqs: FaqItem[] = [
+export const generalFaqs: FaqItem[] = [
   {
-    id: "faq-1",
-    question: "What is the student-teacher ratio?",
-    answer: "Our average student-teacher ratio is 15:1, ensuring personalized attention for every student."
+    id: "faq-acad-1",
+    question: "academicsFaq1Question",
+    answer: "academicsFaq1Answer"
   },
   {
-    id: "faq-2",
-    question: "Do you offer financial aid?",
-    answer: "Yes, we offer need-based financial aid. Please visit our financial aid page for more information and to apply."
+    id: "faq-acad-2",
+    question: "academicsFaq2Question",
+    answer: "academicsFaq2Answer"
+  },
+   {
+    id: "faq-admissions-1",
+    question: "admissionsFaq1Question",
+    answer: "admissionsFaq1Answer"
   },
   {
-    id: "faq-3",
-    question: "What extracurricular activities are available?",
-    answer: "We offer a wide range of extracurriculars, including sports teams, arts clubs, music programs, and academic competitions. A full list is available in our student handbook."
+    id: "faq-admissions-2",
+    question: "admissionsFaq2Question",
+    answer: "admissionsFaq2Answer"
   },
   {
-    id: "faq-4",
-    question: "Is there a school bus service?",
-    answer: "Yes, we provide transportation services covering most parts of the city. Details on routes and fees can be found in the admissions packet."
+    id: "faq-admissions-3",
+    question: "admissionsFaq3Question",
+    answer: "admissionsFaq3Answer"
+  },
+  {
+    id: "faq-admissions-4",
+    question: "admissionsFaq4Question",
+    answer: "admissionsFaq4Answer"
   }
 ];
 

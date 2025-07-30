@@ -13,7 +13,6 @@ import { getAcademicsContent } from "@/lib/actions";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import type { Course } from "@/lib/types";
-import { academicsFaqs } from "@/lib/mock-data";
 
 export default function AcademicsPage() {
   const { t } = useTranslation();
@@ -66,24 +65,6 @@ export default function AcademicsPage() {
           ))}
         </Accordion>
       </div>
-
-       {/* FAQs Section */}
-      <section className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold font-headline">{t('faqTitle')}</h2>
-            <p className="mt-2 text-muted-foreground">{t('faqDescriptionAcademics')}</p>
-        </div>
-        <Accordion type="single" collapsible className="w-full">
-            {academicsFaqs.map((faq) => (
-                <AccordionItem key={faq.id} value={faq.id}>
-                    <AccordionTrigger className="text-lg text-left font-semibold hover:no-underline">{t(faq.question)}</AccordionTrigger>
-                    <AccordionContent className="text-base text-muted-foreground pb-4">
-                        {t(faq.answer)}
-                    </AccordionContent>
-                </AccordionItem>
-            ))}
-        </Accordion>
-      </section>
     </div>
   );
 }
