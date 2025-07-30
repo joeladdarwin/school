@@ -15,7 +15,7 @@ export default function AdminNewsPage() {
                 </p>
             </div>
             
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="space-y-8">
                 <Card>
                     <CardHeader>
                         <CardTitle>Add New Event</CardTitle>
