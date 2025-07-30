@@ -3,26 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { generateWelcomeMessage } from '@/ai/flows/generate-welcome-message';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowRight, BookOpen, Calendar, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
-
-async function WelcomeMessage() {
-  const welcome = await generateWelcomeMessage({
-    schoolName: 'St. Lassalle Thoothukudi', // Updated school name
-    keyAspects: 'academic excellence, vibrant community, and innovative programs',
-    targetAudience: 'prospective students and parents'
-  });
-
-  return (
-    <p className="mt-4 text-lg text-foreground/80">
-      {welcome.welcomeMessage}
-    </p>
-  );
-}
+import { WelcomeMessage } from '@/components/welcome-message';
 
 export default function Home() {
   const { t } = useTranslation();
