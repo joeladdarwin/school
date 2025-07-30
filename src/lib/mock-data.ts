@@ -1,5 +1,5 @@
 
-import type { NavLink, Event, Course, Department, AdmissionStep, KeyDate, FaqItem } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -17,74 +17,6 @@ export const navLinks: NavLink[] = [
         ] 
     },
     { href: "/contact", label: "Contact", labelKey: "contact" },
-];
-
-export const events: Event[] = [
-    {
-        id: 1,
-        title: "Annual Science Fair",
-        date: "2024-10-15",
-        description: "Join us for a day of discovery and innovation as students from all grades showcase their scientific talents. A fantastic learning experience for the whole family.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "science fair"
-    },
-    {
-        id: 2,
-        title: "Fall Sports Pep Rally",
-        date: "2024-09-05",
-        description: "Get ready to cheer! Come support our athletes and kick off the fall sports season with high energy, fun games, and school spirit.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "sports rally"
-    },
-    {
-        id: 3,
-        title: "Parent-Teacher Conferences",
-        date: "2024-11-01",
-        description: "An important opportunity for parents and teachers to connect and discuss student progress. Please schedule your appointment in advance.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "meeting conference"
-    },
-    {
-        id: 4,
-        title: "Winter Music Concert",
-        date: "2024-12-12",
-        description: "Experience an evening of beautiful music performed by our talented student bands and choirs. A perfect way to get into the holiday spirit.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "music concert"
-    },
-    // Adding some future events for the calendar
-    {
-        id: 5,
-        title: "Spring Art Show",
-        date: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0],
-        description: "Admire the creative works of our talented student artists.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "art show"
-    },
-    {
-        id: 6,
-        title: "Mid-Term Exams",
-        date: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString().split('T')[0],
-        description: "Mid-term examinations for all grades.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "exam hall"
-    },
-    {
-        id: 7,
-        title: "School Play: 'A Midsummer Night's Dream'",
-        date: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString().split('T')[0],
-        description: "Our drama club presents Shakespeare's classic comedy.",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "theater stage"
-    },
-    {
-        id: 8,
-        title: "Sports Day",
-        date: "2024-08-30",
-        description: "Join us for a day of athletic competition, teamwork, and fun. Events include track and field, team sports, and activities for all ages. Come and cheer for your house!",
-        image: "https://placehold.co/600x400.png",
-        imageHint: "sports day"
-    }
 ];
 
 export const departments: Department[] = [

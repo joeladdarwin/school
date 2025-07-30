@@ -2,17 +2,10 @@
 'use server';
 
 import {z} from 'zod';
-import {generateEventDescription} from '@/ai/flows/generate-event-description';
 import {revalidatePath} from 'next/cache';
 import { promises as fs } from 'fs';
 import path from 'path';
-import type { AboutUsContent, Course, Faculty } from './types';
-
-const eventSchema = z.object({
-  title: z.string().min(3, 'Title must be at least 3 characters'),
-  date: z.string().min(1, 'Date is required'),
-  description: z.string().min(10, 'Description must be at least 10 characters'),
-});
+import type { AboutUsContent, Course, Faculty, Event } from './types';
 
 const welcomeMessageSchema = z.object({
   welcomeMessage: z.string().min(10, 'Message must be at least 10 characters'),
@@ -53,45 +46,6 @@ export async function updateWelcomeMessageAction(prevState: any, formData: FormD
     console.error('Failed to save welcome message:', error);
     return { message: 'Failed to update welcome message.', errors: {} };
   }
-}
-
-export async function generateDescriptionAction(title: string) {
-  if (!title) {
-    return {error: 'Title is required to generate a description.'};
-  }
-  try {
-    const result = await generateEventDescription({eventTitle: title});
-    return {description: result.eventDescription};
-  } catch (error) {
-    console.error(error);
-    return {error: 'Failed to generate description.'};
-  }
-}
-
-export async function addEventAction(prevState: any, formData: FormData) {
-  const validatedFields = eventSchema.safeParse({
-    title: formData.get('title'),
-    date: formData.get('date'),
-    description: formData.get('description'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Validation failed.',
-    };
-  }
-
-  // In a real app, you would save this data to a database.
-  console.log('New Event Submitted:', validatedFields.data);
-
-  // Revalidate the news page to show the new event if it were a real database
-  revalidatePath('/news');
-
-  return {
-    message: `Event "${validatedFields.data.title}" added successfully!`,
-    errors: {},
-  };
 }
 
 const bannerUploadSchema = z.object({
@@ -351,6 +305,8 @@ export async function getAcademicsContent(): Promise<Course[]> {
 }
 
 async function saveAcademicsContent(data: Course[]) {
+    const dataDir = path.dirname(academicsContentFilePath);
+    await fs.mkdir(dataDir, { recursive: true });
     await fs.writeFile(academicsContentFilePath, JSON.stringify(data, null, 2));
     revalidatePath('/academics');
     revalidatePath('/admin/dashboard/academics');
@@ -449,4 +405,143 @@ export async function deleteStaffAction(deptId: string, staffName: string) {
         return dept;
     });
     await saveAcademicsContent(updatedData);
+}
+
+// News & Events Actions
+const eventsFilePath = path.join(process.cwd(), 'src/lib/data/events.json');
+
+const defaultEvents: Event[] = [
+    {
+        id: 1,
+        title: "Annual Science Fair",
+        date: "2024-10-15",
+        description: "Join us for a day of discovery and innovation as students from all grades showcase their scientific talents. A fantastic learning experience for the whole family.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "science fair"
+    },
+    {
+        id: 2,
+        title: "Fall Sports Pep Rally",
+        date: "2024-09-05",
+        description: "Get ready to cheer! Come support our athletes and kick off the fall sports season with high energy, fun games, and school spirit.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "sports rally"
+    },
+    {
+        id: 3,
+        title: "Parent-Teacher Conferences",
+        date: "2024-11-01",
+        description: "An important opportunity for parents and teachers to connect and discuss student progress. Please schedule your appointment in advance.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "meeting conference"
+    },
+    {
+        id: 4,
+        title: "Winter Music Concert",
+        date: "2024-12-12",
+        description: "Experience an evening of beautiful music performed by our talented student bands and choirs. A perfect way to get into the holiday spirit.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "music concert"
+    },
+    // Adding some future events for the calendar
+    {
+        id: 5,
+        title: "Spring Art Show",
+        date: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0],
+        description: "Admire the creative works of our talented student artists.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "art show"
+    },
+    {
+        id: 6,
+        title: "Mid-Term Exams",
+        date: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString().split('T')[0],
+        description: "Mid-term examinations for all grades.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "exam hall"
+    },
+    {
+        id: 7,
+        title: "School Play: 'A Midsummer Night's Dream'",
+        date: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString().split('T')[0],
+        description: "Our drama club presents Shakespeare's classic comedy.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "theater stage"
+    },
+    {
+        id: 8,
+        title: "Sports Day",
+        date: "2024-08-30",
+        description: "Join us for a day of athletic competition, teamwork, and fun. Events include track and field, team sports, and activities for all ages. Come and cheer for your house!",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "sports day"
+    }
+];
+
+export async function getEvents(): Promise<Event[]> {
+  try {
+    const fileContent = await fs.readFile(eventsFilePath, 'utf-8');
+    return JSON.parse(fileContent);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      const dataDir = path.dirname(eventsFilePath);
+      await fs.mkdir(dataDir, { recursive: true });
+      await fs.writeFile(eventsFilePath, JSON.stringify(defaultEvents, null, 2));
+      return defaultEvents;
+    }
+    throw error;
+  }
+}
+
+async function saveEvents(data: Event[]) {
+    const dataDir = path.dirname(eventsFilePath);
+    await fs.mkdir(dataDir, { recursive: true });
+    await fs.writeFile(eventsFilePath, JSON.stringify(data, null, 2));
+    revalidatePath('/news');
+    revalidatePath('/news/upcoming');
+    revalidatePath('/admin/dashboard/news');
+}
+
+const eventSchema = z.object({
+  title: z.string().min(3, 'Title must be at least 3 characters'),
+  date: z.string().min(1, 'Date is required'),
+  description: z.string().min(10, 'Description must be at least 10 characters'),
+});
+
+export async function addEventAction(prevState: any, formData: FormData) {
+  const validatedFields = eventSchema.safeParse({
+    title: formData.get('title'),
+    date: formData.get('date'),
+    description: formData.get('description'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Validation failed.',
+    };
+  }
+
+  const { title, date, description } = validatedFields.data;
+  
+  const newEvent: Event = {
+    id: Date.now(),
+    title,
+    date,
+    description,
+    image: 'https://placehold.co/600x400.png',
+    imageHint: 'school event',
+  };
+
+  try {
+    const currentEvents = await getEvents();
+    await saveEvents([...currentEvents, newEvent]);
+    return {
+      message: `Event "${title}" added successfully!`,
+      errors: {},
+    };
+  } catch (error) {
+      console.error('Failed to save event:', error);
+      return { message: 'Failed to save event.', errors: {} };
+  }
 }

@@ -1,10 +1,11 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { events } from '@/lib/mock-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getEvents } from '@/lib/actions';
+import type { Event } from '@/lib/types';
 import { useTranslation } from 'react-i18next';
 import { format, addMonths, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
 
@@ -13,15 +14,20 @@ export default function UpcomingEventsPage() {
     const today = new Date();
     const sixMonthsFromNow = addMonths(today, 6);
 
+    const [events, setEvents] = useState<Event[]>([]);
     const [date, setDate] = useState<Date | undefined>(today);
     const [currentMonth, setCurrentMonth] = useState(startOfMonth(today));
+
+    useEffect(() => {
+        getEvents().then(setEvents);
+    }, []);
 
     const upcomingEvents = useMemo(() => {
         return events.filter(event => {
             const eventDate = new Date(event.date);
             return isWithinInterval(eventDate, { start: today, end: sixMonthsFromNow });
         });
-    }, [today, sixMonthsFromNow]);
+    }, [events, today, sixMonthsFromNow]);
 
     const eventsForSelectedDay = useMemo(() => {
         if (!date) return [];
@@ -41,8 +47,8 @@ export default function UpcomingEventsPage() {
                 </p>
             </div>
 
-            <div className="grid lg:grid-cols-4 gap-12">
-                <div className="lg:col-span-3">
+            <div className="grid lg:grid-cols-3 gap-12">
+                <div className="lg:col-span-2">
                     <Card>
                         <CardContent className="p-0 flex justify-center">
                             <Calendar
@@ -58,7 +64,7 @@ export default function UpcomingEventsPage() {
                                     hasEvent: upcomingEvents.map(e => new Date(e.date))
                                 }}
                                 modifiersClassNames={{
-                                    hasEvent: 'bg-accent/30 text-accent-foreground rounded-full',
+                                    hasEvent: 'bg-accent/50 text-accent-foreground rounded-full font-bold',
                                 }}
                                 className="p-4"
                             />

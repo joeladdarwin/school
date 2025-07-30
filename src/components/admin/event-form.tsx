@@ -4,8 +4,8 @@ import { useFormState, useFormStatus } from "react-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useEffect, useState } from "react";
-import { addEventAction, generateDescriptionAction } from "@/lib/actions";
+import { useEffect } from "react";
+import { addEventAction } from "@/lib/actions";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,6 @@ function SubmitButton() {
 }
 
 export function EventForm() {
-  const [isGenerating, setIsGenerating] = useState(false);
   const [initialState, formAction] = useFormState(addEventAction, {
     message: "",
     errors: {},
@@ -54,28 +53,6 @@ export function EventForm() {
       form.reset();
     }
   }, [initialState, form]);
-
-  const handleGenerateDescription = async () => {
-    const title = form.getValues("title");
-    if (!title) {
-      form.setError("title", {
-        type: "manual",
-        message: "Please enter a title first.",
-      });
-      return;
-    }
-
-    setIsGenerating(true);
-    const result = await generateDescriptionAction(title);
-    setIsGenerating(false);
-
-    if (result.description) {
-      form.setValue("description", result.description);
-    } else if (result.error) {
-      // You can handle this error more gracefully, e.g., using a toast
-      console.error(result.error);
-    }
-  };
 
   return (
     <Card>
@@ -106,9 +83,6 @@ export function EventForm() {
           <div className="space-y-2">
             <div className="flex justify-between items-center">
                 <Label htmlFor="description">Event Description</Label>
-                <Button type="button" variant="outline" size="sm" onClick={handleGenerateDescription} disabled={isGenerating}>
-                    {isGenerating ? "Generating..." : "Generate with AI"}
-                </Button>
             </div>
             <Textarea id="description" rows={5} {...form.register("description")} />
             {form.formState.errors.description && (
