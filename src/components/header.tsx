@@ -40,7 +40,7 @@ export function Header() {
         isMobile && "block py-2 text-lg"
       )}
     >
-      {t(link.labelKey)}
+      {isClient ? t(link.labelKey) : link.label}
     </Link>
   );
 
