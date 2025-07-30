@@ -1,22 +1,20 @@
-import { EventForm } from "@/components/admin/event-form";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export default function AdminDashboardPage() {
     return (
-        <div className="container py-12 md:py-24">
-            <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-bold font-headline">Admin Dashboard</h1>
-                <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-                    Welcome to the admin dashboard. Here you can manage the website content.
+        <div>
+            <div className="mb-8">
+                <h1 className="text-4xl font-bold font-headline">Admin Dashboard</h1>
+                <p className="mt-2 text-lg text-muted-foreground">
+                    Welcome to the admin dashboard. Select a category from the sidebar to manage the website content.
                 </p>
             </div>
             
-            <Card className="max-w-2xl mx-auto">
+            <Card>
                 <CardHeader>
-                    <CardTitle>Add New Event</CardTitle>
-                    <CardDescription>Fill out the form below to add a new event to the News & Events page.</CardDescription>
+                    <CardTitle>Getting Started</CardTitle>
+                    <CardDescription>Use the navigation on the left to edit pages, add events, and manage your site's content.</CardDescription>
                 </CardHeader>
-                <EventForm />
             </Card>
         </div>
     );

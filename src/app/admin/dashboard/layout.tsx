@@ -1,4 +1,5 @@
 import { AdminHeader } from "@/components/admin/admin-header";
+import { AdminNav } from "@/components/admin/admin-nav";
 
 export default function AdminDashboardLayout({
   children,
@@ -8,7 +9,10 @@ export default function AdminDashboardLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <AdminHeader />
-      <main className="flex-grow">{children}</main>
+      <div className="flex flex-1">
+        <AdminNav />
+        <main className="flex-grow p-8">{children}</main>
+      </div>
     </div>
   );
 }
