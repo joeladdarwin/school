@@ -32,8 +32,8 @@ export default function AdminLoginPage() {
     if (data.username === "admin" && data.password === "password") {
         console.log("Login successful");
         setLoginError(null);
-        // Here you would redirect to the actual admin dashboard
-        alert("Login successful! (In a real app, you'd be redirected.)");
+        // Redirect to the admin dashboard
+        window.location.href = '/admin/dashboard';
     } else {
         setLoginError("Invalid username or password.");
     }
