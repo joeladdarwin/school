@@ -41,10 +41,10 @@ export default function UpcomingEventsPage() {
                 </p>
             </div>
 
-            <div className="grid lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2">
+            <div className="grid lg:grid-cols-4 gap-12">
+                <div className="lg:col-span-3">
                     <Card>
-                        <CardContent className="p-0">
+                        <CardContent className="p-0 flex justify-center">
                             <Calendar
                                 mode="single"
                                 selected={date}
