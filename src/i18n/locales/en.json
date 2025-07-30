@@ -1,10 +1,13 @@
+
 {
   "siteTitle": "St Lassalle Thoothukudi",
+  "home": "Home",
   "aboutUs": "About us",
   "academics": "Academics",
   "admissions": "Admissions",
-  "news": "News",
+  "newsAndEvents": "News & Events",
   "contact": "Contact",
+  "adminPanel": "Admin Panel",
   "missionTitle": "Our Mission",
   "missionText": "To provide a high-quality, comprehensive, and meaningful education for all students. We are committed to fostering a supportive and dynamic learning environment.",
   "visionTitle": "Our Vision",
@@ -32,5 +35,17 @@
   "facultyTitle": "Faculty",
   "adminPanelTitle": "Admin Panel",
   "adminPanelDescription": "Manage website content here.",
-  "addEventTitle": "Add New Event"
+  "addEventTitle": "Add New Event",
+  "admissionsPageDescription": "Join our vibrant community. Discover the application process, key dates, and what makes our school unique.",
+  "admissionsProcessTitle": "Our Admissions Process",
+  "readyToApplyTitle": "Ready to Apply?",
+  "readyToApplyText": "We look forward to welcoming you to our community. Begin your journey with us today.",
+  "applyOnlineButton": "Apply Online",
+  "downloadBrochureButton": "Download Brochure",
+  "keyDatesTitle": "Key Dates",
+  "faqTitle": "Frequently Asked Questions",
+  "faqDescription": "Find answers to common questions about our admissions process.",
+  "contactPageDescription": "We're here to help. Reach out to the appropriate department with your questions.",
+  "newsAndEventsPageDescription": "Stay informed about the latest news, upcoming events, and important announcements from our school.",
+  "dateFormat": "MMMM d, yyyy"
 }

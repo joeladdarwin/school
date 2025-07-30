@@ -1,8 +1,13 @@
+
+"use client";
+
 import Link from "next/link";
 import { Logo } from "./logo";
 import { navLinks } from "@/lib/mock-data";
+import { useTranslation } from "react-i18next";
 
 export function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="border-t">
       <div className="container flex flex-col items-center justify-between gap-6 py-10 md:h-24 md:flex-row md:py-0">
@@ -19,7 +24,7 @@ export function Footer() {
               href={link.href}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              {link.label}
+              {t(link.labelKey)}
             </Link>
           ))}
         </nav>

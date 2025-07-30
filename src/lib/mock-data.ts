@@ -1,3 +1,4 @@
+
 import type { NavLink, Event, Course, Department, AdmissionStep, KeyDate, FaqItem } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck } from "lucide-react";
 
@@ -6,9 +7,9 @@ export const navLinks: NavLink[] = [
     { href: "/about", label: "About Us", labelKey: "aboutUs" },
     { href: "/academics", label: "Academics", labelKey: "academics" },
     { href: "/admissions", label: "Admissions", labelKey: "admissions" },
-    { href: "/news", label: "News & Events", labelKey: "news" },
+    { href: "/news", label: "News & Events", labelKey: "newsAndEvents" },
     { href: "/contact", label: "Contact", labelKey: "contact" },
-    { href: "/admin", label: "Admin Panel", labelKey: "admin" },
+    { href: "/admin", label: "Admin Panel", labelKey: "adminPanel" },
 ];
 
 export const events: Event[] = [
