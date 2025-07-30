@@ -1,8 +1,10 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { departments } from "@/lib/mock-data"; // Assuming departments will be updated with translated content or fetched differently
+import { mainContact } from "@/lib/mock-data";
 import { useTranslation } from 'react-i18next';
+import { Mail, Phone, Building, MapPin } from "lucide-react";
 
 export default function ContactPage() {
   const { t } = useTranslation();
@@ -16,25 +18,29 @@ export default function ContactPage() {
         </p>
       </div>
       
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {departments.map((dept) => (
-          <Card key={dept.name} className="text-center hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
-                <dept.icon className="h-8 w-8 text-primary" />
-              </div>
-              <CardTitle className="font-headline">{t(dept.name)}</CardTitle> {/* Assuming department names will have translation keys */}
-            </CardHeader>
-            <CardContent className="space-y-2 text-muted-foreground">
-              <p>
-                <a href={`mailto:${dept.email}`} className="hover:text-primary transition-colors">{dept.email}</a>
-              </p>
-              <p>
-                <a href={`tel:${dept.phone}`} className="hover:text-primary transition-colors">{dept.phone}</a>
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="flex justify-center">
+        <Card className="w-full max-w-md text-center hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
+              <Building className="h-8 w-8 text-primary" />
+            </div>
+            <CardTitle className="font-headline">{t(mainContact.name)}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-muted-foreground">
+            <div className="flex items-center justify-center gap-3">
+                <Mail className="h-5 w-5 text-primary" />
+                <a href={`mailto:${mainContact.email}`} className="hover:text-primary transition-colors">{mainContact.email}</a>
+            </div>
+             <div className="flex items-center justify-center gap-3">
+                <Phone className="h-5 w-5 text-primary" />
+                <a href={`tel:${mainContact.phone}`} className="hover:text-primary transition-colors">{mainContact.phone}</a>
+            </div>
+            <div className="flex items-center justify-center gap-3 pt-2">
+                <MapPin className="h-5 w-5 text-primary" />
+                <p>{mainContact.address}</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 
 import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem } from "./types";
-import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck } from "lucide-react";
+import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
     { href: "/", label: "Home", labelKey: "home" },
@@ -19,32 +19,13 @@ export const navLinks: NavLink[] = [
     { href: "/contact", label: "Contact", labelKey: "contact" },
 ];
 
-export const departments: Department[] = [
-    {
-        name: "Main Office",
-        email: "office@campusconnect.edu",
-        phone: "(123) 456-7890",
-        icon: Building
-    },
-    {
-        name: "Admissions",
-        email: "admissions@campusconnect.edu",
-        phone: "(123) 456-7891",
-        icon: Users
-    },
-    {
-        name: "Faculty Inquiries",
-        email: "faculty@campusconnect.edu",
-        phone: "(123) 456-7892",
-        icon: Mail
-    },
-    {
-        name: "Support",
-        email: "support@campusconnect.edu",
-        phone: "(123) 456-7893",
-        icon: Phone
-    },
-]
+export const mainContact: Department = {
+    name: "Main Office",
+    email: "office@campusconnect.edu",
+    phone: "(123) 456-7890",
+    address: "123 Education Lane, Knowledge City, 54321",
+    icon: Building
+};
 
 export const admissionSteps: AdmissionStep[] = [
   {

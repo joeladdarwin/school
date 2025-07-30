@@ -40,6 +40,7 @@ export type Department = {
     name: string;
     email: string;
     phone: string;
+    address: string;
     icon: LucideIcon;
 }
 
