@@ -69,7 +69,7 @@ export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => 
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="image">Event Image</Label>
+        <Label htmlFor="image">Banner Image</Label>
         {eventToEdit?.image && (
             <div className="relative w-full aspect-video rounded-md overflow-hidden border">
                 <Image src={eventToEdit.image} alt="Current event image" fill className="object-cover" />
