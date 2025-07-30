@@ -506,7 +506,6 @@ const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
-  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required'),
 });
 
 export async function addEventAction(prevState: any, formData: FormData) {
@@ -514,7 +513,6 @@ export async function addEventAction(prevState: any, formData: FormData) {
     title: formData.get('title'),
     date: formData.get('date'),
     description: formData.get('description'),
-    image: formData.get('image'),
   });
 
   if (!validatedFields.success) {
@@ -524,21 +522,15 @@ export async function addEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { title, date, description, image } = validatedFields.data;
+  const { title, date, description } = validatedFields.data;
   
   try {
-    await fs.mkdir(UPLOAD_DIR, { recursive: true });
-    const buffer = Buffer.from(await image.arrayBuffer());
-    const filename = `event-${Date.now()}-${image.name}`;
-    await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
-    const imagePath = `/uploads/${filename}`;
-
     const newEvent: Event = {
       id: Date.now(),
       title,
       date,
       description,
-      image: imagePath,
+      image: "https://placehold.co/600x400.png",
       imageHint: 'school event',
     };
 

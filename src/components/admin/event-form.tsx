@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
 
@@ -20,7 +19,6 @@ const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   date: z.string().min(1, "Date is required"),
   description: z.string().min(10, "Description must be at least 10 characters"),
-  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required.'),
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -46,7 +44,6 @@ export function EventForm() {
       title: "",
       date: "",
       description: "",
-      image: new File([], ''),
     },
     context: initialState,
   });
@@ -82,14 +79,6 @@ export function EventForm() {
         <Textarea id="description" name="description" rows={5} />
         {initialState?.errors?.description && (
           <p className="text-sm text-destructive">{initialState.errors.description.join(", ")}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="image">Event Image</Label>
-        <Input id="image" name="image" type="file" accept="image/png, image/jpeg, image/webp" />
-        {initialState?.errors?.image && (
-            <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
         )}
       </div>
       
