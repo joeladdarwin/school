@@ -1,8 +1,12 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, Eye, BookOpen } from "lucide-react";
 import Image from "next/image";
+import { getAboutUsContent } from "@/lib/actions";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const content = await getAboutUsContent();
+
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
@@ -22,7 +26,7 @@ export default function AboutPage() {
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              To provide a high-quality, comprehensive, and meaningful education for all students. We are committed to fostering a supportive and dynamic learning environment.
+              {content.mission}
             </p>
           </CardContent>
         </Card>
@@ -35,7 +39,7 @@ export default function AboutPage() {
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              To empower students to acquire, demonstrate, articulate, and value knowledge and skills that will support them as life-long learners.
+              {content.vision}
             </p>
           </CardContent>
         </Card>
@@ -48,7 +52,7 @@ export default function AboutPage() {
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              We value integrity, respect, collaboration, and excellence. These principles guide our actions and decisions every day.
+              {content.values}
             </p>
           </CardContent>
         </Card>
@@ -58,18 +62,13 @@ export default function AboutPage() {
         <div className="grid md:grid-cols-2">
             <div className="p-8 md:p-12">
                 <h2 className="text-3xl font-bold font-headline mb-4">Our History</h2>
-                <div className="space-y-4 text-muted-foreground">
-                    <p>
-                        Founded in 1985, St. Lassalle started as a small community school with a passion for innovative education. Our founders envisioned a place where technology and tradition could blend to create a unique learning experience.
-                    </p>
-                    <p>
-                        Over the decades, we have grown into a leading institution, known for our academic achievements, strong community involvement, and commitment to student success. We continually adapt to the changing educational landscape while holding firm to our founding principles.
-                    </p>
+                <div className="space-y-4 text-muted-foreground whitespace-pre-wrap">
+                  {content.history}
                 </div>
             </div>
              <div className="relative min-h-[200px] md:min-h-0">
                  <Image 
-                    src="https://placehold.co/600x400.png" 
+                    src={content.historyImage} 
                     alt="School history"
                     data-ai-hint="library books"
                     fill

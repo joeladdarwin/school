@@ -52,3 +52,11 @@ export type FaqItem = {
   question: string;
   answer: string;
 };
+
+export type AboutUsContent = {
+    mission: string;
+    vision: string;
+    values: string;
+    history: string;
+    historyImage: string;
+}
