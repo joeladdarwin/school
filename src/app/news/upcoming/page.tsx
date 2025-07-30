@@ -41,8 +41,8 @@ export default function UpcomingEventsPage() {
                 </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
-                <div className="md:col-span-2">
+            <div className="grid lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2">
                     <Card>
                         <CardContent className="p-0">
                             <Calendar
@@ -60,19 +60,19 @@ export default function UpcomingEventsPage() {
                                 modifiersClassNames={{
                                     hasEvent: 'bg-primary/20 rounded-full',
                                 }}
-                                className="w-full p-4"
+                                className="p-4"
                             />
                         </CardContent>
                     </Card>
                 </div>
-                <div className="md:col-span-1">
-                    <Card>
+                <div className="lg:col-span-1">
+                    <Card className="sticky top-24">
                         <CardHeader>
                             <CardTitle>
                                 {date ? format(date, 'MMMM d, yyyy') : t('selectADate')}
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-4 h-[400px] overflow-y-auto">
                             {eventsForSelectedDay.length > 0 ? (
                                 eventsForSelectedDay.map(event => (
                                     <div key={event.id} className="p-4 bg-muted rounded-lg">
@@ -90,12 +90,3 @@ export default function UpcomingEventsPage() {
         </div>
     );
 }
-
-// Add these to your translation files:
-// en.json
-// "selectADate": "Select a Date",
-// "noEventsForThisDay": "No events scheduled for this day."
-
-// ta.json
-// "selectADate": "ஒரு தேதியைத் தேர்ந்தெடுக்கவும்",
-// "noEventsForThisDay": "இந்த நாளில் எந்த நிகழ்வுகளும் திட்டமிடப்படவில்லை."

@@ -76,6 +76,14 @@ export const events: Event[] = [
         description: "Our drama club presents Shakespeare's classic comedy.",
         image: "https://placehold.co/600x400.png",
         imageHint: "theater stage"
+    },
+    {
+        id: 8,
+        title: "Sports Day",
+        date: "2024-08-30",
+        description: "Join us for a day of athletic competition, teamwork, and fun. Events include track and field, team sports, and activities for all ages. Come and cheer for your house!",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "sports day"
     }
 ];
 
