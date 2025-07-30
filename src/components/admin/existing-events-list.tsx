@@ -19,14 +19,23 @@ import {
 } from "@/components/ui/alert-dialog";
 import Image from 'next/image';
 
-export function ExistingEventsList() {
+export function ExistingEventsList({ onEdit }: { onEdit: (event: Event) => void }) {
     const [events, setEvents] = useState<Event[]>([]);
     const [isPending, startTransition] = useTransition();
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
     useEffect(() => {
+        const interval = setInterval(() => {
+            startTransition(async () => {
+                const updatedEvents = await getEvents();
+                setEvents(updatedEvents);
+            });
+        }, 2000); // Poll every 2 seconds
+        
         getEvents().then(setEvents);
+
+        return () => clearInterval(interval);
     }, []);
 
     const openDeleteAlert = (event: Event) => {
@@ -47,14 +56,14 @@ export function ExistingEventsList() {
     };
 
     // Sort events by date, most recent first
-    const sortedEvents = events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const sortedEvents = [...events].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return (
         <div className="space-y-4 max-h-[600px] overflow-y-auto pr-4">
             {sortedEvents.map(event => (
                 <div key={event.id} className="border p-4 rounded-lg flex gap-4">
                    <div className="relative w-24 h-24 flex-shrink-0">
-                       <Image src={event.image} alt={event.title} fill className="rounded-md object-cover" />
+                       <Image src={event.image} alt={event.title} fill className="rounded-md object-cover" data-ai-hint="school event"/>
                    </div>
                    <div className="flex-grow">
                         <h3 className="font-semibold">{event.title}</h3>
@@ -62,7 +71,7 @@ export function ExistingEventsList() {
                         <p className="text-sm mt-1">{event.description}</p>
                    </div>
                    <div className="flex flex-col gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => alert("Edit functionality coming soon!")}>
+                        <Button variant="ghost" size="icon" onClick={() => onEdit(event)}>
                             <Edit className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => openDeleteAlert(event)}>

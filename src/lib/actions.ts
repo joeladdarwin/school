@@ -481,7 +481,8 @@ const defaultEvents: Event[] = [
 export async function getEvents(): Promise<Event[]> {
   try {
     const fileContent = await fs.readFile(eventsFilePath, 'utf-8');
-    return JSON.parse(fileContent);
+    const events = JSON.parse(fileContent);
+    return events.map((event: any) => ({...event, id: Number(event.id)}));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       const dataDir = path.dirname(eventsFilePath);
@@ -507,6 +508,11 @@ const eventSchema = z.object({
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
 });
+
+const updateEventSchema = eventSchema.extend({
+  id: z.coerce.number(),
+});
+
 
 export async function addEventAction(prevState: any, formData: FormData) {
   const validatedFields = eventSchema.safeParse({
@@ -545,6 +551,40 @@ export async function addEventAction(prevState: any, formData: FormData) {
       return { message: 'Failed to save event.', errors: {} };
   }
 }
+
+export async function updateEventAction(prevState: any, formData: FormData) {
+    const validatedFields = updateEventSchema.safeParse({
+        id: formData.get('id'),
+        title: formData.get('title'),
+        date: formData.get('date'),
+        description: formData.get('description'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed.",
+        };
+    }
+
+    const { id, title, date, description } = validatedFields.data;
+
+    try {
+        const currentEvents = await getEvents();
+        const updatedEvents = currentEvents.map(event =>
+            event.id === id ? { ...event, title, date, description } : event
+        );
+        await saveEvents(updatedEvents);
+        return {
+            message: `Event "${title}" updated successfully!`,
+            errors: {},
+        };
+    } catch (error) {
+        console.error('Failed to update event:', error);
+        return { message: 'Failed to update event.', errors: {} };
+    }
+}
+
 
 export async function deleteEventAction(eventId: number) {
     const currentData = await getEvents();
