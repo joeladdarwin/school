@@ -1,24 +1,87 @@
 "use client";
 
-import { EventForm } from "@/components/admin/event-form";
+import { useState } from 'react';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from 'react-i18next';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
-export default function AdminPage() {
+const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
+
+export default function AdminLoginPage() {
   const { t } = useTranslation();
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = (data: LoginFormData) => {
+    // This is a mock login. In a real app, you would authenticate against a server.
+    if (data.username === "admin" && data.password === "password") {
+        console.log("Login successful");
+        setLoginError(null);
+        // Here you would redirect to the actual admin dashboard
+        alert("Login successful! (In a real app, you'd be redirected.)");
+    } else {
+        setLoginError("Invalid username or password.");
+    }
+  };
 
   return (
-    <div className="container py-12 md:py-24">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('adminPanelTitle')}</h1>
-        <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          {t('adminPanelDescription')}
-        </p>
-      </div>
-      
-      <div className="max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold font-headline mb-4">{t('addEventTitle')}</h2>
-        <EventForm />
-      </div>
+    <div className="container flex items-center justify-center py-12 md:py-24">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold font-headline">{t('adminPanel')}</CardTitle>
+          <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <Input 
+                id="username" 
+                placeholder="admin" 
+                {...register("username")}
+              />
+              {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input 
+                id="password" 
+                type="password" 
+                placeholder="password"
+                {...register("password")}
+              />
+              {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+            </div>
+            
+            {loginError && (
+              <Alert variant="destructive">
+                <Terminal className="h-4 w-4" />
+                <AlertTitle>Login Failed</AlertTitle>
+                <AlertDescription>{loginError}</AlertDescription>
+              </Alert>
+            )}
+
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Logging in..." : "Login"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
