@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -8,9 +9,28 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ArrowRight, BookOpen, Calendar, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 
 export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) {
   const { t } = useTranslation();
+
+  const carouselItems = [
+    {
+      src: "https://placehold.co/600x400.png",
+      alt: "Students learning in a classroom",
+      "data-ai-hint": "classroom students"
+    },
+    {
+      src: "https://placehold.co/600x400.png",
+      alt: "School library with students",
+      "data-ai-hint": "school library"
+    },
+    {
+      src: "https://placehold.co/600x400.png",
+      alt: "Students participating in a science fair",
+      "data-ai-hint": "science fair"
+    }
+  ];
 
   return (
     <div className="flex flex-col">
@@ -40,14 +60,30 @@ export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) 
                 </Button>
               </div>
             </div>
-            <Image
-              src="https://placehold.co/600x400.png"
-              width="600"
-              height="400"
-              alt="Hero"
-              data-ai-hint="school campus students"
-              className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
-            />
+            <Carousel className="mx-auto overflow-hidden rounded-xl sm:w-full lg:order-last" opts={{ loop: true }}>
+              <CarouselContent>
+                {carouselItems.map((item, index) => (
+                  <CarouselItem key={index}>
+                    <div className="relative aspect-video">
+                      <Image
+                        src={item.src}
+                        fill
+                        alt={item.alt}
+                        data-ai-hint={item['data-ai-hint']}
+                        className="object-cover"
+                      />
+                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <Button asChild size="lg">
+                          <Link href="/admissions">
+                            Apply Now <ArrowRight className="ml-2 h-5 w-5" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
           </div>
         </div>
       </section>
