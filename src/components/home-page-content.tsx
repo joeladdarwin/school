@@ -12,10 +12,10 @@ import { useTranslation } from 'react-i18next';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import Autoplay from "embla-carousel-autoplay";
 
-export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) {
+export function HomePageContent({ welcomeMessage, bannerImages }: { welcomeMessage: string, bannerImages: string[] }) {
   const { t } = useTranslation();
 
-  const carouselItems = [
+  const defaultCarouselItems = [
     {
       src: "https://placehold.co/1200x600.png",
       alt: "Students learning in a classroom",
@@ -33,6 +33,12 @@ export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) 
     }
   ];
 
+  const allBannerImages = [
+    ...bannerImages.map(img => ({ src: img, alt: "Uploaded school banner", "data-ai-hint": "school building" })), 
+    ...defaultCarouselItems
+  ];
+
+
   return (
     <div className="flex flex-col">
       <section className="w-full relative">
@@ -42,7 +48,7 @@ export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) 
             className="w-full"
         >
           <CarouselContent>
-            {carouselItems.map((item, index) => (
+            {allBannerImages.map((item, index) => (
               <CarouselItem key={index}>
                 <div className="relative h-[400px] md:h-[500px] lg:h-[600px]">
                   <Image

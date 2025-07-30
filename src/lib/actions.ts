@@ -89,3 +89,52 @@ export async function addEventAction(prevState: any, formData: FormData) {
     errors: {},
   };
 }
+
+const bannerUploadSchema = z.object({
+  bannerImage: z.instanceof(File).refine((file) => file.size > 0, 'Image is required.'),
+});
+
+const UPLOAD_DIR = path.join(process.cwd(), 'public/uploads');
+
+export async function uploadBannerImageAction(prevState: any, formData: FormData) {
+  const validatedFields = bannerUploadSchema.safeParse({
+    bannerImage: formData.get('bannerImage'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Validation failed.",
+    };
+  }
+
+  const { bannerImage } = validatedFields.data;
+
+  try {
+    // Ensure upload directory exists
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+
+    // Save the file
+    const buffer = Buffer.from(await bannerImage.arrayBuffer());
+    const filename = `${Date.now()}-${bannerImage.name}`;
+    await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
+
+    revalidatePath('/');
+    return { message: 'Banner image uploaded successfully!', errors: {} };
+  } catch (error) {
+    console.error('Failed to upload banner image:', error);
+    return { message: 'Failed to upload image.', errors: {} };
+  }
+}
+
+export async function getBannerImages() {
+  try {
+    const filenames = await fs.readdir(UPLOAD_DIR);
+    return filenames.map(name => `/uploads/${name}`);
+  } catch (error) {
+     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return []; // No uploads directory yet
+    }
+    throw error;
+  }
+}
