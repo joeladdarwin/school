@@ -32,7 +32,7 @@ function SubmitButton() {
   );
 }
 
-export function EventForm() {
+export function EventForm({ onEventAdded }: { onEventAdded?: () => void }) {
   const [initialState, formAction] = useFormState(addEventAction, {
     message: "",
     errors: {},
@@ -51,10 +51,13 @@ export function EventForm() {
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (initialState.message && !initialState.errors) {
+    if (initialState.message && !initialState.errors && Object.keys(initialState.errors).length === 0) {
       formRef.current?.reset();
+      if (onEventAdded) {
+        onEventAdded();
+      }
     }
-  }, [initialState]);
+  }, [initialState, onEventAdded]);
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
