@@ -58,7 +58,7 @@ export default function UpcomingEventsPage() {
                                     hasEvent: upcomingEvents.map(e => new Date(e.date))
                                 }}
                                 modifiersClassNames={{
-                                    hasEvent: 'bg-primary/20 rounded-full',
+                                    hasEvent: 'bg-accent/30 text-accent-foreground rounded-full',
                                 }}
                                 className="p-4"
                             />
