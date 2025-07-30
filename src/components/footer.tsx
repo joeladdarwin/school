@@ -35,6 +35,12 @@ export function Footer() {
                 {t(link.labelKey)}
                 </Link>
             ))}
+             <Link
+                href="/admin"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t('adminPanel')}
+              </Link>
             </nav>
         )}
       </div>
