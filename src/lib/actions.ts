@@ -6,7 +6,7 @@ import {generateEventDescription} from '@/ai/flows/generate-event-description';
 import {revalidatePath} from 'next/cache';
 import { promises as fs } from 'fs';
 import path from 'path';
-import type { AboutUsContent } from './types';
+import type { AboutUsContent, Course, Faculty } from './types';
 
 const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -151,7 +151,7 @@ const defaultAboutUsContent: AboutUsContent = {
     mission: "To provide a high-quality, comprehensive, and meaningful education for all students. We are committed to fostering a supportive and dynamic learning environment.",
     vision: "To empower students to acquire, demonstrate, articulate, and value knowledge and skills that will support them as life-long learners.",
     values: "We value integrity, respect, collaboration, and excellence. These principles guide our actions and decisions every day.",
-    history: "Founded in 1985, St. Lassalle started as a small community school with a passion for innovative education. Our founders envisioned a place where technology and tradition could blend to create a unique learning experience.\n\nOver the decades, we have grown into a leading institution, known for our academic achievements, strong community involvement, and commitment to student success. We continually adapt to the changing educational landscape while holding firm to our founding principles.",
+    history: "Founded in 1985, St. Lassalle started as a small community school with a passion for innovative education. Our founders envisioned a place where technology and tradition could blend to create a unique learning experience.\\n\\nOver the decades, we have grown into a leading institution, known for our academic achievements, strong community involvement, and commitment to student success. We continually adapt to the changing educational landscape while holding firm to our founding principles.",
     historyImage: "https://placehold.co/600x400.png"
 };
 
@@ -242,4 +242,211 @@ export async function updateAboutUsImageAction(prevState: any, formData: FormDat
         console.error('Failed to update history image:', error);
         return { message: 'Failed to update image.', errors: {} };
     }
+}
+
+
+// Academics Page Actions
+const academicsContentFilePath = path.join(process.cwd(), 'src/lib/data/academics-content.json');
+
+const defaultAcademicsContent: Course[] = [
+    {
+        id: "dept-english",
+        title: "Department of English",
+        description: "Fostering a love for language and literature through comprehensive study and critical analysis.",
+        faculty: [
+            { name: "Mr. Ramesh Kumar", title: "Std 12, A Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" },
+            { name: "Mrs. Priya Sharma", title: "Std 11, B Section", avatar: "https://placehold.co/100x100.png", avatarHint: "female teacher" },
+            { name: "Mr. Anand Verma", title: "Std 10, C Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male professor" },
+            { name: "Ms. Sunita Rao", title: "Std 9, A Section", avatar: "https://placehold.co/100x100.png", avatarHint: "female instructor" },
+            { name: "Mr. Vijay Singh", title: "Std 8, B Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" }
+        ]
+    },
+    {
+        id: "dept-tamil",
+        title: "Department of Tamil",
+        description: "Dedicated to the study of Tamil language, its rich literary history, and cultural significance.",
+        faculty: [
+            { name: "திரு. முருகன்", title: "Std 12, B Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male instructor" },
+            { name: "திருமதி. கவிதா", title: "Std 11, A Section", avatar: "https://placehold.co/100x100.png", avatarHint: "female teacher" },
+            { name: "திரு. குமரன்", title: "Std 10, A Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male professor" },
+            { name: "திருமதி. லட்சுமி", title: "Std 9, B Section", avatar: "https://placehold.co/100x100.png", avatarHint: "female instructor" },
+            { name: "திரு. ராஜன்", title: "Std 8, A Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" }
+        ]
+    },
+    {
+        id: "dept-physics",
+        title: "Department of Physics",
+        description: "Exploring the fundamental principles of the universe, from classical mechanics to quantum physics.",
+        faculty: [
+            { name: "Dr. Olivia Chen", title: "Std 12, Physics", avatar: "https://placehold.co/100x100.png", avatarHint: "female scientist" },
+            { name: "Mr. Ben Carter", title: "Std 11, Physics", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" },
+            { name: "Dr. Samuel Lee", title: "Std 10, Physics", avatar: "https://placehold.co/100x100.png", avatarHint: "male scientist" },
+            { name: "Mrs. Hannah Kim", title: "Std 9, Physics", avatar: "https://placehold.co/100x100.png", avatarHint: "female teacher" },
+            { name: "Mr. David Green", title: "Std 8, Physics", avatar: "https://placehold.co/100x100.png", avatarHint: "male instructor" }
+        ]
+    },
+     {
+        id: "dept-chemistry",
+        title: "Department of Chemistry",
+        description: "Investigating the properties of matter and the changes it undergoes, with a strong focus on laboratory work.",
+        faculty: [
+            { name: "Dr. Evelyn Reed", title: "Std 12, Chemistry", avatar: "https://placehold.co/100x100.png", avatarHint: "female professor" },
+            { name: "Mr. Frank Miller", title: "Std 11, Chemistry", avatar: "https://placehold.co/100x100.png", avatarHint: "male scientist" },
+            { name: "Ms. Grace Hall", title: "Std 10, Chemistry", avatar: "https://placehold.co/100x100.png", avatarHint: "female scientist" },
+            { name: "Mr. Henry Davis", title: "Std 9, Chemistry", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" },
+            { name: "Mrs. Irene Baker", title: "Std 8, Chemistry", avatar: "https://placehold.co/100x100.png", avatarHint: "female professor" }
+        ]
+    },
+    {
+        id: "dept-botany",
+        title: "Department of Botany",
+        description: "The scientific study of plants, including their physiology, structure, genetics, and ecology.",
+        faculty: [
+            { name: "Dr. Jack Wilson", title: "Std 12, Botany", avatar: "https://placehold.co/100x100.png", avatarHint: "male scientist" },
+            { name: "Ms. Karen Moore", title: "Std 11, Botany", avatar: "https://placehold.co/100x100.png", avatarHint: "female scientist" },
+            { name: "Mr. Leo Taylor", title: "Std 10, Botany", avatar: "https://placehold.co/100x100.png", avatarHint: "male professor" },
+            { name: "Dr. Mary Anderson", title: "Std 9, Botany", avatar: "https://placehold.co/100x100.png", avatarHint: "female professor" },
+            { name: "Mr. Nathan Thomas", title: "Std 8, Botany", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" }
+        ]
+    },
+    {
+        id: "dept-zoology",
+        title: "Department of Zoology",
+        description: "The branch of biology that studies the animal kingdom, including the structure and classification of animals.",
+        faculty: [
+            { name: "Dr. Oscar White", title: "Std 12, Zoology", avatar: "https://placehold.co/100x100.png", avatarHint: "male professor" },
+            { name: "Ms. Paula Harris", title: "Std 11, Zoology", avatar: "https://placehold.co/100x100.png", avatarHint: "female scientist" },
+            { name: "Mr. Quincy Clark", title: "Std 10, Zoology", avatar: "https://placehold.co/100x100.png", avatarHint: "male scientist" },
+            { name: "Dr. Rachel Lewis", title: "Std 9, Zoology", avatar: "https://placehold.co/100x100.png", avatarHint: "female professor" },
+            { name: "Mr. Steve Walker", title: "Std 8, Zoology", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" }
+        ]
+    },
+    {
+        id: "dept-pe",
+        title: "Department of Physical Education",
+        description: "Promoting physical fitness, teamwork, and sportsmanship through a variety of athletic activities.",
+        faculty: [
+            { name: "Mr. Tom King", title: "Physical Director", avatar: "https://placehold.co/100x100.png", avatarHint: "male coach" },
+            { name: "Ms. Ursula Scott", title: "Assistant P.D.", avatar: "https://placehold.co/100x100.png", avatarHint: "female coach" },
+            { name: "Mr. Victor Adams", title: "Coach - Basketball", avatar: "https://placehold.co/100x100.png", avatarHint: "male trainer" },
+            { name: "Ms. Wendy Baker", title: "Coach - Soccer", avatar: "https://placehold.co/100x100.png", avatarHint: "female trainer" },
+            { name: "Mr. Xavier Hill", title: "Fitness Instructor", avatar: "https://placehold.co/100x100.png", avatarHint: "male instructor" }
+        ]
+    }
+];
+
+export async function getAcademicsContent(): Promise<Course[]> {
+    try {
+        const fileContent = await fs.readFile(academicsContentFilePath, 'utf-8');
+        return JSON.parse(fileContent);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            const dataDir = path.dirname(academicsContentFilePath);
+            await fs.mkdir(dataDir, { recursive: true });
+            await fs.writeFile(academicsContentFilePath, JSON.stringify(defaultAcademicsContent, null, 2));
+            return defaultAcademicsContent;
+        }
+        throw error;
+    }
+}
+
+async function saveAcademicsContent(data: Course[]) {
+    await fs.writeFile(academicsContentFilePath, JSON.stringify(data, null, 2));
+    revalidatePath('/academics');
+    revalidatePath('/admin/dashboard/academics');
+}
+
+const addDepartmentSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+});
+
+export async function addDepartmentAction(prevState: any, formData: FormData) {
+    const validatedFields = addDepartmentSchema.safeParse({
+        title: formData.get('title'),
+        description: formData.get('description'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed.",
+        };
+    }
+
+    const newDepartment: Course = {
+        id: `dept-${validatedFields.data.title.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`,
+        title: validatedFields.data.title,
+        description: validatedFields.data.description,
+        faculty: [],
+    };
+    
+    const currentData = await getAcademicsContent();
+    await saveAcademicsContent([...currentData, newDepartment]);
+
+    return { message: 'Department added successfully!', errors: {} };
+}
+
+export async function deleteDepartmentAction(deptId: string) {
+    const currentData = await getAcademicsContent();
+    const updatedData = currentData.filter(d => d.id !== deptId);
+    await saveAcademicsContent(updatedData);
+}
+
+const saveStaffSchema = z.object({
+  deptId: z.string(),
+  name: z.string().min(1, 'Name is required'),
+  title: z.string().min(1, 'Title is required'),
+  originalName: z.string().optional(),
+});
+
+export async function saveStaffAction(prevState: any, formData: FormData) {
+    const validatedFields = saveStaffSchema.safeParse({
+        deptId: formData.get('deptId'),
+        name: formData.get('name'),
+        title: formData.get('title'),
+        originalName: formData.get('originalName'),
+    });
+    
+    if (!validatedFields.success) {
+        // Handle error - though in this UI, it's less likely to happen
+        return;
+    }
+
+    const { deptId, name, title, originalName } = validatedFields.data;
+    const currentData = await getAcademicsContent();
+    
+    const updatedData = currentData.map(dept => {
+        if (dept.id === deptId) {
+            if (originalName) { // Editing existing staff
+                 const updatedFaculty = dept.faculty.map(staff => 
+                    staff.name === originalName ? { ...staff, name, title } : staff
+                );
+                return { ...dept, faculty: updatedFaculty };
+            } else { // Adding new staff
+                const newStaff: Faculty = {
+                    name,
+                    title,
+                    avatar: "https://placehold.co/100x100.png",
+                    avatarHint: "person portrait",
+                };
+                return { ...dept, faculty: [...dept.faculty, newStaff] };
+            }
+        }
+        return dept;
+    });
+
+    await saveAcademicsContent(updatedData);
+}
+
+export async function deleteStaffAction(deptId: string, staffName: string) {
+    const currentData = await getAcademicsContent();
+    const updatedData = currentData.map(dept => {
+        if (dept.id === deptId) {
+            const updatedFaculty = dept.faculty.filter(staff => staff.name !== staffName);
+            return { ...dept, faculty: updatedFaculty };
+        }
+        return dept;
+    });
+    await saveAcademicsContent(updatedData);
 }

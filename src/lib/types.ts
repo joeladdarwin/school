@@ -16,16 +16,18 @@ export type Event = {
   imageHint: string;
 };
 
+export type Faculty = {
+  name: string;
+  title: string;
+  avatar: string;
+  avatarHint: string;
+};
+
 export type Course = {
   id: string;
   title:string;
   description: string;
-  faculty: {
-    name: string;
-    title: string;
-    avatar: string;
-    avatarHint: string;
-  }[];
+  faculty: Faculty[];
 };
 
 export type Department = {

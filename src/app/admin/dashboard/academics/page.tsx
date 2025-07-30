@@ -1,13 +1,12 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Trash2, Edit } from "lucide-react";
-import { courses } from "@/lib/mock-data";
 import type { Course, Faculty } from "@/lib/types";
 import {
   Table,
@@ -41,12 +40,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { getAcademicsContent, addDepartmentAction, deleteDepartmentAction, saveStaffAction, deleteStaffAction } from "@/lib/actions";
+import { useFormState } from "react-dom";
+import { useEffect } from "react";
 
 
 export default function AdminAcademicsPage() {
-    const [departments, setDepartments] = useState<Course[]>(courses);
-    const [newDeptName, setNewDeptName] = useState('');
-    const [newDeptDesc, setNewDeptDesc] = useState('');
+    const [departments, setDepartments] = useState<Course[]>([]);
+    const [isPending, startTransition] = useTransition();
+
+    useEffect(() => {
+        getAcademicsContent().then(setDepartments);
+    }, []);
 
     // State for modals
     const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
@@ -56,25 +61,26 @@ export default function AdminAcademicsPage() {
     const [deletingStaff, setDeletingStaff] = useState<Faculty | null>(null);
     const [staffFormData, setStaffFormData] = useState({ name: '', title: '' });
 
-
-    const handleAddDepartment = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!newDeptName || !newDeptDesc) return;
-
-        const newDepartment: Course = {
-            id: `dept-${newDeptName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`,
-            title: newDeptName,
-            description: newDeptDesc,
-            faculty: [],
-        };
-
-        setDepartments(prev => [...prev, newDepartment]);
-        setNewDeptName('');
-        setNewDeptDesc('');
-    };
+    // Form states for server actions
+    const [addDeptState, addDeptFormAction] = useFormState(addDepartmentAction, { message: '', errors: {} });
     
+
+    useEffect(() => {
+        if (addDeptState.message && !addDeptState.errors) {
+            startTransition(() => {
+                getAcademicsContent().then(setDepartments);
+            });
+            // Ideally, reset the form here
+        }
+    }, [addDeptState]);
+
+
     const handleDeleteDepartment = (deptId: string) => {
-        setDepartments(prev => prev.filter(d => d.id !== deptId));
+        startTransition(async () => {
+            await deleteDepartmentAction(deptId);
+            const updatedDepts = await getAcademicsContent();
+            setDepartments(updatedDepts);
+        });
     };
 
     // Staff Modal Functions
@@ -97,29 +103,23 @@ export default function AdminAcademicsPage() {
         setStaffFormData(prev => ({ ...prev, [id]: value }));
     };
 
-    const handleSaveStaff = () => {
+    const handleSaveStaff = async () => {
         if (!currentDeptId || !staffFormData.name || !staffFormData.title) return;
 
-        setDepartments(prevDepts => prevDepts.map(dept => {
-            if (dept.id === currentDeptId) {
-                if (editingStaff) { // Editing existing staff
-                    const updatedFaculty = dept.faculty.map(staff => 
-                        staff.name === editingStaff.name ? { ...staff, ...staffFormData } : staff
-                    );
-                    return { ...dept, faculty: updatedFaculty };
-                } else { // Adding new staff
-                    const newStaff: Faculty = {
-                        ...staffFormData,
-                        avatar: "https://placehold.co/100x100.png",
-                        avatarHint: "person portrait",
-                    };
-                    return { ...dept, faculty: [...dept.faculty, newStaff] };
-                }
-            }
-            return dept;
-        }));
+        const formData = new FormData();
+        formData.append('deptId', currentDeptId);
+        formData.append('name', staffFormData.name);
+        formData.append('title', staffFormData.title);
+        if(editingStaff) {
+            formData.append('originalName', editingStaff.name);
+        }
 
-        setIsStaffModalOpen(false);
+        startTransition(async () => {
+            await saveStaffAction(null, formData);
+            const updatedDepts = await getAcademicsContent();
+            setDepartments(updatedDepts);
+            setIsStaffModalOpen(false);
+        });
     };
 
     // Delete Alert Functions
@@ -132,16 +132,13 @@ export default function AdminAcademicsPage() {
     const handleConfirmDelete = () => {
         if (!currentDeptId || !deletingStaff) return;
         
-        setDepartments(prevDepts => prevDepts.map(dept => {
-            if (dept.id === currentDeptId) {
-                const updatedFaculty = dept.faculty.filter(staff => staff.name !== deletingStaff.name);
-                return { ...dept, faculty: updatedFaculty };
-            }
-            return dept;
-        }));
-        
-        setIsDeleteAlertOpen(false);
-        setDeletingStaff(null);
+        startTransition(async () => {
+            await deleteStaffAction(currentDeptId, deletingStaff.name);
+            const updatedDepts = await getAcademicsContent();
+            setDepartments(updatedDepts);
+            setIsDeleteAlertOpen(false);
+            setDeletingStaff(null);
+        });
     };
 
     return (
@@ -149,7 +146,7 @@ export default function AdminAcademicsPage() {
             <div>
                 <h1 className="text-2xl font-bold font-headline">Manage Academics</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Add, edit, or remove departments and faculty members.
+                    Add, edit, or remove departments and faculty members. Changes are saved automatically.
                 </p>
             </div>
 
@@ -159,35 +156,35 @@ export default function AdminAcademicsPage() {
                     <CardDescription>Create a new department to be displayed on the academics page.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form onSubmit={handleAddDepartment} className="flex flex-wrap items-end gap-4">
+                    <form action={addDeptFormAction} className="flex flex-wrap items-end gap-4">
                         <div className="flex-grow space-y-2 min-w-[200px]">
-                            <Label htmlFor="dept-name">Department Name</Label>
+                            <Label htmlFor="title">Department Name</Label>
                             <Input 
-                                id="dept-name" 
+                                id="title" 
+                                name="title"
                                 placeholder="e.g., Department of History"
-                                value={newDeptName}
-                                onChange={(e) => setNewDeptName(e.target.value)}
                              />
                         </div>
                          <div className="flex-grow space-y-2 min-w-[200px]">
-                            <Label htmlFor="dept-desc">Department Description</Label>
+                            <Label htmlFor="description">Department Description</Label>
                             <Input 
-                                id="dept-desc" 
+                                id="description" 
+                                name="description"
                                 placeholder="A brief description of the department."
-                                value={newDeptDesc}
-                                onChange={(e) => setNewDeptDesc(e.target.value)}
                              />
                         </div>
-                        <Button type="submit">
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Department
+                        <Button type="submit" disabled={isPending}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> {isPending ? 'Adding...' : 'Add Department'}
                         </Button>
                     </form>
+                     {addDeptState?.errors?.title && <p className="text-sm text-destructive mt-2">{addDeptState.errors.title.join(', ')}</p>}
+                    {addDeptState?.errors?.description && <p className="text-sm text-destructive mt-2">{addDeptState.errors.description.join(', ')}</p>}
                 </CardContent>
             </Card>
 
             <h2 className="text-xl font-bold font-headline">Existing Departments</h2>
 
-            <Accordion type="single" collapsible className="w-full space-y-4">
+            <Accordion type="single" collapsible className="w-full space-y-4" disabled={isPending}>
                 {departments.map((course) => (
                     <AccordionItem key={course.id} value={course.id} className="border rounded-lg">
                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
@@ -271,7 +268,7 @@ export default function AdminAcademicsPage() {
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button onClick={handleSaveStaff}>Save</Button>
+                        <Button onClick={handleSaveStaff} disabled={isPending}>{isPending ? 'Saving...' : 'Save'}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -288,7 +285,9 @@ export default function AdminAcademicsPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                        <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90" disabled={isPending}>
+                            {isPending ? 'Deleting...' : 'Delete'}
+                        </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
