@@ -7,13 +7,21 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
-import { navLinks } from "@/lib/mock-data";
+import { navLinks } from "@/lib/mock-data"; // Assuming navLinks will be updated with translated labels or fetched differently
 import { cn } from "@/lib/utils";
 import type { NavLink as NavLinkType } from "@/lib/types";
+
+import { useTranslation } from 'react-i18next';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { i18n, t } = useTranslation();
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
 
   const NavLink: React.FC<{ link: NavLinkType; isMobile?: boolean }> = ({ link, isMobile = false }) => (
     <Link
@@ -25,7 +33,7 @@ export function Header() {
         isMobile && "block py-2 text-lg"
       )}
     >
-      {link.label}
+      {t(link.labelKey || link.label)} {/* Use translation key if available, otherwise use label */}
     </Link>
   );
 
@@ -54,6 +62,19 @@ export function Header() {
                     <NavLink key={link.href} link={link} isMobile />
                   ))}
                 </nav>
+                <div className="mt-4">
+                   <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                         <Button variant="outline">
+                            {i18n.language.toUpperCase()}
+                         </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                         <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => changeLanguage('ta')}>தமிழ்</DropdownMenuItem>
+                      </DropdownMenuContent>
+                   </DropdownMenu>
+                </div>
               </div>
             </SheetContent>
           </Sheet>
@@ -68,6 +89,19 @@ export function Header() {
                     <NavLink key={link.href} link={link} />
                 ))}
             </nav>
+            <div className="hidden md:flex">
+               <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                     <Button variant="outline">
+                        {i18n.language.toUpperCase()}
+                     </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                     <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
+                     <DropdownMenuItem onClick={() => changeLanguage('ta')}>தமிழ்</DropdownMenuItem>
+                  </DropdownMenuContent>
+               </DropdownMenu>
+            </div>
         </div>
       </div>
     </header>

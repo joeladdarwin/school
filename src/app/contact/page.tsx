@@ -1,13 +1,18 @@
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { departments } from "@/lib/mock-data";
+import { departments } from "@/lib/mock-data"; // Assuming departments will be updated with translated content or fetched differently
+import { useTranslation } from 'react-i18next';
 
 export default function ContactPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">Contact Us</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('contact')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          We're here to help. Reach out to the appropriate department with your questions.
+          {t('contactPageDescription')}
         </p>
       </div>
       
@@ -18,7 +23,7 @@ export default function ContactPage() {
               <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
                 <dept.icon className="h-8 w-8 text-primary" />
               </div>
-              <CardTitle className="font-headline">{dept.name}</CardTitle>
+              <CardTitle className="font-headline">{t(dept.name)}</CardTitle> {/* Assuming department names will have translation keys */}
             </CardHeader>
             <CardContent className="space-y-2 text-muted-foreground">
               <p>

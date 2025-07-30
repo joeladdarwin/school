@@ -1,16 +1,21 @@
+"use client";
+
 import Image from "next/image";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { events } from "@/lib/mock-data";
+import { events } from "@/lib/mock-data"; // Assuming events will be updated with translated content or fetched differently
 import { format } from "date-fns";
+import { useTranslation } from 'react-i18next';
 
 export default function NewsPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">News & Events</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('newsAndEvents')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          Stay informed about the latest happenings, announcements, and upcoming events at CampusConnect.
+          {t('newsAndEventsPageDescription')}
         </p>
       </div>
 
@@ -27,11 +32,11 @@ export default function NewsPage() {
                   className="rounded-md object-cover" 
                 />
               </div>
-              <CardTitle className="font-headline">{event.title}</CardTitle>
-              <CardDescription>{event.description}</CardDescription>
+              <CardTitle className="font-headline">{t(event.title)}</CardTitle> {/* Assuming event titles will have translation keys */}
+              <CardDescription>{t(event.description)}</CardDescription> {/* Assuming event descriptions will have translation keys */}
             </CardHeader>
             <CardFooter className="mt-auto">
-              <Badge variant="outline">{format(new Date(event.date), 'MMMM d, yyyy')}</Badge>
+              <Badge variant="outline">{format(new Date(event.date), t('dateFormat'))}</Badge> {/* Using translation key for date format */}
             </CardFooter>
           </Card>
         ))}

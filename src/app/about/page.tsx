@@ -6,7 +6,7 @@ export default function AboutPage() {
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">About CampusConnect</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">About us</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
           Dedicated to fostering a vibrant learning community where students can achieve their full potential.
         </p>
@@ -60,7 +60,7 @@ export default function AboutPage() {
                 <h2 className="text-3xl font-bold font-headline mb-4">Our History</h2>
                 <div className="space-y-4 text-muted-foreground">
                     <p>
-                        Founded in 1985, CampusConnect started as a small community school with a passion for innovative education. Our founders envisioned a place where technology and tradition could blend to create a unique learning experience.
+                        Founded in 1985, St. Lassalle started as a small community school with a passion for innovative education. Our founders envisioned a place where technology and tradition could blend to create a unique learning experience.
                     </p>
                     <p>
                         Over the decades, we have grown into a leading institution, known for our academic achievements, strong community involvement, and commitment to student success. We continually adapt to the changing educational landscape while holding firm to our founding principles.

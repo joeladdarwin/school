@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Accordion,
   AccordionContent,
@@ -7,14 +9,17 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { courses } from "@/lib/mock-data";
+import { useTranslation } from 'react-i18next';
 
 export default function AcademicsPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">Academics</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('academics')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          Explore our diverse academic programs, designed to challenge students and foster a love of learning.
+          {t('academicsPageDescription')}
         </p>
       </div>
       
@@ -23,13 +28,13 @@ export default function AcademicsPage() {
           {courses.map((course) => (
             <AccordionItem key={course.id} value={course.id}>
               <AccordionTrigger className="text-xl font-headline hover:no-underline">
-                {course.title}
+                {course.title} {/* Course titles are not translated in this example */}
               </AccordionTrigger>
               <AccordionContent>
                 <div className="p-4 bg-background rounded-b-md">
-                  <p className="text-base text-muted-foreground mb-6">{course.description}</p>
+                  <p className="text-base text-muted-foreground mb-6">{course.description} {/* Course descriptions are not translated in this example */}</p>
                   
-                  <h3 className="text-lg font-semibold mb-4 font-headline">Faculty</h3>
+                  <h3 className="text-lg font-semibold mb-4 font-headline">{t('facultyTitle')}</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {course.faculty.map((person) => (
                       <Card key={person.name}>
@@ -39,8 +44,8 @@ export default function AcademicsPage() {
                               <AvatarFallback>{person.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="font-semibold">{person.name}</p>
-                                <p className="text-sm text-muted-foreground">{person.title}</p>
+                                <p className="font-semibold">{person.name} {/* Faculty names are not translated in this example */}</p>
+                                <p className="text-sm text-muted-foreground">{person.title} {/* Faculty titles are not translated in this example */}</p>
                             </div>
                         </CardContent>
                       </Card>

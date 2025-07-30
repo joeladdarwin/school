@@ -2,13 +2,13 @@ import type { NavLink, Event, Course, Department, AdmissionStep, KeyDate, FaqIte
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck } from "lucide-react";
 
 export const navLinks: NavLink[] = [
-    { href: "/", label: "Home" },
-    { href: "/about", label: "About Us" },
-    { href: "/academics", label: "Academics" },
-    { href: "/admissions", label: "Admissions" },
-    { href: "/news", label: "News & Events" },
-    { href: "/contact", label: "Contact" },
-    { href: "/admin", label: "Admin Panel" },
+    { href: "/", label: "Home", labelKey: "home" },
+    { href: "/about", label: "About Us", labelKey: "aboutUs" },
+    { href: "/academics", label: "Academics", labelKey: "academics" },
+    { href: "/admissions", label: "Admissions", labelKey: "admissions" },
+    { href: "/news", label: "News & Events", labelKey: "news" },
+    { href: "/contact", label: "Contact", labelKey: "contact" },
+    { href: "/admin", label: "Admin Panel", labelKey: "admin" },
 ];
 
 export const events: Event[] = [
