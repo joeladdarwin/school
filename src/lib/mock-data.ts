@@ -83,3 +83,26 @@ export const admissionFaqs: FaqItem[] = [
     answer: "Yes, we provide transportation services covering most parts of the city. Details on routes and fees can be found in the admissions packet."
   }
 ];
+
+export const academicsFaqs: FaqItem[] = [
+  {
+    id: "faq-acad-1",
+    question: "academicsFaq1Question",
+    answer: "academicsFaq1Answer"
+  },
+  {
+    id: "faq-acad-2",
+    question: "academicsFaq2Question",
+    answer: "academicsFaq2Answer"
+  },
+  {
+    id: "faq-acad-3",
+    question: "academicsFaq3Question",
+    answer: "academicsFaq3Answer"
+  },
+  {
+    id: "faq-acad-4",
+    question: "academicsFaq4Question",
+    answer: "academicsFaq4Answer"
+  }
+];

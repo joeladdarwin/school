@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { admissionFaqs, admissionSteps, keyDates } from "@/lib/mock-data"; // Assuming these will be updated with translated content or fetched differently
+import { admissionSteps, keyDates } from "@/lib/mock-data"; // Assuming these will be updated with translated content or fetched differently
 import { Download, ArrowRight, CalendarDays } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 
@@ -80,25 +80,6 @@ export default function AdmissionsPage() {
             </div>
         </div>
       </section>
-
-      {/* FAQs Section */}
-      <section className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold font-headline">{t('faqTitle')}</h2>
-            <p className="mt-2 text-muted-foreground">{t('faqDescription')}</p>
-        </div>
-        <Accordion type="single" collapsible className="w-full">
-            {admissionFaqs.map((faq) => (
-                <AccordionItem key={faq.id} value={faq.id}>
-                    <AccordionTrigger className="text-lg text-left font-semibold hover:no-underline">{t(faq.question)}</AccordionTrigger> {/* Assuming faq questions will have translation keys */}
-                    <AccordionContent className="text-base text-muted-foreground pb-4">
-                        {t(faq.answer)} {/* Assuming faq answers will have translation keys */}
-                    </AccordionContent>
-                </AccordionItem>
-            ))}
-        </Accordion>
-      </section>
-
     </div>
   );
 }
