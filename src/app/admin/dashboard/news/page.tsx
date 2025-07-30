@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from "react";
@@ -22,6 +21,16 @@ export default function AdminNewsPage() {
             </div>
             
             <div className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Add New Event</CardTitle>
+                        <CardDescription>Use the form below to create a new event.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <EventForm />
+                    </CardContent>
+                </Card>
+
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>

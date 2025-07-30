@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
@@ -38,20 +37,10 @@ export function EventForm({ onEventAdded }: { onEventAdded?: () => void }) {
     errors: {},
   });
 
-  const form = useForm<EventFormData>({
-    resolver: zodResolver(eventSchema),
-    defaultValues: {
-      title: "",
-      date: "",
-      description: "",
-    },
-    context: initialState,
-  });
-
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (initialState.message && !initialState.errors && Object.keys(initialState.errors).length === 0) {
+    if (initialState.message && initialState.errors && Object.keys(initialState.errors).length === 0) {
       formRef.current?.reset();
       if (onEventAdded) {
         onEventAdded();
