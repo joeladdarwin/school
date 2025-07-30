@@ -9,24 +9,25 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ArrowRight, BookOpen, Calendar, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
-import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import Autoplay from "embla-carousel-autoplay";
 
 export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) {
   const { t } = useTranslation();
 
   const carouselItems = [
     {
-      src: "https://placehold.co/600x400.png",
+      src: "https://placehold.co/1200x600.png",
       alt: "Students learning in a classroom",
       "data-ai-hint": "classroom students"
     },
     {
-      src: "https://placehold.co/600x400.png",
+      src: "https://placehold.co/1200x600.png",
       alt: "School library with students",
       "data-ai-hint": "school library"
     },
     {
-      src: "https://placehold.co/600x400.png",
+      src: "https://placehold.co/1200x600.png",
       alt: "Students participating in a science fair",
       "data-ai-hint": "science fair"
     }
@@ -34,57 +35,58 @@ export function HomePageContent({ welcomeMessage }: { welcomeMessage: string }) 
 
   return (
     <div className="flex flex-col">
-      <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-primary/10">
-        <div className="container px-4 md:px-6">
-          <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-            <div className="flex flex-col justify-center space-y-4">
-              <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                  {t('welcomeTitle', { schoolName: 'St. Lassalle Thoothukudi' })}
-                </h1>
-                <p className="mt-4 text-lg text-foreground/80">
-                  {welcomeMessage}
-                </p>
-              </div>
-              <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                <Button asChild size="lg" className="bg-accent hover:bg-accent/90">
-                  <Link href="/about">
-                    {t('learnMore')}
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/contact">
-                    {t('contactUs')}
-                  </Link>
-                </Button>
-              </div>
-            </div>
-            <Carousel className="mx-auto overflow-hidden rounded-xl sm:w-full lg:order-last" opts={{ loop: true }}>
-              <CarouselContent>
-                {carouselItems.map((item, index) => (
-                  <CarouselItem key={index}>
-                    <div className="relative aspect-video">
-                      <Image
-                        src={item.src}
-                        fill
-                        alt={item.alt}
-                        data-ai-hint={item['data-ai-hint']}
-                        className="object-cover"
-                      />
-                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                        <Button asChild size="lg">
-                          <Link href="/admissions">
-                            Apply Now <ArrowRight className="ml-2 h-5 w-5" />
-                          </Link>
-                        </Button>
-                      </div>
+      <section className="w-full relative">
+        <Carousel 
+            opts={{ loop: true }} 
+            plugins={[Autoplay({ delay: 5000 })]}
+            className="w-full"
+        >
+          <CarouselContent>
+            {carouselItems.map((item, index) => (
+              <CarouselItem key={index}>
+                <div className="relative h-[400px] md:h-[500px] lg:h-[600px]">
+                  <Image
+                    src={item.src}
+                    fill
+                    alt={item.alt}
+                    data-ai-hint={item['data-ai-hint']}
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/50" />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-10 hidden md:flex" />
+          <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-10 hidden md:flex" />
+        </Carousel>
+        
+        <div className="absolute inset-0 flex items-center justify-center">
+            <div className="container px-4 md:px-6 text-center text-white">
+                 <div className="flex flex-col justify-center space-y-4">
+                    <div className="space-y-2">
+                        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-shadow-lg">
+                        {t('welcomeTitle', { schoolName: 'St. Lassalle Thoothukudi' })}
+                        </h1>
+                        <p className="max-w-3xl mx-auto mt-4 text-lg text-neutral-200 text-shadow-md">
+                        {welcomeMessage}
+                        </p>
                     </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </Carousel>
-          </div>
+                    <div className="flex flex-col gap-2 min-[400px]:flex-row justify-center">
+                        <Button asChild size="lg">
+                        <Link href="/admissions">
+                            {t('applyOnlineButton')}
+                            <ArrowRight className="ml-2 h-5 w-5" />
+                        </Link>
+                        </Button>
+                        <Button asChild size="lg" variant="secondary">
+                        <Link href="/about">
+                            {t('learnMore')}
+                        </Link>
+                        </Button>
+                    </div>
+                </div>
+            </div>
         </div>
       </section>
 
