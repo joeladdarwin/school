@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Menu } from "lucide-react";
+import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
@@ -13,7 +13,16 @@ import { cn } from "@/lib/utils";
 import type { NavLink as NavLinkType } from "@/lib/types";
 
 import { useTranslation } from 'react-i18next';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from "@/components/ui/dropdown-menu";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -30,19 +39,71 @@ export function Header() {
     i18n.changeLanguage(lng);
   };
 
-  const NavLink: React.FC<{ link: NavLinkType; isMobile?: boolean }> = ({ link, isMobile = false }) => (
-    <Link
-      href={link.href}
-      onClick={() => isMobile && setIsMenuOpen(false)}
-      className={cn(
-        "transition-colors hover:text-primary",
-        pathname === link.href ? "text-primary font-semibold" : "text-foreground/80",
-        isMobile && "block py-2 text-lg"
-      )}
-    >
-      {isClient ? t(link.labelKey) : link.label}
-    </Link>
-  );
+  const NavLink: React.FC<{ link: NavLinkType; isMobile?: boolean }> = ({ link, isMobile = false }) => {
+    const hasSubLinks = link.subLinks && link.subLinks.length > 0;
+    const isActive = hasSubLinks 
+        ? link.subLinks.some(sub => pathname === sub.href)
+        : pathname === link.href;
+
+    if (hasSubLinks) {
+        if (isMobile) {
+            return (
+                <div>
+                    <span className="block py-2 text-lg text-foreground/80 font-semibold">{isClient ? t(link.labelKey) : link.label}</span>
+                    <div className="pl-4 space-y-2">
+                        {link.subLinks?.map(subLink => (
+                            <Link
+                                key={subLink.href}
+                                href={subLink.href}
+                                onClick={() => setIsMenuOpen(false)}
+                                className={cn(
+                                    "block py-2 text-lg transition-colors hover:text-primary",
+                                    pathname === subLink.href ? "text-primary font-semibold" : "text-foreground/80"
+                                )}
+                            >
+                                {isClient ? t(subLink.labelKey) : subLink.label}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+        return (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className={cn(
+                        "transition-colors hover:text-primary hover:bg-transparent p-0 h-auto text-base",
+                        isActive ? "text-primary font-semibold" : "text-foreground/80"
+                    )}>
+                        {isClient ? t(link.labelKey) : link.label}
+                        <ChevronDown className="ml-1 h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    {link.subLinks?.map(subLink => (
+                        <DropdownMenuItem key={subLink.href} asChild>
+                            <Link href={subLink.href}>{isClient ? t(subLink.labelKey) : subLink.label}</Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        );
+    }
+  
+    return (
+        <Link
+        href={link.href}
+        onClick={() => isMobile && setIsMenuOpen(false)}
+        className={cn(
+            "transition-colors hover:text-primary text-base",
+            isActive ? "text-primary font-semibold" : "text-foreground/80",
+            isMobile && "block py-2 text-lg"
+        )}
+        >
+        {isClient ? t(link.labelKey) : link.label}
+        </Link>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -91,7 +152,7 @@ export function Header() {
             <div className="md:hidden flex-1">
                 <Logo />
             </div>
-            <nav className="hidden md:flex md:gap-6">
+            <nav className="hidden md:flex md:items-center md:gap-6">
                 {navLinks.map((link) => (
                     <NavLink key={link.href} link={link} />
                 ))}

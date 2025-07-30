@@ -5,6 +5,11 @@ export type NavLink = {
   href: string;
   label: string;
   labelKey: string;
+  subLinks?: {
+    href: string;
+    label: string;
+    labelKey: string;
+  }[];
 };
 
 export type Event = {
