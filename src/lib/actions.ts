@@ -507,10 +507,12 @@ const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
+  image: z.instanceof(File).refine((file) => file.size > 0, 'Image is required.').refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB'),
 });
 
 const updateEventSchema = eventSchema.extend({
   id: z.coerce.number(),
+  image: z.instanceof(File).refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
 });
 
 
@@ -519,6 +521,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
     title: formData.get('title'),
     date: formData.get('date'),
     description: formData.get('description'),
+    image: formData.get('image'),
   });
 
   if (!validatedFields.success) {
@@ -528,15 +531,20 @@ export async function addEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { title, date, description } = validatedFields.data;
+  const { title, date, description, image } = validatedFields.data;
   
   try {
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    const buffer = Buffer.from(await image.arrayBuffer());
+    const filename = `${Date.now()}-${image.name}`;
+    await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
+
     const newEvent: Event = {
       id: Date.now(),
       title,
       date,
       description,
-      image: "https://placehold.co/600x400.png",
+      image: `/uploads/${filename}`,
       imageHint: 'school event',
     };
 
@@ -558,6 +566,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
         title: formData.get('title'),
         date: formData.get('date'),
         description: formData.get('description'),
+        image: formData.get('image'),
     });
 
     if (!validatedFields.success) {
@@ -567,12 +576,26 @@ export async function updateEventAction(prevState: any, formData: FormData) {
         };
     }
 
-    const { id, title, date, description } = validatedFields.data;
+    const { id, title, date, description, image } = validatedFields.data;
 
     try {
         const currentEvents = await getEvents();
+        const eventToUpdate = currentEvents.find(event => event.id === id);
+        if (!eventToUpdate) {
+            return { message: 'Event not found.', errors: {} };
+        }
+
+        let imagePath = eventToUpdate.image;
+        if (image && image.size > 0) {
+            await fs.mkdir(UPLOAD_DIR, { recursive: true });
+            const buffer = Buffer.from(await image.arrayBuffer());
+            const filename = `${Date.now()}-${image.name}`;
+            await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
+            imagePath = `/uploads/${filename}`;
+        }
+        
         const updatedEvents = currentEvents.map(event =>
-            event.id === id ? { ...event, title, date, description } : event
+            event.id === id ? { ...event, title, date, description, image: imagePath } : event
         );
         await saveEvents(updatedEvents);
         return {

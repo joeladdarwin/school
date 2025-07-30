@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
 import type { Event } from "@/lib/types";
+import Image from "next/image";
 
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
   const { pending } = useFormStatus();
@@ -41,7 +42,7 @@ export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => 
   }, [initialState, onEventAdded]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-6">
+    <form ref={formRef} action={formAction} className="space-y-6" encType="multipart/form-data">
       {eventToEdit && <input type="hidden" name="id" value={eventToEdit.id} />}
       <div className="space-y-2">
         <Label htmlFor="title">Event Title</Label>
@@ -64,6 +65,22 @@ export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => 
         <Textarea id="description" name="description" rows={5} defaultValue={eventToEdit?.description} />
         {initialState?.errors?.description && (
           <p className="text-sm text-destructive">{initialState.errors.description.join(", ")}</p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="image">Event Image</Label>
+        {eventToEdit?.image && (
+            <div className="relative w-full aspect-video rounded-md overflow-hidden border">
+                <Image src={eventToEdit.image} alt="Current event image" fill className="object-cover" />
+            </div>
+        )}
+        <Input id="image" name="image" type="file" accept="image/png, image/jpeg, image/webp" />
+        <p className="text-xs text-muted-foreground">
+          {eventToEdit ? "Leave blank to keep the current image." : "Image is required."}
+        </p>
+        {initialState?.errors?.image && (
+          <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
         )}
       </div>
       
