@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
@@ -96,9 +97,9 @@ export function EventForm() {
           <SubmitButton />
 
           {initialState.message && (
-             <Alert variant={initialState.errors ? 'destructive' : 'default'} className="mt-4">
+             <Alert variant={initialState.errors && Object.keys(initialState.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
                <Terminal className="h-4 w-4" />
-               <AlertTitle>{initialState.errors ? 'Error' : 'Success'}</AlertTitle>
+               <AlertTitle>{initialState.errors && Object.keys(initialState.errors).length > 0 ? 'Error' : 'Success'}</AlertTitle>
                <AlertDescription>
                  {initialState.message}
                </AlertDescription>
