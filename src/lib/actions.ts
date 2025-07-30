@@ -508,6 +508,7 @@ const eventSchema = z.object({
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   image: z.instanceof(File).refine((file) => file.size > 0, 'Image is required.').refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB'),
+  otherImages: z.array(z.instanceof(File)).optional(),
 });
 
 const updateEventSchema = eventSchema.extend({
@@ -516,12 +517,21 @@ const updateEventSchema = eventSchema.extend({
 });
 
 
+async function saveFile(file: File): Promise<string> {
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const filename = `${Date.now()}-${file.name}`;
+    await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
+    return `/uploads/${filename}`;
+}
+
 export async function addEventAction(prevState: any, formData: FormData) {
   const validatedFields = eventSchema.safeParse({
     title: formData.get('title'),
     date: formData.get('date'),
     description: formData.get('description'),
     image: formData.get('image'),
+    otherImages: formData.getAll('otherImages').filter(f => (f as File).size > 0),
   });
 
   if (!validatedFields.success) {
@@ -531,21 +541,27 @@ export async function addEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { title, date, description, image } = validatedFields.data;
+  const { title, date, description, image, otherImages } = validatedFields.data;
   
   try {
-    await fs.mkdir(UPLOAD_DIR, { recursive: true });
-    const buffer = Buffer.from(await image.arrayBuffer());
-    const filename = `${Date.now()}-${image.name}`;
-    await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
+    const imagePath = await saveFile(image);
+    
+    const otherImagePaths = [];
+    if (otherImages) {
+        for (const file of otherImages) {
+            const path = await saveFile(file);
+            otherImagePaths.push(path);
+        }
+    }
 
     const newEvent: Event = {
       id: Date.now(),
       title,
       date,
       description,
-      image: `/uploads/${filename}`,
+      image: imagePath,
       imageHint: 'school event',
+      otherImages: otherImagePaths,
     };
 
     const currentEvents = await getEvents();
@@ -567,6 +583,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
         date: formData.get('date'),
         description: formData.get('description'),
         image: formData.get('image'),
+        otherImages: formData.getAll('otherImages').filter(f => (f as File).size > 0),
     });
 
     if (!validatedFields.success) {
@@ -576,7 +593,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
         };
     }
 
-    const { id, title, date, description, image } = validatedFields.data;
+    const { id, title, date, description, image, otherImages } = validatedFields.data;
 
     try {
         const currentEvents = await getEvents();
@@ -587,15 +604,19 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 
         let imagePath = eventToUpdate.image;
         if (image && image.size > 0) {
-            await fs.mkdir(UPLOAD_DIR, { recursive: true });
-            const buffer = Buffer.from(await image.arrayBuffer());
-            const filename = `${Date.now()}-${image.name}`;
-            await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
-            imagePath = `/uploads/${filename}`;
+            imagePath = await saveFile(image);
         }
         
+        const otherImagePaths = eventToUpdate.otherImages || [];
+        if (otherImages && otherImages.length > 0) {
+            for (const file of otherImages) {
+                const path = await saveFile(file);
+                otherImagePaths.push(path);
+            }
+        }
+
         const updatedEvents = currentEvents.map(event =>
-            event.id === id ? { ...event, title, date, description, image: imagePath } : event
+            event.id === id ? { ...event, title, date, description, image: imagePath, otherImages: otherImagePaths } : event
         );
         await saveEvents(updatedEvents);
         return {

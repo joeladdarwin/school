@@ -83,6 +83,17 @@ export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => 
           <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
         )}
       </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="otherImages">Other Images</Label>
+        <Input id="otherImages" name="otherImages" type="file" accept="image/png, image/jpeg, image/webp" multiple />
+        <p className="text-xs text-muted-foreground">
+            You can select up to 50 images.
+        </p>
+        {initialState?.errors?.otherImages && (
+            <p className="text-sm text-destructive">{initialState.errors.otherImages.join(", ")}</p>
+        )}
+      </div>
       
       <SubmitButton isEditing={!!eventToEdit} />
 

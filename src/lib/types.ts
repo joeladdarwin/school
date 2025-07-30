@@ -19,6 +19,7 @@ export type Event = {
   description: string;
   image: string;
   imageHint: string;
+  otherImages?: string[];
 };
 
 export type Faculty = {
