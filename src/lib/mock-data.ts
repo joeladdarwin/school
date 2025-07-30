@@ -9,7 +9,6 @@ export const navLinks: NavLink[] = [
     { href: "/admissions", label: "Admissions", labelKey: "admissions" },
     { href: "/news", label: "News & Events", labelKey: "newsAndEvents" },
     { href: "/contact", label: "Contact", labelKey: "contact" },
-    { href: "/admin", label: "Admin Panel", labelKey: "adminPanel" },
 ];
 
 export const events: Event[] = [
