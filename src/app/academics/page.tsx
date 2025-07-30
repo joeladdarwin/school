@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
   Accordion,
   AccordionContent,
@@ -8,11 +10,17 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAcademicsContent } from "@/lib/actions";
-import { getTranslations } from "next-intl/server";
+import { useTranslation } from "react-i18next";
+import { useEffect, useState } from "react";
+import type { Course } from "@/lib/types";
 
-export default async function AcademicsPage() {
-  const t = await getTranslations();
-  const courses = await getAcademicsContent();
+export default function AcademicsPage() {
+  const { t } = useTranslation();
+  const [courses, setCourses] = useState<Course[]>([]);
+
+  useEffect(() => {
+    getAcademicsContent().then(setCourses);
+  }, []);
 
   return (
     <div className="container py-12 md:py-24">
