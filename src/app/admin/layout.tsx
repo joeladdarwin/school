@@ -19,13 +19,13 @@ export default function AdminLayout({
       {isLoginPage ? (
         <main className="flex-grow">{children}</main>
       ) : (
-        <div className="grid md:grid-cols-[220px_1fr] h-full">
-            <aside className="hidden md:block h-full w-[220px] fixed top-0 left-0 pt-16">
+        <div className="grid md:grid-cols-[220px_1fr] min-h-screen">
+            <aside className="hidden md:block h-full fixed w-[220px] bg-[hsl(var(--wp-admin-sidebar-bg))]">
                 <AdminNav />
             </aside>
-            <div className="md:pl-[220px]">
+            <div className="md:pl-[220px] flex flex-col">
                 <AdminHeader />
-                <main className='p-4 md:p-8 bg-[hsl(var(--background))]'>
+                <main className='flex-grow p-4 md:p-8 bg-muted/50'>
                 {children}
                 </main>
             </div>
