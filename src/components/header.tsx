@@ -72,7 +72,7 @@ function HeaderContent() {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className={cn(
-                        "transition-colors hover:text-primary hover:bg-transparent p-0 h-auto text-base",
+                        "transition-colors hover:text-primary hover:bg-transparent p-0 h-auto text-sm",
                         isActive ? "text-primary font-semibold" : "text-foreground/80"
                     )}>
                         {isClient ? t(link.labelKey) : link.label}
@@ -95,7 +95,7 @@ function HeaderContent() {
         href={link.href}
         onClick={() => isMobile && setIsMenuOpen(false)}
         className={cn(
-            "transition-colors hover:text-primary text-base",
+            "transition-colors hover:text-primary text-sm",
             isActive ? "text-primary font-semibold" : "text-foreground/80",
             isMobile && "block py-2 text-lg"
         )}
