@@ -295,13 +295,12 @@ const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
-  image: z.instanceof(File).refine((file) => file.size > 0, 'Image is required.').refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
+  image: z.instanceof(File).refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
   otherImages: z.array(z.instanceof(File)).optional(),
 });
 
 const updateEventSchema = eventSchema.extend({
   id: z.coerce.number(),
-  image: z.instanceof(File).refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
 });
 
 export async function addEventAction(prevState: any, formData: FormData) {
