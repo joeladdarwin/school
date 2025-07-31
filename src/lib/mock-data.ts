@@ -166,6 +166,22 @@ export const defaultEvents: Event[] = [
         description: "Join us for a day of athletic competition, teamwork, and fun. Events include track and field, team sports, and activities for all ages. Come and cheer for your house!",
         image: "https://placehold.co/600x400.png",
         imageHint: "sports day"
+    },
+    {
+        id: 1724940000000,
+        title: "Christmas Celebration",
+        date: "2024-12-25",
+        description: "Join us for a festive celebration of Christmas with carols, a school play, and special treats for everyone.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "christmas celebration"
+    },
+    {
+        id: 1724940000001,
+        title: "New Year's Day Holiday",
+        date: "2025-01-01",
+        description: "The school will be closed for New Year's Day. We wish all our students and their families a happy and prosperous new year.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "new year celebration"
     }
 ];
 
