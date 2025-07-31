@@ -1,3 +1,4 @@
+
 [
   {
     "id": 1,
@@ -17,58 +18,18 @@
   },
   {
     "id": 3,
-    "title": "Parent-Teacher Conferences",
-    "date": "2024-11-01",
-    "description": "An important opportunity for parents and teachers to connect and discuss student progress. Please schedule your appointment in advance.",
+    "title": "Christmas Celebration",
+    "date": "2024-12-24",
+    "description": "Join us for a festive celebration of Christmas with carols, a school play, and special treats for everyone.",
     "image": "https://placehold.co/600x400.png",
-    "imageHint": "meeting conference"
+    "imageHint": "christmas celebration"
   },
   {
     "id": 4,
-    "title": "Winter Music Concert",
-    "date": "2024-12-12",
-    "description": "Experience an evening of beautiful music performed by our talented student bands and choirs. A perfect way to get into the holiday spirit.",
+    "title": "New Year Celebration",
+    "date": "2024-12-31",
+    "description": "The school will be closed for New Year's Day. We wish all our students and their families a happy and prosperous new year.",
     "image": "https://placehold.co/600x400.png",
-    "imageHint": "music concert"
-  },
-  {
-    "id": 5,
-    "title": "Spring Art Show",
-    "date": "2025-08-30",
-    "description": "Admire the creative works of our talented student artists.",
-    "image": "https://placehold.co/600x400.png",
-    "imageHint": "art show"
-  },
-  {
-    "id": 6,
-    "title": "Mid-Term Exams",
-    "date": "2025-09-30",
-    "description": "Mid-term examinations for all grades.",
-    "image": "https://placehold.co/600x400.png",
-    "imageHint": "exam hall"
-  },
-  {
-    "id": 7,
-    "title": "School Play: 'A Midsummer Night's Dream'",
-    "date": "2025-10-30",
-    "description": "Our drama club presents Shakespeare's classic comedy.",
-    "image": "https://placehold.co/600x400.png",
-    "imageHint": "theater stage"
-  },
-  {
-    "id": 8,
-    "title": "Sports Day",
-    "date": "2024-08-30",
-    "description": "Join us for a day of athletic competition, teamwork, and fun. Events include track and field, team sports, and activities for all ages. Come and cheer for your house!",
-    "image": "https://placehold.co/600x400.png",
-    "imageHint": "sports day"
-  },
-  {
-    "id": 1753880362563,
-    "title": "darwin B day",
-    "date": "2025-11-04",
-    "description": "Summa kili",
-    "image": "https://placehold.co/600x400.png",
-    "imageHint": "school event"
+    "imageHint": "new year celebration"
   }
 ]
