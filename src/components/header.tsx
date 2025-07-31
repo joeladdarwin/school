@@ -12,7 +12,8 @@ import { navLinks } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import type { NavLink as NavLinkType } from "@/lib/types";
 
-import { useTranslation } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
+import i18n from '@/i18n/config';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -24,7 +25,7 @@ import {
   DropdownMenuSubTrigger
 } from "@/components/ui/dropdown-menu";
 
-export function Header() {
+function HeaderContent() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const { i18n, t } = useTranslation();
@@ -33,7 +34,6 @@ export function Header() {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -174,4 +174,13 @@ export function Header() {
       </div>
     </header>
   );
+}
+
+
+export function Header() {
+  return (
+    <I18nextProvider i18n={i18n}>
+      <HeaderContent />
+    </I18nextProvider>
+  )
 }
