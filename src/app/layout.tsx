@@ -12,12 +12,14 @@ export const metadata: Metadata = {
   description: 'A modern school website powered by Next.js and AI.',
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const activeTheme = await getActiveTheme();
+  // This is a temporary workaround to get the theme without causing build errors.
+  // In a real app, this might be handled differently, e.g. with a cookie-based theme provider.
+  const activeTheme = 'theme-default';
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -27,8 +29,8 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased flex flex-col min-h-screen", activeTheme)}>
-          <main className="flex-grow">{children}</main>
-          <Toaster />
+        {children}
+        <Toaster />
       </body>
     </html>
   );

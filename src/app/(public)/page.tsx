@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { HomePageContent } from '@/components/home-page-content';
 import { getWelcomeMessage, getBannerImages } from '@/lib/actions';
