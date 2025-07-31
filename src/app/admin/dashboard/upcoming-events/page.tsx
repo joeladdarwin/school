@@ -45,6 +45,7 @@ export default function AdminUpcomingEventsPage() {
                     <EventForm
                         onEventAdded={handleFormSuccess}
                         eventToEdit={null}
+                        showImageFields={false}
                     />
                 </DialogContent>
             </Dialog>

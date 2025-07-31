@@ -24,7 +24,15 @@ function SubmitButton({ isEditing }: { isEditing: boolean }) {
   );
 }
 
-export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => void, eventToEdit?: Event | null }) {
+export function EventForm({ 
+  onEventAdded, 
+  eventToEdit,
+  showImageFields = true 
+}: { 
+  onEventAdded?: () => void, 
+  eventToEdit?: Event | null,
+  showImageFields?: boolean
+}) {
   const action = eventToEdit ? updateEventAction : addEventAction;
   const [initialState, formAction] = useActionState(action, {
     message: "",
@@ -68,33 +76,37 @@ export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => 
           <p className="text-sm text-destructive">{initialState.errors.description.join(", ")}</p>
         )}
       </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="image">Banner Image</Label>
-        {eventToEdit?.image && (
-            <div className="relative w-full aspect-video rounded-md overflow-hidden border">
-                <Image src={eventToEdit.image} alt="Current event image" fill className="object-cover" />
+      
+      {showImageFields && (
+        <>
+            <div className="space-y-2">
+                <Label htmlFor="image">Banner Image</Label>
+                {eventToEdit?.image && (
+                    <div className="relative w-full aspect-video rounded-md overflow-hidden border">
+                        <Image src={eventToEdit.image} alt="Current event image" fill className="object-cover" />
+                    </div>
+                )}
+                <Input id="image" name="image" type="file" accept="image/png, image/jpeg, image/webp" />
+                <p className="text-xs text-muted-foreground">
+                {eventToEdit ? "Leave blank to keep the current image." : "Image is required."}
+                </p>
+                {initialState?.errors?.image && (
+                <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
+                )}
             </div>
-        )}
-        <Input id="image" name="image" type="file" accept="image/png, image/jpeg, image/webp" />
-        <p className="text-xs text-muted-foreground">
-          {eventToEdit ? "Leave blank to keep the current image." : "Image is required."}
-        </p>
-        {initialState?.errors?.image && (
-          <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
-        )}
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="otherImages">Other Images</Label>
-        <Input id="otherImages" name="otherImages" type="file" accept="image/png, image/jpeg, image/webp" multiple />
-        <p className="text-xs text-muted-foreground">
-            You can select up to 50 images.
-        </p>
-        {initialState?.errors?.otherImages && (
-            <p className="text-sm text-destructive">{initialState.errors.otherImages.join(", ")}</p>
-        )}
-      </div>
+            <div className="space-y-2">
+                <Label htmlFor="otherImages">Other Images</Label>
+                <Input id="otherImages" name="otherImages" type="file" accept="image/png, image/jpeg, image/webp" multiple />
+                <p className="text-xs text-muted-foreground">
+                    You can select up to 50 images.
+                </p>
+                {initialState?.errors?.otherImages && (
+                    <p className="text-sm text-destructive">{initialState.errors.otherImages.join(", ")}</p>
+                )}
+            </div>
+        </>
+      )}
       
       <SubmitButton isEditing={!!eventToEdit} />
 

@@ -295,7 +295,7 @@ const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
-  image: z.instanceof(File).refine((file) => file.size > 0, 'Image is required.').refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB'),
+  image: z.instanceof(File).refine((file) => file.size > 0, 'Image is required.').refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
   otherImages: z.array(z.instanceof(File)).optional(),
 });
 
@@ -322,7 +322,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
   const { title, date, description, image, otherImages } = validatedFields.data;
   
   try {
-    const imagePath = await saveFileAndGetURL(image, 'events');
+    const imagePath = image && image.size > 0 ? await saveFileAndGetURL(image, 'events') : 'https://placehold.co/600x400.png';
     const otherImagePaths = await Promise.all(otherImages?.map(file => saveFileAndGetURL(file, 'events')) || []);
 
     const id = Date.now();
@@ -340,6 +340,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
     revalidatePath('/news');
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
+    revalidatePath('/admin/dashboard/upcoming-events');
     return { message: `Event "${title}" added successfully!`, errors: {} };
   } catch (error) {
       console.error('Failed to save event:', error);
