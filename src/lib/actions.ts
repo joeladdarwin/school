@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {revalidatePath} from 'next/cache';
 import { promises as fs } from 'fs';
 import path from 'path';
-import type { AboutUsContent, Course, Faculty, Event } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement } from './types';
 
 const welcomeMessageSchema = z.object({
   welcomeMessage: z.string().min(10, 'Message must be at least 10 characters'),
@@ -634,4 +634,61 @@ export async function deleteEventAction(eventId: number) {
     const currentData = await getEvents();
     const updatedData = currentData.filter(d => d.id !== eventId);
     await saveEvents(updatedData);
+}
+
+// Achievements Actions
+const achievementsFilePath = path.join(process.cwd(), 'src/lib/data/achievements.json');
+
+const defaultAchievements: Achievement[] = [
+    {
+        id: "ach-1",
+        category: "Educational",
+        title: "National Science Olympiad",
+        studentName: "Priya Sharma, Grade 11",
+        date: "2024-05-20",
+        description: "Secured the 1st rank in the National Science Olympiad, showcasing exceptional scientific aptitude.",
+        image: "https://placehold.co/600x400.png"
+    },
+    {
+        id: "ach-2",
+        category: "Sports",
+        title: "Regional Basketball Champions",
+        studentName: "School Basketball Team",
+        date: "2024-04-15",
+        description: "Our school basketball team emerged as the champions in the regional tournament after a thrilling final match.",
+        image: "https://placehold.co/600x400.png"
+    },
+    {
+        id: "ach-3",
+        category: "Cultural",
+        title: "State-Level Painting Competition",
+        studentName: "Anjali Verma, Grade 9",
+        date: "2024-03-10",
+        description: "Won the top prize at the state-level art competition, praised for creativity and artistic expression.",
+        image: "https://placehold.co/600x400.png"
+    },
+    {
+        id: "ach-4",
+        category: "Educational",
+        title: "Mathematics Excellence Award",
+        studentName: "Rohan Kumar, Grade 12",
+        date: "2024-02-28",
+        description: "Recognized for outstanding performance and achieving a perfect score in the International Math Challenge.",
+        image: "https://placehold.co/600x400.png"
+    }
+];
+
+export async function getAchievements(): Promise<Achievement[]> {
+    try {
+        const fileContent = await fs.readFile(achievementsFilePath, 'utf-8');
+        return JSON.parse(fileContent);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            const dataDir = path.dirname(achievementsFilePath);
+            await fs.mkdir(dataDir, { recursive: true });
+            await fs.writeFile(achievementsFilePath, JSON.stringify(defaultAchievements, null, 2));
+            return defaultAchievements;
+        }
+        throw error;
+    }
 }

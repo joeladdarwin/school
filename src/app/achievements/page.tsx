@@ -1,67 +1,102 @@
 
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Book, Palette, Medal } from "lucide-react";
+import { useState, useEffect, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { getAchievements } from '@/lib/actions';
+import type { Achievement, AchievementCategory } from '@/lib/types';
 import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
+import Image from "next/image";
+import { Award, Heart, Brain, Trophy } from 'lucide-react';
 
-const achievements = [
-  {
-    category: "Academic",
-    title: "National Science Olympiad",
-    description: "Our students secured top ranks in the National Science Olympiad, showcasing their exceptional scientific aptitude.",
-    icon: Book,
-  },
-  {
-    category: "Arts",
-    title: "State-Level Painting Competition",
-    description: "Winners at the state-level art competition, praised for their creativity and artistic expression.",
-    icon: Palette,
-  },
-  {
-    category: "Sports",
-    title: "Regional Basketball Champions",
-    description: "Our school basketball team emerged as the champions in the regional tournament.",
-    icon: Medal,
-  },
-    {
-    category: "Academic",
-    title: "Mathematics Excellence Award",
-    description: "Recognized for outstanding performance in the International Math Challenge.",
-    icon: Book,
-  },
-];
+const categoryIcons: Record<AchievementCategory, React.ElementType> = {
+    "Educational": Brain,
+    "Sports": Trophy,
+    "Cultural": Heart,
+};
 
+const categories: (AchievementCategory | 'All')[] = ["All", "Educational", "Sports", "Cultural"];
 
 export default function AchievementsPage() {
   const { t } = useTranslation();
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<AchievementCategory | 'All'>('All');
+
+  useEffect(() => {
+    getAchievements().then(setAchievements);
+  }, []);
+
+  const filteredAchievements = useMemo(() => {
+    const sorted = [...achievements].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    if (selectedCategory === 'All') {
+      return sorted;
+    }
+    return sorted.filter(achievement => achievement.category === selectedCategory);
+  }, [achievements, selectedCategory]);
 
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('achievements')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-            {t('achievementsPageDescription')}
+          {t('achievementsPageDescription')}
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {achievements.map((achievement, index) => (
-          <Card key={index} className="flex flex-col">
-             <CardHeader className="flex-row gap-4 items-center">
-              <div className="bg-primary/10 p-3 rounded-full">
-                <achievement.icon className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <CardTitle className="font-headline text-xl">{achievement.title}</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground">{achievement.description}</p>
-            </CardContent>
-          </Card>
+      <div className="flex justify-center gap-2 mb-12">
+        {categories.map((category) => (
+          <Button
+            key={category}
+            variant={selectedCategory === category ? 'default' : 'outline'}
+            onClick={() => setSelectedCategory(category)}
+          >
+            {category}
+          </Button>
         ))}
       </div>
+
+      <div className="space-y-8">
+        {filteredAchievements.map((achievement) => {
+          const Icon = categoryIcons[achievement.category];
+          return (
+            <Card key={achievement.id} className="w-full max-w-4xl mx-auto overflow-hidden md:flex hover:shadow-lg transition-shadow">
+                <div className="md:w-1/3 relative min-h-[200px] md:min-h-0">
+                    <Image 
+                        src={achievement.image} 
+                        alt={achievement.title} 
+                        data-ai-hint={`${achievement.category.toLowerCase()} achievement`}
+                        fill 
+                        className="object-cover" 
+                    />
+                </div>
+                <div className="md:w-2/3">
+                    <CardHeader>
+                        <div className="flex items-center gap-4 mb-2">
+                           <Badge variant="secondary">{achievement.category}</Badge>
+                           <p className="text-sm text-muted-foreground">{format(new Date(achievement.date), t('dateFormat'))}</p>
+                        </div>
+                        <CardTitle className="font-headline text-2xl">{achievement.title}</CardTitle>
+                        <p className="font-semibold text-primary flex items-center gap-2">
+                            <Award className="h-5 w-5" />
+                            {achievement.studentName}
+                        </p>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">{achievement.description}</p>
+                    </CardContent>
+                </div>
+            </Card>
+          );
+        })}
+      </div>
+       {filteredAchievements.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground text-lg">No achievements found for this category.</p>
+          </div>
+        )}
     </div>
   );
 }

@@ -69,3 +69,15 @@ export type AboutUsContent = {
     history: string;
     historyImage: string;
 }
+
+export type AchievementCategory = "Sports" | "Cultural" | "Educational";
+
+export type Achievement = {
+    id: string;
+    category: AchievementCategory;
+    title: string;
+    studentName: string;
+    date: string;
+    description: string;
+    image: string;
+};
