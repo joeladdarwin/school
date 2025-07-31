@@ -292,9 +292,9 @@ export async function getEvents(): Promise<Event[]> {
 }
 
 const eventSchema = z.object({
-  title: z.string().min(3, 'Title must be at least 3 characters'),
+  title: z.string().min(3, 'Title must be at least 3 characters').max(100, 'Title cannot exceed 100 characters'),
   date: z.string().min(1, 'Date is required'),
-  description: z.string().min(10, 'Description must be at least 10 characters'),
+  description: z.string().min(10, 'Description must be at least 10 characters').max(500, 'Description cannot exceed 500 characters'),
   image: z.instanceof(File).refine(file => file.size > 0, 'Image is required for a full event post.').optional(),
   otherImages: z.array(z.instanceof(File)).optional(),
 });
@@ -313,8 +313,14 @@ export async function addEventAction(prevState: any, formData: FormData) {
       image: formData.get('image'),
       otherImages: formData.getAll('otherImages').filter((f: FormDataEntryValue): f is File => f instanceof File && f.size > 0),
   };
+  
+  // Handle case where image is not present (from upcoming events popup)
+  let finalData = {...rawData};
+  if (!rawData.image || (rawData.image instanceof File && rawData.image.size === 0)) {
+    delete finalData.image; // Remove it so Zod doesn't try to validate a file
+  }
 
-  const validatedFields = eventSchema.safeParse(rawData);
+  const validatedFields = eventSchema.safeParse(finalData);
 
   if (!validatedFields.success) {
     return {
@@ -344,7 +350,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
     revalidatePath('/admin/dashboard/upcoming-events');
-    return { message: `Event "${title}" added successfully!`, errors: undefined };
+    return { message: `Event "${title}" added successfully!`, errors: {} };
   } catch (error) {
       console.error('Failed to save event:', error);
       return { message: 'Failed to save event.', errors: {} };

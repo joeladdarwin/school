@@ -1,8 +1,7 @@
 
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react-dom";
 import { useEffect, useRef } from "react";
 import { addEventAction, updateEventAction } from "@/lib/actions";
 
@@ -55,7 +54,8 @@ export function EventForm({
       {eventToEdit && <input type="hidden" name="id" value={eventToEdit.id} />}
       <div className="space-y-2">
         <Label htmlFor="title">Event Title</Label>
-        <Input id="title" name="title" defaultValue={eventToEdit?.title} />
+        <Input id="title" name="title" defaultValue={eventToEdit?.title} maxLength={100} />
+        <p className="text-xs text-muted-foreground text-right">Max 100 characters</p>
         {state?.errors?.title && (
           <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>
         )}
@@ -71,7 +71,8 @@ export function EventForm({
 
       <div className="space-y-2">
         <Label htmlFor="description">Event Description</Label>
-        <Textarea id="description" name="description" rows={5} defaultValue={eventToEdit?.description} />
+        <Textarea id="description" name="description" rows={5} defaultValue={eventToEdit?.description} maxLength={500} />
+        <p className="text-xs text-muted-foreground text-right">Max 500 characters</p>
         {state?.errors?.description && (
           <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>
         )}
