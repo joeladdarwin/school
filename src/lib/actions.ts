@@ -12,7 +12,6 @@ import {
     deleteObject
 } from 'firebase/storage';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo } from './types';
-import { themes } from './themes';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo } from './mock-data';
@@ -561,29 +560,44 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
   }
 }
 
-// Theme Actions
-const defaultTheme = 'default';
+// Theme actions
+const themeSchema = z.object({
+  theme: z.enum(['theme-default', 'theme-ocean', 'theme-sunset']),
+});
 
-export async function getActiveTheme(): Promise<string> {
+export async function getActiveTheme() {
     const snapshot = await get(ref(db, 'activeTheme'));
     if (snapshot.exists()) {
         return snapshot.val();
     }
-    await set(ref(db, 'activeTheme'), defaultTheme);
-    return defaultTheme;
+    return 'theme-default';
 }
 
-export async function updateThemeAction(themeName: string) {
-    const themeExists = themes.some(t => t.name === themeName);
-    if (!themeExists) {
-        return { success: false, message: 'Invalid theme name.' };
-    }
-    try {
-        await set(ref(db, 'activeTheme'), themeName);
-        revalidatePath('/', 'layout'); // Revalidate the root layout to apply theme
-        return { success: true, message: 'Theme updated successfully!' };
-    } catch (error) {
-        console.error("Failed to update theme:", error);
-        return { success: false, message: 'Failed to update theme.' };
-    }
+export async function updateThemeAction(prevState: any, formData: FormData) {
+  const validatedFields = themeSchema.safeParse({
+    theme: formData.get('theme'),
+  });
+  
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Validation failed.",
+    };
+  }
+
+  try {
+    await set(ref(db, 'activeTheme'), validatedFields.data.theme);
+    revalidatePath('/');
+    revalidatePath('/about');
+    revalidatePath('/academics');
+    revalidatePath('/admissions');
+    revalidatePath('/news');
+    revalidatePath('/contact');
+    revalidatePath('/faq');
+    revalidatePath('/admin/dashboard/themes');
+    return { message: 'Theme updated successfully!' };
+  } catch (error) {
+    console.error('Failed to save theme:', error);
+    return { message: 'Failed to update theme.', errors: {} };
+  }
 }

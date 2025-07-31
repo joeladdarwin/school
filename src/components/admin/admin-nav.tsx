@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Palette} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {Button} from '@/components/ui/button';
 
@@ -17,7 +17,6 @@ const adminNavLinks = [
   {href: '/admin/dashboard/news', label: 'Existing Events', icon: Megaphone},
   {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail},
-  {href: '/admin/dashboard/themes', label: 'Themes', icon: Palette},
 ];
 
 export function AdminNav() {

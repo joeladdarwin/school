@@ -30,7 +30,6 @@ export function AdminHeader() {
       '/admin/dashboard/news': '/news',
       '/admin/dashboard/upcoming-events': '/news/upcoming',
       '/admin/dashboard/contact': '/contact',
-      '/admin/dashboard/themes': '/',
     };
     return mappings[pathname] || null;
   }, [pathname]);
