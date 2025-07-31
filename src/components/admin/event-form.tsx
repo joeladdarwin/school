@@ -2,7 +2,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useRef } from "react";
 import { addEventAction, updateEventAction } from "@/lib/actions";
 
@@ -88,7 +88,7 @@ export function EventForm({
                 )}
                 <Input id="image" name="image" type="file" accept="image/png, image/jpeg, image/webp" />
                 <p className="text-xs text-muted-foreground">
-                {eventToEdit ? "Leave blank to keep the current image." : "Image is required."}
+                {eventToEdit ? "Leave blank to keep the current image." : ""}
                 </p>
                 {state?.errors?.image && (
                 <p className="text-sm text-destructive">{state.errors.image.join(", ")}</p>
