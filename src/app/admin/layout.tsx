@@ -5,7 +5,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-background min-h-screen">
+    <div className="admin-theme bg-background min-h-screen">
         {children}
     </div>
   );

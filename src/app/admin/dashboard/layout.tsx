@@ -12,8 +12,8 @@ export default function AdminDashboardLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <AdminHeader />
-      <div className="grid md:grid-cols-[256px_1fr] flex-1">
-        <aside className="hidden md:block border-r">
+      <div className="grid md:grid-cols-[220px_1fr] flex-1">
+        <aside className="hidden md:block">
           <AdminNav />
         </aside>
         <main className="flex-grow p-4 md:p-8">{children}</main>

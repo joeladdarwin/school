@@ -18,7 +18,7 @@ export function AdminHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-white">
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-4">
             <div className="md:hidden">
@@ -28,8 +28,8 @@ export function AdminHeader() {
                         <Menu className="h-4 w-4" />
                       </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="p-0 w-64">
-                      <div className="p-4 border-b">
+                    <SheetContent side="left" className="p-0 w-64 bg-[hsl(var(--wp-admin-sidebar-bg))] border-r-0">
+                      <div className="p-4 border-b border-gray-700">
                         <Logo />
                       </div>
                       <div onClick={() => setIsSheetOpen(false)}>
@@ -38,12 +38,12 @@ export function AdminHeader() {
                     </SheetContent>
                   </Sheet>
             </div>
-            <div className="hidden md:block">
-              <Logo />
+            <div className="hidden md:block text-lg font-semibold">
+              Dashboard
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end">
-            <Button variant="outline" onClick={handleLogout}>
+            <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout
             </Button>

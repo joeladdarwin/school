@@ -23,8 +23,8 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="p-4 h-full flex flex-col">
-        <ul className="space-y-2 flex-grow">
+    <nav className="p-4 h-full flex flex-col bg-[hsl(var(--wp-admin-sidebar-bg))] text-[hsl(var(--wp-admin-sidebar-text))]">
+        <ul className="space-y-1 flex-grow">
           {adminNavLinks.map(link => {
             const isActive = link.exact
               ? pathname === link.href
@@ -33,18 +33,22 @@ export function AdminNav() {
             const isDashboard = link.href === '/admin/dashboard';
             const dashboardActive = isDashboard && pathname === '/admin/dashboard';
 
+            const active = dashboardActive || (!isDashboard && isActive);
+
             return (
               <li key={link.href}>
-                <Button
-                  asChild
-                  variant={dashboardActive || (!isDashboard && isActive) ? 'secondary' : 'ghost'}
-                  className="w-full justify-start"
+                <Link 
+                    href={link.href}
+                    className={cn(
+                        "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                        active 
+                            ? "bg-[hsl(var(--wp-admin-sidebar-active-bg))] text-[hsl(var(--wp-admin-sidebar-active-text))]"
+                            : "hover:bg-[hsl(var(--wp-admin-sidebar-hover-bg))]"
+                    )}
                 >
-                  <Link href={link.href}>
-                    <link.icon className="mr-2 h-4 w-4" />
+                    <link.icon className="h-4 w-4" />
                     {link.label}
-                  </Link>
-                </Button>
+                </Link>
               </li>
             );
           })}
