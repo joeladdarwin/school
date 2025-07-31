@@ -2,7 +2,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useFormStatus } from "react";
 import { useEffect, useRef } from "react";
 import { addEventAction, updateEventAction } from "@/lib/actions";
 
@@ -34,7 +34,7 @@ export function EventForm({
   showImageFields?: boolean
 }) {
   const action = eventToEdit ? updateEventAction : addEventAction;
-  const [initialState, formAction] = useActionState(action, {
+  const [state, formAction] = useActionState(action, {
     message: "",
     errors: {},
   });
@@ -42,13 +42,13 @@ export function EventForm({
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (initialState.message && !initialState.errors) {
+    if (state.message && !state.errors) {
       formRef.current?.reset();
       if (onEventAdded) {
         onEventAdded();
       }
     }
-  }, [initialState, onEventAdded]);
+  }, [state, onEventAdded]);
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6" encType="multipart/form-data">
@@ -56,24 +56,24 @@ export function EventForm({
       <div className="space-y-2">
         <Label htmlFor="title">Event Title</Label>
         <Input id="title" name="title" defaultValue={eventToEdit?.title} />
-        {initialState?.errors?.title && (
-          <p className="text-sm text-destructive">{initialState.errors.title.join(", ")}</p>
+        {state?.errors?.title && (
+          <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>
         )}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="date">Event Date</Label>
-        <Input id="date" name="date" type="date" defaultValue={eventToEdit?.date.substring(0, 10)} />
-        {initialState?.errors?.date && (
-          <p className="text-sm text-destructive">{initialState.errors.date.join(", ")}</p>
+        <Input id="date" name="date" type="date" defaultValue={eventToEdit?.date ? eventToEdit.date.substring(0, 10) : ''} />
+        {state?.errors?.date && (
+          <p className="text-sm text-destructive">{state.errors.date.join(", ")}</p>
         )}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="description">Event Description</Label>
         <Textarea id="description" name="description" rows={5} defaultValue={eventToEdit?.description} />
-        {initialState?.errors?.description && (
-          <p className="text-sm text-destructive">{initialState.errors.description.join(", ")}</p>
+        {state?.errors?.description && (
+          <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>
         )}
       </div>
       
@@ -90,8 +90,8 @@ export function EventForm({
                 <p className="text-xs text-muted-foreground">
                 {eventToEdit ? "Leave blank to keep the current image." : "Image is required."}
                 </p>
-                {initialState?.errors?.image && (
-                <p className="text-sm text-destructive">{initialState.errors.image.join(", ")}</p>
+                {state?.errors?.image && (
+                <p className="text-sm text-destructive">{state.errors.image.join(", ")}</p>
                 )}
             </div>
 
@@ -101,8 +101,8 @@ export function EventForm({
                 <p className="text-xs text-muted-foreground">
                     You can select up to 50 images.
                 </p>
-                {initialState?.errors?.otherImages && (
-                    <p className="text-sm text-destructive">{initialState.errors.otherImages.join(", ")}</p>
+                {state?.errors?.otherImages && (
+                    <p className="text-sm text-destructive">{state.errors.otherImages.join(", ")}</p>
                 )}
             </div>
         </>
@@ -110,12 +110,12 @@ export function EventForm({
       
       <SubmitButton isEditing={!!eventToEdit} />
 
-      {initialState.message && (
-          <Alert variant={initialState.errors && Object.keys(initialState.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
+      {state?.message && (
+          <Alert variant={state.errors && Object.keys(state.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
             <Terminal className="h-4 w-4" />
-            <AlertTitle>{(initialState.errors && Object.keys(initialState.errors).length > 0) ? 'Error' : 'Success'}</AlertTitle>
+            <AlertTitle>{(state.errors && Object.keys(state.errors).length > 0) ? 'Error' : 'Success'}</AlertTitle>
             <AlertDescription>
-              {initialState.message}
+              {state.message}
             </AlertDescription>
           </Alert>
       )}

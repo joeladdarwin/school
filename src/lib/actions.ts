@@ -295,33 +295,37 @@ const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   date: z.string().min(1, 'Date is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
-  image: z.instanceof(File).refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
+  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required for a full event post.').optional(),
   otherImages: z.array(z.instanceof(File)).optional(),
 });
 
 const updateEventSchema = eventSchema.extend({
   id: z.coerce.number(),
+  image: z.instanceof(File).optional(),
 });
 
+
 export async function addEventAction(prevState: any, formData: FormData) {
-  const validatedFields = eventSchema.safeParse({
-    title: formData.get('title'),
-    date: formData.get('date'),
-    description: formData.get('description'),
-    image: formData.get('image'),
-    otherImages: formData.getAll('otherImages').filter(f => (f as File).size > 0),
-  });
+  const rawData = {
+      title: formData.get('title'),
+      date: formData.get('date'),
+      description: formData.get('description'),
+      image: formData.get('image'),
+      otherImages: formData.getAll('otherImages').filter((f: FormDataEntryValue): f is File => f instanceof File && f.size > 0),
+  };
+
+  const validatedFields = eventSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Validation failed.',
+      message: 'Validation failed. Please check the form for errors.',
     };
   }
   const { title, date, description, image, otherImages } = validatedFields.data;
   
   try {
-    const imagePath = image && image.size > 0 ? await saveFileAndGetURL(image, 'events') : 'https://placehold.co/600x400.png';
+    const imagePath = image ? await saveFileAndGetURL(image, 'events') : 'https://placehold.co/600x400.png';
     const otherImagePaths = await Promise.all(otherImages?.map(file => saveFileAndGetURL(file, 'events')) || []);
 
     const id = Date.now();
@@ -340,7 +344,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
     revalidatePath('/admin/dashboard/upcoming-events');
-    return { message: `Event "${title}" added successfully!`, errors: {} };
+    return { message: `Event "${title}" added successfully!`, errors: undefined };
   } catch (error) {
       console.error('Failed to save event:', error);
       return { message: 'Failed to save event.', errors: {} };
@@ -348,14 +352,16 @@ export async function addEventAction(prevState: any, formData: FormData) {
 }
 
 export async function updateEventAction(prevState: any, formData: FormData) {
-    const validatedFields = updateEventSchema.safeParse({
-        id: formData.get('id'),
-        title: formData.get('title'),
-        date: formData.get('date'),
-        description: formData.get('description'),
-        image: formData.get('image'),
-        otherImages: formData.getAll('otherImages').filter(f => (f as File).size > 0),
-    });
+    const rawData = {
+      id: formData.get('id'),
+      title: formData.get('title'),
+      date: formData.get('date'),
+      description: formData.get('description'),
+      image: formData.get('image'),
+      otherImages: formData.getAll('otherImages').filter((f: FormDataEntryValue): f is File => f instanceof File && f.size > 0),
+    };
+    
+    const validatedFields = updateEventSchema.safeParse(rawData);
 
     if (!validatedFields.success) {
         return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
