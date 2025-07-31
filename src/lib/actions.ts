@@ -11,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory } from './types';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements } from './mock-data';
@@ -403,5 +403,108 @@ export async function deleteEventAction(eventId: number) {
 // Achievements Actions
 export async function getAchievements(): Promise<Achievement[]> {
     const snapshot = await seedData<Record<string, Achievement>>('achievements', defaultAchievements.reduce((acc, a) => ({...acc, [a.id]: a}), {}));
-    return Object.values(snapshot || {});
+    const achievements = snapshot ? Object.values(snapshot) : [];
+    // Ensure every achievement has an ID from its key
+    if (snapshot) {
+      Object.keys(snapshot).forEach(key => {
+        if (achievements.find(a => a.id === key)) {
+          achievements.find(a => a.id === key)!.id = key;
+        }
+      });
+    }
+    return achievements;
+}
+
+
+const achievementSchema = z.object({
+  title: z.string().min(3, 'Title is required'),
+  studentName: z.string().min(3, 'Student name is required'),
+  date: z.string().min(1, 'Date is required'),
+  category: z.enum(["Educational", "Sports", "Cultural"]),
+  description: z.string().min(10, 'Description is required'),
+  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required').refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB'),
+});
+
+const updateAchievementSchema = achievementSchema.extend({
+  id: z.string(),
+  image: z.instanceof(File).refine(file => file.size < 4 * 1024 * 1024, 'Image must be less than 4MB').optional(),
+});
+
+
+export async function addAchievementAction(prevState: any, formData: FormData) {
+  const validatedFields = achievementSchema.safeParse({
+    title: formData.get('title'),
+    studentName: formData.get('studentName'),
+    date: formData.get('date'),
+    category: formData.get('category'),
+    description: formData.get('description'),
+    image: formData.get('image'),
+  });
+
+  if (!validatedFields.success) {
+    return { errors: validatedFields.error.flatten().fieldErrors, message: 'Validation failed.' };
+  }
+  const { image, ...achievementData } = validatedFields.data;
+
+  try {
+    const imageUrl = await saveFileAndGetURL(image, 'achievements');
+    const id = `ach-${Date.now()}`;
+    const newAchievement: Achievement = {
+      id,
+      ...achievementData,
+      image: imageUrl,
+    };
+    await set(ref(db, `achievements/${id}`), newAchievement);
+    revalidatePath('/achievements');
+    revalidatePath('/admin/dashboard/achievements');
+    return { message: 'Achievement added successfully!', errors: {} };
+  } catch (error) {
+    return { message: 'Failed to add achievement.', errors: {} };
+  }
+}
+
+export async function updateAchievementAction(prevState: any, formData: FormData) {
+  const validatedFields = updateAchievementSchema.safeParse({
+    id: formData.get('id'),
+    title: formData.get('title'),
+    studentName: formData.get('studentName'),
+    date: formData.get('date'),
+    category: formData.get('category'),
+    description: formData.get('description'),
+    image: formData.get('image'),
+  });
+
+  if (!validatedFields.success) {
+    return { errors: validatedFields.error.flatten().fieldErrors, message: 'Validation failed.' };
+  }
+  
+  const { id, image, ...achievementData } = validatedFields.data;
+
+  try {
+    const snapshot = await get(ref(db, `achievements/${id}`));
+    if (!snapshot.exists()) {
+      return { message: 'Achievement not found.', errors: {} };
+    }
+    const currentAchievement = snapshot.val();
+    let imageUrl = currentAchievement.image;
+
+    if (image && image.size > 0) {
+      imageUrl = await saveFileAndGetURL(image, 'achievements');
+    }
+    
+    const updatedAchievement = { ...currentAchievement, ...achievementData, image: imageUrl };
+    await set(ref(db, `achievements/${id}`), updatedAchievement);
+    
+    revalidatePath('/achievements');
+    revalidatePath('/admin/dashboard/achievements');
+    return { message: 'Achievement updated successfully!', errors: {} };
+  } catch (error) {
+    return { message: 'Failed to update achievement.', errors: {} };
+  }
+}
+
+export async function deleteAchievementAction(achievementId: string) {
+    await remove(ref(db, `achievements/${achievementId}`));
+    revalidatePath('/achievements');
+    revalidatePath('/admin/dashboard/achievements');
 }
