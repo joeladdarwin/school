@@ -12,6 +12,7 @@ import {
     deleteObject
 } from 'firebase/storage';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo } from './types';
+import { themes } from './themes';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo } from './mock-data';
@@ -558,4 +559,31 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
     console.error('Failed to update contact info:', error);
     return { message: 'Failed to update contact information.', errors: {} };
   }
+}
+
+// Theme Actions
+const defaultTheme = 'default';
+
+export async function getActiveTheme(): Promise<string> {
+    const snapshot = await get(ref(db, 'activeTheme'));
+    if (snapshot.exists()) {
+        return snapshot.val();
+    }
+    await set(ref(db, 'activeTheme'), defaultTheme);
+    return defaultTheme;
+}
+
+export async function updateThemeAction(themeName: string) {
+    const themeExists = themes.some(t => t.name === themeName);
+    if (!themeExists) {
+        return { success: false, message: 'Invalid theme name.' };
+    }
+    try {
+        await set(ref(db, 'activeTheme'), themeName);
+        revalidatePath('/', 'layout'); // Revalidate the root layout to apply theme
+        return { success: true, message: 'Theme updated successfully!' };
+    } catch (error) {
+        console.error("Failed to update theme:", error);
+        return { success: false, message: 'Failed to update theme.' };
+    }
 }
