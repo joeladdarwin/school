@@ -601,3 +601,41 @@ export async function updateThemeAction(prevState: any, formData: FormData) {
     return { message: 'Failed to update theme.', errors: {} };
   }
 }
+
+// Admissions Brochure Actions
+const brochureUploadSchema = z.object({
+  brochure: z.instanceof(File)
+    .refine((file) => file.size > 0, 'PDF file is required.')
+    .refine((file) => file.type === 'application/pdf', 'File must be a PDF.')
+    .refine((file) => file.size < 10 * 1024 * 1024, 'File must be less than 10MB.'),
+});
+
+export async function getBrochureUrl(): Promise<string | null> {
+    const snapshot = await get(ref(db, 'admissions/brochureUrl'));
+    return snapshot.exists() ? snapshot.val() : null;
+}
+
+export async function uploadBrochureAction(prevState: any, formData: FormData) {
+    const validatedFields = brochureUploadSchema.safeParse({
+        brochure: formData.get('brochure'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed.",
+        };
+    }
+
+    try {
+        const url = await saveFileAndGetURL(validatedFields.data.brochure, 'brochures');
+        await set(ref(db, 'admissions/brochureUrl'), url);
+
+        revalidatePath('/admissions');
+        revalidatePath('/admin/dashboard/admissions');
+        return { message: 'Brochure uploaded successfully!', errors: {}, url };
+    } catch (error) {
+        console.error('Failed to upload brochure:', error);
+        return { message: 'Failed to upload brochure.', errors: {} };
+    }
+}

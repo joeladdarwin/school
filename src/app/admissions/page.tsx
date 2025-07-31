@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -8,12 +9,20 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { admissionSteps, keyDates } from "@/lib/mock-data"; // Assuming these will be updated with translated content or fetched differently
+import { admissionSteps, keyDates } from "@/lib/mock-data"; 
+import { getBrochureUrl } from "@/lib/actions";
 import { Download, ArrowRight, CalendarDays } from "lucide-react";
 import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
+import Link from "next/link";
 
 export default function AdmissionsPage() {
   const { t } = useTranslation();
+  const [brochureUrl, setBrochureUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    getBrochureUrl().then(setBrochureUrl);
+  }, []);
 
   return (
     <div className="container py-12 md:py-24 space-y-16 md:space-y-24">
@@ -35,10 +44,10 @@ export default function AdmissionsPage() {
                   <step.icon className="h-8 w-8 text-primary" />
                   <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm ring-4 ring-background">{step.step}</span>
                 </div>
-                <CardTitle className="font-headline">{t(step.title)}</CardTitle> {/* Assuming step titles will have translation keys */}
+                <CardTitle className="font-headline">{t(step.title)}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">{t(step.description)}</p> {/* Assuming step descriptions will have translation keys */}
+                <p className="text-muted-foreground">{t(step.description)}</p>
               </CardContent>
             </Card>
           ))}
@@ -57,8 +66,8 @@ export default function AdmissionsPage() {
                     <ul className="space-y-4">
                         {keyDates.map((item) => (
                         <li key={item.event} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 last:border-b-0">
-                            <p className="font-semibold">{t(item.event)}</p> {/* Assuming event names will have translation keys */}
-                            <p className="text-muted-foreground text-sm flex-shrink-0">{item.date}</p> {/* Dates are not translated */}
+                            <p className="font-semibold">{t(item.event)}</p>
+                            <p className="text-muted-foreground text-sm flex-shrink-0">{item.date}</p>
                         </li>
                         ))}
                     </ul>
@@ -74,8 +83,10 @@ export default function AdmissionsPage() {
                 <Button size="lg" className="bg-accent hover:bg-accent/90">
                     {t('applyOnlineButton')} <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" asChild disabled={!brochureUrl}>
+                  <Link href={brochureUrl || '#'} target="_blank" download>
                     <Download className="mr-2 h-5 w-5" /> {t('downloadBrochureButton')}
+                  </Link>
                 </Button>
             </div>
         </div>
