@@ -6,7 +6,7 @@ import { getEvents, deleteEventAction } from '@/lib/actions';
 import type { Event } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Trash2, Edit } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,16 +26,14 @@ export function ExistingEventsList({ onEdit, onRefresh }: { onEdit: (event: Even
     const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
     useEffect(() => {
-        const fetchAndSetEvents = async () => {
-             const updatedEvents = await getEvents();
-             const sorted = [...updatedEvents].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-             setEvents(sorted);
+        const fetchAndSetEvents = () => {
+             startTransition(async () => {
+                 const updatedEvents = await getEvents();
+                 const sorted = [...updatedEvents].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                 setEvents(sorted);
+             });
         };
-        
-        const interval = setInterval(fetchAndSetEvents, 5000); 
         fetchAndSetEvents();
-
-        return () => clearInterval(interval);
     }, [onRefresh]);
 
     const openDeleteAlert = (event: Event) => {
@@ -54,6 +52,10 @@ export function ExistingEventsList({ onEdit, onRefresh }: { onEdit: (event: Even
         });
     };
 
+    if (isPending) {
+      return <p className="text-center text-muted-foreground py-8">Loading events...</p>;
+    }
+
     return (
         <div className="space-y-4 max-h-[600px] overflow-y-auto -mr-4 pr-4">
             {events.map(event => (
@@ -63,7 +65,7 @@ export function ExistingEventsList({ onEdit, onRefresh }: { onEdit: (event: Even
                    </div>
                    <div className="flex-grow">
                         <h3 className="font-semibold">{event.title}</h3>
-                        <p className="text-sm text-muted-foreground">{format(new Date(event.date), "PPP")}</p>
+                        <p className="text-sm text-muted-foreground">{format(parseISO(event.date), "PPP")}</p>
                         <p className="text-sm mt-1 line-clamp-2">{event.description}</p>
                    </div>
                    <div className="flex flex-row sm:flex-col gap-2 self-end sm:self-start">

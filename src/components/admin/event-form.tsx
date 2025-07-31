@@ -18,7 +18,7 @@ import Image from "next/image";
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending} className="w-full">
       {pending ? (isEditing ? 'Updating...' : 'Adding...') : (isEditing ? 'Update Event' : 'Add Event')}
     </Button>
   );
@@ -55,7 +55,7 @@ export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => 
 
       <div className="space-y-2">
         <Label htmlFor="date">Event Date</Label>
-        <Input id="date" name="date" type="date" defaultValue={eventToEdit?.date} />
+        <Input id="date" name="date" type="date" defaultValue={eventToEdit?.date.substring(0, 10)} />
         {initialState?.errors?.date && (
           <p className="text-sm text-destructive">{initialState.errors.date.join(", ")}</p>
         )}
