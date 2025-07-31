@@ -2,20 +2,38 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, ExternalLink } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AdminNav } from "./admin-nav";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export function AdminHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const pathname = usePathname();
 
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
     window.location.href = '/admin';
   };
+
+  const previewUrl = useMemo(() => {
+    const mappings: Record<string, string> = {
+      '/admin/dashboard': '/',
+      '/admin/dashboard/home': '/',
+      '/admin/dashboard/about': '/about',
+      '/admin/dashboard/academics': '/academics',
+      '/admin/dashboard/achievements': '/achievements',
+      '/admin/dashboard/admissions': '/admissions',
+      '/admin/dashboard/news': '/news',
+      '/admin/dashboard/upcoming-events': '/news/upcoming',
+      '/admin/dashboard/contact': '/contact',
+    };
+    return mappings[pathname] || null;
+  }, [pathname]);
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white">
@@ -42,7 +60,15 @@ export function AdminHeader() {
               Dashboard
             </div>
         </div>
-        <div className="flex-1 md:flex-none flex justify-end">
+        <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            {previewUrl && (
+              <Button asChild variant="outline">
+                <Link href={previewUrl} target="_blank">
+                  Preview
+                  <ExternalLink className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            )}
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout
