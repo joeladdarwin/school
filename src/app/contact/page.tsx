@@ -1,12 +1,30 @@
 
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getContactInfo } from "@/lib/actions";
 import { Mail, Phone, Building, MapPin } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslation } from "react-i18next";
+import { useEffect, useState } from "react";
+import type { ContactInfo } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function ContactPage() {
-  const t = await getTranslations();
-  const contactInfo = await getContactInfo();
+function ContactPageContent({ contactInfo }: { contactInfo: ContactInfo | null }) {
+  const { t } = useTranslation();
+
+  if (!contactInfo) {
+      return (
+          <div className="container py-12 md:py-24">
+              <div className="text-center mb-12">
+                  <Skeleton className="h-12 w-1/2 mx-auto" />
+                  <Skeleton className="h-6 w-3/4 mx-auto mt-4" />
+              </div>
+              <div className="flex justify-center">
+                  <Skeleton className="w-full max-w-md h-64" />
+              </div>
+          </div>
+      )
+  }
 
   return (
     <div className="container py-12 md:py-24">
@@ -43,4 +61,15 @@ export default async function ContactPage() {
       </div>
     </div>
   );
+}
+
+
+export default function ContactPage() {
+  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
+
+  useEffect(() => {
+    getContactInfo().then(setContactInfo);
+  }, []);
+
+  return <ContactPageContent contactInfo={contactInfo} />;
 }
