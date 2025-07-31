@@ -31,7 +31,7 @@ export function ExistingEventsList({ onEdit }: { onEdit: (event: Event) => void 
                 const updatedEvents = await getEvents();
                 setEvents(updatedEvents);
             });
-        }, 2000); // Poll every 2 seconds
+        }, 5000); // Poll every 5 seconds
         
         getEvents().then(setEvents);
 
@@ -59,18 +59,18 @@ export function ExistingEventsList({ onEdit }: { onEdit: (event: Event) => void 
     const sortedEvents = [...events].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return (
-        <div className="space-y-4 max-h-[600px] overflow-y-auto pr-4">
+        <div className="space-y-4 max-h-[600px] overflow-y-auto -mr-4 pr-4">
             {sortedEvents.map(event => (
-                <div key={event.id} className="border p-4 rounded-lg flex gap-4">
-                   <div className="relative w-24 h-24 flex-shrink-0">
+                <div key={event.id} className="border p-4 rounded-lg flex flex-col sm:flex-row gap-4">
+                   <div className="relative w-full sm:w-24 h-48 sm:h-24 flex-shrink-0">
                        <Image src={event.image} alt={event.title} fill className="rounded-md object-cover" data-ai-hint="school event"/>
                    </div>
                    <div className="flex-grow">
                         <h3 className="font-semibold">{event.title}</h3>
                         <p className="text-sm text-muted-foreground">{format(new Date(event.date), "PPP")}</p>
-                        <p className="text-sm mt-1">{event.description}</p>
+                        <p className="text-sm mt-1 line-clamp-2">{event.description}</p>
                    </div>
-                   <div className="flex flex-col gap-2">
+                   <div className="flex flex-row sm:flex-col gap-2 self-end sm:self-start">
                         <Button variant="ghost" size="icon" onClick={() => onEdit(event)}>
                             <Edit className="h-4 w-4" />
                         </Button>
@@ -81,7 +81,7 @@ export function ExistingEventsList({ onEdit }: { onEdit: (event: Event) => void 
                 </div>
             ))}
             {events.length === 0 && (
-                <p className="text-center text-muted-foreground">No events found.</p>
+                <p className="text-center text-muted-foreground py-8">No events found.</p>
             )}
 
             <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>

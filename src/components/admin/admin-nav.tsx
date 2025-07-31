@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, User, Settings} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {Button} from '@/components/ui/button';
 
@@ -22,18 +22,21 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 flex-shrink-0 border-r bg-background">
-      <nav className="p-4">
-        <ul className="space-y-2">
+    <nav className="p-4 h-full flex flex-col">
+        <ul className="space-y-2 flex-grow">
           {adminNavLinks.map(link => {
             const isActive = link.exact
               ? pathname === link.href
-              : pathname.startsWith(link.href);
+              : pathname.startsWith(link.href) && !link.exact;
+              
+            const isDashboard = link.href === '/admin/dashboard';
+            const dashboardActive = isDashboard && pathname === '/admin/dashboard';
+
             return (
               <li key={link.href}>
                 <Button
                   asChild
-                  variant={isActive ? 'secondary' : 'ghost'}
+                  variant={dashboardActive || (!isDashboard && isActive) ? 'secondary' : 'ghost'}
                   className="w-full justify-start"
                 >
                   <Link href={link.href}>
@@ -45,7 +48,6 @@ export function AdminNav() {
             );
           })}
         </ul>
-      </nav>
-    </aside>
+    </nav>
   );
 }
