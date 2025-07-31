@@ -1,13 +1,12 @@
 
-"use client";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mainContact } from "@/lib/mock-data";
-import { useTranslation } from 'react-i18next';
+import { getContactInfo } from "@/lib/actions";
 import { Mail, Phone, Building, MapPin } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-export default function ContactPage() {
-  const { t } = useTranslation();
+export default async function ContactPage() {
+  const t = await getTranslations();
+  const contactInfo = await getContactInfo();
 
   return (
     <div className="container py-12 md:py-24">
@@ -24,20 +23,20 @@ export default function ContactPage() {
             <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
               <Building className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="font-headline">{t(mainContact.name)}</CardTitle>
+            <CardTitle className="font-headline">{contactInfo.name}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-muted-foreground">
             <div className="flex items-center justify-center gap-3">
                 <Mail className="h-5 w-5 text-primary" />
-                <a href={`mailto:${mainContact.email}`} className="hover:text-primary transition-colors">{mainContact.email}</a>
+                <a href={`mailto:${contactInfo.email}`} className="hover:text-primary transition-colors">{contactInfo.email}</a>
             </div>
              <div className="flex items-center justify-center gap-3">
                 <Phone className="h-5 w-5 text-primary" />
-                <a href={`tel:${mainContact.phone}`} className="hover:text-primary transition-colors">{mainContact.phone}</a>
+                <a href={`tel:${contactInfo.phone}`} className="hover:text-primary transition-colors">{contactInfo.phone}</a>
             </div>
             <div className="flex items-center justify-center gap-3 pt-2">
                 <MapPin className="h-5 w-5 text-primary" />
-                <p>{mainContact.address}</p>
+                <p>{contactInfo.address}</p>
             </div>
           </CardContent>
         </Card>

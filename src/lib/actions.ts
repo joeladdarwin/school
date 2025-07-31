@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -507,4 +507,43 @@ export async function deleteAchievementAction(achievementId: string) {
     await remove(ref(db, `achievements/${achievementId}`));
     revalidatePath('/achievements');
     revalidatePath('/admin/dashboard/achievements');
+}
+
+
+// Contact Page Actions
+export async function getContactInfo(): Promise<ContactInfo> {
+  return seedData<ContactInfo>('contactInfo', defaultContactInfo);
+}
+
+const contactInfoSchema = z.object({
+  name: z.string().min(3, 'Office name is required.'),
+  email: z.string().email('Invalid email address.'),
+  phone: z.string().min(10, 'Phone number is required.'),
+  address: z.string().min(10, 'Address is required.'),
+});
+
+export async function updateContactInfoAction(prevState: any, formData: FormData) {
+  const validatedFields = contactInfoSchema.safeParse({
+    name: formData.get('name'),
+    email: formData.get('email'),
+    phone: formData.get('phone'),
+    address: formData.get('address'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Validation failed.",
+    };
+  }
+
+  try {
+    await set(ref(db, 'contactInfo'), validatedFields.data);
+    revalidatePath('/contact');
+    revalidatePath('/admin/dashboard/contact');
+    return { message: 'Contact information updated successfully!', errors: {} };
+  } catch (error) {
+    console.error('Failed to update contact info:', error);
+    return { message: 'Failed to update contact information.', errors: {} };
+  }
 }

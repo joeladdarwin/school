@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -189,3 +189,10 @@ export const defaultAchievements: Achievement[] = [
         image: "https://placehold.co/600x400.png"
     },
 ];
+
+export const defaultContactInfo: ContactInfo = {
+    name: "St. Lassalle Main Office",
+    email: "office@stlassalle.edu",
+    phone: "(+91) 461-234-5678",
+    address: "123 Beach Road, Thoothukudi, Tamil Nadu 628001"
+};

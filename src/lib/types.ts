@@ -44,6 +44,13 @@ export type Department = {
     icon: LucideIcon;
 }
 
+export type ContactInfo = {
+    name: string;
+    email: string;
+    phone: string;
+    address: string;
+}
+
 export type AdmissionStep = {
   step: number;
   title: string;
