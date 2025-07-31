@@ -16,7 +16,7 @@ export function AdminHeader() {
 
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
-    window.location.href = '/admin';
+    window.location.href = '/';
   };
 
   const previewUrl = useMemo(() => {
