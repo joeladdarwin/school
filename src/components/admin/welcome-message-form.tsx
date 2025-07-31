@@ -37,13 +37,12 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: string 
         name="welcomeMessage"
         defaultValue={currentMessage}
         rows={8}
-        className="max-w-2xl"
       />
       
       <SubmitButton />
 
       {state?.message && (
-        <Alert variant={state.errors ? 'destructive' : 'default'} className="mt-4 max-w-2xl">
+        <Alert variant={state.errors ? 'destructive' : 'default'} className="mt-4">
           <Terminal className="h-4 w-4" />
           <AlertTitle>{state.errors ? 'Error' : 'Success'}</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>

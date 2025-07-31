@@ -25,7 +25,7 @@ export function ContactForm({ contactInfo }: { contactInfo: ContactInfo }) {
   const [state, formAction] = useActionState(updateContactInfoAction, { message: '', errors: {} });
 
   return (
-    <Card className="max-w-2xl">
+    <Card>
         <CardHeader>
             <CardTitle>Contact Details</CardTitle>
             <CardDescription>Update the main contact details for the school.</CardDescription>

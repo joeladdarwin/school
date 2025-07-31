@@ -21,7 +21,7 @@ export default async function AdminHomePage() {
                 </p>
             </div>
 
-            <Accordion type="multiple" className="w-full max-w-4xl space-y-4">
+            <Accordion type="multiple" className="w-full space-y-4">
                 <AccordionItem value="welcome-message" className="border rounded-lg">
                     <AccordionTrigger className="p-6 hover:no-underline">
                         <div className="text-left">
