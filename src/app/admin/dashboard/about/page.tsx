@@ -15,7 +15,7 @@ export default async function AdminAboutPage() {
                 </p>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-2">
+            <div className="grid gap-8 grid-cols-1">
                 <AboutUsContentForm content={content} />
                 <AboutUsImageForm currentImage={content.historyImage} />
             </div>
