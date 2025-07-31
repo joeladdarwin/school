@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useActionState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useRef } from "react";
 import { addEventAction, updateEventAction } from "@/lib/actions";
 
@@ -112,7 +113,7 @@ export function EventForm({
       <SubmitButton isEditing={!!eventToEdit} />
 
       {state?.message && (
-          <Alert variant={state.errors && Object.keys(state.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
+          <Alert variant={(state.errors && Object.keys(state.errors).length > 0) ? 'destructive' : 'default'} className="mt-4">
             <Terminal className="h-4 w-4" />
             <AlertTitle>{(state.errors && Object.keys(state.errors).length > 0) ? 'Error' : 'Success'}</AlertTitle>
             <AlertDescription>
