@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlusCircle } from "lucide-react";
 import type { Event } from "@/lib/types";
+import { UpcomingEventsList } from "@/components/admin/upcoming-events-list";
 
 export default function AdminNewsPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,18 +49,30 @@ export default function AdminNewsPage() {
                                 Add, edit, or delete events.
                             </p>
                         </div>
+                         <Button onClick={handleAddClick} className="w-full md:w-auto">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Event
+                        </Button>
                     </div>
 
                     <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
+                        <CardHeader>
                            <div>
-                             <CardTitle>Existing Events</CardTitle>
-                             <CardDescription>Edit or delete previously created events.</CardDescription>
+                             <CardTitle>Upcoming Events</CardTitle>
+                             <CardDescription>A list of events scheduled for the future.</CardDescription>
                            </div>
-                           <Button onClick={handleAddClick} className="w-full md:w-auto">
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Add Event
-                            </Button>
+                        </CardHeader>
+                        <CardContent>
+                            <UpcomingEventsList onEdit={handleEditClick} onRefresh={handleRefresh} />
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                           <div>
+                             <CardTitle>All Events</CardTitle>
+                             <CardDescription>Edit or delete any event, including past ones.</CardDescription>
+                           </div>
                         </CardHeader>
                         <CardContent>
                             <ExistingEventsList onEdit={handleEditClick} onRefresh={handleRefresh} />

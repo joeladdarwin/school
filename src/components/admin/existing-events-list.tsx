@@ -26,15 +26,17 @@ export function ExistingEventsList({ onEdit, onRefresh }: { onEdit: (event: Even
     const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
     useEffect(() => {
-        const interval = setInterval(async () => {
+        const fetchAndSetEvents = async () => {
              const updatedEvents = await getEvents();
-             setEvents(updatedEvents);
-        }, 5000); 
+             const sorted = [...updatedEvents].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+             setEvents(sorted);
+        };
         
-        getEvents().then(setEvents);
+        const interval = setInterval(fetchAndSetEvents, 5000); 
+        fetchAndSetEvents();
 
         return () => clearInterval(interval);
-    }, []);
+    }, [onRefresh]);
 
     const openDeleteAlert = (event: Event) => {
         setEventToDelete(event);
@@ -46,20 +48,15 @@ export function ExistingEventsList({ onEdit, onRefresh }: { onEdit: (event: Even
         
         startTransition(async () => {
             await deleteEventAction(eventToDelete.id);
-            const updatedEvents = await getEvents();
-            setEvents(updatedEvents);
             onRefresh();
             setIsDeleteAlertOpen(false);
             setEventToDelete(null);
         });
     };
 
-    // Sort events by date, most recent first
-    const sortedEvents = [...events].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
     return (
         <div className="space-y-4 max-h-[600px] overflow-y-auto -mr-4 pr-4">
-            {sortedEvents.map(event => (
+            {events.map(event => (
                 <div key={event.id} className="border p-4 rounded-lg flex flex-col sm:flex-row gap-4">
                    <div className="relative w-full sm:w-24 h-48 sm:h-24 flex-shrink-0">
                        <Image src={event.image} alt={event.title} fill className="rounded-md object-cover" data-ai-hint="school event"/>
