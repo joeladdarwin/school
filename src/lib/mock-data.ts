@@ -6,6 +6,7 @@ export const navLinks: NavLink[] = [
     { href: "/", label: "Home", labelKey: "home" },
     { href: "/about", label: "About Us", labelKey: "aboutUs" },
     { href: "/academics", label: "Academics", labelKey: "academics" },
+    { href: "/achievements", label: "Achievements", labelKey: "achievements" },
     { href: "/admissions", label: "Admissions", labelKey: "admissions" },
     { 
         href: "/news", 

@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {Button} from '@/components/ui/button';
 
@@ -11,6 +12,7 @@ const adminNavLinks = [
   {href: '/admin/dashboard/home', label: 'Home Page', icon: Home},
   {href: '/admin/dashboard/about', label: 'About Us', icon: Info},
   {href: '/admin/dashboard/academics', label: 'Academics', icon: BookOpen},
+  {href: '/admin/dashboard/achievements', label: 'Achievements', icon: Trophy},
   {href: '/admin/dashboard/admissions', label: 'Admissions', icon: GraduationCap},
   {href: '/admin/dashboard/news', label: 'News & Events', icon: Megaphone},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail},
