@@ -14,7 +14,7 @@ const adminNavLinks = [
   {href: '/admin/dashboard/academics', label: 'Academics', icon: BookOpen},
   {href: '/admin/dashboard/achievements', label: 'Achievements', icon: Trophy},
   {href: '/admin/dashboard/admissions', label: 'Admissions', icon: GraduationCap},
-  {href: '/admin/dashboard/news', label: 'News & Events', icon: Megaphone},
+  {href: '/admin/dashboard/news', label: 'Existing Dashboard', icon: Megaphone},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail},
 ];
 
