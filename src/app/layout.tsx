@@ -1,13 +1,16 @@
 
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import './globals.css';
 
 import { cn } from '@/lib/utils';
 import { getActiveTheme } from '@/lib/actions';
 import { headers } from 'next/headers';
+
+export const metadata: Metadata = {
+  title: 'St Lassalle Thoothukudi',
+  description: 'A modern school website powered by Next.js and AI.',
+};
 
 export default async function RootLayout({
   children,
@@ -15,8 +18,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const activeTheme = await getActiveTheme();
-  const pathname = headers().get('x-next-pathname') || '/';
-  const isAdminPage = pathname.startsWith('/admin');
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -26,9 +27,7 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased flex flex-col min-h-screen", activeTheme)}>
-          {!isAdminPage && <Header />}
           <main className="flex-grow">{children}</main>
-          {!isAdminPage && <Footer />}
           <Toaster />
       </body>
     </html>

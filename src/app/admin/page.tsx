@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -22,6 +23,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function AdminLoginPage() {
   const { t } = useTranslation();
   const [loginError, setLoginError] = useState<string | null>(null);
+  const router = useRouter();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -33,7 +35,7 @@ export default function AdminLoginPage() {
         console.log("Login successful");
         setLoginError(null);
         // Redirect to the admin dashboard
-        window.location.href = '/admin/dashboard';
+        router.push('/admin/dashboard');
     } else {
         setLoginError("Invalid username or password.");
     }
