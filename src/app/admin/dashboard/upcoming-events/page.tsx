@@ -34,7 +34,7 @@ export default function AdminUpcomingEventsPage() {
                         </Button>
                     </CardHeader>
                     <CardContent>
-                        <UpcomingEventsList key={refreshKey} />
+                        <UpcomingEventsList refreshKey={refreshKey} />
                     </CardContent>
                 </Card>
 

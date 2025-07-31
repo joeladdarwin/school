@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useTransition, useMemo } from 'react';
+import { useState, useEffect, useTransition, useMemo, useCallback } from 'react';
 import { getEvents } from '@/lib/actions';
 import type { Event } from '@/lib/types';
 import { format, isFuture, parseISO } from 'date-fns';
@@ -12,23 +12,23 @@ interface GroupedEvents {
     [key: string]: Event[];
 }
 
-export function UpcomingEventsList() {
+export function UpcomingEventsList({ refreshKey }: { refreshKey: number }) {
     const [events, setEvents] = useState<Event[]>([]);
     const [isPending, startTransition] = useTransition();
 
-    useEffect(() => {
-        const fetchAndSetEvents = () => {
-            startTransition(async () => {
-                const allEvents = await getEvents();
-                const upcoming = allEvents
-                    .filter(event => isFuture(parseISO(event.date)))
-                    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-                setEvents(upcoming);
-            });
-        };
-        
-        fetchAndSetEvents();
+    const fetchAndSetEvents = useCallback(() => {
+        startTransition(async () => {
+            const allEvents = await getEvents();
+            const upcoming = allEvents
+                .filter(event => isFuture(parseISO(event.date)))
+                .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+            setEvents(upcoming);
+        });
     }, []);
+
+    useEffect(() => {
+        fetchAndSetEvents();
+    }, [refreshKey, fetchAndSetEvents]);
 
     const groupedEvents = useMemo(() => {
         return events.reduce((acc: GroupedEvents, event) => {
