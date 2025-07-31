@@ -51,7 +51,7 @@ export function EventForm({
   }, [state, onEventAdded]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-6" encType="multipart/form-data">
+    <form ref={formRef} action={formAction} className="space-y-6">
       {eventToEdit && <input type="hidden" name="id" value={eventToEdit.id} />}
       <div className="space-y-2">
         <Label htmlFor="title">Event Title</Label>
