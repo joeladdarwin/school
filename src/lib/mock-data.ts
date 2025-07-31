@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -117,4 +117,75 @@ export const academicsFaqs: FaqItem[] = [
     question: "academicsFaq4Question",
     answer: "academicsFaq4Answer"
   }
+];
+
+
+// DEFAULT DATA FOR FIREBASE SEEDING
+
+export const defaultAboutUsContent: AboutUsContent = {
+    mission: "To provide a high-quality, comprehensive, and meaningful education for all students. We are committed to fostering a supportive and dynamic learning environment.",
+    vision: "To empower students to acquire, demonstrate, articulate, and value knowledge and skills that will support them as life-long learners.",
+    values: "We value integrity, respect, collaboration, and excellence. These principles guide our actions and decisions every day.",
+    history: "Founded in 1985, St. Lassalle started as a small community school with a passion for innovative education. Our founders envisioned a place where technology and tradition could blend to create a unique learning experience.\\n\\nOver the decades, we have grown into a leading institution, known for our academic achievements, strong community involvement, and commitment to student success. We continually adapt to the changing educational landscape while holding firm to our founding principles.",
+    historyImage: "https://placehold.co/600x400.png"
+};
+
+export const defaultAcademicsContent: Course[] = [
+    {
+        id: "dept-english",
+        title: "Department of English",
+        description: "Fostering a love for language and literature through comprehensive study and critical analysis.",
+        faculty: [
+            { name: "Mr. Ramesh Kumar", title: "Std 12, A Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male teacher" },
+            { name: "Mrs. Priya Sharma", title: "Std 11, B Section", avatar: "https://placehold.co/100x100.png", avatarHint: "female teacher" },
+        ]
+    },
+    {
+        id: "dept-tamil",
+        title: "Department of Tamil",
+        description: "Dedicated to the study of Tamil language, its rich literary history, and cultural significance.",
+        faculty: [
+            { name: "திரு. முருகன்", title: "Std 12, B Section", avatar: "https://placehold.co/100x100.png", avatarHint: "male instructor" },
+        ]
+    },
+];
+
+export const defaultEvents: Event[] = [
+    {
+        id: 1,
+        title: "Annual Science Fair",
+        date: "2024-10-15",
+        description: "Join us for a day of discovery and innovation as students from all grades showcase their scientific talents. A fantastic learning experience for the whole family.",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "science fair"
+    },
+    {
+        id: 2,
+        title: "Sports Day",
+        date: "2024-08-30",
+        description: "Join us for a day of athletic competition, teamwork, and fun. Events include track and field, team sports, and activities for all ages. Come and cheer for your house!",
+        image: "https://placehold.co/600x400.png",
+        imageHint: "sports day"
+    }
+];
+
+export const defaultAchievements: Achievement[] = [
+    {
+        id: "ach-1",
+        category: "Educational",
+        title: "National Science Olympiad",
+        studentName: "Priya Sharma, Grade 11",
+        date: "2024-05-20",
+        description: "Secured the 1st rank in the National Science Olympiad, showcasing exceptional scientific aptitude.",
+        image: "https://placehold.co/600x400.png"
+    },
+    {
+        id: "ach-2",
+        category: "Sports",
+        title: "Regional Basketball Champions",
+        studentName: "School Basketball Team",
+        date: "2024-04-15",
+        description: "Our school basketball team emerged as the champions in the regional tournament after a thrilling final match.",
+        image: "https://placehold.co/600x400.png"
+    },
 ];

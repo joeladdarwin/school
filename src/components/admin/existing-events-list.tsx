@@ -19,19 +19,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import Image from 'next/image';
 
-export function ExistingEventsList({ onEdit }: { onEdit: (event: Event) => void }) {
+export function ExistingEventsList({ onEdit, onRefresh }: { onEdit: (event: Event) => void, onRefresh: () => void }) {
     const [events, setEvents] = useState<Event[]>([]);
     const [isPending, startTransition] = useTransition();
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            startTransition(async () => {
-                const updatedEvents = await getEvents();
-                setEvents(updatedEvents);
-            });
-        }, 5000); // Poll every 5 seconds
+        const interval = setInterval(async () => {
+             const updatedEvents = await getEvents();
+             setEvents(updatedEvents);
+        }, 5000); 
         
         getEvents().then(setEvents);
 
@@ -50,6 +48,7 @@ export function ExistingEventsList({ onEdit }: { onEdit: (event: Event) => void 
             await deleteEventAction(eventToDelete.id);
             const updatedEvents = await getEvents();
             setEvents(updatedEvents);
+            onRefresh();
             setIsDeleteAlertOpen(false);
             setEventToDelete(null);
         });

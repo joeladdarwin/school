@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { EventForm } from "@/components/admin/event-form";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { ExistingEventsList } from "@/components/admin/existing-events-list";
@@ -13,6 +13,7 @@ import type { Event } from "@/lib/types";
 export default function AdminNewsPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+    const [, startTransition] = useTransition();
 
     const handleAddClick = () => {
         setEditingEvent(null);
@@ -24,9 +25,16 @@ export default function AdminNewsPage() {
         setIsModalOpen(true);
     };
 
+    // This function will be called by child components to trigger a re-render
+    const handleRefresh = () => {
+        startTransition(() => {
+            // A no-op state update to trigger a re-render of this component and its children
+        });
+    };
+
     const handleFormSuccess = () => {
         setIsModalOpen(false);
-        // We will rely on the polling in ExistingEventsList to update the view
+        handleRefresh();
     };
 
     return (
@@ -52,7 +60,7 @@ export default function AdminNewsPage() {
                             <CardDescription>Edit or delete previously created events.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <ExistingEventsList onEdit={handleEditClick} />
+                            <ExistingEventsList onEdit={handleEditClick} onRefresh={handleRefresh} />
                         </CardContent>
                     </Card>
                 </div>
