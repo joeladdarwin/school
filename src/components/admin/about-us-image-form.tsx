@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useEffect, useRef } from 'react';
 import { updateAboutUsImageAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ function SubmitButton() {
 }
 
 export function AboutUsImageForm({ currentImage }: { currentImage: string }) {
-  const [state, formAction] = useFormState(updateAboutUsImageAction, {
+  const [state, formAction] = useActionState(updateAboutUsImageAction, {
     message: '',
     errors: {},
   });

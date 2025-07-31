@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useRef } from "react";
 import { addAchievementAction, updateAchievementAction } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ const achievementCategories: AchievementCategory[] = ["Educational", "Sports", "
 
 export function AchievementForm({ onFormSuccess, achievementToEdit }: { onFormSuccess?: () => void, achievementToEdit?: Achievement | null }) {
   const action = achievementToEdit ? updateAchievementAction : addAchievementAction;
-  const [state, formAction] = useFormState(action, { message: "", errors: {} });
+  const [state, formAction] = useActionState(action, { message: "", errors: {} });
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

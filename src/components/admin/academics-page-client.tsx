@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useEffect } from "react";
+import { useState, useTransition, useEffect, useActionState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +41,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { addDepartmentAction, deleteDepartmentAction, saveStaffAction, deleteStaffAction, getAcademicsContent } from "@/lib/actions";
-import { useFormState } from "react-dom";
 
 export function AcademicsPageClient({ initialDepartments }: { initialDepartments: Course[] }) {
     const [departments, setDepartments] = useState<Course[]>(initialDepartments);
@@ -63,7 +62,7 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
     const [staffFormData, setStaffFormData] = useState({ name: '', title: '' });
 
     // Form states for server actions
-    const [addDeptState, addDeptFormAction] = useFormState(addDepartmentAction, { message: '', errors: {} });
+    const [addDeptState, addDeptFormAction] = useActionState(addDepartmentAction, { message: '', errors: {} });
     
     useEffect(() => {
         if (addDeptState.message && !addDeptState.errors) {

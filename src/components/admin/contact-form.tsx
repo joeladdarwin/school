@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { updateContactInfoAction } from '@/lib/actions';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ function SubmitButton() {
 }
 
 export function ContactForm({ contactInfo }: { contactInfo: ContactInfo }) {
-  const [state, formAction] = useFormState(updateContactInfoAction, { message: '', errors: {} });
+  const [state, formAction] = useActionState(updateContactInfoAction, { message: '', errors: {} });
 
   return (
     <Card className="max-w-2xl">

@@ -1,6 +1,8 @@
+
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { updateWelcomeMessageAction } from '@/lib/actions';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -19,7 +21,7 @@ function SubmitButton() {
 }
 
 export function WelcomeMessageForm({ currentMessage }: { currentMessage: string }) {
-  const [state, formAction] = useFormState(updateWelcomeMessageAction, { message: '', errors: {} });
+  const [state, formAction] = useActionState(updateWelcomeMessageAction, { message: '', errors: {} });
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

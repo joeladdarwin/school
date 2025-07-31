@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useRef } from "react";
 import { addEventAction, updateEventAction } from "@/lib/actions";
 
@@ -25,7 +26,7 @@ function SubmitButton({ isEditing }: { isEditing: boolean }) {
 
 export function EventForm({ onEventAdded, eventToEdit }: { onEventAdded?: () => void, eventToEdit?: Event | null }) {
   const action = eventToEdit ? updateEventAction : addEventAction;
-  const [initialState, formAction] = useFormState(action, {
+  const [initialState, formAction] = useActionState(action, {
     message: "",
     errors: {},
   });

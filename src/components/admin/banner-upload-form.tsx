@@ -1,6 +1,8 @@
+
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useRef } from "react";
 import { uploadBannerImageAction } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
@@ -19,7 +21,7 @@ function SubmitButton() {
 }
 
 export function BannerUploadForm() {
-  const [state, formAction] = useFormState(uploadBannerImageAction, {
+  const [state, formAction] = useActionState(uploadBannerImageAction, {
     message: "",
     errors: {},
   });

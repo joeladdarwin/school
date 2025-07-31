@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { updateAboutUsContentAction } from '@/lib/actions';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ function SubmitButton() {
 }
 
 export function AboutUsContentForm({ content }: { content: AboutUsContent }) {
-  const [state, formAction] = useFormState(updateAboutUsContentAction, { message: '', errors: {} });
+  const [state, formAction] = useActionState(updateAboutUsContentAction, { message: '', errors: {} });
 
   return (
     <Card>
