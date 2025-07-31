@@ -48,16 +48,18 @@ export default function AdminNewsPage() {
                                 Add, edit, or delete events.
                             </p>
                         </div>
-                        <Button onClick={handleAddClick} className="w-full md:w-auto">
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Event
-                        </Button>
                     </div>
 
                     <Card>
-                        <CardHeader>
-                            <CardTitle>Existing Events</CardTitle>
-                            <CardDescription>Edit or delete previously created events.</CardDescription>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                           <div>
+                             <CardTitle>Existing Events</CardTitle>
+                             <CardDescription>Edit or delete previously created events.</CardDescription>
+                           </div>
+                           <Button onClick={handleAddClick} className="w-full md:w-auto">
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Add Event
+                            </Button>
                         </CardHeader>
                         <CardContent>
                             <ExistingEventsList onEdit={handleEditClick} onRefresh={handleRefresh} />
