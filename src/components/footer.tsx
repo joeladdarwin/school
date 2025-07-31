@@ -5,15 +5,9 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { navLinks } from "@/lib/mock-data";
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
 
 export function Footer() {
   const { t } = useTranslation();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   return (
     <footer className="border-t">
@@ -24,25 +18,23 @@ export function Footer() {
             © {new Date().getFullYear()} St. Lassalle. All Rights Reserved.
           </p>
         </div>
-        {isClient && (
-            <nav className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-            {navLinks.map((link) => (
-                <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                {t(link.labelKey)}
-                </Link>
-            ))}
+        <nav className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
+        {navLinks.map((link) => (
             <Link
-                href="/admin"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            key={link.href}
+            href={link.href}
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-                {t('adminPanel')}
+            {t(link.labelKey)}
             </Link>
-            </nav>
-        )}
+        ))}
+        <Link
+            href="/admin"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+            {t('adminPanel')}
+        </Link>
+        </nav>
       </div>
     </footer>
   );
