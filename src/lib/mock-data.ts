@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -331,3 +331,104 @@ export const mockStaffDirectory: StaffMember[] = [
         avatar: 'https://placehold.co/100x100.png'
     }
 ];
+
+// TIMETABLE MOCK DATA
+
+const englishTeacherTimetable: Timetable[] = [
+    { time: '09:00 - 09:45', mon: { subject: 'English', class: 'X A' }, tue: { subject: 'English', class: 'IX B' }, wed: { subject: 'English', class: 'X A' }, thu: { subject: 'English', class: 'IX B' }, fri: { subject: 'English', class: 'X A' } },
+    { time: '09:45 - 10:30', mon: { subject: 'English', class: 'VI C' }, tue: {}, wed: { subject: 'English', class: 'VI C' }, thu: {}, fri: { subject: 'English', class: 'VI C' } },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'English', class: 'IX B' }, tue: { subject: 'English', class: 'X A' }, wed: { subject: 'English', class: 'IX B' }, thu: { subject: 'English', class: 'X A' }, fri: { subject: 'English', class: 'IX B' } },
+    { time: '11:25 - 12:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
+    { time: '01:25 - 02:10', mon: {}, tue: { subject: 'English', class: 'VI C' }, wed: {}, thu: { subject: 'English', class: 'VI C' }, fri: {} },
+];
+
+const socialScienceTeacherTimetable: Timetable[] = [
+    { time: '09:00 - 09:45', mon: { subject: 'English', class: 'VII A' }, tue: { subject: 'Social Science', class: 'VI B' }, wed: { subject: 'English', class: 'VII A' }, thu: { subject: 'Social Science', class: 'VI B' }, fri: { subject: 'English', class: 'VII A' } },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'English', class: 'VIII C' }, wed: {}, tue: { subject: 'English', class: 'VIII C' }, fri: {} },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'Social Science', class: 'VI B' }, tue: {}, wed: { subject: 'Social Science', class: 'VI B' }, thu: {}, fri: { subject: 'Social Science', class: 'VI B' } },
+    { time: '11:25 - 12:10', mon: { subject: 'English', class: 'VIII C' }, tue: { subject: 'English', class: 'VII A' }, wed: { subject: 'English', class: 'VIII C' }, thu: { subject: 'English', class: 'VII A' }, fri: { subject: 'English', class: 'VIII C' } },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
+    { time: '01:25 - 02:10', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
+];
+
+const tamilTeacherTimetable: Timetable[] = [
+    { time: '09:00 - 09:45', mon: {}, tue: { subject: 'Tamil', class: 'X B' }, wed: {}, thu: { subject: 'Tamil', class: 'X B' }, fri: {} },
+    { time: '09:45 - 10:30', mon: { subject: 'Tamil', class: 'IX A' }, tue: {}, wed: { subject: 'Tamil', class: 'IX A' }, thu: {}, fri: { subject: 'Tamil', class: 'IX A' } },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'Tamil', class: 'X B' }, tue: { subject: 'Tamil', class: 'IX A' }, wed: { subject: 'Tamil', class: 'X B' }, thu: { subject: 'Tamil', class: 'IX A' }, fri: { subject: 'Tamil', class: 'X B' } },
+    { time: '11:25 - 12:10', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Tamil', class: 'VIII C' }, wed: {}, thu: { subject: 'Tamil', class: 'VIII C' }, fri: {} },
+    { time: '01:25 - 02:10', mon: { subject: 'Tamil', class: 'VIII C' }, tue: {}, wed: { subject: 'Tamil', class: 'VIII C' }, thu: {}, fri: { subject: 'Tamil', class: 'VIII C' } },
+];
+
+const mathsTeacherTimetable: Timetable[] = [
+    // Add a realistic schedule for a maths teacher here
+    { time: '09:00 - 09:45', mon: { subject: 'Maths', class: 'XII A' }, tue: { subject: 'Maths', class: 'XI B' }, wed: { subject: 'Maths', class: 'XII A' }, thu: { subject: 'Maths', class: 'XI B' }, fri: { subject: 'Maths', class: 'XII A' } },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Maths', class: 'X C' }, wed: {}, tue: { subject: 'Maths', class: 'X C' }, fri: {} },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'Maths', class: 'XI B' }, tue: { subject: 'Maths', class: 'XII A' }, wed: { subject: 'Maths', class: 'XI B' }, thu: { subject: 'Maths', class: 'XII A' }, fri: { subject: 'Maths', class: 'XI B' } },
+    { time: '11:25 - 12:10', mon: { subject: 'Maths', class: 'X C' }, tue: {}, wed: { subject: 'Maths', class: 'X C' }, thu: {}, fri: { subject: 'Correction Work' } },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
+    { time: '01:25 - 02:10', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: {} },
+];
+
+const physicsTeacherTimetable: Timetable[] = [
+    { time: '09:00 - 09:45', mon: { subject: 'Physics', class: 'XII A' }, tue: {}, wed: { subject: 'Physics', class: 'XII A' }, thu: {}, fri: { subject: 'Physics', class: 'XII A' } },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Physics', class: 'XI B' }, wed: {}, thu: { subject: 'Physics', class: 'XI B' }, fri: {} },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'Physics', class: 'XI B' }, tue: { subject: 'Physics', class: 'XII A' }, wed: { subject: 'Physics', class: 'XI B' }, thu: { subject: 'Physics', class: 'XII A' }, fri: { subject: 'Physics', class: 'XI B' } },
+    { time: '11:25 - 12:10', mon: { subject: 'Science', class: 'IX C' }, tue: {}, wed: { subject: 'Science', class: 'IX C' }, thu: {}, fri: { subject: 'Correction Work' } },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Science', class: 'IX C' }, wed: {}, thu: { subject: 'Science', class: 'IX C' }, fri: {} },
+    { time: '01:25 - 02:10', mon: { subject: 'Correction Work' }, tue: { subject: 'Physics', class: 'XII A' }, wed: { subject: 'Correction Work' }, thu: { subject: 'Physics', class: 'XI B' }, fri: { subject: 'Physics', class: 'XII A' } },
+];
+
+const chemistryTeacherTimetable: Timetable[] = [
+    // Add a realistic schedule for a chemistry teacher here
+    { time: '09:00 - 09:45', mon: { subject: 'Chemistry', class: 'XI A' }, tue: { subject: 'Chemistry', class: 'XII B' }, wed: { subject: 'Chemistry', class: 'XI A' }, thu: { subject: 'Chemistry', class: 'XII B' }, fri: { subject: 'Chemistry', class: 'XI A' } },
+    { time: '09:45 - 10:30', mon: { subject: 'Science', class: 'X A' }, tue: {}, wed: { subject: 'Science', class: 'X A' }, thu: {}, fri: { subject: 'Science', class: 'X A' } },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'Chemistry', class: 'XII B' }, tue: { subject: 'Chemistry', class: 'XI A' }, wed: { subject: 'Chemistry', class: 'XII B' }, thu: { subject: 'Chemistry', class: 'XI A' }, fri: { subject: 'Chemistry', class: 'XII B' } },
+    { time: '11:25 - 12:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
+    { time: '01:25 - 02:10', mon: {}, tue: { subject: 'Science', class: 'X A' }, wed: {}, thu: { subject: 'Science', class: 'X A' }, fri: {} },
+];
+
+const computerTeacherTimetable: Timetable[] = [
+    // Add a realistic schedule for a computer teacher here
+    { time: '09:00 - 09:45', mon: { subject: 'Computer Sci', class: 'XI C' }, tue: { subject: 'Computer Sci', class: 'XII A' }, wed: { subject: 'Computer Sci', class: 'XI C' }, thu: { subject: 'Computer Sci', class: 'XII A' }, fri: { subject: 'Computer Sci', class: 'XI C' } },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Computer Sci', class: 'IX A' }, wed: {}, tue: { subject: 'Computer Sci', class: 'IX A' }, fri: {} },
+    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
+    { time: '10:40 - 11:25', mon: { subject: 'Computer Sci', class: 'XII A' }, tue: { subject: 'Computer Sci', class: 'XI C' }, wed: { subject: 'Computer Sci', class: 'XII A' }, thu: { subject: 'Computer Sci', class: 'XI C' }, fri: { subject: 'Computer Sci', class: 'XII A' } },
+    { time: '11:25 - 12:10', mon: { subject: 'Computer Sci', class: 'IX A' }, tue: {}, wed: { subject: 'Computer Sci', class: 'IX A' }, thu: {}, fri: { subject: 'Lab Session' } },
+    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
+    { time: '12:40 - 01:25', mon: { subject: 'Lab Session' }, tue: {}, wed: { subject: 'Lab Session' }, thu: {}, fri: { subject: 'Lab Session' } },
+    { time: '01:25 - 02:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
+];
+
+export function getTimetableByTeacher(teacherId: string): Timetable[] {
+    switch (teacherId) {
+        case 'Teacher1': return englishTeacherTimetable;
+        case 'Teacher5': return socialScienceTeacherTimetable;
+        case 'Teacher2':
+        case 'Teacher6':
+            return tamilTeacherTimetable;
+        case 'Teacher3':
+        case 'Teacher7':
+            return mathsTeacherTimetable;
+        case 'Teacher4': return physicsTeacherTimetable;
+        case 'Teacher8': return chemistryTeacherTimetable;
+        case 'Teacher9':
+        case 'Teacher10':
+            return computerTeacherTimetable;
+        default: return physicsTeacherTimetable; // Default timetable
+    }
+}

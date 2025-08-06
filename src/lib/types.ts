@@ -103,6 +103,22 @@ export type TeacherClass = {
   students: Student[];
 };
 
+export type TimetableSession = {
+    subject?: string;
+    class?: string;
+};
+
+export type Timetable = {
+    time: string;
+    mon: TimetableSession;
+    tue: TimetableSession;
+    wed: TimetableSession;
+    thu: TimetableSession;
+    fri: TimetableSession;
+    isBreak?: boolean;
+};
+
+
 // Principal Dashboard Types
 export type LeaveApplication = {
     id: string;

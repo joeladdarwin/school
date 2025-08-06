@@ -36,6 +36,10 @@ export default function StaffLoginPage() {
 
     if (isTeacher && data.password === "password") {
         setLoginError(null);
+        // Store the logged-in teacher's username
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('teacherUsername', data.username);
+        }
         router.push('/teachers/dashboard');
     } else if (data.username === "principal" && data.password === "teacher") {
         setLoginError(null);

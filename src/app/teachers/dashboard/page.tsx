@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -9,20 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-
-const timetableData = [
-    { time: '09:00 - 09:45', mon: 'Physics - XII A', tue: 'Free Period', wed: 'Physics - XII A', thu: 'Free Period', fri: 'Physics - XII A' },
-    { time: '09:45 - 10:30', mon: 'Free Period', tue: 'Physics - XI B', wed: 'Free Period', thu: 'Physics - XI B', fri: 'Free Period' },
-    { time: '10:30 - 10:40', mon: 'Tea Break', tue: 'Tea Break', wed: 'Tea Break', thu: 'Tea Break', fri: 'Tea Break', isBreak: true },
-    { time: '10:40 - 11:25', mon: 'Physics - XI B', tue: 'Physics - XII A', wed: 'Physics - XI B', thu: 'Physics - XII A', fri: 'Physics - XI B' },
-    { time: '11:25 - 12:10', mon: 'Science - IX C', tue: 'Free Period', wed: 'Science - IX C', thu: 'Free Period', fri: 'Correction Work' },
-    { time: '12:10 - 12:40', mon: 'Lunch Break', tue: 'Lunch Break', wed: 'Lunch Break', thu: 'Lunch Break', fri: 'Lunch Break', isBreak: true },
-    { time: '12:40 - 01:25', mon: 'Free Period', tue: 'Science - IX C', wed: 'Free Period', thu: 'Science - IX C', fri: 'Free Period' },
-    { time: '01:25 - 02:10', mon: 'Correction Work', tue: 'Physics - XII A', wed: 'Correction Work', thu: 'Physics - XI B', fri: 'Physics - XII A' },
-    { time: '02:10 - 02:20', mon: 'Tea Break', tue: 'Tea Break', wed: 'Tea Break', thu: 'Tea Break', fri: 'Tea Break', isBreak: true },
-    { time: '02:20 - 03:05', mon: 'Free Period', tue: 'Free Period', wed: 'Free Period', thu: 'Free Period', fri: 'Free Period' },
-    { time: '03:05 - 03:50', mon: 'Free Period', tue: 'Free Period', wed: 'Free Period', thu: 'Free Period', fri: 'Free Period' },
-];
+import { getTimetableByTeacher } from "@/lib/mock-data";
+import type { Timetable, TimetableSession } from "@/lib/types";
 
 type SessionInfo = {
     day: string;
@@ -33,6 +21,19 @@ type SessionInfo = {
 export default function TeacherDashboardPage() {
     const [isRemarksModalOpen, setIsRemarksModalOpen] = useState(false);
     const [selectedSession, setSelectedSession] = useState<SessionInfo | null>(null);
+    const [timetable, setTimetable] = useState<Timetable[] | null>(null);
+    const [teacherName, setTeacherName] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const storedUsername = localStorage.getItem('teacherUsername');
+            setTeacherName(storedUsername);
+            if (storedUsername) {
+                const tt = getTimetableByTeacher(storedUsername);
+                setTimetable(tt);
+            }
+        }
+    }, []);
 
     const handleOpenRemarksModal = (day: string, time: string, subject: string) => {
         if (subject.toLowerCase().includes('break') || subject.toLowerCase().includes('free') || subject.toLowerCase().includes('correction')) {
@@ -48,8 +49,9 @@ export default function TeacherDashboardPage() {
         setIsRemarksModalOpen(false);
     };
     
-    const renderCell = (day: string, time: string, subject: string) => {
-        const isActionable = !subject.toLowerCase().includes('break') && !subject.toLowerCase().includes('free') && !subject.toLowerCase().includes('correction');
+    const renderCell = (day: string, time: string, session: TimetableSession) => {
+        const subject = session.subject || "Free Period";
+        const isActionable = !subject.toLowerCase().includes('break') && !subject.toLowerCase().includes('free') && !subject.toLowerCase().includes('correction') && session.subject;
         
         return (
             <TableCell 
@@ -58,13 +60,13 @@ export default function TeacherDashboardPage() {
                     (subject.toLowerCase().includes('break')) && 'font-semibold text-muted-foreground'
                 )}
             >
-                {subject}
+                {subject} {session.class && `- ${session.class}`}
                 {isActionable && (
                     <Button 
                         variant="outline" 
                         size="sm" 
                         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleOpenRemarksModal(day, time, subject)}
+                        onClick={() => handleOpenRemarksModal(day, time, `${subject} - ${session.class}`)}
                     >
                         Remarks
                     </Button>
@@ -73,12 +75,25 @@ export default function TeacherDashboardPage() {
         )
     }
 
+    if (!timetable) {
+        return (
+             <div className="space-y-8">
+                 <div className="mb-8">
+                    <h1 className="text-4xl font-bold font-headline">Teacher Dashboard</h1>
+                    <p className="mt-2 text-lg text-muted-foreground">
+                        Loading timetable...
+                    </p>
+                </div>
+             </div>
+        )
+    }
+
     return (
         <div className="space-y-8">
             <div className="mb-8">
                 <h1 className="text-4xl font-bold font-headline">Teacher Dashboard</h1>
                 <p className="mt-2 text-lg text-muted-foreground">
-                    Welcome to your dashboard. Here is your timetable for the week.
+                    Welcome, {teacherName}. Here is your timetable for the week.
                 </p>
             </div>
             
@@ -101,7 +116,7 @@ export default function TeacherDashboardPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {timetableData.map((row, index) => (
+                                {timetable.map((row, index) => (
                                     <TableRow key={index} className={cn(row.isBreak && 'bg-muted/50')}>
                                         <TableCell className="font-medium whitespace-nowrap">{row.time}</TableCell>
                                         {renderCell('Monday', row.time, row.mon)}
