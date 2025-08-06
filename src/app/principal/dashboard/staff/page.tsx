@@ -1,0 +1,95 @@
+
+"use client";
+
+import { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { mockStaffDirectory } from "@/lib/mock-data";
+import type { StaffMember } from "@/lib/types";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+
+export default function StaffDirectoryPage() {
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const filteredStaff = mockStaffDirectory.filter(staff =>
+        staff.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        staff.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        staff.role.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return (
+        <div className="space-y-8">
+            <div>
+                <h1 className="text-2xl font-bold font-headline">Staff Directory</h1>
+                <p className="mt-1 text-muted-foreground">
+                    A comprehensive directory of all school staff members.
+                </p>
+            </div>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>All Staff</CardTitle>
+                    <CardDescription>
+                       You can search for staff by name, role, or department.
+                    </CardDescription>
+                     <div className="pt-4">
+                        <Input
+                            placeholder="Search staff..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="max-w-sm"
+                        />
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Role</TableHead>
+                                    <TableHead>Department</TableHead>
+                                    <TableHead>Contact</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {filteredStaff.map((staff) => (
+                                    <TableRow key={staff.id}>
+                                        <TableCell className="font-medium">
+                                            <div className="flex items-center gap-3">
+                                                <Avatar>
+                                                    <AvatarImage src={staff.avatar} alt={staff.name} />
+                                                    <AvatarFallback>{staff.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                                <span>{staff.name}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Badge variant="outline">{staff.role}</Badge>
+                                        </TableCell>
+                                        <TableCell>{staff.department}</TableCell>
+                                        <TableCell>{staff.contact}</TableCell>
+                                    </TableRow>
+                                ))}
+                                {filteredStaff.length === 0 && (
+                                     <TableRow>
+                                        <TableCell colSpan={4} className="text-center h-24">No staff members found.</TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}

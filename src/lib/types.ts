@@ -113,3 +113,12 @@ export type LeaveApplication = {
     duration: 'first-half' | 'second-half' | 'full-day';
     status: 'Pending' | 'Approved' | 'Rejected';
 };
+
+export type StaffMember = {
+    id: string;
+    name: string;
+    role: string;
+    department: string;
+    contact: string;
+    avatar: string;
+};

@@ -3,13 +3,15 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, ClipboardCheck} from 'lucide-react';
+import {LayoutDashboard, ClipboardCheck, Users, Megaphone} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
 const principalNavLinks = [
   {href: '/principal/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true},
   {href: '/principal/dashboard/leaves', label: 'Leave Approvals', icon: ClipboardCheck},
+  {href: '/principal/dashboard/staff', label: 'Staff Directory', icon: Users},
+  {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone},
 ];
 
 export function PrincipalNav() {

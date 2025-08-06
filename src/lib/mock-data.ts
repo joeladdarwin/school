@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -278,5 +278,56 @@ export const mockLeaveApplications: LeaveApplication[] = [
         endDate: '2024-07-28',
         duration: 'full-day',
         status: 'Rejected',
+    }
+];
+
+export const mockStaffDirectory: StaffMember[] = [
+    {
+        id: 'staff-1',
+        name: 'Dr. Evelyn Reed',
+        role: 'Principal',
+        department: 'Administration',
+        contact: 'principal@stlassalle.edu',
+        avatar: 'https://placehold.co/100x100.png'
+    },
+    {
+        id: 'staff-2',
+        name: 'Mr. Ramesh Kumar',
+        role: 'Teacher',
+        department: 'English',
+        contact: 'ramesh.k@stlassalle.edu',
+        avatar: 'https://placehold.co/100x100.png'
+    },
+    {
+        id: 'staff-3',
+        name: 'Mrs. Priya Sharma',
+        role: 'Teacher',
+        department: 'English',
+        contact: 'priya.s@stlassalle.edu',
+        avatar: 'https://placehold.co/100x100.png'
+    },
+    {
+        id: 'staff-4',
+        name: 'Dr. Olivia Chen',
+        role: 'Teacher',
+        department: 'Physics',
+        contact: 'olivia.c@stlassalle.edu',
+        avatar: 'https://placehold.co/100x100.png'
+    },
+    {
+        id: 'staff-5',
+        name: 'Mr. Frank Miller',
+        role: 'Librarian',
+        department: 'Library',
+        contact: 'frank.m@stlassalle.edu',
+        avatar: 'https://placehold.co/100x100.png'
+    },
+    {
+        id: 'staff-6',
+        name: 'Mr. Tom King',
+        role: 'Physical Director',
+        department: 'Sports',
+        contact: 'tom.k@stlassalle.edu',
+        avatar: 'https://placehold.co/100x100.png'
     }
 ];
