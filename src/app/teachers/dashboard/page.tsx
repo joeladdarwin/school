@@ -4,17 +4,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils";
 
 const timetableData = [
-    { time: '09:00 - 09:45', mon: 'Maths - X D', tue: 'Physics - XII A', wed: 'Maths - X D', thu: 'Physics - XII A', fri: 'English - IX C' },
-    { time: '09:45 - 10:30', mon: 'English - IX C', tue: 'Maths - X D', wed: 'English - IX C', thu: 'Maths - X D', fri: 'Physics - XII A' },
+    { time: '09:00 - 09:45', mon: 'Physics - XII A', tue: 'Free Period', wed: 'Physics - XII A', thu: 'Free Period', fri: 'Physics - XII A' },
+    { time: '09:45 - 10:30', mon: 'Free Period', tue: 'Physics - XI B', wed: 'Free Period', thu: 'Physics - XI B', fri: 'Free Period' },
     { time: '10:30 - 10:40', mon: 'Tea Break', tue: 'Tea Break', wed: 'Tea Break', thu: 'Tea Break', fri: 'Tea Break', isBreak: true },
-    { time: '10:40 - 11:25', mon: 'Physics - XI B', tue: 'English - X C', wed: 'Physics - XI B', thu: 'English - X C', fri: 'Maths - IX D' },
-    { time: '11:25 - 12:10', mon: 'Chemistry - XI A', tue: 'Biology - XII C', wed: 'Chemistry - XI A', thu: 'Biology - XII C', fri: 'Chemistry - XI A' },
+    { time: '10:40 - 11:25', mon: 'Physics - XI B', tue: 'Physics - XII A', wed: 'Physics - XI B', thu: 'Physics - XII A', fri: 'Physics - XI B' },
+    { time: '11:25 - 12:10', mon: 'Science - IX C', tue: 'Free Period', wed: 'Science - IX C', thu: 'Free Period', fri: 'Correction Work' },
     { time: '12:10 - 12:40', mon: 'Lunch Break', tue: 'Lunch Break', wed: 'Lunch Break', thu: 'Lunch Break', fri: 'Lunch Break', isBreak: true },
-    { time: '12:40 - 01:25', mon: 'Biology - XI C', tue: 'Chemistry - XII B', wed: 'Biology - XI C', thu: 'Chemistry - XII B', fri: 'Biology - XI C' },
-    { time: '01:25 - 02:10', mon: 'History - IX A', tue: 'Geography - IX B', wed: 'History - IX A', thu: 'Geography - IX B', fri: 'History - IX A' },
+    { time: '12:40 - 01:25', mon: 'Free Period', tue: 'Science - IX C', wed: 'Free Period', thu: 'Science - IX C', fri: 'Free Period' },
+    { time: '01:25 - 02:10', mon: 'Correction Work', tue: 'Physics - XII A', wed: 'Correction Work', thu: 'Physics - XI B', fri: 'Physics - XII A' },
     { time: '02:10 - 02:20', mon: 'Tea Break', tue: 'Tea Break', wed: 'Tea Break', thu: 'Tea Break', fri: 'Tea Break', isBreak: true },
-    { time: '02:20 - 03:05', mon: 'Geography - IX B', tue: 'History - IX A', wed: 'Geography - IX B', thu: 'History - IX A', fri: 'Geography - IX B' },
-    { time: '03:05 - 03:50', mon: 'Art - VIII A', tue: 'Music - VIII B', wed: 'Art - VIII A', thu: 'Music - VIII B', fri: 'Art - VIII A' },
+    { time: '02:20 - 03:05', mon: 'Free Period', tue: 'Free Period', wed: 'Free Period', thu: 'Free Period', fri: 'Free Period' },
+    { time: '03:05 - 03:50', mon: 'Free Period', tue: 'Free Period', wed: 'Free Period', thu: 'Free Period', fri: 'Free Period' },
 ];
 
 export default function TeacherDashboardPage() {
