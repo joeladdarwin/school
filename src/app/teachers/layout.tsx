@@ -11,9 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { DateRange } from 'react-day-picker';
 
 function TeacherHeader() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<DateRange | undefined>();
 
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
@@ -50,14 +51,15 @@ function TeacherHeader() {
                     <div className="grid gap-4 py-4">
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="leave-date" className="text-right">
-                                Date
+                                Date(s)
                             </Label>
                             <div className="col-span-3">
                                  <Calendar
-                                    mode="single"
+                                    mode="range"
                                     selected={date}
                                     onSelect={setDate}
                                     className="rounded-md border w-auto inline-block"
+                                    max={2} // 0, 1, 2 days = 3 days total selection
                                 />
                             </div>
                         </div>
@@ -74,7 +76,6 @@ function TeacherHeader() {
                                         <SelectItem value="first-half">First Half</SelectItem>
                                         <SelectItem value="second-half">Second Half</SelectItem>
                                         <SelectItem value="full-day">Full Day</SelectItem>
-                                        <SelectItem value="3-days">3 Days</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
