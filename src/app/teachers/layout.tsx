@@ -15,18 +15,32 @@ import type { DateRange } from 'react-day-picker';
 
 function TeacherHeader() {
   const [date, setDate] = useState<DateRange | undefined>();
+  const [leaveDuration, setLeaveDuration] = useState<string | undefined>();
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
 
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
     window.location.href = '/';
   };
+  
+  const resetModalState = () => {
+      setDate(undefined);
+      setLeaveDuration(undefined);
+  }
+
+  const handleModalOpenChange = (isOpen: boolean) => {
+    setIsLeaveModalOpen(isOpen);
+    if (!isOpen) {
+        // Reset state when modal is closed
+        resetModalState();
+    }
+  }
 
   const handleLeaveSubmit = () => {
     // In a real app, you would handle the leave submission logic here.
-    console.log("Leave application submitted");
-    // Close the dialog after submission
-    setIsLeaveModalOpen(false);
+    console.log("Leave application submitted:", { date, leaveDuration });
+    // Close the dialog and reset state after submission
+    handleModalOpenChange(false);
   };
 
   return (
@@ -39,7 +53,7 @@ function TeacherHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
-            <Dialog open={isLeaveModalOpen} onOpenChange={setIsLeaveModalOpen}>
+            <Dialog open={isLeaveModalOpen} onOpenChange={handleModalOpenChange}>
                 <DialogTrigger asChild>
                     <Button variant="outline">
                         <CalendarPlus className="mr-2 h-4 w-4" />
@@ -70,7 +84,7 @@ function TeacherHeader() {
                                 Duration
                             </Label>
                             <div className="col-span-3">
-                                <Select>
+                                <Select value={leaveDuration} onValueChange={setLeaveDuration}>
                                     <SelectTrigger id="leave-type">
                                         <SelectValue placeholder="Select duration" />
                                     </SelectTrigger>
@@ -84,7 +98,7 @@ function TeacherHeader() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="button" variant="secondary" onClick={() => setIsLeaveModalOpen(false)}>Cancel</Button>
+                        <Button type="button" variant="secondary" onClick={() => handleModalOpenChange(false)}>Cancel</Button>
                         <Button type="submit" onClick={handleLeaveSubmit}>Submit</Button>
                     </DialogFooter>
                 </DialogContent>
