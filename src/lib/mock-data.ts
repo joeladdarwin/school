@@ -1,4 +1,5 @@
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass } from "./types";
+
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -238,4 +239,44 @@ export const mockTeacherClasses: TeacherClass[] = [
       { id: 'stud-9', name: 'Kabir Joshi', rollNumber: 4 },
     ],
   },
+];
+
+// PRINCIPAL DASHBOARD MOCK DATA
+export const mockLeaveApplications: LeaveApplication[] = [
+    {
+        id: 'leave-1',
+        teacherName: 'Mr. Ramesh Kumar',
+        teacherId: 'teacher-101',
+        startDate: '2024-07-29',
+        endDate: '2024-07-29',
+        duration: 'full-day',
+        status: 'Pending',
+    },
+    {
+        id: 'leave-2',
+        teacherName: 'Mrs. Priya Sharma',
+        teacherId: 'teacher-102',
+        startDate: '2024-07-30',
+        endDate: '2024-07-30',
+        duration: 'first-half',
+        status: 'Pending',
+    },
+    {
+        id: 'leave-3',
+        teacherName: 'Dr. Olivia Chen',
+        teacherId: 'teacher-201',
+        startDate: '2024-08-01',
+        endDate: '2024-08-02',
+        duration: 'full-day',
+        status: 'Approved',
+    },
+    {
+        id: 'leave-4',
+        teacherName: 'திரு. முருகன்',
+        teacherId: 'teacher-103',
+        startDate: '2024-07-28',
+        endDate: '2024-07-28',
+        duration: 'full-day',
+        status: 'Rejected',
+    }
 ];

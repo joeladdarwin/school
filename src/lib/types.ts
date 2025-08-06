@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -100,4 +101,15 @@ export type TeacherClass = {
   name: string; // e.g., "Std 10, A Section"
   subject: string;
   students: Student[];
+};
+
+// Principal Dashboard Types
+export type LeaveApplication = {
+    id: string;
+    teacherName: string;
+    teacherId: string;
+    startDate: string;
+    endDate: string;
+    duration: 'first-half' | 'second-half' | 'full-day';
+    status: 'Pending' | 'Approved' | 'Rejected';
 };

@@ -21,7 +21,7 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-export default function TeacherLoginPage() {
+export default function StaffLoginPage() {
   const { t } = useTranslation();
   const [loginError, setLoginError] = useState<string | null>(null);
   const router = useRouter();
@@ -33,10 +33,11 @@ export default function TeacherLoginPage() {
   const onSubmit = (data: LoginFormData) => {
     // This is a mock login. In a real app, you would authenticate against a server.
     if (data.username === "teacher" && data.password === "password") {
-        console.log("Login successful");
         setLoginError(null);
-        // Redirect to the teacher dashboard
         router.push('/teachers/dashboard');
+    } else if (data.username === "principal" && data.password === "teacher") {
+        setLoginError(null);
+        router.push('/principal/dashboard');
     } else {
         setLoginError("Invalid username or password.");
     }
@@ -46,7 +47,7 @@ export default function TeacherLoginPage() {
     <div className="container flex items-center justify-center py-12 md:py-24">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold font-headline">Teacher Login</CardTitle>
+          <CardTitle className="text-2xl font-bold font-headline">Staff Login</CardTitle>
           <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -55,7 +56,7 @@ export default function TeacherLoginPage() {
               <Label htmlFor="username">Username</Label>
               <Input 
                 id="username" 
-                placeholder="teacher" 
+                placeholder="e.g., teacher or principal" 
                 {...register("username")}
               />
               {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
