@@ -347,7 +347,7 @@ const englishTeacherTimetable: Timetable[] = [
 
 const socialScienceTeacherTimetable: Timetable[] = [
     { time: '09:00 - 09:45', mon: { subject: 'English', class: 'VII A' }, tue: { subject: 'Social Science', class: 'VI B' }, wed: { subject: 'English', class: 'VII A' }, thu: { subject: 'Social Science', class: 'VI B' }, fri: { subject: 'English', class: 'VII A' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'English', class: 'VIII C' }, wed: {}, tue: { subject: 'English', class: 'VIII C' }, fri: {} },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'English', class: 'VIII C' }, wed: {}, thu: { subject: 'English', class: 'VIII C' }, fri: {} },
     { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
     { time: '10:40 - 11:25', mon: { subject: 'Social Science', class: 'VI B' }, tue: {}, wed: { subject: 'Social Science', class: 'VI B' }, thu: {}, fri: { subject: 'Social Science', class: 'VI B' } },
     { time: '11:25 - 12:10', mon: { subject: 'English', class: 'VIII C' }, tue: { subject: 'English', class: 'VII A' }, wed: { subject: 'English', class: 'VIII C' }, thu: { subject: 'English', class: 'VII A' }, fri: { subject: 'English', class: 'VIII C' } },
@@ -370,7 +370,7 @@ const tamilTeacherTimetable: Timetable[] = [
 const mathsTeacherTimetable: Timetable[] = [
     // Add a realistic schedule for a maths teacher here
     { time: '09:00 - 09:45', mon: { subject: 'Maths', class: 'XII A' }, tue: { subject: 'Maths', class: 'XI B' }, wed: { subject: 'Maths', class: 'XII A' }, thu: { subject: 'Maths', class: 'XI B' }, fri: { subject: 'Maths', class: 'XII A' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Maths', class: 'X C' }, wed: {}, tue: { subject: 'Maths', class: 'X C' }, fri: {} },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Maths', class: 'X C' }, wed: {}, thu: { subject: 'Maths', class: 'X C' }, fri: {} },
     { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
     { time: '10:40 - 11:25', mon: { subject: 'Maths', class: 'XI B' }, tue: { subject: 'Maths', class: 'XII A' }, wed: { subject: 'Maths', class: 'XI B' }, thu: { subject: 'Maths', class: 'XII A' }, fri: { subject: 'Maths', class: 'XI B' } },
     { time: '11:25 - 12:10', mon: { subject: 'Maths', class: 'X C' }, tue: {}, wed: { subject: 'Maths', class: 'X C' }, thu: {}, fri: { subject: 'Correction Work' } },
@@ -432,3 +432,4 @@ export function getTimetableByTeacher(teacherId: string): Timetable[] {
         default: return physicsTeacherTimetable; // Default timetable
     }
 }
+
