@@ -4,13 +4,26 @@
 import { usePathname } from 'next/navigation';
 import { Toaster } from '@/components/ui/toaster';
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { LogOut, CalendarPlus } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Calendar } from '@/components/ui/calendar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 function TeacherHeader() {
+  const [date, setDate] = useState<Date | undefined>(new Date());
+
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
     window.location.href = '/';
+  };
+
+  const handleLeaveSubmit = () => {
+    // In a real app, you would handle the leave submission logic here.
+    console.log("Leave application submitted");
+    // You would typically close the dialog after submission, which can be handled by DialogClose
   };
 
   return (
@@ -23,6 +36,59 @@ function TeacherHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline">
+                        <CalendarPlus className="mr-2 h-4 w-4" />
+                        Apply Leave
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Apply for Leave</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="leave-date" className="text-right">
+                                Date
+                            </Label>
+                            <div className="col-span-3">
+                                 <Calendar
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={setDate}
+                                    className="rounded-md border w-auto inline-block"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="leave-type" className="text-right">
+                                Duration
+                            </Label>
+                            <div className="col-span-3">
+                                <Select>
+                                    <SelectTrigger id="leave-type">
+                                        <SelectValue placeholder="Select duration" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="first-half">First Half</SelectItem>
+                                        <SelectItem value="second-half">Second Half</SelectItem>
+                                        <SelectItem value="full-day">Full Day</SelectItem>
+                                        <SelectItem value="3-days">3 Days</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit" onClick={handleLeaveSubmit}>Submit</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout
