@@ -32,7 +32,9 @@ export default function StaffLoginPage() {
 
   const onSubmit = (data: LoginFormData) => {
     // This is a mock login. In a real app, you would authenticate against a server.
-    if (data.username === "teacher" && data.password === "password") {
+    const isTeacher = /^Teacher([1-9]|10)$/.test(data.username);
+
+    if (isTeacher && data.password === "password") {
         setLoginError(null);
         router.push('/teachers/dashboard');
     } else if (data.username === "principal" && data.password === "teacher") {
@@ -56,7 +58,7 @@ export default function StaffLoginPage() {
               <Label htmlFor="username">Username</Label>
               <Input 
                 id="username" 
-                placeholder="e.g., teacher or principal" 
+                placeholder="e.g., Teacher1 or principal" 
                 {...register("username")}
               />
               {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
