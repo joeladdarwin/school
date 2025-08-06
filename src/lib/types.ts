@@ -138,3 +138,30 @@ export type StaffMember = {
     contact: string;
     avatar: string;
 };
+
+// Master Timetable Types
+export type ClassSession = {
+  subject?: string;
+  teacher?: string;
+  isBreak?: boolean;
+};
+
+export type DaySchedule = {
+  [time: string]: ClassSession;
+};
+
+export type SectionTimetable = {
+  mon: DaySchedule;
+  tue: DaySchedule;
+  wed: DaySchedule;
+  thu: DaySchedule;
+  fri: DaySchedule;
+};
+
+export type ClassTimetable = {
+  [section: string]: SectionTimetable;
+};
+
+export type MasterTimetable = {
+  [className: string]: ClassTimetable;
+};

@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -405,7 +405,7 @@ const chemistryTeacherTimetable: Timetable[] = [
 const computerTeacherTimetable: Timetable[] = [
     // Add a realistic schedule for a computer teacher here
     { time: '09:00 - 09:45', mon: { subject: 'Computer Sci', class: 'XI C' }, tue: { subject: 'Computer Sci', class: 'XII A' }, wed: { subject: 'Computer Sci', class: 'XI C' }, thu: { subject: 'Computer Sci', class: 'XII A' }, fri: { subject: 'Computer Sci', class: 'XI C' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Computer Sci', class: 'IX A' }, wed: {}, tue: { subject: 'Computer Sci', class: 'IX A' }, fri: {} },
+    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Computer Sci', class: 'IX A' }, wed: {}, thu: { subject: 'Computer Sci', class: 'IX A' }, fri: {} },
     { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
     { time: '10:40 - 11:25', mon: { subject: 'Computer Sci', class: 'XII A' }, tue: { subject: 'Computer Sci', class: 'XI C' }, wed: { subject: 'Computer Sci', class: 'XII A' }, thu: { subject: 'Computer Sci', class: 'XI C' }, fri: { subject: 'Computer Sci', class: 'XII A' } },
     { time: '11:25 - 12:10', mon: { subject: 'Computer Sci', class: 'IX A' }, tue: {}, wed: { subject: 'Computer Sci', class: 'IX A' }, thu: {}, fri: { subject: 'Lab Session' } },
@@ -414,22 +414,67 @@ const computerTeacherTimetable: Timetable[] = [
     { time: '01:25 - 02:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
 ];
 
-export function getTimetableByTeacher(teacherId: string): Timetable[] {
-    switch (teacherId) {
-        case 'Teacher1': return englishTeacherTimetable;
-        case 'Teacher5': return socialScienceTeacherTimetable;
-        case 'Teacher2':
-        case 'Teacher6':
-            return tamilTeacherTimetable;
-        case 'Teacher3':
-        case 'Teacher7':
-            return mathsTeacherTimetable;
-        case 'Teacher4': return physicsTeacherTimetable;
-        case 'Teacher8': return chemistryTeacherTimetable;
-        case 'Teacher9':
-        case 'Teacher10':
-            return computerTeacherTimetable;
-        default: return physicsTeacherTimetable; // Default timetable
-    }
+const teacherIdToTimetableMap: Record<string, Timetable[]> = {
+    'Teacher1': englishTeacherTimetable,
+    'Teacher2': tamilTeacherTimetable,
+    'Teacher3': mathsTeacherTimetable,
+    'Teacher4': physicsTeacherTimetable,
+    'Teacher5': socialScienceTeacherTimetable,
+    'Teacher6': tamilTeacherTimetable,
+    'Teacher7': mathsTeacherTimetable,
+    'Teacher8': chemistryTeacherTimetable,
+    'Teacher9': computerTeacherTimetable,
+    'Teacher10': computerTeacherTimetable,
+};
+
+
+export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
+    return teacherIdToTimetableMap[teacherId] || physicsTeacherTimetable; // Default timetable
 }
 
+const teacherIds = Object.keys(teacherIdToTimetableMap);
+const daysOfWeek = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
+
+export function getMasterTimetable(): MasterTimetable {
+    const masterTimetable: MasterTimetable = {};
+
+    teacherIds.forEach(teacherId => {
+        const teacherTimetable = getTimetableByTeacher(teacherId);
+        if (teacherTimetable) {
+            teacherTimetable.forEach(row => {
+                daysOfWeek.forEach(day => {
+                    const session = row[day];
+                    if (session?.class) {
+                        const [standard, section] = session.class.split(' ');
+                        const className = `Class ${standard}`;
+                        
+                        if (!masterTimetable[className]) {
+                            masterTimetable[className] = {};
+                        }
+                        if (!masterTimetable[className][section]) {
+                            // Initialize the section with empty days
+                            masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                        }
+                        
+                        masterTimetable[className][section][day][row.time] = {
+                            subject: session.subject,
+                            teacher: teacherId
+                        };
+                    }
+
+                    if(row.isBreak) {
+                         // This is inefficient but ensures breaks are added.
+                         // A better approach would be to have a base timetable structure.
+                        for(const c of Object.values(masterTimetable)) {
+                            for(const s of Object.keys(c)) {
+                                c[s][day][row.time] = { subject: session.subject, isBreak: true };
+                            }
+                        }
+                    }
+                });
+            });
+        }
+    });
+
+    return masterTimetable;
+}
