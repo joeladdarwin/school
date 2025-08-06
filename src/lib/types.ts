@@ -1,4 +1,3 @@
-
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -87,4 +86,18 @@ export type Achievement = {
     date: string;
     description: string;
     image: string;
+};
+
+// Teacher Dashboard Types
+export type Student = {
+  id: string;
+  name: string;
+  rollNumber: number;
+};
+
+export type TeacherClass = {
+  id: string;
+  name: string; // e.g., "Std 10, A Section"
+  subject: string;
+  students: Student[];
 };

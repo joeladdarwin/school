@@ -3,117 +3,8 @@
 
 import { usePathname } from 'next/navigation';
 import { Toaster } from '@/components/ui/toaster';
-import { Button } from '@/components/ui/button';
-import { LogOut, CalendarPlus } from 'lucide-react';
-import { Logo } from '@/components/logo';
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Calendar } from '@/components/ui/calendar';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { DateRange } from 'react-day-picker';
-
-function TeacherHeader() {
-  const [date, setDate] = useState<DateRange | undefined>();
-  const [leaveDuration, setLeaveDuration] = useState<string | undefined>();
-  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
-
-  const handleLogout = () => {
-    // In a real app, you would invalidate the session here.
-    window.location.href = '/';
-  };
-  
-  const resetModalState = () => {
-      setDate(undefined);
-      setLeaveDuration(undefined);
-  }
-
-  const handleModalOpenChange = (isOpen: boolean) => {
-    setIsLeaveModalOpen(isOpen);
-    if (!isOpen) {
-        // Reset state when modal is closed
-        resetModalState();
-    }
-  }
-
-  const handleLeaveSubmit = () => {
-    // In a real app, you would handle the leave submission logic here.
-    console.log("Leave application submitted:", { date, leaveDuration });
-    // Close the dialog and reset state after submission
-    handleModalOpenChange(false);
-  };
-
-  return (
-     <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-4">
-            <Logo />
-            <div className="hidden md:block text-lg font-semibold">
-              Teacher Dashboard
-            </div>
-        </div>
-        <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
-            <Dialog open={isLeaveModalOpen} onOpenChange={handleModalOpenChange}>
-                <DialogTrigger asChild>
-                    <Button variant="outline">
-                        <CalendarPlus className="mr-2 h-4 w-4" />
-                        Apply Leave
-                    </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                        <DialogTitle>Apply for Leave</DialogTitle>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="leave-date" className="text-right">
-                                Date(s)
-                            </Label>
-                            <div className="col-span-3">
-                                 <Calendar
-                                    mode="range"
-                                    selected={date}
-                                    onSelect={setDate}
-                                    className="rounded-md border w-auto inline-block"
-                                    max={3}
-                                />
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="leave-type" className="text-right">
-                                Duration
-                            </Label>
-                            <div className="col-span-3">
-                                <Select value={leaveDuration} onValueChange={setLeaveDuration}>
-                                    <SelectTrigger id="leave-type">
-                                        <SelectValue placeholder="Select duration" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="first-half">First Half</SelectItem>
-                                        <SelectItem value="second-half">Second Half</SelectItem>
-                                        <SelectItem value="full-day">Full Day</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button type="button" variant="secondary" onClick={() => handleModalOpenChange(false)}>Cancel</Button>
-                        <Button type="submit" onClick={handleLeaveSubmit}>Submit</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            <Button variant="ghost" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
-        </div>
-      </div>
-    </header>
-  );
-}
-
+import { TeacherHeader } from '@/components/teacher/teacher-header';
+import { TeacherNav } from '@/components/teacher/teacher-nav';
 
 export default function TeachersLayout({
   children,
@@ -133,12 +24,17 @@ export default function TeachersLayout({
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex min-h-screen">
+      <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
+        <TeacherNav />
+      </aside>
+      <div className="md:pl-[220px] flex flex-col flex-1">
         <TeacherHeader />
-        <main className="flex-grow bg-background">
+        <main className="flex-grow p-4 md:p-8 bg-muted/50">
           {children}
         </main>
-        <Toaster />
+      </div>
+      <Toaster />
     </div>
   );
 }

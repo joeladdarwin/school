@@ -1,0 +1,148 @@
+
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
+import { LogOut, Menu, ExternalLink, CalendarPlus } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { TeacherNav } from "./teacher-nav";
+import { useState } from "react";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Calendar } from "@/components/ui/calendar";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import type { DateRange } from "react-day-picker";
+
+export function TeacherHeader() {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [date, setDate] = useState<DateRange | undefined>();
+  const [leaveDuration, setLeaveDuration] = useState<string | undefined>();
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+
+  const handleLogout = () => {
+    // In a real app, you would invalidate the session here.
+    window.location.href = '/';
+  };
+  
+  const resetModalState = () => {
+      setDate(undefined);
+      setLeaveDuration(undefined);
+  }
+
+  const handleModalOpenChange = (isOpen: boolean) => {
+    setIsLeaveModalOpen(isOpen);
+    if (!isOpen) {
+        // Reset state when modal is closed
+        resetModalState();
+    }
+  }
+
+  const handleLeaveSubmit = () => {
+    // In a real app, you would handle the leave submission logic here.
+    console.log("Leave application submitted:", { date, leaveDuration });
+    // Close the dialog and reset state after submission
+    handleModalOpenChange(false);
+  };
+
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-4">
+            <div className="md:hidden">
+                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="outline" size="icon">
+                        <Menu className="h-4 w-4" />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
+                      <div className="p-4 border-b">
+                        <Logo />
+                      </div>
+                      <div onClick={() => setIsSheetOpen(false)}>
+                        <TeacherNav />
+                      </div>
+                    </SheetContent>
+                  </Sheet>
+            </div>
+            <div className="hidden md:block text-lg font-semibold">
+              Teacher Dashboard
+            </div>
+        </div>
+        <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            <Dialog open={isLeaveModalOpen} onOpenChange={handleModalOpenChange}>
+                <DialogTrigger asChild>
+                    <Button variant="outline">
+                        <CalendarPlus className="mr-2 h-4 w-4" />
+                        Apply Leave
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Apply for Leave</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="leave-date" className="text-right">
+                                Date(s)
+                            </Label>
+                            <div className="col-span-3">
+                                 <Calendar
+                                    mode="range"
+                                    selected={date}
+                                    onSelect={setDate}
+                                    className="rounded-md border w-auto inline-block"
+                                    max={3}
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="leave-type" className="text-right">
+                                Duration
+                            </Label>
+                            <div className="col-span-3">
+                                <Select value={leaveDuration} onValueChange={setLeaveDuration}>
+                                    <SelectTrigger id="leave-type">
+                                        <SelectValue placeholder="Select duration" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="first-half">First Half</SelectItem>
+                                        <SelectItem value="second-half">Second Half</SelectItem>
+                                        <SelectItem value="full-day">Full Day</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="secondary" onClick={() => handleModalOpenChange(false)}>Cancel</Button>
+                        <Button type="submit" onClick={handleLeaveSubmit}>Submit</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Button variant="ghost" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

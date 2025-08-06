@@ -1,5 +1,4 @@
-
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -212,3 +211,31 @@ export const defaultContactInfo: ContactInfo = {
     phone: "(+91) 461-234-5678",
     address: "123 Beach Road, Thoothukudi, Tamil Nadu 628001"
 };
+
+
+// TEACHER DASHBOARD MOCK DATA
+export const mockTeacherClasses: TeacherClass[] = [
+  {
+    id: 'class-10a',
+    name: 'Std 10, A Section',
+    subject: 'English',
+    students: [
+      { id: 'stud-1', name: 'Aarav Sharma', rollNumber: 1 },
+      { id: 'stud-2', name: 'Diya Patel', rollNumber: 2 },
+      { id: 'stud-3', name: 'Rohan Kumar', rollNumber: 3 },
+      { id: 'stud-4', name: 'Priya Singh', rollNumber: 4 },
+      { id: 'stud-5', name: 'Arjun Verma', rollNumber: 5 },
+    ],
+  },
+  {
+    id: 'class-11b',
+    name: 'Std 11, B Section',
+    subject: 'Physics',
+    students: [
+      { id: 'stud-6', name: 'Aditi Gupta', rollNumber: 1 },
+      { id: 'stud-7', name: 'Vikram Reddy', rollNumber: 2 },
+      { id: 'stud-8', name: 'Isha Nair', rollNumber: 3 },
+      { id: 'stud-9', name: 'Kabir Joshi', rollNumber: 4 },
+    ],
+  },
+];
