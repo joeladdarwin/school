@@ -59,7 +59,7 @@ function TeacherHeader() {
                                     selected={date}
                                     onSelect={setDate}
                                     className="rounded-md border w-auto inline-block"
-                                    max={2} // 0, 1, 2 days = 3 days total selection
+                                    max={3}
                                 />
                             </div>
                         </div>
