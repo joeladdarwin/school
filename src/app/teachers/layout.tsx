@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { LogOut, CalendarPlus } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,6 +15,7 @@ import type { DateRange } from 'react-day-picker';
 
 function TeacherHeader() {
   const [date, setDate] = useState<DateRange | undefined>();
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
 
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
@@ -24,7 +25,8 @@ function TeacherHeader() {
   const handleLeaveSubmit = () => {
     // In a real app, you would handle the leave submission logic here.
     console.log("Leave application submitted");
-    // You would typically close the dialog after submission, which can be handled by DialogClose
+    // Close the dialog after submission
+    setIsLeaveModalOpen(false);
   };
 
   return (
@@ -37,7 +39,7 @@ function TeacherHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
-            <Dialog>
+            <Dialog open={isLeaveModalOpen} onOpenChange={setIsLeaveModalOpen}>
                 <DialogTrigger asChild>
                     <Button variant="outline">
                         <CalendarPlus className="mr-2 h-4 w-4" />
@@ -82,9 +84,7 @@ function TeacherHeader() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <DialogClose asChild>
-                            <Button type="button" variant="secondary">Cancel</Button>
-                        </DialogClose>
+                        <Button type="button" variant="secondary" onClick={() => setIsLeaveModalOpen(false)}>Cancel</Button>
                         <Button type="submit" onClick={handleLeaveSubmit}>Submit</Button>
                     </DialogFooter>
                 </DialogContent>
