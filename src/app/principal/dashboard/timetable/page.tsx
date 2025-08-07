@@ -318,34 +318,12 @@ export default function PrincipalTimetablePage() {
     }
 
     const renderCell = (session: ClassSession | undefined, day: (typeof DAYS_OF_WEEK)[number], time: string, className: string, section: string) => {
-        if (!session || !session.subject) {
+        if (!session || session.subject === "Free") {
             return (
                 <div className={cn("relative group py-2 border-b last:border-b-0 h-[45px] flex items-center px-1 rounded-sm", subjectColors['Free'])}>
                     <span className="font-semibold text-xs">{section}: Free</span>
                     <DialogTrigger asChild>
                          <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button size="icon" variant="default" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
-                                        <Plus className="h-4 w-4" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Assign Staff</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </DialogTrigger>
-                </div>
-            )
-        }
-        
-        if (session.subject === "Free") {
-             return (
-                <div className={cn("relative group py-2 border-b last:border-b-0 h-[45px] flex items-center px-1 rounded-sm", subjectColors['Free'])}>
-                    <span className="font-semibold text-xs">{section}: Free</span>
-                     <DialogTrigger asChild>
-                       <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button size="icon" variant="default" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
