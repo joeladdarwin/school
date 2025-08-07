@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BookOpen, CheckCircle2, Calendar, Edit } from "lucide-react";
-import { format, isFuture } from "date-fns";
+import { format, isFuture, startOfDay } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -102,7 +102,8 @@ export default function MyClassesPage() {
                         <CardContent>
                            <div className="space-y-4">
                                 {teacherClass.units.map((unit, index) => {
-                                    const isEditable = isFuture(new Date(unit.plannedStartDate));
+                                    const unitDate = new Date(unit.plannedStartDate);
+                                    const isEditable = unitDate >= startOfDay(new Date());
                                     return (
                                         <div key={index} className="p-4 bg-muted/50 rounded-md">
                                             <div className="flex items-center gap-3">
