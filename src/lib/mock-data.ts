@@ -335,17 +335,18 @@ export const mockStaffDirectory: StaffMember[] = [
 // TIMETABLE MOCK DATA
 
 const timeSlots = [
-  "09:00 - 09:45",
-  "09:45 - 10:30",
-  "10:30 - 10:45",
-  "10:45 - 11:30",
-  "11:30 - 12:15",
-  "12:15 - 01:00",
-  "01:00 - 01:45",
-  "01:45 - 02:30",
-  "02:30 - 03:15",
-  "03:15 - 03:30",
-  "03:30 - 04:15",
+    "09:00 - 09:45",
+    "09:45 - 10:30",
+    "10:30 - 10:45", // Tea Break
+    "10:45 - 11:30",
+    "11:30 - 12:15",
+    "12:15 - 12:30", // Short period before lunch
+    "12:30 - 01:00", // Lunch Break
+    "01:00 - 01:45",
+    "01:45 - 02:30",
+    "02:30 - 02:45", // Tea Break
+    "02:45 - 03:30",
+    "03:30 - 04:15",
 ];
 const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 
@@ -357,11 +358,11 @@ function createEmptyTimetable(): Timetable[] {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Tea Break' });
     }
-    if (time === "12:15 - 01:00") {
+    if (time === "12:30 - 01:00") {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Lunch Break' });
     }
-     if (time === "03:15 - 03:30") {
+     if (time === "02:30 - 02:45") {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Tea Break' });
     }
@@ -400,7 +401,7 @@ function generateFullSchoolTimetable() {
 
     days.forEach(day => {
         timeSlots.forEach(time => {
-            if (time === "10:30 - 10:45" || time === "12:15 - 01:00" || time === "03:15 - 03:30") return; // Skip breaks
+             if (["10:30 - 10:45", "12:30 - 01:00", "02:30 - 02:45"].includes(time)) return; // Skip breaks
 
             classes.forEach(cls => {
                 sections.forEach(sec => {
@@ -432,6 +433,28 @@ function generateFullSchoolTimetable() {
 
 const teacherIdToTimetableMap: Record<string, Timetable[]> = generateFullSchoolTimetable();
 
+const physicsTeacherTimetable: Timetable[] = createEmptyTimetable();
+assignPeriod(physicsTeacherTimetable, 'mon', '09:00 - 09:45', 'Physics', 'XII A');
+assignPeriod(physicsTeacherTimetable, 'mon', '09:45 - 10:30', 'Physics', 'XII B');
+assignPeriod(physicsTeacherTimetable, 'mon', '11:30 - 12:15', 'General Science', 'IX C');
+assignPeriod(physicsTeacherTimetable, 'tue', '10:45 - 11:30', 'Physics', 'XI A');
+assignPeriod(physicsTeacherTimetable, 'wed', '01:00 - 01:45', 'Physics', 'XII A');
+assignPeriod(physicsTeacherTimetable, 'thu', '01:45 - 02:30', 'Physics', 'XI B');
+assignPeriod(physicsTeacherTimetable, 'fri', '03:30 - 04:15', 'General Science', 'IX D');
+teacherIdToTimetableMap['Teacher4'] = physicsTeacherTimetable;
+
+
+const socialScienceTeacherTimetable: Timetable[] = createEmptyTimetable();
+assignPeriod(socialScienceTeacherTimetable, 'mon', '09:00 - 09:45', 'English', 'VII A');
+assignPeriod(socialScienceTeacherTimetable, 'mon', '10:45 - 11:30', 'Social', 'VIII B');
+assignPeriod(socialScienceTeacherTimetable, 'tue', '09:45 - 10:30', 'English', 'VII B');
+assignPeriod(socialScienceTeacherTimetable, 'tue', '01:00 - 01:45', 'Social', 'IX A');
+assignPeriod(socialScienceTeacherTimetable, 'wed', '09:00 - 09:45', 'Social', 'X C');
+assignPeriod(socialScienceTeacherTimetable, 'thu', '11:30 - 12:15', 'English', 'VI A');
+assignPeriod(socialScienceTeacherTimetable, 'fri', '01:45 - 02:30', 'Social', 'VIII A');
+teacherIdToTimetableMap['Teacher5'] = socialScienceTeacherTimetable;
+
+
 export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
     return teacherIdToTimetableMap[teacherId] || null;
 }
@@ -460,7 +483,10 @@ export function getMasterTimetable(): MasterTimetable {
                              masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
                              timeSlots.forEach(t => {
                                  days.forEach(d => {
-                                      if(!masterTimetable[className][section][d][t]) masterTimetable[className][section][d][t] = {};
+                                      if(!masterTimetable[className][section][d]?.[t]) {
+                                        if(!masterTimetable[className][section][d]) masterTimetable[className][section][d] = {};
+                                        masterTimetable[className][section][d][t] = {};
+                                      }
                                  })
                              })
                         }
@@ -479,7 +505,7 @@ export function getMasterTimetable(): MasterTimetable {
                                 if (!masterTimetable[className][section]) masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
                                 if (!masterTimetable[className][section][day]) masterTimetable[className][section][day] = {};
                                 
-                                masterTimetable[className][section][day][row.time] = { subject: session.subject, isBreak: true };
+                                masterTimetable[className][section][day][row.time] = { subject: row[day].subject, isBreak: true };
                             }
                         }
                     }
