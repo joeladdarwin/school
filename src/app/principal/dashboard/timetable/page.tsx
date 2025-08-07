@@ -55,56 +55,52 @@ const formatTime12Hour = (time24: string): string => {
     return `${formatPart(start)} - ${formatPart(end)}`;
 };
 
-const subjects = {
-  'Teacher1': 'English', 
-  'Teacher2': 'Tamil', 
-  'Teacher3': 'Maths', 
-  'Teacher4': 'Physics',
-  'Teacher5': ['English', 'Social'], 
-  'Teacher6': 'Tamil', 
-  'Teacher7': 'Maths', 
-  'Teacher8': 'Chemistry',
-  'Teacher9': 'Computer Sci', 
-  'Teacher10': 'Computer Sci'
-};
-
-const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
-
-function createEmptyTimetable(): Timetable[] {
-  return timeSlots.map(time => {
-    const row: any = { time };
-    days.forEach(day => row[day] = {});
-    if (time === "10:30 - 10:45") {
-      row.isBreak = true;
-      days.forEach(day => row[day] = { subject: 'Tea Break' });
-    }
-    if (time === "12:30 - 13:00") {
-      row.isBreak = true;
-      days.forEach(day => row[day] = { subject: 'Lunch Break' });
-    }
-     if (time === "14:30 - 14:45") {
-      row.isBreak = true;
-      days.forEach(day => row[day] = { subject: 'Tea Break' });
-    }
-    return row;
-  });
-}
-
-function assignPeriod(timetable: Timetable[], day: (typeof days)[number], time: string, subject: string, className: string) {
-  const timeIndex = timeSlots.indexOf(time);
-  if (timeIndex !== -1) {
-    if (!timetable[timeIndex][day].subject) {
-      timetable[timeIndex][day] = { subject, class: className };
-      return true;
-    }
-  }
-  return false;
-}
-
 export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
     
     const masterTimetable: MasterTimetable = useMemo(() => {
+        const subjects = {
+          'Teacher1': 'English', 
+          'Teacher2': 'Tamil', 
+          'Teacher3': 'Maths', 
+          'Teacher4': 'Physics',
+          'Teacher5': ['English', 'Social'], 
+          'Teacher6': 'Tamil', 
+          'Teacher7': 'Maths', 
+          'Teacher8': 'Chemistry',
+          'Teacher9': 'Computer Sci', 
+          'Teacher10': 'Computer Sci'
+        };
+
+        const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
+
+        function createEmptyTimetable(): Timetable[] {
+          return timeSlots.map(time => {
+            const row: any = { time };
+            days.forEach(day => row[day] = {});
+            if (time === "10:30 - 10:45" || time === "14:30 - 14:45") {
+              row.isBreak = true;
+              days.forEach(day => row[day] = { subject: 'Tea Break' });
+            }
+            if (time === "12:30 - 13:00") {
+              row.isBreak = true;
+              days.forEach(day => row[day] = { subject: 'Lunch Break' });
+            }
+            return row;
+          });
+        }
+
+        function assignPeriod(timetable: Timetable[], day: (typeof days)[number], time: string, subject: string, className: string) {
+          const timeIndex = timeSlots.indexOf(time);
+          if (timeIndex !== -1) {
+            if (!timetable[timeIndex][day].subject) {
+              timetable[timeIndex][day] = { subject, class: className };
+              return true;
+            }
+          }
+          return false;
+        }
+        
         const teacherAssignments: Record<string, any[]> = {};
 
         function generateFullSchoolTimetable() {
@@ -219,7 +215,7 @@ export default function PrincipalTimetablePage() {
     }, [selectedClass, masterTimetable]);
     
     const sortedTimeSlots = useMemo(() => {
-        return timeSlots.sort((a, b) => {
+        return [...timeSlots].sort((a, b) => {
             const timeA = parseInt(a.split(':')[0], 10) * 60 + parseInt(a.split(':')[1].split(' ')[0], 10);
             const timeB = parseInt(b.split(':')[0], 10) * 60 + parseInt(b.split(':')[1].split(' ')[0], 10);
             return timeA - timeB;
@@ -237,8 +233,8 @@ export default function PrincipalTimetablePage() {
 
         if (!session || !session.subject) {
             return (
-                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center bg-blue-100">
-                    <span className="font-semibold text-xs text-blue-800 px-1">{section}: Free</span>
+                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center bg-accent/20">
+                    <span className="font-semibold text-xs text-accent-foreground/80 px-1">{section}: Free</span>
                 </div>
             )
         }
@@ -296,10 +292,10 @@ export default function PrincipalTimetablePage() {
                               <TableBody>
                                   {sortedTimeSlots.map((time, index) => {
                                       const firstSection = sections[0];
-                                      if(!classTimetable || !classTimetable[firstSection]?.mon) return null;
+                                      if(!classTimetable || !firstSection || !classTimetable[firstSection]?.mon) return null;
                                       
                                       const isBreak = classTimetable[firstSection]?.mon[time]?.isBreak || false;
-                                      const breakName = isBreak ? classTimetable[firstSection].mon[time].subject : '';
+                                      const breakName = isBreak && classTimetable[firstSection].mon[time].subject ? classTimetable[firstSection].mon[time].subject : '';
                                       
                                       return (
                                            <TableRow key={index} className={cn(isBreak && 'bg-muted/50')}>
