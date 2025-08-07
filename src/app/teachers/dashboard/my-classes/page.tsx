@@ -7,15 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "@/components/ui/table";
-import { User, BookOpen } from "lucide-react";
+import { BookOpen, CheckCircle2 } from "lucide-react";
 
 export default function MyClassesPage() {
     return (
@@ -23,7 +15,7 @@ export default function MyClassesPage() {
             <div>
                 <h1 className="text-2xl font-bold font-headline">My Classes</h1>
                 <p className="mt-1 text-muted-foreground">
-                    View your assigned classes and student rosters.
+                    View your assigned classes and curriculum units.
                 </p>
             </div>
 
@@ -45,28 +37,20 @@ export default function MyClassesPage() {
                      <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-xl">
-                                <User className="h-5 w-5" />
-                                Student Roster
+                                <BookOpen className="h-5 w-5" />
+                                Syllabus Units
                             </CardTitle>
-                            <CardDescription>A list of all students enrolled in this class.</CardDescription>
+                            <CardDescription>Based on the Tamil Nadu board syllabus.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                           <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Roll Number</TableHead>
-                                        <TableHead>Student Name</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {teacherClass.students.map((student) => (
-                                        <TableRow key={student.id}>
-                                            <TableCell>{student.rollNumber}</TableCell>
-                                            <TableCell className="font-medium">{student.name}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                           </Table>
+                           <div className="space-y-3">
+                                {teacherClass.units.map((unit, index) => (
+                                    <div key={index} className="flex items-center gap-3 p-3 bg-muted/50 rounded-md">
+                                        <CheckCircle2 className="h-5 w-5 text-green-500" />
+                                        <span className="font-medium">{unit}</span>
+                                    </div>
+                                ))}
+                           </div>
                         </CardContent>
                      </Card>
                   </AccordionContent>

@@ -228,18 +228,44 @@ export const mockTeacherClasses: TeacherClass[] = [
       { id: 'stud-4', name: 'Priya Singh', rollNumber: 4 },
       { id: 'stud-5', name: 'Arjun Verma', rollNumber: 5 },
     ],
+    units: [
+        "Prose: Two Gentlemen of Verona",
+        "Poem: The Castle",
+        "Supplementary: The Tempest",
+        "Prose: In Celebration of Being Alive",
+        "Poem: All the World’s a Stage",
+        "Supplementary: The Story of a Winged-Car",
+        "Prose: The Chair",
+        "Poem: Is Life But a Dream?",
+        "Supplementary: The First Patient",
+        "Prose: The Accidental Tourist",
+        "Poem: The Spider and the Fly",
+        "Grammar & Composition",
+    ]
   },
   {
     id: 'class-11b',
     name: 'Std 11, B Section',
     subject: 'Physics',
-    totalUnits: 15,
+    totalUnits: 10,
     students: [
       { id: 'stud-6', name: 'Aditi Gupta', rollNumber: 1 },
       { id: 'stud-7', name: 'Vikram Reddy', rollNumber: 2 },
       { id: 'stud-8', name: 'Isha Nair', rollNumber: 3 },
       { id: 'stud-9', name: 'Kabir Joshi', rollNumber: 4 },
     ],
+    units: [
+        "Unit 1: Nature of Physical World and Measurement",
+        "Unit 2: Kinematics",
+        "Unit 3: Laws of Motion",
+        "Unit 4: Work, Energy and Power",
+        "Unit 5: Motion of System of Particles and Rigid Bodies",
+        "Unit 6: Gravitation",
+        "Unit 7: Properties of Bulk Matter",
+        "Unit 8: Thermodynamics",
+        "Unit 9: Behaviour of Perfect Gas and Kinetic Theory",
+        "Unit 10: Oscillations and Waves",
+    ]
   },
 ];
 
