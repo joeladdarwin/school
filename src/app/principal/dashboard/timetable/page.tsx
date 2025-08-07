@@ -49,7 +49,7 @@ const formatTime12Hour = (time24: string): string => {
         const [hours, minutes] = part.split(':').map(Number);
         const ampm = hours >= 12 ? 'PM' : 'AM';
         const formattedHours = hours % 12 || 12; // Convert 0 to 12
-        return `${formattedHours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+        return `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
     }
 
     return `${formatPart(start)} - ${formatPart(end)}`;
@@ -233,8 +233,8 @@ export default function PrincipalTimetablePage() {
 
         if (!session || !session.subject) {
             return (
-                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center">
-                    <span className="font-semibold text-xs text-muted-foreground">{section}: Free</span>
+                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center bg-muted/30">
+                    <span className="font-semibold text-xs text-muted-foreground px-1">{section}: Free</span>
                 </div>
             )
         }
