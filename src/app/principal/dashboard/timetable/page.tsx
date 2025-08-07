@@ -25,6 +25,8 @@ import { cn } from "@/lib/utils";
 const ALL_CLASSES = [
     "Class VI", "Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII"
 ];
+const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
+const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
@@ -39,7 +41,9 @@ export default function PrincipalTimetablePage() {
         if (!classTimetable) return [];
         // Assuming all sections have the same time slots, get them from the first section
         const firstSectionKey = Object.keys(classTimetable)[0];
-        return firstSectionKey ? Object.keys(classTimetable[firstSectionKey].mon) : [];
+        if (!firstSectionKey) return [];
+        const firstDayKey = Object.keys(classTimetable[firstSectionKey])[0] as keyof typeof classTimetable[typeof firstSectionKey];
+        return firstDayKey ? Object.keys(classTimetable[firstSectionKey][firstDayKey]).sort() : [];
     }, [classTimetable]);
 
     const sections = useMemo(() => {
@@ -47,18 +51,22 @@ export default function PrincipalTimetablePage() {
     }, [classTimetable]);
 
 
-    const renderCell = (session: ClassSession | undefined) => {
+    const renderCell = (session: ClassSession | undefined, section: string, isBreak: boolean) => {
+        if (isBreak) return null; // Breaks are handled at the row level
+
         if (!session || !session.subject) {
-            return <TableCell className="text-muted-foreground"></TableCell>;
+            return (
+                <div className="py-2 border-b last:border-b-0">
+                    <div className="font-semibold text-xs text-muted-foreground">{section}: Free</div>
+                </div>
+            )
         }
-        if (session.isBreak) {
-            return <TableCell className="font-semibold text-center text-muted-foreground bg-muted/50">{session.subject}</TableCell>
-        }
+        
         return (
-            <TableCell>
-                <div className="font-semibold">{session.subject}</div>
-                <div className="text-xs text-muted-foreground">{session.teacher}</div>
-            </TableCell>
+            <div className="py-2 border-b last:border-b-0">
+                 <div className="font-semibold text-xs">{section}: {session.subject}</div>
+                 <div className="text-xs text-muted-foreground">{session.teacher}</div>
+            </div>
         )
     }
 
@@ -77,7 +85,7 @@ export default function PrincipalTimetablePage() {
                          <div>
                             <CardTitle>Class Schedule</CardTitle>
                             <CardDescription>
-                                Select a class from the dropdown to see its complete timetable.
+                                Select a class from the dropdown to see its consolidated timetable.
                             </CardDescription>
                         </div>
                         <Select value={selectedClass} onValueChange={setSelectedClass}>
@@ -97,35 +105,48 @@ export default function PrincipalTimetablePage() {
                 <CardContent>
                     {classTimetable ? (
                         <div className="overflow-x-auto">
-                            {sections.map(section => (
-                                <div key={section} className="mb-12">
-                                     <h3 className="text-lg font-bold font-headline mb-2">Section: {section}</h3>
-                                     <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead className="font-bold w-[120px]">Time</TableHead>
-                                                <TableHead className="font-bold">Monday</TableHead>
-                                                <TableHead className="font-bold">Tuesday</TableHead>
-                                                <TableHead className="font-bold">Wednesday</TableHead>
-                                                <TableHead className="font-bold">Thursday</TableHead>
-                                                <TableHead className="font-bold">Friday</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {timeSlots.map((time, index) => (
-                                                 <TableRow key={index} className={cn(classTimetable[section].mon[time]?.isBreak && 'bg-muted/10')}>
-                                                    <TableCell className="font-medium whitespace-nowrap">{time}</TableCell>
-                                                    {renderCell(classTimetable[section]?.mon[time])}
-                                                    {renderCell(classTimetable[section]?.tue[time])}
-                                                    {renderCell(classTimetable[section]?.wed[time])}
-                                                    {renderCell(classTimetable[section]?.thu[time])}
-                                                    {renderCell(classTimetable[section]?.fri[time])}
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            ))}
+                           <Table>
+                              <TableHeader>
+                                  <TableRow>
+                                      <TableHead className="font-bold w-[120px] align-middle">Time</TableHead>
+                                      {DAY_HEADERS.map(day => <TableHead key={day} className="font-bold">{day}</TableHead>)}
+                                  </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                  {timeSlots.map((time, index) => {
+                                      const firstSection = sections[0];
+                                      const isBreak = classTimetable[firstSection]?.mon[time]?.isBreak || false;
+                                      
+                                      return (
+                                           <TableRow key={index} className={cn(isBreak && 'bg-muted/50')}>
+                                              <TableCell className="font-medium whitespace-nowrap align-middle">
+                                                {time}
+                                                {isBreak && (
+                                                    <div className="text-xs text-muted-foreground font-semibold pt-1">
+                                                        {classTimetable[firstSection].mon[time].subject}
+                                                    </div>
+                                                )}
+                                              </TableCell>
+                                              {DAYS_OF_WEEK.map(day => (
+                                                  <TableCell key={day} className="p-0 align-top">
+                                                     <div className="flex flex-col">
+                                                          {isBreak ? (
+                                                            <div className="p-4 h-full">&nbsp;</div>
+                                                          ) : (
+                                                            sections.map(section => (
+                                                                <div key={`${section}-${day}`} className="px-2">
+                                                                    {renderCell(classTimetable[section]?.[day]?.[time], section, isBreak)}
+                                                                </div>
+                                                             ))
+                                                          )}
+                                                     </div>
+                                                  </TableCell>
+                                              ))}
+                                          </TableRow>
+                                      )
+                                  })}
+                              </TableBody>
+                          </Table>
                         </div>
                     ) : (
                          <p className="text-center text-muted-foreground py-8">Please select a class to view its timetable.</p>
@@ -135,4 +156,3 @@ export default function PrincipalTimetablePage() {
         </div>
     );
 }
-
