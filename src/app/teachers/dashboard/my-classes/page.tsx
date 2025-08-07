@@ -102,8 +102,11 @@ export default function MyClassesPage() {
                         <CardContent>
                            <div className="space-y-4">
                                 {teacherClass.units.map((unit, index) => {
-                                    const unitDate = new Date(unit.plannedStartDate);
-                                    const isEditable = unitDate >= startOfDay(new Date());
+                                    const [year, month, day] = unit.plannedStartDate.split('-').map(Number);
+                                    const unitDate = new Date(year, month - 1, day);
+                                    const today = startOfDay(new Date());
+                                    const isEditable = unitDate >= today;
+
                                     return (
                                         <div key={index} className="p-4 bg-muted/50 rounded-md">
                                             <div className="flex items-center gap-3">
