@@ -11,7 +11,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BookOpen, CheckCircle2, Calendar, Edit, PlusCircle } from "lucide-react";
+import { BookOpen, CheckCircle2, Calendar, Edit, PlusCircle, Trash2 } from "lucide-react";
 import { format, startOfDay } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,16 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import type { DateRange } from "react-day-picker";
 import {
@@ -36,19 +46,27 @@ import { Input } from "@/components/ui/input";
 
 export default function MyClassesPage() {
     const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
+    
+    // Edit Unit State
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUnit, setEditingUnit] = useState<{classId: string; unit: Unit, unitIndex: number} | null>(null);
     const [editingUnitName, setEditingUnitName] = useState("");
     const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
 
+    // Add Unit State
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [addingToClassId, setAddingToClassId] = useState<string | null>(null);
     const [newUnitName, setNewUnitName] = useState("");
     const [newUnitDateRange, setNewUnitDateRange] = useState<DateRange | undefined>();
-
+    
+    // Add Class State
     const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
     const [newClassName, setNewClassName] = useState("");
     const [newClassSubject, setNewClassSubject] = useState("");
+
+    // Delete Unit State
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deletingUnit, setDeletingUnit] = useState<{ classId: string; unitIndex: number; unitName: string; } | null>(null);
 
 
     const handleOpenModal = (classId: string, unit: Unit, unitIndex: number) => {
@@ -133,6 +151,28 @@ export default function MyClassesPage() {
         setNewClassSubject("");
     };
 
+    const handleOpenDeleteModal = (classId: string, unitIndex: number, unitName: string) => {
+        setDeletingUnit({ classId, unitIndex, unitName });
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleConfirmDelete = () => {
+        if (!deletingUnit) return;
+
+        setClasses(prevClasses =>
+            prevClasses.map(c => {
+                if (c.id === deletingUnit.classId) {
+                    const updatedUnits = c.units.filter((_, index) => index !== deletingUnit.unitIndex);
+                    return { ...c, units: updatedUnits, totalUnits: updatedUnits.length };
+                }
+                return c;
+            })
+        );
+
+        setIsDeleteModalOpen(false);
+        setDeletingUnit(null);
+    };
+
     return (
         <div className="space-y-8">
             <div className="flex justify-between items-center">
@@ -167,42 +207,62 @@ export default function MyClassesPage() {
                            <div className="space-y-4">
                                 <TooltipProvider>
                                 {teacherClass.units.map((unit, index) => {
-                                    const unitStartDate = startOfDay(new Date(unit.plannedStartDate + 'T00:00:00Z'));
+                                    const unitStartDate = startOfDay(new Date(unit.plannedStartDate.replace(/-/g, '/')));
                                     const today = startOfDay(new Date());
                                     const isEditable = unitStartDate >= today;
 
                                     return (
                                         <div key={index} className="p-4 bg-muted/50 rounded-md">
-                                            <div className="flex items-center gap-3">
-                                                <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
-                                                <span className="font-medium flex-grow">{unit.name}</span>
-                                            </div>
-                                            <div className="relative group flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
-                                                <div className="flex items-center gap-1">
-                                                    <Calendar className="h-3 w-3" />
-                                                    <strong>Start:</strong> {format(new Date(unit.plannedStartDate + 'T00:00:00Z'), "MMM d, yyyy")}
+                                            <div className="flex items-start justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0 mt-1" />
+                                                    <div>
+                                                      <span className="font-medium">{unit.name}</span>
+                                                      <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
+                                                          <div className="flex items-center gap-1">
+                                                              <Calendar className="h-3 w-3" />
+                                                              <strong>Start:</strong> {format(new Date(unit.plannedStartDate + 'T00:00:00Z'), "MMM d, yyyy")}
+                                                          </div>
+                                                          <div className="flex items-center gap-1">
+                                                              <Calendar className="h-3 w-3" />
+                                                              <strong>End:</strong> {format(new Date(unit.plannedEndDate + 'T00:00:00Z'), "MMM d, yyyy")}
+                                                          </div>
+                                                      </div>
+                                                    </div>
                                                 </div>
-                                                 <div className="flex items-center gap-1">
-                                                    <Calendar className="h-3 w-3" />
-                                                    <strong>End:</strong> {format(new Date(unit.plannedEndDate + 'T00:00:00Z'), "MMM d, yyyy")}
-                                                </div>
-                                                {isEditable && (
+
+                                                <div className="flex items-center gap-0.5">
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <Button 
                                                                 variant="ghost" 
                                                                 size="icon" 
-                                                                className="h-6 w-6 ml-2"
+                                                                className="h-7 w-7"
                                                                 onClick={() => handleOpenModal(teacherClass.id, unit, index)}
                                                             >
-                                                                <Edit className="h-3 w-3"/>
+                                                                <Edit className="h-4 w-4"/>
                                                             </Button>
                                                         </TooltipTrigger>
                                                         <TooltipContent>
                                                             <p>Edit Unit</p>
                                                         </TooltipContent>
                                                     </Tooltip>
-                                                )}
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-7 w-7 text-destructive hover:text-destructive"
+                                                                onClick={() => handleOpenDeleteModal(teacherClass.id, index, unit.name)}
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>Delete Unit</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                             </div>
                                         </div>
                                     );
@@ -315,7 +375,23 @@ export default function MyClassesPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the unit: <span className="font-semibold">"{deletingUnit?.unitName}"</span>.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">
+                            Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
-
