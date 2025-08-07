@@ -37,7 +37,8 @@ import { Input } from "@/components/ui/input";
 export default function MyClassesPage() {
     const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingUnit, setEditingUnit] = useState<{classId: string; unitName: string} | null>(null);
+    const [editingUnit, setEditingUnit] = useState<{classId: string; unit: Unit, unitIndex: number} | null>(null);
+    const [editingUnitName, setEditingUnitName] = useState("");
     const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -50,8 +51,9 @@ export default function MyClassesPage() {
     const [newClassSubject, setNewClassSubject] = useState("");
 
 
-    const handleOpenModal = (classId: string, unit: Unit) => {
-        setEditingUnit({ classId, unitName: unit.name });
+    const handleOpenModal = (classId: string, unit: Unit, unitIndex: number) => {
+        setEditingUnit({ classId, unit, unitIndex });
+        setEditingUnitName(unit.name);
         setSelectedDateRange({
             from: new Date(unit.plannedStartDate + 'T00:00:00Z'),
             to: new Date(unit.plannedEndDate + 'T00:00:00Z'),
@@ -60,23 +62,18 @@ export default function MyClassesPage() {
     };
 
     const handleSaveChanges = () => {
-        if (!editingUnit || !selectedDateRange?.from || !selectedDateRange?.to) return;
+        if (!editingUnit || !selectedDateRange?.from || !selectedDateRange?.to || !editingUnitName) return;
 
         setClasses(prevClasses => 
             prevClasses.map(c => {
                 if (c.id === editingUnit.classId) {
-                    return {
-                        ...c,
-                        units: c.units.map(u => 
-                            u.name === editingUnit.unitName 
-                                ? { 
-                                    ...u, 
-                                    plannedStartDate: format(selectedDateRange.from!, 'yyyy-MM-dd'),
-                                    plannedEndDate: format(selectedDateRange.to!, 'yyyy-MM-dd')
-                                  } 
-                                : u
-                        )
+                    const updatedUnits = [...c.units];
+                    updatedUnits[editingUnit.unitIndex] = {
+                        name: editingUnitName,
+                        plannedStartDate: format(selectedDateRange.from!, 'yyyy-MM-dd'),
+                        plannedEndDate: format(selectedDateRange.to!, 'yyyy-MM-dd')
                     };
+                    return { ...c, units: updatedUnits };
                 }
                 return c;
             })
@@ -196,13 +193,13 @@ export default function MyClassesPage() {
                                                                 variant="ghost" 
                                                                 size="icon" 
                                                                 className="h-6 w-6 ml-2"
-                                                                onClick={() => handleOpenModal(teacherClass.id, unit)}
+                                                                onClick={() => handleOpenModal(teacherClass.id, unit, index)}
                                                             >
                                                                 <Edit className="h-3 w-3"/>
                                                             </Button>
                                                         </TooltipTrigger>
                                                         <TooltipContent>
-                                                            <p>Change Date</p>
+                                                            <p>Edit Unit</p>
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 )}
@@ -227,18 +224,27 @@ export default function MyClassesPage() {
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Change Unit Dates</DialogTitle>
+                        <DialogTitle>Edit Syllabus Unit</DialogTitle>
                         <DialogDescription>
-                            Select a new start and end date for "{editingUnit?.unitName}".
+                            Update the unit name and planned dates.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4 flex justify-center">
-                        <CalendarPicker
-                            mode="range"
-                            selected={selectedDateRange}
-                            onSelect={setSelectedDateRange}
-                            className="rounded-md border"
-                        />
+                    <div className="py-4 space-y-4">
+                         <div className="space-y-2">
+                           <Label htmlFor="edit-unit-name">Unit Name</Label>
+                           <Input id="edit-unit-name" value={editingUnitName} onChange={(e) => setEditingUnitName(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                             <Label>Planned Dates</Label>
+                            <div className="flex justify-center">
+                                <CalendarPicker
+                                    mode="range"
+                                    selected={selectedDateRange}
+                                    onSelect={setSelectedDateRange}
+                                    className="rounded-md border"
+                                />
+                            </div>
+                        </div>
                     </div>
                     <DialogFooter>
                         <DialogClose asChild>
@@ -312,3 +318,4 @@ export default function MyClassesPage() {
         </div>
     );
 }
+
