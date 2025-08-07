@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { PrincipalHeader } from '@/components/principal/principal-header';
 import { PrincipalNav } from '@/components/principal/principal-nav';
 import { cn } from '@/lib/utils';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export default function PrincipalLayout({
   children,
@@ -25,19 +26,24 @@ export default function PrincipalLayout({
   }
 
   return (
-    <div className={cn("bg-background text-foreground")}>
-      <div className="flex min-h-screen">
-          <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
-              <PrincipalNav />
-          </aside>
-          <div className="md:pl-[220px] flex flex-col flex-1">
-              <PrincipalHeader />
-              <main className="flex-grow p-4 md:p-8 bg-muted/50">
-              {children}
-              </main>
-          </div>
-          <Toaster />
-      </div>
-    </div>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+        <div className="flex min-h-screen">
+            <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
+                <PrincipalNav />
+            </aside>
+            <div className="md:pl-[220px] flex flex-col flex-1">
+                <PrincipalHeader />
+                <main className="flex-grow p-4 md:p-8 bg-muted/50">
+                {children}
+                </main>
+            </div>
+            <Toaster />
+        </div>
+    </ThemeProvider>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Toaster } from '@/components/ui/toaster';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { AdminNav } from '@/components/admin/admin-nav';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export default function AdminLayout({
   children,
@@ -19,7 +20,12 @@ export default function AdminLayout({
   }
 
   return (
-    <>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
       <div className="bg-background text-foreground flex min-h-screen">
           <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
               <AdminNav />
@@ -32,6 +38,6 @@ export default function AdminLayout({
           </div>
           <Toaster />
       </div>
-    </>
+    </ThemeProvider>
   );
 }

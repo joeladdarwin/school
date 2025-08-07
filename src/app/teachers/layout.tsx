@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TeacherHeader } from '@/components/teacher/teacher-header';
 import { TeacherNav } from '@/components/teacher/teacher-nav';
 import { cn } from '@/lib/utils';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export default function TeachersLayout({
   children,
@@ -25,7 +26,12 @@ export default function TeachersLayout({
   }
 
   return (
-    <div className={cn("bg-background text-foreground")}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
         <div className="flex min-h-screen">
             <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
                 <TeacherNav />
@@ -38,6 +44,6 @@ export default function TeachersLayout({
             </div>
             <Toaster />
         </div>
-    </div>
+    </ThemeProvider>
   );
 }
