@@ -148,7 +148,7 @@ function HeaderContent() {
           </Sheet>
         </div>
         
-        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-center">
+        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
             <div className="md:hidden flex-1">
                 <Logo />
             </div>
