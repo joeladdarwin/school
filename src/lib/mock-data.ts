@@ -1,6 +1,6 @@
 
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -333,167 +333,78 @@ export const mockStaffDirectory: StaffMember[] = [
 
 // TIMETABLE MOCK DATA
 
-const timeSlots = [
-    "09:00 - 09:45",
-    "09:45 - 10:30",
-    "10:30 - 10:45", // Tea Break
-    "10:45 - 11:30",
-    "11:30 - 12:15",
-    "12:15 - 12:30", // Short period before lunch
-    "12:30 - 13:00", // Lunch Break
-    "13:00 - 13:45",
-    "13:45 - 14:30",
-    "14:30 - 14:45", // Tea Break
-    "14:45 - 15:30",
-    "15:30 - 16:15",
-];
+let masterTimetable: MasterTimetable | null = null;
 
-const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
+function generateMasterTimetable(): MasterTimetable {
+    const timeSlots = [
+        "09:00 - 09:45", "09:45 - 10:30", "10:30 - 10:45", "10:45 - 11:30", "11:30 - 12:15",
+        "12:15 - 12:30", "12:30 - 13:00", "13:00 - 13:45", "13:45 - 14:30", "14:30 - 14:45",
+        "14:45 - 15:30", "15:30 - 16:15",
+    ];
+    const days: (keyof SectionTimetable)[] = ['mon', 'tue', 'wed', 'thu', 'fri'];
+    const subjects: Record<string, string | string[]> = {
+      'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
+      'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
+      'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
+    };
+    const ALL_CLASSES = ["Class VI", "Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII"];
+    const ALL_TEACHERS = Object.keys(subjects);
 
-let teacherIdToTimetableMap: Record<string, Timetable[]> | null = null;
+    const generated: MasterTimetable = {};
 
-function createEmptyTimetable(): Timetable[] {
-  return timeSlots.map(time => {
-    const row: any = { time };
-    days.forEach(day => row[day] = {});
-    if (time === "10:30 - 10:45") {
-      row.isBreak = true;
-      days.forEach(day => row[day] = { subject: 'Tea Break' });
-    }
-    if (time === "12:30 - 13:00") {
-      row.isBreak = true;
-      days.forEach(day => row[day] = { subject: 'Lunch Break' });
-    }
-     if (time === "14:30 - 14:45") {
-      row.isBreak = true;
-      days.forEach(day => row[day] = { subject: 'Tea Break' });
-    }
-    return row;
-  });
-}
-
-function assignPeriod(timetable: Timetable[], day: (typeof days)[number], time: string, subject: string, className: string) {
-  const timeIndex = timeSlots.indexOf(time);
-  if (timeIndex !== -1) {
-    if (!timetable[timeIndex][day].subject) {
-      timetable[timeIndex][day] = { subject, class: className };
-      return true;
-    }
-  }
-  return false;
-}
-
-const subjects = {
-  'Teacher1': 'English', 
-  'Teacher2': 'Tamil', 
-  'Teacher3': 'Maths', 
-  'Teacher4': 'Physics',
-  'Teacher5': ['English', 'Social'], 
-  'Teacher6': 'Tamil', 
-  'Teacher7': 'Maths', 
-  'Teacher8': 'Chemistry',
-  'Teacher9': 'Computer Sci', 
-  'Teacher10': 'Computer Sci'
-};
-
-const teacherAssignments: Record<string, any[]> = {};
-
-function generateFullSchoolTimetable() {
-    const fullTimetable: Record<string, Timetable[]> = {};
-    for (let i = 1; i <= 10; i++) {
-        teacherAssignments[`Teacher${i}`] = [];
-        fullTimetable[`Teacher${i}`] = createEmptyTimetable();
-    }
-
-    const classes = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-    const sections = ["A", "B", "C", "D"];
-    const allClassSections = classes.flatMap(cls => sections.map(sec => `${cls} ${sec}`));
+    ALL_CLASSES.forEach(className => {
+        generated[className] = {};
+        ["A", "B", "C", "D"].forEach(section => {
+            const sectionTimetable: SectionTimetable = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+            days.forEach(day => {
+                sectionTimetable[day] = {};
+                timeSlots.forEach(time => {
+                    const isBreak = ["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time);
+                    if (isBreak) {
+                        sectionTimetable[day][time] = { subject: time === "12:30 - 13:00" ? "Lunch Break" : "Tea Break", isBreak: true };
+                    }
+                });
+            });
+            generated[className][section] = sectionTimetable;
+        });
+    });
 
     days.forEach(day => {
         timeSlots.forEach(time => {
-             if (["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)) return; // Skip breaks
+            if (["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)) return;
 
-            // Keep track of assigned teachers and classes for this timeslot
-            const assignedTeachersThisSlot: Set<string> = new Set();
-            const assignedClassesThisSlot: Set<string> = new Set();
+            const busyTeachers = new Set<string>();
+            ALL_CLASSES.forEach(className => {
+                ["A", "B", "C", "D"].forEach(section => {
+                    if (generated[className][section][day][time]?.subject) return;
 
-            allClassSections.forEach(className => {
-                if (assignedClassesThisSlot.has(className)) return;
-                
-                // Add a chance for a class to have a free period
-                if (className.startsWith('VI') && Math.random() < 0.2) {
-                     assignedClassesThisSlot.add(className);
-                     return; 
-                }
-                
-                if(Math.random() < 0.15) { // 15% chance of a free period for any class
-                    assignedClassesThisSlot.add(className);
-                    return;
-                }
+                    const freePeriodChance = className === 'Class VI' ? 0.3 : 0.15;
+                    if (Math.random() < freePeriodChance) {
+                        generated[className][section][day][time] = { subject: 'Free' };
+                        return;
+                    }
 
-                let teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
-                let attempts = 0;
-                // Find an unassigned teacher
-                while (assignedTeachersThisSlot.has(teacherId) && attempts < 10) {
-                    teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
-                    attempts++;
-                }
-
-                if (!assignedTeachersThisSlot.has(teacherId)) {
-                    let subject: string;
-                    const teacherSubjects = subjects[teacherId as keyof typeof subjects];
-                    if (Array.isArray(teacherSubjects)) {
-                        subject = teacherSubjects[Math.floor(Math.random() * teacherSubjects.length)];
+                    const availableTeachers = ALL_TEACHERS.filter(t => !busyTeachers.has(t));
+                    if (availableTeachers.length > 0) {
+                        const teacherId = availableTeachers[Math.floor(Math.random() * availableTeachers.length)];
+                        const teacherSubjects = subjects[teacherId];
+                        const subject = Array.isArray(teacherSubjects) ? teacherSubjects[Math.floor(Math.random() * teacherSubjects.length)] : teacherSubjects;
+                        
+                        generated[className][section][day][time] = { subject, teacher: teacherId };
+                        busyTeachers.add(teacherId);
                     } else {
-                        subject = teacherSubjects as string;
+                         generated[className][section][day][time] = { subject: 'Free' };
                     }
-
-                    // Attempt to assign period, if teacher is free
-                    const assigned = assignPeriod(fullTimetable[teacherId], day, time, subject, className);
-                    if(assigned){
-                        teacherAssignments[teacherId].push({ day, time, class: className, subject });
-                        assignedTeachersThisSlot.add(teacherId);
-                        assignedClassesThisSlot.add(className);
-                    }
-                }
+                });
             });
         });
     });
-    
-    // Add some "Free Period" for teachers
-    for (let i = 1; i <= 10; i++) {
-        const teacherId = `Teacher${i}`;
-        const timetable = fullTimetable[teacherId];
-        let assignedFreePeriods = 0;
-        while(assignedFreePeriods < 5) { // Assign 5 free periods per week
-            const day = days[Math.floor(Math.random() * days.length)];
-            const timeSlotIndex = Math.floor(Math.random() * timeSlots.length);
-            const time = timeSlots[timeSlotIndex];
-             if (!["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time) && !timetable[timeSlotIndex][day].subject) {
-                 timetable[timeSlotIndex][day] = { subject: 'Free Period' };
-                 assignedFreePeriods++;
-             }
-        }
+    return generated;
+}
+
+export function getMasterTimetable(): MasterTimetable {
+    if (!masterTimetable) {
+        masterTimetable = generateMasterTimetable();
     }
-
-
-    return fullTimetable;
+    return masterTimetable;
 }
-
-function getGeneratedTimetable() {
-    if (!teacherIdToTimetableMap) {
-        teacherIdToTimetableMap = generateFullSchoolTimetable();
-    }
-    return teacherIdToTimetableMap;
-}
-
-
-export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
-    const timetable = getGeneratedTimetable();
-    return timetable[teacherId] || null;
-}
-
-    
-
-
-    

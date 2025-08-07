@@ -9,14 +9,73 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { getTimetableByTeacher } from "@/lib/mock-data";
-import type { Timetable, TimetableSession } from "@/lib/types";
+import { getMasterTimetable } from "@/lib/mock-data"; 
+import type { Timetable, TimetableSession, MasterTimetable } from "@/lib/types";
 
 type SessionInfo = {
     day: string;
     time: string;
     subject: string;
 };
+
+// Helper to extract a single teacher's timetable from the master schedule
+function extractTeacherTimetable(master: MasterTimetable, teacherId: string): Timetable[] | null {
+    if (!master || !teacherId) return null;
+
+    const timeSlots = [
+        "09:00 - 09:45", "09:45 - 10:30", "10:30 - 10:45", "10:45 - 11:30", "11:30 - 12:15",
+        "12:15 - 12:30", "12:30 - 13:00", "13:00 - 13:45", "13:45 - 14:30", "14:30 - 14:45",
+        "14:45 - 15:30", "15:30 - 16:15",
+    ];
+    const days: (keyof SectionTimetable)[] = ['mon', 'tue', 'wed', 'thu', 'fri'];
+
+    const teacherTimetable: Timetable[] = timeSlots.map(time => {
+        const row: Timetable = {
+            time,
+            mon: {}, tue: {}, wed: {}, thu: {}, fri: {},
+            isBreak: ["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)
+        };
+        if(row.isBreak) {
+             const breakName = time === "12:30 - 13:00" ? "Lunch Break" : "Tea Break";
+             days.forEach(day => row[day] = { subject: breakName });
+        }
+        return row;
+    });
+
+    Object.values(master).forEach(classData => {
+        Object.values(classData).forEach(sectionData => {
+            days.forEach(day => {
+                Object.entries(sectionData[day]).forEach(([time, session]) => {
+                    if (session.teacher === teacherId) {
+                        const timeIndex = timeSlots.indexOf(time);
+                        if(timeIndex > -1) {
+                           const standard = Object.keys(master).find(key => master[key] === classData)?.replace('Class ','');
+                           const section = Object.keys(classData).find(key => classData[key] === sectionData);
+                           teacherTimetable[timeIndex][day] = {
+                               ...session,
+                               class: `Std ${standard} ${section}`
+                           };
+                        }
+                    }
+                });
+            });
+        });
+    });
+
+    // Fill remaining empty slots with 'Free Period'
+    teacherTimetable.forEach(row => {
+        if (!row.isBreak) {
+            days.forEach(day => {
+                if (!row[day].subject) {
+                    row[day] = { subject: 'Free Period' };
+                }
+            });
+        }
+    });
+
+    return teacherTimetable;
+}
+
 
 export default function TeacherDashboardPage() {
     const [isRemarksModalOpen, setIsRemarksModalOpen] = useState(false);
@@ -29,14 +88,15 @@ export default function TeacherDashboardPage() {
             const storedUsername = localStorage.getItem('teacherUsername');
             setTeacherName(storedUsername);
             if (storedUsername) {
-                const tt = getTimetableByTeacher(storedUsername);
+                const masterTimetable = getMasterTimetable();
+                const tt = extractTeacherTimetable(masterTimetable, storedUsername);
                 setTimetable(tt);
             }
         }
     }, []);
 
     const handleOpenRemarksModal = (day: string, time: string, subject: string) => {
-        if (subject.toLowerCase().includes('break') || subject.toLowerCase().includes('free') || subject.toLowerCase().includes('correction')) {
+        if (subject.toLowerCase().includes('break') || subject.toLowerCase().includes('free')) {
             return;
         }
         setSelectedSession({ day, time, subject });
@@ -51,7 +111,7 @@ export default function TeacherDashboardPage() {
     
     const renderCell = (day: string, time: string, session: TimetableSession) => {
         const subject = session.subject || "Free Period";
-        const isActionable = !subject.toLowerCase().includes('break') && !subject.toLowerCase().includes('free') && !subject.toLowerCase().includes('correction') && session.subject;
+        const isActionable = !subject.toLowerCase().includes('break') && !subject.toLowerCase().includes('free') && session.subject;
         
         return (
             <TableCell 
