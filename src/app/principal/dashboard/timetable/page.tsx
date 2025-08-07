@@ -219,7 +219,11 @@ export default function PrincipalTimetablePage() {
     }, [selectedClass, masterTimetable]);
     
     const sortedTimeSlots = useMemo(() => {
-        return timeSlots.sort();
+        return timeSlots.sort((a, b) => {
+            const timeA = parseInt(a.split(':')[0], 10) * 60 + parseInt(a.split(':')[1].split(' ')[0], 10);
+            const timeB = parseInt(b.split(':')[0], 10) * 60 + parseInt(b.split(':')[1].split(' ')[0], 10);
+            return timeA - timeB;
+        });
     }, []);
 
 
@@ -233,8 +237,8 @@ export default function PrincipalTimetablePage() {
 
         if (!session || !session.subject) {
             return (
-                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center bg-muted/30">
-                    <span className="font-semibold text-xs text-muted-foreground px-1">{section}: Free</span>
+                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center bg-blue-100">
+                    <span className="font-semibold text-xs text-blue-800 px-1">{section}: Free</span>
                 </div>
             )
         }
