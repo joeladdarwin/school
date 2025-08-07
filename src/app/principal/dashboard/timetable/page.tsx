@@ -49,9 +49,20 @@ export default function PrincipalTimetablePage() {
         
         // Custom sort for school day times
         return allTimes.sort((a, b) => {
-            const timeA = a.split(' ')[0];
-            const timeB = b.split(' ')[0];
-            return timeA.localeCompare(timeB, undefined, { numeric: true });
+            const [timeA] = a.split(' ');
+            const [timeB] = b.split(' ');
+            const [hoursA, minutesA] = timeA.split(':').map(Number);
+            const [hoursB, minutesB] = timeB.split(':').map(Number);
+
+            // Convert to 24-hour format for comparison
+            const totalMinutesA = (hoursA % 12 + (a.includes('PM') && hoursA !== 12 ? 12 : 0)) * 60 + minutesA;
+            const totalMinutesB = (hoursB % 12 + (b.includes('PM') && hoursB !== 12 ? 12 : 0)) * 60 + minutesB;
+            
+            // A special case for 12 PM (noon)
+            const finalMinutesA = hoursA === 12 && a.includes('PM') ? (12 * 60 + minutesA) : totalMinutesA;
+            const finalMinutesB = hoursB === 12 && b.includes('PM') ? (12 * 60 + minutesB) : totalMinutesB;
+
+            return finalMinutesA - finalMinutesB;
         });
     }, [classTimetable]);
 
