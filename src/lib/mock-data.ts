@@ -287,7 +287,7 @@ export const mockStaffDirectory: StaffMember[] = [
         name: 'Dr. Evelyn Reed',
         role: 'Principal',
         department: 'Administration',
-        contact: 'principal@stlassalle.edu',
+        contact: '9876543210',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
@@ -295,7 +295,7 @@ export const mockStaffDirectory: StaffMember[] = [
         name: 'Mr. Ramesh Kumar',
         role: 'Teacher',
         department: 'English',
-        contact: 'ramesh.k@stlassalle.edu',
+        contact: '9876543211',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
@@ -303,7 +303,7 @@ export const mockStaffDirectory: StaffMember[] = [
         name: 'Mrs. Priya Sharma',
         role: 'Teacher',
         department: 'English',
-        contact: 'priya.s@stlassalle.edu',
+        contact: '9876543212',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
@@ -311,7 +311,7 @@ export const mockStaffDirectory: StaffMember[] = [
         name: 'Dr. Olivia Chen',
         role: 'Teacher',
         department: 'Physics',
-        contact: 'olivia.c@stlassalle.edu',
+        contact: '9876543213',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
@@ -319,7 +319,7 @@ export const mockStaffDirectory: StaffMember[] = [
         name: 'Mr. Frank Miller',
         role: 'Librarian',
         department: 'Library',
-        contact: 'frank.m@stlassalle.edu',
+        contact: '9876543214',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
@@ -327,7 +327,7 @@ export const mockStaffDirectory: StaffMember[] = [
         name: 'Mr. Tom King',
         role: 'Physical Director',
         department: 'Sports',
-        contact: 'tom.k@stlassalle.edu',
+        contact: '9876543215',
         avatar: 'https://placehold.co/100x100.png'
     }
 ];
