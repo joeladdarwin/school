@@ -270,10 +270,13 @@ export const mockTeacherClasses: TeacherClass[] = [
 ];
 
 export const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
+export const allSubjects = ["English", "Physics", "Chemistry", "Maths", "Tamil", "Social", "Computer Sci"];
+
 
 export const mockGradeData: ClassGrades[] = [
   {
     classId: 'class-10a',
+    subject: 'English',
     results: [
       {
         examName: "Quarterly Exam",
@@ -309,6 +312,7 @@ export const mockGradeData: ClassGrades[] = [
   },
   {
     classId: 'class-11b',
+    subject: 'Physics',
     results: [
       {
         examName: "Quarterly Exam",

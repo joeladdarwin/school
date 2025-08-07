@@ -123,6 +123,7 @@ export type ExamResult = {
 
 export type ClassGrades = {
   classId: string;
+  subject: string;
   results: ExamResult[];
 };
 
