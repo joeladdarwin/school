@@ -355,7 +355,7 @@ let teacherIdToTimetableMap: Record<string, Timetable[]> | null = null;
 function createEmptyTimetable(): Timetable[] {
   return timeSlots.map(time => {
     const row: any = { time };
-    days.forEach(day => row[day] = {};
+    days.forEach(day => row[day] = {});
     if (time === "10:30 - 10:45") {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Tea Break' });
