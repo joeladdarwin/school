@@ -111,6 +111,21 @@ export type TeacherClass = {
   units: Unit[];
 };
 
+export type Grade = {
+  studentId: string;
+  marks: number;
+};
+
+export type ExamResult = {
+  examName: string;
+  grades: Grade[];
+};
+
+export type ClassGrades = {
+  classId: string;
+  results: ExamResult[];
+};
+
 export type TimetableSession = {
     subject?: string;
     class?: string;

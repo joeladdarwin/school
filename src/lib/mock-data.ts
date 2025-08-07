@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -267,6 +267,78 @@ export const mockTeacherClasses: TeacherClass[] = [
         { name: "Unit 10: Oscillations and Waves", plannedStartDate: "2025-11-06", plannedEndDate: "2025-11-25" },
     ]
   },
+];
+
+export const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
+
+export const mockGradeData: ClassGrades[] = [
+  {
+    classId: 'class-10a',
+    results: [
+      {
+        examName: "Quarterly Exam",
+        grades: [
+          { studentId: 'stud-1', marks: 85 },
+          { studentId: 'stud-2', marks: 92 },
+          { studentId: 'stud-3', marks: 78 },
+          { studentId: 'stud-4', marks: 64 },
+          { studentId: 'stud-5', marks: 88 },
+        ]
+      },
+      {
+        examName: "Half-Yearly Exam",
+        grades: [
+          { studentId: 'stud-1', marks: 82 },
+          { studentId: 'stud-2', marks: 95 },
+          { studentId: 'stud-3', marks: 81 },
+          { studentId: 'stud-4', marks: 70 },
+          { studentId: 'stud-5', marks: 90 },
+        ]
+      },
+      {
+        examName: "Final Exam",
+        grades: [
+          { studentId: 'stud-1', marks: 88 },
+          { studentId: 'stud-2', marks: 94 },
+          { studentId: 'stud-3', marks: 85 },
+          { studentId: 'stud-4', marks: 72 },
+          { studentId: 'stud-5', marks: 91 },
+        ]
+      }
+    ]
+  },
+  {
+    classId: 'class-11b',
+    results: [
+      {
+        examName: "Quarterly Exam",
+        grades: [
+          { studentId: 'stud-6', marks: 75 },
+          { studentId: 'stud-7', marks: 81 },
+          { studentId: 'stud-8', marks: 68 },
+          { studentId: 'stud-9', marks: 90 },
+        ]
+      },
+      {
+        examName: "Half-Yearly Exam",
+        grades: [
+          { studentId: 'stud-6', marks: 79 },
+          { studentId: 'stud-7', marks: 85 },
+          { studentId: 'stud-8', marks: 65 },
+          { studentId: 'stud-9', marks: 93 },
+        ]
+      },
+      {
+        examName: "Final Exam",
+        grades: [
+          { studentId: 'stud-6', marks: 82 },
+          { studentId: 'stud-7', marks: 83 },
+          { studentId: 'stud-8', marks: 70 },
+          { studentId: 'stud-9', marks: 95 },
+        ]
+      }
+    ]
+  }
 ];
 
 // PRINCIPAL DASHBOARD MOCK DATA
