@@ -96,13 +96,19 @@ export type Student = {
   rollNumber: number;
 };
 
+export type Unit = {
+  name: string;
+  plannedStartDate: string;
+  plannedEndDate: string;
+};
+
 export type TeacherClass = {
   id: string;
   name: string; // e.g., "Std 10, A Section"
   subject: string;
   students: Student[];
   totalUnits?: number;
-  units: string[];
+  units: Unit[];
 };
 
 export type TimetableSession = {

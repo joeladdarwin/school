@@ -7,7 +7,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BookOpen, CheckCircle2 } from "lucide-react";
+import { BookOpen, CheckCircle2, Calendar } from "lucide-react";
+import { format } from "date-fns";
 
 export default function MyClassesPage() {
     return (
@@ -43,11 +44,23 @@ export default function MyClassesPage() {
                             <CardDescription>Based on the Tamil Nadu board syllabus.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                           <div className="space-y-3">
+                           <div className="space-y-4">
                                 {teacherClass.units.map((unit, index) => (
-                                    <div key={index} className="flex items-center gap-3 p-3 bg-muted/50 rounded-md">
-                                        <CheckCircle2 className="h-5 w-5 text-green-500" />
-                                        <span className="font-medium">{unit}</span>
+                                    <div key={index} className="p-4 bg-muted/50 rounded-md">
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
+                                            <span className="font-medium flex-grow">{unit.name}</span>
+                                        </div>
+                                        <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
+                                            <div className="flex items-center gap-1">
+                                                <Calendar className="h-3 w-3" />
+                                                <strong>Start:</strong> {format(new Date(unit.plannedStartDate), "MMM d, yyyy")}
+                                            </div>
+                                             <div className="flex items-center gap-1">
+                                                <Calendar className="h-3 w-3" />
+                                                <strong>End:</strong> {format(new Date(unit.plannedEndDate), "MMM d, yyyy")}
+                                            </div>
+                                        </div>
                                     </div>
                                 ))}
                            </div>
