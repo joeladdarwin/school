@@ -101,6 +101,7 @@ export type TeacherClass = {
   name: string; // e.g., "Std 10, A Section"
   subject: string;
   students: Student[];
+  totalUnits?: number;
 };
 
 export type TimetableSession = {

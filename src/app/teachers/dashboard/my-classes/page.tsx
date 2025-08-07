@@ -15,7 +15,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { User } from "lucide-react";
+import { User, BookOpen } from "lucide-react";
 
 export default function MyClassesPage() {
     return (
@@ -31,7 +31,15 @@ export default function MyClassesPage() {
               {mockTeacherClasses.map((teacherClass) => (
                 <AccordionItem key={teacherClass.id} value={teacherClass.id} className="border rounded-lg bg-card">
                   <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                     {teacherClass.name} - {teacherClass.subject}
+                     <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                        <span>{teacherClass.name} - {teacherClass.subject}</span>
+                        {teacherClass.totalUnits && (
+                            <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
+                                <BookOpen className="h-4 w-4" />
+                                {teacherClass.totalUnits} Total Units
+                            </span>
+                        )}
+                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="p-6 pt-0">
                      <Card>

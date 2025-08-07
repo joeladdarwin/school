@@ -1,5 +1,4 @@
 
-
 import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
@@ -92,7 +91,8 @@ export const generalFaqs: FaqItem[] = [
   },
   {
     id: "faq-admissions-4",
-    question: "admissionsFaq4Answer"
+    question: "admissionsFaq4Question",
+    answer: "admissionsFaq4Answer"
   }
 ];
 
@@ -114,7 +114,8 @@ export const academicsFaqs: FaqItem[] = [
   },
   {
     id: "faq-acad-4",
-    question: "academicsFaq4Answer"
+    question: "academicsFaq4Question",
+    answer: "academicsFaq4Answer"
   }
 ];
 
@@ -219,6 +220,7 @@ export const mockTeacherClasses: TeacherClass[] = [
     id: 'class-10a',
     name: 'Std 10, A Section',
     subject: 'English',
+    totalUnits: 12,
     students: [
       { id: 'stud-1', name: 'Aarav Sharma', rollNumber: 1 },
       { id: 'stud-2', name: 'Diya Patel', rollNumber: 2 },
@@ -231,6 +233,7 @@ export const mockTeacherClasses: TeacherClass[] = [
     id: 'class-11b',
     name: 'Std 11, B Section',
     subject: 'Physics',
+    totalUnits: 15,
     students: [
       { id: 'stud-6', name: 'Aditi Gupta', rollNumber: 1 },
       { id: 'stud-7', name: 'Vikram Reddy', rollNumber: 2 },
@@ -336,6 +339,8 @@ export const mockStaffDirectory: StaffMember[] = [
 let masterTimetable: MasterTimetable | null = null;
 
 function generateMasterTimetable(): MasterTimetable {
+    if (masterTimetable) return masterTimetable;
+    
     const timeSlots = [
         "09:00 - 09:45", "09:45 - 10:30", "10:30 - 10:45", "10:45 - 11:30", "11:30 - 12:15",
         "12:15 - 12:30", "12:30 - 13:00", "13:00 - 13:45", "13:45 - 14:30", "14:30 - 14:45",
@@ -399,6 +404,7 @@ function generateMasterTimetable(): MasterTimetable {
             });
         });
     });
+    masterTimetable = generated;
     return generated;
 }
 
