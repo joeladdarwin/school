@@ -459,18 +459,18 @@ function generateFullSchoolTimetable() {
         });
     });
     
-    // Add some "Correction" periods for teachers
+    // Add some "Free Period" for teachers
     for (let i = 1; i <= 10; i++) {
         const teacherId = `Teacher${i}`;
         const timetable = fullTimetable[teacherId];
-        let assignedCorrections = 0;
-        while(assignedCorrections < 3) { // Assign 3 correction periods per week
+        let assignedFreePeriods = 0;
+        while(assignedFreePeriods < 5) { // Assign 5 free periods per week
             const day = days[Math.floor(Math.random() * days.length)];
             const timeSlotIndex = Math.floor(Math.random() * timeSlots.length);
             const time = timeSlots[timeSlotIndex];
              if (!["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time) && !timetable[timeSlotIndex][day].subject) {
-                 timetable[timeSlotIndex][day] = { subject: 'Correction' };
-                 assignedCorrections++;
+                 timetable[timeSlotIndex][day] = { subject: 'Free Period' };
+                 assignedFreePeriods++;
              }
         }
     }
