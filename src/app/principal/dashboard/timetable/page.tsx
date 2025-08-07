@@ -55,6 +55,17 @@ const formatTime12Hour = (time24: string): string => {
     return `${formatPart(start)} - ${formatPart(end)}`;
 };
 
+const subjectColors: Record<string, string> = {
+    'English': 'bg-blue-100 text-blue-800',
+    'Tamil': 'bg-green-100 text-green-800',
+    'Maths': 'bg-yellow-100 text-yellow-800',
+    'Physics': 'bg-purple-100 text-purple-800',
+    'Social': 'bg-orange-100 text-orange-800',
+    'Chemistry': 'bg-pink-100 text-pink-800',
+    'Computer Sci': 'bg-gray-200 text-gray-800',
+    'Free': 'bg-accent/20 text-accent-foreground/80'
+};
+
 export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
     
@@ -232,17 +243,20 @@ export default function PrincipalTimetablePage() {
         if (isBreak) return null;
 
         if (!session || !session.subject) {
+            const colorClass = subjectColors['Free'];
             return (
-                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center bg-accent/20">
-                    <span className="font-semibold text-xs text-accent-foreground/80 px-1">{section}: Free</span>
+                <div className={cn("py-2 border-b last:border-b-0 h-[45px] flex items-center px-1 rounded-sm", colorClass)}>
+                    <span className="font-semibold text-xs">{section}: Free</span>
                 </div>
             )
         }
         
+        const colorClass = subjectColors[session.subject] || 'bg-gray-100 text-gray-800';
+
         return (
-            <div className="py-2 border-b last:border-b-0 h-[45px]">
+            <div className={cn("py-1 border-b last:border-b-0 h-[45px] px-1 rounded-sm", colorClass)}>
                  <div className="font-semibold text-xs">{section}: {session.subject}</div>
-                 <div className="text-xs text-muted-foreground">{session.teacher}</div>
+                 <div className="text-xs">{session.teacher}</div>
             </div>
         )
     }
@@ -308,13 +322,13 @@ export default function PrincipalTimetablePage() {
                                                 )}
                                               </TableCell>
                                               {DAYS_OF_WEEK.map(day => (
-                                                  <TableCell key={day} className="p-0 align-top">
-                                                     <div className="flex flex-col">
+                                                  <TableCell key={day} className="p-1 align-top space-y-1">
+                                                     <div className="flex flex-col gap-1">
                                                           {isBreak ? (
                                                             <div className="p-4 h-full">&nbsp;</div>
                                                           ) : (
                                                             sections.map(section => (
-                                                                <div key={`${section}-${day}`} className="px-2">
+                                                                <div key={`${section}-${day}`} className="">
                                                                     {renderCell(classTimetable[section]?.[day]?.[time], section, isBreak)}
                                                                 </div>
                                                              ))
@@ -336,3 +350,5 @@ export default function PrincipalTimetablePage() {
         </div>
     );
 }
+
+    
