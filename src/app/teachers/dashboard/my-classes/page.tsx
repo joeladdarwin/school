@@ -45,12 +45,16 @@ export default function MyClassesPage() {
     const [newUnitName, setNewUnitName] = useState("");
     const [newUnitDateRange, setNewUnitDateRange] = useState<DateRange | undefined>();
 
+    const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
+    const [newClassName, setNewClassName] = useState("");
+    const [newClassSubject, setNewClassSubject] = useState("");
+
 
     const handleOpenModal = (classId: string, unit: Unit) => {
         setEditingUnit({ classId, unitName: unit.name });
         setSelectedDateRange({
-            from: new Date(unit.plannedStartDate),
-            to: new Date(unit.plannedEndDate),
+            from: new Date(unit.plannedStartDate + 'T00:00:00Z'),
+            to: new Date(unit.plannedEndDate + 'T00:00:00Z'),
         });
         setIsModalOpen(true);
     };
@@ -113,14 +117,37 @@ export default function MyClassesPage() {
         setNewUnitName("");
         setNewUnitDateRange(undefined);
     };
+    
+    const handleAddClass = () => {
+        if (!newClassName || !newClassSubject) return;
+
+        const newClass: TeacherClass = {
+            id: `class-${Date.now()}`,
+            name: newClassName,
+            subject: newClassSubject,
+            students: [],
+            units: [],
+            totalUnits: 0,
+        };
+
+        setClasses(prevClasses => [...prevClasses, newClass]);
+        setIsAddClassModalOpen(false);
+        setNewClassName("");
+        setNewClassSubject("");
+    };
 
     return (
         <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">My Classes</h1>
-                <p className="mt-1 text-muted-foreground">
-                    View your assigned classes and curriculum units.
-                </p>
+            <div className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-2xl font-bold font-headline">My Classes</h1>
+                    <p className="mt-1 text-muted-foreground">
+                        View your assigned classes and curriculum units.
+                    </p>
+                </div>
+                 <Button onClick={() => setIsAddClassModalOpen(true)}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Class
+                </Button>
             </div>
 
             <Accordion type="single" collapsible className="w-full space-y-4">
@@ -150,7 +177,7 @@ export default function MyClassesPage() {
                            <div className="space-y-4">
                                 <TooltipProvider>
                                 {teacherClass.units.map((unit, index) => {
-                                    const unitStartDate = new Date(unit.plannedStartDate + 'T00:00:00');
+                                    const unitStartDate = startOfDay(new Date(unit.plannedStartDate + 'T00:00:00Z'));
                                     const today = startOfDay(new Date());
                                     const isEditable = unitStartDate >= today;
 
@@ -163,11 +190,11 @@ export default function MyClassesPage() {
                                             <div className="relative group flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
                                                 <div className="flex items-center gap-1">
                                                     <Calendar className="h-3 w-3" />
-                                                    <strong>Start:</strong> {format(new Date(unit.plannedStartDate + 'T00:00:00'), "MMM d, yyyy")}
+                                                    <strong>Start:</strong> {format(new Date(unit.plannedStartDate + 'T00:00:00Z'), "MMM d, yyyy")}
                                                 </div>
                                                  <div className="flex items-center gap-1">
                                                     <Calendar className="h-3 w-3" />
-                                                    <strong>End:</strong> {format(new Date(unit.plannedEndDate + 'T00:00:00'), "MMM d, yyyy")}
+                                                    <strong>End:</strong> {format(new Date(unit.plannedEndDate + 'T00:00:00Z'), "MMM d, yyyy")}
                                                 </div>
                                                 {isEditable && (
                                                     <Tooltip>
@@ -259,6 +286,33 @@ export default function MyClassesPage() {
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
                         <Button onClick={handleAddUnit}>Add Unit</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+             <Dialog open={isAddClassModalOpen} onOpenChange={setIsAddClassModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add New Class</DialogTitle>
+                        <DialogDescription>
+                           Enter the details for the new class you are teaching.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                        <div className="space-y-2">
+                           <Label htmlFor="class-name">Class Name</Label>
+                           <Input id="class-name" placeholder="e.g., Std 9, C Section" value={newClassName} onChange={(e) => setNewClassName(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="class-subject">Subject</Label>
+                            <Input id="class-subject" placeholder="e.g., History" value={newClassSubject} onChange={(e) => setNewClassSubject(e.target.value)} />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleAddClass}>Add Class</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
