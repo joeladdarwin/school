@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BookOpen, CheckCircle2, Calendar, Edit } from "lucide-react";
-import { format } from "date-fns";
+import { format, isFuture } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -101,33 +101,38 @@ export default function MyClassesPage() {
                         </CardHeader>
                         <CardContent>
                            <div className="space-y-4">
-                                {teacherClass.units.map((unit, index) => (
-                                    <div key={index} className="p-4 bg-muted/50 rounded-md">
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
-                                            <span className="font-medium flex-grow">{unit.name}</span>
-                                        </div>
-                                        <div className="relative group flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
-                                            <div className="flex items-center gap-1">
-                                                <Calendar className="h-3 w-3" />
-                                                <strong>Start:</strong> {format(new Date(unit.plannedStartDate), "MMM d, yyyy")}
+                                {teacherClass.units.map((unit, index) => {
+                                    const isEditable = isFuture(new Date(unit.plannedStartDate));
+                                    return (
+                                        <div key={index} className="p-4 bg-muted/50 rounded-md">
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
+                                                <span className="font-medium flex-grow">{unit.name}</span>
                                             </div>
-                                             <div className="flex items-center gap-1">
-                                                <Calendar className="h-3 w-3" />
-                                                <strong>End:</strong> {format(new Date(unit.plannedEndDate), "MMM d, yyyy")}
+                                            <div className="relative group flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
+                                                <div className="flex items-center gap-1">
+                                                    <Calendar className="h-3 w-3" />
+                                                    <strong>Start:</strong> {format(new Date(unit.plannedStartDate), "MMM d, yyyy")}
+                                                </div>
+                                                 <div className="flex items-center gap-1">
+                                                    <Calendar className="h-3 w-3" />
+                                                    <strong>End:</strong> {format(new Date(unit.plannedEndDate), "MMM d, yyyy")}
+                                                </div>
+                                                {isEditable && (
+                                                    <Button 
+                                                        variant="outline" 
+                                                        size="sm" 
+                                                        className="absolute left-1/2 -translate-x-1/2 h-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        onClick={() => handleOpenModal(teacherClass.id, unit)}
+                                                    >
+                                                        <Edit className="mr-2 h-3 w-3"/>
+                                                        Change Date
+                                                    </Button>
+                                                )}
                                             </div>
-                                            <Button 
-                                                variant="outline" 
-                                                size="sm" 
-                                                className="absolute left-1/2 -translate-x-1/2 h-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                                                onClick={() => handleOpenModal(teacherClass.id, unit)}
-                                            >
-                                                <Edit className="mr-2 h-3 w-3"/>
-                                                Change Date
-                                            </Button>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                            </div>
                         </CardContent>
                      </Card>
