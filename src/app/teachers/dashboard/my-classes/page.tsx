@@ -11,7 +11,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BookOpen, CheckCircle2, Calendar, Edit, PlusCircle, Trash2 } from "lucide-react";
+import { BookOpen, CheckCircle2, Calendar, Edit, PlusCircle, Trash2, Copy } from "lucide-react";
 import { format, startOfDay } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
@@ -216,6 +216,15 @@ export default function MyClassesPage() {
         setDeletingClass(null);
     };
 
+    const handleCopyClass = (classToCopy: TeacherClass) => {
+        const newClass: TeacherClass = {
+            ...JSON.parse(JSON.stringify(classToCopy)), // Deep copy
+            id: `class-${Date.now()}`,
+            name: `${classToCopy.name} (Copy)`,
+        };
+        setClasses(prevClasses => [...prevClasses, newClass]);
+    };
+
     return (
         <div className="space-y-8">
             <div className="flex justify-between items-center">
@@ -233,7 +242,12 @@ export default function MyClassesPage() {
             <Accordion type="single" collapsible className="w-full space-y-4">
               {classes.map((teacherClass) => (
                 <AccordionItem key={teacherClass.id} value={teacherClass.id} className="border rounded-lg bg-card">
-                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
+                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline" onClick={(e) => {
+                      // Stop propagation if the click is on a button inside the trigger
+                      if (e.target instanceof HTMLElement && e.target.closest('button')) {
+                          e.preventDefault();
+                      }
+                  }}>
                      <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 w-full">
                         <div className="flex-grow text-left">
                             <span>{teacherClass.name} - {teacherClass.subject}</span>
@@ -244,8 +258,18 @@ export default function MyClassesPage() {
                                 </span>
                             )}
                         </div>
-                        <div className="flex items-center gap-0.5 self-start md:self-center" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-0.5 self-start md:self-center">
                              <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyClass(teacherClass)}>
+                                            <Copy className="h-4 w-4" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Copy Class</p>
+                                    </TooltipContent>
+                                </Tooltip>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEditClassModal(teacherClass)}>
