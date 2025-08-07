@@ -341,13 +341,14 @@ const timeSlots = [
     "10:45 - 11:30",
     "11:30 - 12:15",
     "12:15 - 12:30", // Short period before lunch
-    "12:30 - 01:00", // Lunch Break
-    "01:00 - 01:45",
-    "01:45 - 02:30",
-    "02:30 - 02:45", // Tea Break
-    "02:45 - 03:30",
-    "03:30 - 04:15",
+    "12:30 - 13:00", // Lunch Break
+    "13:00 - 13:45",
+    "13:45 - 14:30",
+    "14:30 - 14:45", // Tea Break
+    "14:45 - 15:30",
+    "15:30 - 16:15",
 ];
+
 const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 
 function createEmptyTimetable(): Timetable[] {
@@ -358,11 +359,11 @@ function createEmptyTimetable(): Timetable[] {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Tea Break' });
     }
-    if (time === "12:30 - 01:00") {
+    if (time === "12:30 - 13:00") {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Lunch Break' });
     }
-     if (time === "02:30 - 02:45") {
+     if (time === "14:30 - 14:45") {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Tea Break' });
     }
@@ -382,9 +383,16 @@ function assignPeriod(timetable: Timetable[], day: (typeof days)[number], time: 
 }
 
 const subjects = {
-  'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
-  'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
-  'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
+  'Teacher1': 'English', 
+  'Teacher2': 'Tamil', 
+  'Teacher3': 'Maths', 
+  'Teacher4': 'Physics',
+  'Teacher5': ['English', 'Social'], 
+  'Teacher6': 'Tamil', 
+  'Teacher7': 'Maths', 
+  'Teacher8': 'Chemistry',
+  'Teacher9': 'Computer Sci', 
+  'Teacher10': 'Computer Sci'
 };
 
 const teacherAssignments: Record<string, any[]> = {};
@@ -398,18 +406,29 @@ function generateFullSchoolTimetable() {
 
     const classes = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"];
     const sections = ["A", "B", "C", "D"];
+    const allClassSections = classes.flatMap(cls => sections.map(sec => `${cls} ${sec}`));
 
     days.forEach(day => {
         timeSlots.forEach(time => {
-             if (["10:30 - 10:45", "12:30 - 01:00", "02:30 - 02:45"].includes(time)) return; // Skip breaks
+             if (["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)) return; // Skip breaks
 
-            classes.forEach(cls => {
-                sections.forEach(sec => {
-                    const className = `${cls} ${sec}`;
-                    // Simple round-robin for demonstration. A real implementation would be more complex.
-                    const teacherIndex = Math.floor(Math.random() * 10) + 1;
-                    const teacherId = `Teacher${teacherIndex}`;
-                    
+            // Keep track of assigned teachers and classes for this timeslot
+            const assignedTeachersThisSlot: Set<string> = new Set();
+            const assignedClassesThisSlot: Set<string> = new Set();
+
+            allClassSections.forEach(className => {
+                if (assignedClassesThisSlot.has(className)) return;
+
+                 // Simple round-robin for demonstration. A real implementation would be more complex.
+                let teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
+                let attempts = 0;
+                // Find an unassigned teacher
+                while (assignedTeachersThisSlot.has(teacherId) && attempts < 10) {
+                    teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
+                    attempts++;
+                }
+
+                if (!assignedTeachersThisSlot.has(teacherId)) {
                     let subject: string;
                     if(Array.isArray(subjects[teacherId as keyof typeof subjects])) {
                         const s = subjects[teacherId as keyof typeof subjects] as string[];
@@ -422,8 +441,10 @@ function generateFullSchoolTimetable() {
                     const assigned = assignPeriod(fullTimetable[teacherId], day, time, subject, className);
                     if(assigned){
                         teacherAssignments[teacherId].push({ day, time, class: className, subject });
+                        assignedTeachersThisSlot.add(teacherId);
+                        assignedClassesThisSlot.add(className);
                     }
-                });
+                }
             });
         });
     });
@@ -433,14 +454,15 @@ function generateFullSchoolTimetable() {
 
 const teacherIdToTimetableMap: Record<string, Timetable[]> = generateFullSchoolTimetable();
 
+// Specific overrides for demonstration
 const physicsTeacherTimetable: Timetable[] = createEmptyTimetable();
 assignPeriod(physicsTeacherTimetable, 'mon', '09:00 - 09:45', 'Physics', 'XII A');
 assignPeriod(physicsTeacherTimetable, 'mon', '09:45 - 10:30', 'Physics', 'XII B');
 assignPeriod(physicsTeacherTimetable, 'mon', '11:30 - 12:15', 'General Science', 'IX C');
 assignPeriod(physicsTeacherTimetable, 'tue', '10:45 - 11:30', 'Physics', 'XI A');
-assignPeriod(physicsTeacherTimetable, 'wed', '01:00 - 01:45', 'Physics', 'XII A');
-assignPeriod(physicsTeacherTimetable, 'thu', '01:45 - 02:30', 'Physics', 'XI B');
-assignPeriod(physicsTeacherTimetable, 'fri', '03:30 - 04:15', 'General Science', 'IX D');
+assignPeriod(physicsTeacherTimetable, 'wed', '13:00 - 13:45', 'Physics', 'XII A');
+assignPeriod(physicsTeacherTimetable, 'thu', '13:45 - 14:30', 'Physics', 'XI B');
+assignPeriod(physicsTeacherTimetable, 'fri', '15:30 - 16:15', 'General Science', 'IX D');
 teacherIdToTimetableMap['Teacher4'] = physicsTeacherTimetable;
 
 
@@ -448,10 +470,10 @@ const socialScienceTeacherTimetable: Timetable[] = createEmptyTimetable();
 assignPeriod(socialScienceTeacherTimetable, 'mon', '09:00 - 09:45', 'English', 'VII A');
 assignPeriod(socialScienceTeacherTimetable, 'mon', '10:45 - 11:30', 'Social', 'VIII B');
 assignPeriod(socialScienceTeacherTimetable, 'tue', '09:45 - 10:30', 'English', 'VII B');
-assignPeriod(socialScienceTeacherTimetable, 'tue', '01:00 - 01:45', 'Social', 'IX A');
+assignPeriod(socialScienceTeacherTimetable, 'tue', '13:00 - 13:45', 'Social', 'IX A');
 assignPeriod(socialScienceTeacherTimetable, 'wed', '09:00 - 09:45', 'Social', 'X C');
 assignPeriod(socialScienceTeacherTimetable, 'thu', '11:30 - 12:15', 'English', 'VI A');
-assignPeriod(socialScienceTeacherTimetable, 'fri', '01:45 - 02:30', 'Social', 'VIII A');
+assignPeriod(socialScienceTeacherTimetable, 'fri', '13:45 - 14:30', 'Social', 'VIII A');
 teacherIdToTimetableMap['Teacher5'] = socialScienceTeacherTimetable;
 
 

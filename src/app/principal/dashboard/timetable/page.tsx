@@ -28,6 +28,21 @@ const ALL_CLASSES = [
 const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
+// Function to convert 24-hour time to AM/PM format
+const formatTime12Hour = (time24: string): string => {
+    const [start, end] = time24.split(' - ');
+
+    const formatPart = (part: string) => {
+        const [hours, minutes] = part.split(':').map(Number);
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        const formattedHours = hours % 12 || 12; // Convert 0 to 12
+        return `${formattedHours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+    }
+
+    return `${formatPart(start)} - ${formatPart(end)}`;
+};
+
+
 export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
     
@@ -44,25 +59,8 @@ export default function PrincipalTimetablePage() {
         const firstDayKey = Object.keys(classTimetable[firstSectionKey])[0] as keyof typeof classTimetable[typeof firstSectionKey];
         if (!firstDayKey || !classTimetable[firstSectionKey][firstDayKey]) return [];
         
-        const allTimes = Object.keys(classTimetable[firstSectionKey][firstDayKey]);
-        
-        const parseTimeToMinutes = (timeStr: string) => {
-            const [time, period] = timeStr.split(' ');
-            let [hours, minutes] = time.split(':').map(Number);
-
-            if (period === 'PM' && hours !== 12) {
-                hours += 12;
-            } else if (period === 'AM' && hours === 12) {
-                hours = 0; // Midnight case
-            }
-            return hours * 60 + minutes;
-        };
-
-        return allTimes.sort((a, b) => {
-            const startTimeA = a.split(' - ')[0];
-            const startTimeB = b.split(' - ')[0];
-            return parseTimeToMinutes(startTimeA) - parseTimeToMinutes(startTimeB);
-        });
+        // The time slots are now in 24-hour format, so a simple string sort works correctly.
+        return Object.keys(classTimetable[firstSectionKey][firstDayKey]).sort();
     }, [classTimetable]);
 
 
@@ -128,7 +126,7 @@ export default function PrincipalTimetablePage() {
                            <Table className="min-w-full table-fixed">
                               <TableHeader>
                                   <TableRow>
-                                      <TableHead className="font-bold w-[120px] align-middle">Time</TableHead>
+                                      <TableHead className="font-bold w-[160px] align-middle">Time</TableHead>
                                       {DAY_HEADERS.map(day => <TableHead key={day} className="font-bold">{day}</TableHead>)}
                                   </TableRow>
                               </TableHeader>
@@ -143,7 +141,7 @@ export default function PrincipalTimetablePage() {
                                       return (
                                            <TableRow key={index} className={cn(isBreak && 'bg-muted/50')}>
                                               <TableCell className="font-medium whitespace-nowrap align-middle">
-                                                <div className="font-bold">{time}</div>
+                                                <div className="font-bold">{formatTime12Hour(time)}</div>
                                                 {isBreak && (
                                                     <div className="text-sm text-muted-foreground font-semibold pt-1">
                                                         {breakName}
