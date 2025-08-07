@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Toaster } from '@/components/ui/toaster';
 import { TeacherHeader } from '@/components/teacher/teacher-header';
 import { TeacherNav } from '@/components/teacher/teacher-nav';
+import { cn } from '@/lib/utils';
 
 export default function TeachersLayout({
   children,
@@ -24,17 +25,19 @@ export default function TeachersLayout({
   }
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
-        <TeacherNav />
-      </aside>
-      <div className="md:pl-[220px] flex flex-col flex-1">
-        <TeacherHeader />
-        <main className="flex-grow p-4 md:p-8 bg-muted/50">
-          {children}
-        </main>
-      </div>
-      <Toaster />
+    <div className={cn("bg-background text-foreground")}>
+        <div className="flex min-h-screen">
+            <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
+                <TeacherNav />
+            </aside>
+            <div className="md:pl-[220px] flex flex-col flex-1">
+                <TeacherHeader />
+                <main className="flex-grow p-4 md:p-8 bg-muted/50">
+                {children}
+                </main>
+            </div>
+            <Toaster />
+        </div>
     </div>
   );
 }

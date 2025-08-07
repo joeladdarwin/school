@@ -27,6 +27,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import type { DateRange } from "react-day-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function TeacherHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -136,6 +137,8 @@ export function TeacherHeader() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <ThemeToggle />
 
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />

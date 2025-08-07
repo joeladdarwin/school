@@ -7,6 +7,7 @@ import { LogOut, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PrincipalNav } from "./principal-nav";
 import { useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function PrincipalHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -42,6 +43,7 @@ export function PrincipalHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            <ThemeToggle />
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout

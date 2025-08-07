@@ -19,17 +19,19 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="admin-theme bg-background text-foreground flex min-h-screen">
-      <aside className="hidden md:block h-full fixed w-[220px] bg-[hsl(var(--wp-admin-sidebar-bg))]">
-        <AdminNav />
-      </aside>
-      <div className="md:pl-[220px] flex flex-col flex-1">
-        <AdminHeader />
-        <main className="flex-grow p-4 md:p-8 bg-muted/50">
-          {children}
-        </main>
-      </div>
-      <Toaster />
+    <div className="admin-theme">
+        <div className="bg-background text-foreground flex min-h-screen">
+            <aside className="hidden md:block h-full fixed w-[220px] bg-[hsl(var(--wp-admin-sidebar-bg))]">
+                <AdminNav />
+            </aside>
+            <div className="md:pl-[220px] flex flex-col flex-1">
+                <AdminHeader />
+                <main className="flex-grow p-4 md:p-8 bg-muted/50">
+                {children}
+                </main>
+            </div>
+            <Toaster />
+        </div>
     </div>
   );
 }
