@@ -418,8 +418,18 @@ function generateFullSchoolTimetable() {
 
             allClassSections.forEach(className => {
                 if (assignedClassesThisSlot.has(className)) return;
+                
+                // Add a chance for a class to have a free period
+                if (className.startsWith('VI') && Math.random() < 0.2) {
+                     assignedClassesThisSlot.add(className);
+                     return; 
+                }
+                
+                if(Math.random() < 0.15) { // 15% chance of a free period for any class
+                    assignedClassesThisSlot.add(className);
+                    return;
+                }
 
-                 // Simple round-robin for demonstration. A real implementation would be more complex.
                 let teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
                 let attempts = 0;
                 // Find an unassigned teacher
@@ -448,35 +458,31 @@ function generateFullSchoolTimetable() {
             });
         });
     });
+    
+    // Add some "Correction" periods for teachers
+    for (let i = 1; i <= 10; i++) {
+        const teacherId = `Teacher${i}`;
+        const timetable = fullTimetable[teacherId];
+        let assignedCorrections = 0;
+        while(assignedCorrections < 3) { // Assign 3 correction periods per week
+            const day = days[Math.floor(Math.random() * days.length)];
+            const timeSlotIndex = Math.floor(Math.random() * timeSlots.length);
+            const time = timeSlots[timeSlotIndex];
+             if (!["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time) && !timetable[timeSlotIndex][day].subject) {
+                 timetable[timeSlotIndex][day] = { subject: 'Correction' };
+                 assignedCorrections++;
+             }
+        }
+    }
+
 
     return fullTimetable;
 }
 
 const teacherIdToTimetableMap: Record<string, Timetable[]> = generateFullSchoolTimetable();
 
-// Specific overrides for demonstration
-const physicsTeacherTimetable: Timetable[] = createEmptyTimetable();
-assignPeriod(physicsTeacherTimetable, 'mon', '09:00 - 09:45', 'Physics', 'XII A');
-assignPeriod(physicsTeacherTimetable, 'mon', '09:45 - 10:30', 'Physics', 'XII B');
-assignPeriod(physicsTeacherTimetable, 'mon', '11:30 - 12:15', 'General Science', 'IX C');
-assignPeriod(physicsTeacherTimetable, 'tue', '10:45 - 11:30', 'Physics', 'XI A');
-assignPeriod(physicsTeacherTimetable, 'wed', '13:00 - 13:45', 'Physics', 'XII A');
-assignPeriod(physicsTeacherTimetable, 'thu', '13:45 - 14:30', 'Physics', 'XI B');
-assignPeriod(physicsTeacherTimetable, 'fri', '15:30 - 16:15', 'General Science', 'IX D');
-teacherIdToTimetableMap['Teacher4'] = physicsTeacherTimetable;
-
-
-const socialScienceTeacherTimetable: Timetable[] = createEmptyTimetable();
-assignPeriod(socialScienceTeacherTimetable, 'mon', '09:00 - 09:45', 'English', 'VII A');
-assignPeriod(socialScienceTeacherTimetable, 'mon', '10:45 - 11:30', 'Social', 'VIII B');
-assignPeriod(socialScienceTeacherTimetable, 'tue', '09:45 - 10:30', 'English', 'VII B');
-assignPeriod(socialScienceTeacherTimetable, 'wed', '13:00 - 13:45', 'Social', 'IX A');
-assignPeriod(socialScienceTeacherTimetable, 'wed', '09:00 - 09:45', 'Social', 'X C');
-assignPeriod(socialScienceTeacherTimetable, 'thu', '11:30 - 12:15', 'English', 'VI A');
-assignPeriod(socialScienceTeacherTimetable, 'fri', '13:45 - 14:30', 'Social', 'VIII A');
-teacherIdToTimetableMap['Teacher5'] = socialScienceTeacherTimetable;
-
-
 export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
     return teacherIdToTimetableMap[teacherId] || null;
 }
+
+    
