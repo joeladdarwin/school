@@ -18,60 +18,79 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegendContent } from "@/components/ui/chart";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
 
 import { mockTeacherClasses, mockGradeData, exams } from "@/lib/mock-data";
-import type { TeacherClass, Student } from '@/lib/types';
 
 export default function PerformancePage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
     const [selectedExam, setSelectedExam] = useState<string | undefined>(exams[0]);
+    const [selectedComparisonExam, setSelectedComparisonExam] = useState<string | undefined>();
 
     const selectedClass = useMemo(() => mockTeacherClasses.find(c => c.id === selectedClassId), [selectedClassId]);
+    const availableComparisonExams = useMemo(() => exams.filter(exam => exam !== selectedExam), [selectedExam]);
 
     const performanceData = useMemo(() => {
         if (!selectedClassId || !selectedExam) return { chartData: [], tableData: [] };
 
         const classGrades = mockGradeData.find(c => c.classId === selectedClassId);
-        const examResults = classGrades?.results.find(r => r.examName === selectedExam);
-
-        if (!examResults || !selectedClass) return { chartData: [], tableData: [] };
+        const exam1Results = classGrades?.results.find(r => r.examName === selectedExam);
+        const exam2Results = selectedComparisonExam ? classGrades?.results.find(r => r.examName === selectedComparisonExam) : undefined;
+        
+        if (!exam1Results || !selectedClass) return { chartData: [], tableData: [] };
         
         const gradeRanges = [
-            { name: "0-40", count: 0 },
-            { name: "41-60", count: 0 },
-            { name: "61-80", count: 0 },
-            { name: "81-90", count: 0 },
-            { name: "91-100", count: 0 },
+            { name: "0-40", exam1: 0, exam2: 0 },
+            { name: "41-60", exam1: 0, exam2: 0 },
+            { name: "61-80", exam1: 0, exam2: 0 },
+            { name: "81-90", exam1: 0, exam2: 0 },
+            { name: "91-100", exam1: 0, exam2: 0 },
         ];
+        
+        const getRangeIndex = (marks: number) => {
+            if (marks <= 40) return 0;
+            if (marks <= 60) return 1;
+            if (marks <= 80) return 2;
+            if (marks <= 90) return 3;
+            return 4;
+        };
 
         const tableData = selectedClass.students.map(student => {
-            const grade = examResults.grades.find(g => g.studentId === student.id);
-            const marks = grade?.marks ?? null;
-            
-            if (marks !== null) {
-                if (marks <= 40) gradeRanges[0].count++;
-                else if (marks <= 60) gradeRanges[1].count++;
-                else if (marks <= 80) gradeRanges[2].count++;
-                else if (marks <= 90) gradeRanges[3].count++;
-                else gradeRanges[4].count++;
+            const grade1 = exam1Results.grades.find(g => g.studentId === student.id);
+            const marks1 = grade1?.marks ?? null;
+            if (marks1 !== null) {
+                gradeRanges[getRangeIndex(marks1)].exam1++;
+            }
+
+            let marks2 = null;
+            if (exam2Results) {
+                const grade2 = exam2Results.grades.find(g => g.studentId === student.id);
+                marks2 = grade2?.marks ?? null;
+                 if (marks2 !== null) {
+                    gradeRanges[getRangeIndex(marks2)].exam2++;
+                }
             }
             
             return {
                 ...student,
-                marks: marks,
+                marks1: marks1,
+                marks2: marks2,
             };
         });
 
         return { chartData: gradeRanges, tableData: tableData.sort((a,b) => a.rollNumber - b.rollNumber) };
 
-    }, [selectedClassId, selectedExam, selectedClass]);
+    }, [selectedClassId, selectedExam, selectedComparisonExam, selectedClass]);
     
     const chartConfig = {
-      students: {
-        label: "Students",
+      exam1: {
+        label: selectedExam,
         color: "hsl(var(--primary))",
+      },
+      exam2: {
+        label: selectedComparisonExam || "Comparison",
+        color: "hsl(var(--chart-2))",
       },
     };
 
@@ -80,7 +99,7 @@ export default function PerformancePage() {
             <div>
                 <h1 className="text-2xl font-bold font-headline">Student Performance Analytics</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Analyze student performance and visualize grade distributions.
+                    Analyze and compare student performance across different exams.
                 </p>
             </div>
 
@@ -90,7 +109,7 @@ export default function PerformancePage() {
                         <div>
                             <CardTitle>Performance Overview</CardTitle>
                             <CardDescription>
-                                Select a class and an exam to view analytics.
+                                Select a class and exams to view and compare analytics.
                             </CardDescription>
                         </div>
                         <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
@@ -106,12 +125,25 @@ export default function PerformancePage() {
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Select value={selectedExam} onValueChange={setSelectedExam}>
+                            <Select value={selectedExam} onValueChange={(value) => { setSelectedExam(value); setSelectedComparisonExam(undefined); }}>
                                 <SelectTrigger className="w-full md:w-[200px]">
                                     <SelectValue placeholder="Select an exam" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {exams.map((exam) => (
+                                        <SelectItem key={exam} value={exam}>
+                                            {exam}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={selectedComparisonExam} onValueChange={setSelectedComparisonExam}>
+                                <SelectTrigger className="w-full md:w-[200px]">
+                                    <SelectValue placeholder="Compare with..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={undefined}>None</SelectItem>
+                                    {availableComparisonExams.map((exam) => (
                                         <SelectItem key={exam} value={exam}>
                                             {exam}
                                         </SelectItem>
@@ -127,24 +159,28 @@ export default function PerformancePage() {
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Grade Distribution</CardTitle>
-                                    <CardDescription>Number of students in each mark range for the {selectedExam}.</CardDescription>
+                                    <CardDescription>
+                                        Number of students in each mark range for the selected exam(s).
+                                    </CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                                    <ChartContainer config={chartConfig} className="h-[300px] w-full">
                                       <BarChart accessibilityLayer data={performanceData.chartData}>
+                                        <CartesianGrid vertical={false} />
                                         <XAxis
                                           dataKey="name"
                                           tickLine={false}
                                           tickMargin={10}
                                           axisLine={false}
-                                          tickFormatter={(value) => value}
                                         />
                                         <YAxis />
                                         <ChartTooltip
                                           cursor={false}
-                                          content={<ChartTooltipContent hideLabel />}
+                                          content={<ChartTooltipContent />}
                                         />
-                                        <Bar dataKey="count" fill="var(--color-students)" radius={4} />
+                                        <ChartLegend content={<ChartLegendContent />} />
+                                        <Bar dataKey="exam1" fill="var(--color-exam1)" radius={4} />
+                                        {selectedComparisonExam && <Bar dataKey="exam2" fill="var(--color-exam2)" radius={4} />}
                                       </BarChart>
                                     </ChartContainer>
                                 </CardContent>
@@ -154,7 +190,7 @@ export default function PerformancePage() {
                                 <CardHeader>
                                     <CardTitle>Individual Scores</CardTitle>
                                     <CardDescription>
-                                        Detailed list of student marks for the selected exam.
+                                        Detailed list of student marks for the selected exam(s).
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
@@ -164,7 +200,8 @@ export default function PerformancePage() {
                                                 <TableRow>
                                                     <TableHead>Roll No.</TableHead>
                                                     <TableHead>Student Name</TableHead>
-                                                    <TableHead className="text-right">Marks (out of 100)</TableHead>
+                                                    <TableHead className="text-right">{selectedExam}</TableHead>
+                                                    {selectedComparisonExam && <TableHead className="text-right">{selectedComparisonExam}</TableHead>}
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -173,8 +210,13 @@ export default function PerformancePage() {
                                                         <TableCell>{student.rollNumber}</TableCell>
                                                         <TableCell className="font-medium">{student.name}</TableCell>
                                                         <TableCell className="text-right font-medium">
-                                                            {student.marks !== null ? student.marks : 'N/A'}
+                                                            {student.marks1 !== null ? student.marks1 : 'N/A'}
                                                         </TableCell>
+                                                        {selectedComparisonExam && (
+                                                            <TableCell className="text-right font-medium">
+                                                                {student.marks2 !== null ? student.marks2 : 'N/A'}
+                                                            </TableCell>
+                                                        )}
                                                     </TableRow>
                                                 ))}
                                             </TableBody>
