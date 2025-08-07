@@ -9,6 +9,7 @@ import { LogOut, Menu, ExternalLink } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AdminNav } from "./admin-nav";
 import { useState, useMemo } from "react";
+import { ThemeToggle } from "../theme-toggle";
 
 export function AdminHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -36,7 +37,7 @@ export function AdminHeader() {
 
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white">
+    <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-4">
             <div className="md:hidden">
@@ -46,8 +47,8 @@ export function AdminHeader() {
                         <Menu className="h-4 w-4" />
                       </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="p-0 w-64 bg-[hsl(var(--wp-admin-sidebar-bg))] border-r-0">
-                      <div className="p-4 border-b border-gray-700">
+                    <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
+                      <div className="p-4 border-b">
                         <Logo />
                       </div>
                       <div onClick={() => setIsSheetOpen(false)}>
@@ -69,6 +70,7 @@ export function AdminHeader() {
                 </Link>
               </Button>
             )}
+            <ThemeToggle />
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout

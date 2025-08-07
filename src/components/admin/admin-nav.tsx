@@ -6,6 +6,7 @@ import {usePathname} from 'next/navigation';
 import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {Button} from '@/components/ui/button';
+import { Logo } from '../logo';
 
 const adminNavLinks = [
   {href: '/admin/dashboard', label: 'Dashboard', icon: Home, exact: true},
@@ -23,36 +24,41 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="p-4 h-full flex flex-col bg-[hsl(var(--wp-admin-sidebar-bg))] text-[hsl(var(--wp-admin-sidebar-text))]">
-        <ul className="space-y-1 flex-grow">
-          {adminNavLinks.map(link => {
-            const isActive = link.exact
-              ? pathname === link.href
-              : pathname.startsWith(link.href) && !link.exact;
-              
-            const isDashboard = link.href === '/admin/dashboard';
-            const dashboardActive = isDashboard && pathname === '/admin/dashboard';
+    <div className="h-full flex flex-col">
+        <div className="p-4 border-b">
+            <Logo />
+        </div>
+        <nav className="p-4 flex-grow">
+            <ul className="space-y-1">
+            {adminNavLinks.map(link => {
+                const isActive = link.exact
+                ? pathname === link.href
+                : pathname.startsWith(link.href) && !link.exact;
+                
+                const isDashboard = link.href === '/admin/dashboard';
+                const dashboardActive = isDashboard && pathname === '/admin/dashboard';
 
-            const active = dashboardActive || (!isDashboard && isActive);
+                const active = dashboardActive || (!isDashboard && isActive);
 
-            return (
-              <li key={link.href}>
-                <Link 
-                    href={link.href}
-                    className={cn(
-                        "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                        active 
-                            ? "bg-[hsl(var(--wp-admin-sidebar-active-bg))] text-[hsl(var(--wp-admin-sidebar-active-text))]"
-                            : "hover:bg-[hsl(var(--wp-admin-sidebar-hover-bg))]"
-                    )}
-                >
-                    <link.icon className="h-4 w-4" />
-                    {link.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-    </nav>
+                return (
+                <li key={link.href}>
+                    <Link 
+                        href={link.href}
+                        className={cn(
+                            "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                            active 
+                                ? "bg-primary text-primary-foreground"
+                                : "text-muted-foreground hover:bg-muted"
+                        )}
+                    >
+                        <link.icon className="h-4 w-4" />
+                        {link.label}
+                    </Link>
+                </li>
+                );
+            })}
+            </ul>
+        </nav>
+    </div>
   );
 }
