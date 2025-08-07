@@ -1,4 +1,5 @@
 
+
 import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
@@ -91,8 +92,7 @@ export const generalFaqs: FaqItem[] = [
   },
   {
     id: "faq-admissions-4",
-    question: "admissionsFaq4Question",
-    answer: "admissionsFaq4Answer"
+    question: "admissionsFaq4Answer"
   }
 ];
 
@@ -114,8 +114,7 @@ export const academicsFaqs: FaqItem[] = [
   },
   {
     id: "faq-acad-4",
-    question: "academicsFaq4Question",
-    answer: "academicsFaq4Answer"
+    question: "academicsFaq4Answer"
   }
 ];
 
@@ -351,10 +350,12 @@ const timeSlots = [
 
 const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 
+let teacherIdToTimetableMap: Record<string, Timetable[]> | null = null;
+
 function createEmptyTimetable(): Timetable[] {
   return timeSlots.map(time => {
     const row: any = { time };
-    days.forEach(day => row[day] = {});
+    days.forEach(day => row[day] = {};
     if (time === "10:30 - 10:45") {
       row.isBreak = true;
       days.forEach(day => row[day] = { subject: 'Tea Break' });
@@ -479,10 +480,20 @@ function generateFullSchoolTimetable() {
     return fullTimetable;
 }
 
-const teacherIdToTimetableMap: Record<string, Timetable[]> = generateFullSchoolTimetable();
+function getGeneratedTimetable() {
+    if (!teacherIdToTimetableMap) {
+        teacherIdToTimetableMap = generateFullSchoolTimetable();
+    }
+    return teacherIdToTimetableMap;
+}
+
 
 export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
-    return teacherIdToTimetableMap[teacherId] || null;
+    const timetable = getGeneratedTimetable();
+    return timetable[teacherId] || null;
 }
+
+    
+
 
     
