@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BookOpen, CheckCircle2, Calendar, Edit } from "lucide-react";
-import { format, isFuture, startOfDay } from "date-fns";
+import { format, startOfDay } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -25,6 +25,12 @@ import {
 } from "@/components/ui/dialog";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import type { DateRange } from "react-day-picker";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export default function MyClassesPage() {
     const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
@@ -101,11 +107,11 @@ export default function MyClassesPage() {
                         </CardHeader>
                         <CardContent>
                            <div className="space-y-4">
+                                <TooltipProvider>
                                 {teacherClass.units.map((unit, index) => {
-                                    const [year, month, day] = unit.plannedStartDate.split('-').map(Number);
-                                    const unitDate = new Date(year, month - 1, day);
+                                    const unitStartDate = new Date(unit.plannedStartDate + 'T00:00:00');
                                     const today = startOfDay(new Date());
-                                    const isEditable = unitDate >= today;
+                                    const isEditable = unitStartDate >= today;
 
                                     return (
                                         <div key={index} className="p-4 bg-muted/50 rounded-md">
@@ -123,20 +129,27 @@ export default function MyClassesPage() {
                                                     <strong>End:</strong> {format(new Date(unit.plannedEndDate), "MMM d, yyyy")}
                                                 </div>
                                                 {isEditable && (
-                                                    <Button 
-                                                        variant="outline" 
-                                                        size="sm" 
-                                                        className="absolute left-1/2 -translate-x-1/2 h-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                                                        onClick={() => handleOpenModal(teacherClass.id, unit)}
-                                                    >
-                                                        <Edit className="mr-2 h-3 w-3"/>
-                                                        Change Date
-                                                    </Button>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Button 
+                                                                variant="ghost" 
+                                                                size="icon" 
+                                                                className="h-6 w-6 ml-2"
+                                                                onClick={() => handleOpenModal(teacherClass.id, unit)}
+                                                            >
+                                                                <Edit className="h-3 w-3"/>
+                                                            </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>Change Date</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
                                                 )}
                                             </div>
                                         </div>
                                     );
                                 })}
+                                </TooltipProvider>
                            </div>
                         </CardContent>
                      </Card>
