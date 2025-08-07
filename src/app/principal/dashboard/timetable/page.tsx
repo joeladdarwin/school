@@ -68,6 +68,15 @@ const subjectColors: Record<string, string> = {
 
 export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
+    const [todayIndex, setTodayIndex] = useState(-1);
+
+    useState(() => {
+        // Monday is 1, Sunday is 0. We want Monday to be 0.
+        const day = new Date().getDay() - 1;
+        if(day >= 0 && day < 5) {
+            setTodayIndex(day);
+        }
+    });
     
     const masterTimetable: MasterTimetable = useMemo(() => {
         const subjects = {
@@ -300,7 +309,11 @@ export default function PrincipalTimetablePage() {
                               <TableHeader>
                                   <TableRow>
                                       <TableHead className="font-bold w-[160px] align-middle">Time</TableHead>
-                                      {DAY_HEADERS.map(day => <TableHead key={day} className="font-bold">{day}</TableHead>)}
+                                      {DAY_HEADERS.map((day, index) => (
+                                        <TableHead key={day} className={cn("font-bold", { 'bg-primary/10': index === todayIndex })}>
+                                            {day}
+                                        </TableHead>
+                                      ))}
                                   </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -321,8 +334,8 @@ export default function PrincipalTimetablePage() {
                                                     </div>
                                                 )}
                                               </TableCell>
-                                              {DAYS_OF_WEEK.map(day => (
-                                                  <TableCell key={day} className="p-1 align-top space-y-1">
+                                              {DAYS_OF_WEEK.map((day, dayIndex) => (
+                                                  <TableCell key={day} className={cn("p-1 align-top space-y-1", { 'bg-primary/5': dayIndex === todayIndex })}>
                                                      <div className="flex flex-col gap-1">
                                                           {isBreak ? (
                                                             <div className="p-4 h-full">&nbsp;</div>
@@ -350,5 +363,3 @@ export default function PrincipalTimetablePage() {
         </div>
     );
 }
-
-    
