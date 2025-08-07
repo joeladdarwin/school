@@ -326,7 +326,7 @@ export default function PrincipalTimetablePage() {
                          <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button size="icon" variant="ghost" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 bg-background/50 hover:bg-background/80" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
+                                    <Button size="icon" variant="default" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
                                         <Plus className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
@@ -348,7 +348,7 @@ export default function PrincipalTimetablePage() {
                        <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button size="icon" variant="ghost" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 bg-background/50 hover:bg-background/80" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
+                                    <Button size="icon" variant="default" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
                                         <Plus className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
@@ -493,5 +493,3 @@ export default function PrincipalTimetablePage() {
       </Dialog>
     );
 }
-
-    
