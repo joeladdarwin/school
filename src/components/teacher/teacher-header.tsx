@@ -28,11 +28,13 @@ import {
 } from "@/components/ui/select";
 import type { DateRange } from "react-day-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Textarea } from "../ui/textarea";
 
 export function TeacherHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [date, setDate] = useState<DateRange | undefined>();
   const [leaveDuration, setLeaveDuration] = useState<string | undefined>();
+  const [leaveReason, setLeaveReason] = useState("");
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
 
   const handleLogout = () => {
@@ -43,6 +45,7 @@ export function TeacherHeader() {
   const resetModalState = () => {
       setDate(undefined);
       setLeaveDuration(undefined);
+      setLeaveReason("");
   }
 
   const handleModalOpenChange = (isOpen: boolean) => {
@@ -55,7 +58,7 @@ export function TeacherHeader() {
 
   const handleLeaveSubmit = () => {
     // In a real app, you would handle the leave submission logic here.
-    console.log("Leave application submitted:", { date, leaveDuration });
+    console.log("Leave application submitted:", { date, leaveDuration, leaveReason });
     // Close the dialog and reset state after submission
     handleModalOpenChange(false);
   };
@@ -128,6 +131,20 @@ export function TeacherHeader() {
                                         <SelectItem value="full-day">Full Day</SelectItem>
                                     </SelectContent>
                                 </Select>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-4 items-start gap-4">
+                            <Label htmlFor="leave-reason" className="text-right pt-2">
+                                Reason
+                            </Label>
+                            <div className="col-span-3">
+                                <Textarea
+                                    id="leave-reason"
+                                    value={leaveReason}
+                                    onChange={(e) => setLeaveReason(e.target.value)}
+                                    placeholder="Please provide a reason for your leave..."
+                                    rows={4}
+                                />
                             </div>
                         </div>
                     </div>
