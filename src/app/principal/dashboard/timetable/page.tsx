@@ -39,7 +39,6 @@ export default function PrincipalTimetablePage() {
     
     const timeSlots = useMemo(() => {
         if (!classTimetable) return [];
-        // Assuming all sections have the same time slots, get them from the first section
         const firstSectionKey = Object.keys(classTimetable)[0];
         if (!firstSectionKey || !classTimetable[firstSectionKey]) return [];
         const firstDayKey = Object.keys(classTimetable[firstSectionKey])[0] as keyof typeof classTimetable[typeof firstSectionKey];
@@ -47,22 +46,22 @@ export default function PrincipalTimetablePage() {
         
         const allTimes = Object.keys(classTimetable[firstSectionKey][firstDayKey]);
         
-        // Custom sort for school day times
+        const parseTimeToMinutes = (timeStr: string) => {
+            const [time, period] = timeStr.split(' ');
+            let [hours, minutes] = time.split(':').map(Number);
+
+            if (period === 'PM' && hours !== 12) {
+                hours += 12;
+            } else if (period === 'AM' && hours === 12) {
+                hours = 0; // Midnight case
+            }
+            return hours * 60 + minutes;
+        };
+
         return allTimes.sort((a, b) => {
-            const [timeA] = a.split(' ');
-            const [timeB] = b.split(' ');
-            const [hoursA, minutesA] = timeA.split(':').map(Number);
-            const [hoursB, minutesB] = timeB.split(':').map(Number);
-
-            // Convert to 24-hour format for comparison
-            const totalMinutesA = (hoursA % 12 + (a.includes('PM') && hoursA !== 12 ? 12 : 0)) * 60 + minutesA;
-            const totalMinutesB = (hoursB % 12 + (b.includes('PM') && hoursB !== 12 ? 12 : 0)) * 60 + minutesB;
-            
-            // A special case for 12 PM (noon)
-            const finalMinutesA = hoursA === 12 && a.includes('PM') ? (12 * 60 + minutesA) : totalMinutesA;
-            const finalMinutesB = hoursB === 12 && b.includes('PM') ? (12 * 60 + minutesB) : totalMinutesB;
-
-            return finalMinutesA - finalMinutesB;
+            const startTimeA = a.split(' - ')[0];
+            const startTimeB = b.split(' - ')[0];
+            return parseTimeToMinutes(startTimeA) - parseTimeToMinutes(startTimeB);
         });
     }, [classTimetable]);
 
