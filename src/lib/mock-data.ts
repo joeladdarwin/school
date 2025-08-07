@@ -430,11 +430,11 @@ function generateFullSchoolTimetable() {
 
                 if (!assignedTeachersThisSlot.has(teacherId)) {
                     let subject: string;
-                    if(Array.isArray(subjects[teacherId as keyof typeof subjects])) {
-                        const s = subjects[teacherId as keyof typeof subjects] as string[];
-                        subject = s[Math.floor(Math.random() * s.length)];
+                    const teacherSubjects = subjects[teacherId as keyof typeof subjects];
+                    if (Array.isArray(teacherSubjects)) {
+                        subject = teacherSubjects[Math.floor(Math.random() * teacherSubjects.length)];
                     } else {
-                        subject = subjects[teacherId as keyof typeof subjects] as string;
+                        subject = teacherSubjects as string;
                     }
 
                     // Attempt to assign period, if teacher is free
@@ -470,7 +470,7 @@ const socialScienceTeacherTimetable: Timetable[] = createEmptyTimetable();
 assignPeriod(socialScienceTeacherTimetable, 'mon', '09:00 - 09:45', 'English', 'VII A');
 assignPeriod(socialScienceTeacherTimetable, 'mon', '10:45 - 11:30', 'Social', 'VIII B');
 assignPeriod(socialScienceTeacherTimetable, 'tue', '09:45 - 10:30', 'English', 'VII B');
-assignPeriod(socialScienceTeacherTimetable, 'tue', '13:00 - 13:45', 'Social', 'IX A');
+assignPeriod(socialScienceTeacherTimetable, 'wed', '13:00 - 13:45', 'Social', 'IX A');
 assignPeriod(socialScienceTeacherTimetable, 'wed', '09:00 - 09:45', 'Social', 'X C');
 assignPeriod(socialScienceTeacherTimetable, 'thu', '11:30 - 12:15', 'English', 'VI A');
 assignPeriod(socialScienceTeacherTimetable, 'fri', '13:45 - 14:30', 'Social', 'VIII A');
@@ -479,62 +479,4 @@ teacherIdToTimetableMap['Teacher5'] = socialScienceTeacherTimetable;
 
 export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
     return teacherIdToTimetableMap[teacherId] || null;
-}
-
-const teacherIds = Object.keys(teacherIdToTimetableMap);
-const daysOfWeek = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
-
-export function getMasterTimetable(): MasterTimetable {
-    const masterTimetable: MasterTimetable = {};
-
-    teacherIds.forEach(teacherId => {
-        const teacherTimetable = getTimetableByTeacher(teacherId);
-        if (teacherTimetable) {
-            teacherTimetable.forEach(row => {
-                daysOfWeek.forEach(day => {
-                    const session = row[day];
-                    if (session?.class) {
-                        const [standard, section] = session.class.split(' ');
-                        const className = `Class ${standard}`;
-                        
-                        if (!masterTimetable[className]) {
-                            masterTimetable[className] = {};
-                        }
-                        if (!masterTimetable[className][section]) {
-                            // Initialize the section with empty days and times
-                             masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
-                             timeSlots.forEach(t => {
-                                 days.forEach(d => {
-                                      if(!masterTimetable[className][section][d]?.[t]) {
-                                        if(!masterTimetable[className][section][d]) masterTimetable[className][section][d] = {};
-                                        masterTimetable[className][section][d][t] = {};
-                                      }
-                                 })
-                             })
-                        }
-                        
-                        masterTimetable[className][section][day][row.time] = {
-                            subject: session.subject,
-                            teacher: teacherId
-                        };
-                    }
-
-                    if(row.isBreak) {
-                        for (const standard of ["VI", "VII", "VIII", "IX", "X", "XI", "XII"]) {
-                            const className = `Class ${standard}`;
-                            for (const section of ["A", "B", "C", "D"]) {
-                                if (!masterTimetable[className]) masterTimetable[className] = {};
-                                if (!masterTimetable[className][section]) masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
-                                if (!masterTimetable[className][section][day]) masterTimetable[className][section][day] = {};
-                                
-                                masterTimetable[className][section][day][row.time] = { subject: row[day].subject, isBreak: true };
-                            }
-                        }
-                    }
-                });
-            });
-        }
-    });
-
-    return masterTimetable;
 }

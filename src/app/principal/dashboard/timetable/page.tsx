@@ -18,8 +18,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { getMasterTimetable } from "@/lib/mock-data";
-import type { MasterTimetable, ClassTimetable, ClassSession } from "@/lib/types";
+import type { MasterTimetable, ClassTimetable, ClassSession, Timetable } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ALL_CLASSES = [
@@ -27,6 +26,20 @@ const ALL_CLASSES = [
 ];
 const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const timeSlots = [
+    "09:00 - 09:45",
+    "09:45 - 10:30",
+    "10:30 - 10:45", // Tea Break
+    "10:45 - 11:30",
+    "11:30 - 12:15",
+    "12:15 - 12:30", // Short period before lunch
+    "12:30 - 13:00", // Lunch Break
+    "13:00 - 13:45",
+    "13:45 - 14:30",
+    "14:30 - 14:45", // Tea Break
+    "14:45 - 15:30",
+    "15:30 - 16:15",
+];
 
 // Function to convert 24-hour time to AM/PM format
 const formatTime12Hour = (time24: string): string => {
@@ -42,26 +55,172 @@ const formatTime12Hour = (time24: string): string => {
     return `${formatPart(start)} - ${formatPart(end)}`;
 };
 
+const subjects = {
+  'Teacher1': 'English', 
+  'Teacher2': 'Tamil', 
+  'Teacher3': 'Maths', 
+  'Teacher4': 'Physics',
+  'Teacher5': ['English', 'Social'], 
+  'Teacher6': 'Tamil', 
+  'Teacher7': 'Maths', 
+  'Teacher8': 'Chemistry',
+  'Teacher9': 'Computer Sci', 
+  'Teacher10': 'Computer Sci'
+};
+
+const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
+
+function createEmptyTimetable(): Timetable[] {
+  return timeSlots.map(time => {
+    const row: any = { time };
+    days.forEach(day => row[day] = {});
+    if (time === "10:30 - 10:45") {
+      row.isBreak = true;
+      days.forEach(day => row[day] = { subject: 'Tea Break' });
+    }
+    if (time === "12:30 - 13:00") {
+      row.isBreak = true;
+      days.forEach(day => row[day] = { subject: 'Lunch Break' });
+    }
+     if (time === "14:30 - 14:45") {
+      row.isBreak = true;
+      days.forEach(day => row[day] = { subject: 'Tea Break' });
+    }
+    return row;
+  });
+}
+
+function assignPeriod(timetable: Timetable[], day: (typeof days)[number], time: string, subject: string, className: string) {
+  const timeIndex = timeSlots.indexOf(time);
+  if (timeIndex !== -1) {
+    if (!timetable[timeIndex][day].subject) {
+      timetable[timeIndex][day] = { subject, class: className };
+      return true;
+    }
+  }
+  return false;
+}
 
 export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
     
-    const masterTimetable: MasterTimetable = useMemo(() => getMasterTimetable(), []);
+    const masterTimetable: MasterTimetable = useMemo(() => {
+        const teacherAssignments: Record<string, any[]> = {};
+
+        function generateFullSchoolTimetable() {
+            const fullTimetable: Record<string, Timetable[]> = {};
+            for (let i = 1; i <= 10; i++) {
+                teacherAssignments[`Teacher${i}`] = [];
+                fullTimetable[`Teacher${i}`] = createEmptyTimetable();
+            }
+
+            const classes = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+            const sections = ["A", "B", "C", "D"];
+            const allClassSections = classes.flatMap(cls => sections.map(sec => `${cls} ${sec}`));
+
+            days.forEach(day => {
+                timeSlots.forEach(time => {
+                    if (["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)) return; // Skip breaks
+
+                    const assignedTeachersThisSlot: Set<string> = new Set();
+                    const assignedClassesThisSlot: Set<string> = new Set();
+
+                    allClassSections.forEach(className => {
+                        if (assignedClassesThisSlot.has(className)) return;
+
+                        let teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
+                        let attempts = 0;
+                        while (assignedTeachersThisSlot.has(teacherId) && attempts < 10) {
+                            teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
+                            attempts++;
+                        }
+
+                        if (!assignedTeachersThisSlot.has(teacherId)) {
+                            let subject: string;
+                            const teacherSubjects = subjects[teacherId as keyof typeof subjects];
+                            if (Array.isArray(teacherSubjects)) {
+                                subject = teacherSubjects[Math.floor(Math.random() * teacherSubjects.length)];
+                            } else {
+                                subject = teacherSubjects as string;
+                            }
+
+                            const assigned = assignPeriod(fullTimetable[teacherId], day, time, subject, className);
+                            if (assigned) {
+                                teacherAssignments[teacherId].push({ day, time, class: className, subject });
+                                assignedTeachersThisSlot.add(teacherId);
+                                assignedClassesThisSlot.add(className);
+                            }
+                        }
+                    });
+                });
+            });
+
+            return fullTimetable;
+        }
+
+        const teacherIdToTimetableMap: Record<string, Timetable[]> = generateFullSchoolTimetable();
+
+        const masterTimetableResult: MasterTimetable = {};
+        const teacherIds = Object.keys(teacherIdToTimetableMap);
+
+        teacherIds.forEach(teacherId => {
+            const teacherTimetable = teacherIdToTimetableMap[teacherId];
+            if (teacherTimetable) {
+                teacherTimetable.forEach(row => {
+                    days.forEach(day => {
+                        const session = row[day];
+                        if (session?.class) {
+                            const [standard, section] = session.class.split(' ');
+                            const className = `Class ${standard}`;
+                            
+                            if (!masterTimetableResult[className]) {
+                                masterTimetableResult[className] = {};
+                            }
+                            if (!masterTimetableResult[className][section]) {
+                                masterTimetableResult[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                                timeSlots.forEach(t => {
+                                    days.forEach(d => {
+                                        if(!masterTimetableResult[className][section][d]) masterTimetableResult[className][section][d] = {};
+                                        if(!masterTimetableResult[className][section][d][t]) {
+                                            masterTimetableResult[className][section][d][t] = {};
+                                        }
+                                    })
+                                })
+                            }
+                            
+                            masterTimetableResult[className][section][day][row.time] = {
+                                subject: session.subject,
+                                teacher: teacherId
+                            };
+                        }
+
+                        if(row.isBreak) {
+                            for (const standard of ["VI", "VII", "VIII", "IX", "X", "XI", "XII"]) {
+                                const className = `Class ${standard}`;
+                                for (const section of ["A", "B", "C", "D"]) {
+                                    if (!masterTimetableResult[className]) masterTimetableResult[className] = {};
+                                    if (!masterTimetableResult[className][section]) masterTimetableResult[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                                    if (!masterTimetableResult[className][section][day]) masterTimetableResult[className][section][day] = {};
+                                    
+                                    masterTimetableResult[className][section][day][row.time] = { subject: row[day].subject, isBreak: true };
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+        });
+        return masterTimetableResult;
+    }, []);
+
     
     const classTimetable: ClassTimetable | null = useMemo(() => {
         return selectedClass ? masterTimetable[selectedClass] : null;
     }, [selectedClass, masterTimetable]);
     
-    const timeSlots = useMemo(() => {
-        if (!classTimetable) return [];
-        const firstSectionKey = Object.keys(classTimetable)[0];
-        if (!firstSectionKey || !classTimetable[firstSectionKey]) return [];
-        const firstDayKey = Object.keys(classTimetable[firstSectionKey])[0] as keyof typeof classTimetable[typeof firstSectionKey];
-        if (!firstDayKey || !classTimetable[firstSectionKey][firstDayKey]) return [];
-        
-        // The time slots are now in 24-hour format, so a simple string sort works correctly.
-        return Object.keys(classTimetable[firstSectionKey][firstDayKey]).sort();
-    }, [classTimetable]);
+    const sortedTimeSlots = useMemo(() => {
+        return timeSlots.sort();
+    }, []);
 
 
     const sections = useMemo(() => {
@@ -131,9 +290,9 @@ export default function PrincipalTimetablePage() {
                                   </TableRow>
                               </TableHeader>
                               <TableBody>
-                                  {timeSlots.map((time, index) => {
+                                  {sortedTimeSlots.map((time, index) => {
                                       const firstSection = sections[0];
-                                      if(!classTimetable[firstSection]?.mon) return null;
+                                      if(!classTimetable || !classTimetable[firstSection]?.mon) return null;
                                       
                                       const isBreak = classTimetable[firstSection]?.mon[time]?.isBreak || false;
                                       const breakName = isBreak ? classTimetable[firstSection].mon[time].subject : '';
