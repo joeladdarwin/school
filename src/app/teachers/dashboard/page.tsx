@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { getMasterTimetable } from "@/lib/mock-data"; 
-import type { Timetable, TimetableSession, MasterTimetable } from "@/lib/types";
+import type { Timetable, TimetableSession, MasterTimetable, SectionTimetable } from "@/lib/types";
 
 type SessionInfo = {
     day: string;
@@ -82,6 +82,15 @@ export default function TeacherDashboardPage() {
     const [selectedSession, setSelectedSession] = useState<SessionInfo | null>(null);
     const [timetable, setTimetable] = useState<Timetable[] | null>(null);
     const [teacherName, setTeacherName] = useState<string | null>(null);
+    const [currentTime, setCurrentTime] = useState(new Date());
+
+     useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date());
+        }, 60000); // Update every minute
+
+        return () => clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -109,15 +118,36 @@ export default function TeacherDashboardPage() {
         setIsRemarksModalOpen(false);
     };
     
-    const renderCell = (day: string, time: string, session: TimetableSession) => {
+    const renderCell = (day: string, dayKey: keyof Omit<Timetable, 'time' | 'isBreak'>, time: string, session: TimetableSession) => {
         const subject = session.subject || "Free Period";
         const isActionable = !subject.toLowerCase().includes('break') && !subject.toLowerCase().includes('free') && session.subject;
         
+        const currentDayIndex = currentTime.getDay(); // Sunday: 0, Monday: 1...
+        const timetableDayIndex = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].indexOf(day) + 1;
+        const isToday = currentDayIndex === timetableDayIndex;
+        
+        let isCurrentSession = false;
+        if (isToday) {
+            const [start, end] = time.split(' - ');
+            const [startHour, startMinute] = start.split(':').map(Number);
+            const [endHour, endMinute] = end.split(':').map(Number);
+
+            const startTime = new Date();
+            startTime.setHours(startHour, startMinute, 0, 0);
+
+            const endTime = new Date();
+            endTime.setHours(endHour, endMinute, 0, 0);
+
+            isCurrentSession = currentTime >= startTime && currentTime < endTime;
+        }
+
+
         return (
             <TableCell 
                 className={cn(
                     "relative group",
-                    (subject.toLowerCase().includes('break')) && 'font-semibold text-muted-foreground'
+                    (subject.toLowerCase().includes('break')) && 'font-semibold text-muted-foreground',
+                    isCurrentSession && 'bg-accent/30'
                 )}
             >
                 {subject} {session.class && `- ${session.class}`}
@@ -179,11 +209,11 @@ export default function TeacherDashboardPage() {
                                 {timetable.map((row, index) => (
                                     <TableRow key={index} className={cn(row.isBreak && 'bg-muted/50')}>
                                         <TableCell className="font-medium whitespace-nowrap">{row.time}</TableCell>
-                                        {renderCell('Monday', row.time, row.mon)}
-                                        {renderCell('Tuesday', row.time, row.tue)}
-                                        {renderCell('Wednesday', row.time, row.wed)}
-                                        {renderCell('Thursday', row.time, row.thu)}
-                                        {renderCell('Friday', row.time, row.fri)}
+                                        {renderCell('Monday', 'mon', row.time, row.mon)}
+                                        {renderCell('Tuesday', 'tue', row.time, row.tue)}
+                                        {renderCell('Wednesday', 'wed', row.time, row.wed)}
+                                        {renderCell('Thursday', 'thu', row.time, row.thu)}
+                                        {renderCell('Friday', 'fri', row.time, row.fri)}
                                     </TableRow>
                                 ))}
                             </TableBody>
