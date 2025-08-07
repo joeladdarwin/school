@@ -166,14 +166,7 @@ export default function MyClassesPage() {
                   </AccordionTrigger>
                   <AccordionContent className="p-6 pt-0">
                      <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-xl">
-                                <BookOpen className="h-5 w-5" />
-                                Syllabus Units
-                            </CardTitle>
-                            <CardDescription>Based on the Tamil Nadu board syllabus.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
+                        <CardContent className="pt-6">
                            <div className="space-y-4">
                                 <TooltipProvider>
                                 {teacherClass.units.map((unit, index) => {
