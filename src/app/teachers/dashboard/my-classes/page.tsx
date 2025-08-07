@@ -1,16 +1,71 @@
 
+'use client';
+
+import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { mockTeacherClasses } from "@/lib/mock-data";
+import type { TeacherClass, Unit } from "@/lib/types";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BookOpen, CheckCircle2, Calendar } from "lucide-react";
+import { BookOpen, CheckCircle2, Calendar, Edit } from "lucide-react";
 import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+    DialogClose,
+} from "@/components/ui/dialog";
+import { Calendar as CalendarPicker } from "@/components/ui/calendar";
+import type { DateRange } from "react-day-picker";
 
 export default function MyClassesPage() {
+    const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingUnit, setEditingUnit] = useState<{classId: string; unitName: string} | null>(null);
+    const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
+
+    const handleOpenModal = (classId: string, unit: Unit) => {
+        setEditingUnit({ classId, unitName: unit.name });
+        setSelectedDateRange({
+            from: new Date(unit.plannedStartDate),
+            to: new Date(unit.plannedEndDate),
+        });
+        setIsModalOpen(true);
+    };
+
+    const handleSaveChanges = () => {
+        if (!editingUnit || !selectedDateRange?.from || !selectedDateRange?.to) return;
+
+        setClasses(prevClasses => 
+            prevClasses.map(c => {
+                if (c.id === editingUnit.classId) {
+                    return {
+                        ...c,
+                        units: c.units.map(u => 
+                            u.name === editingUnit.unitName 
+                                ? { 
+                                    ...u, 
+                                    plannedStartDate: format(selectedDateRange.from!, 'yyyy-MM-dd'),
+                                    plannedEndDate: format(selectedDateRange.to!, 'yyyy-MM-dd')
+                                  } 
+                                : u
+                        )
+                    };
+                }
+                return c;
+            })
+        );
+        setIsModalOpen(false);
+        setEditingUnit(null);
+    };
+
     return (
         <div className="space-y-8">
             <div>
@@ -21,7 +76,7 @@ export default function MyClassesPage() {
             </div>
 
             <Accordion type="single" collapsible className="w-full space-y-4">
-              {mockTeacherClasses.map((teacherClass) => (
+              {classes.map((teacherClass) => (
                 <AccordionItem key={teacherClass.id} value={teacherClass.id} className="border rounded-lg bg-card">
                   <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                      <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
@@ -51,7 +106,7 @@ export default function MyClassesPage() {
                                             <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
                                             <span className="font-medium flex-grow">{unit.name}</span>
                                         </div>
-                                        <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
+                                        <div className="relative group flex items-center gap-4 text-xs text-muted-foreground mt-2 pl-8">
                                             <div className="flex items-center gap-1">
                                                 <Calendar className="h-3 w-3" />
                                                 <strong>Start:</strong> {format(new Date(unit.plannedStartDate), "MMM d, yyyy")}
@@ -60,6 +115,15 @@ export default function MyClassesPage() {
                                                 <Calendar className="h-3 w-3" />
                                                 <strong>End:</strong> {format(new Date(unit.plannedEndDate), "MMM d, yyyy")}
                                             </div>
+                                            <Button 
+                                                variant="outline" 
+                                                size="sm" 
+                                                className="absolute left-1/2 -translate-x-1/2 h-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                onClick={() => handleOpenModal(teacherClass.id, unit)}
+                                            >
+                                                <Edit className="mr-2 h-3 w-3"/>
+                                                Change Date
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}
@@ -70,6 +134,31 @@ export default function MyClassesPage() {
                 </AccordionItem>
               ))}
             </Accordion>
+            
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Change Unit Dates</DialogTitle>
+                        <DialogDescription>
+                            Select a new start and end date for "{editingUnit?.unitName}".
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 flex justify-center">
+                        <CalendarPicker
+                            mode="range"
+                            selected={selectedDateRange}
+                            onSelect={setSelectedDateRange}
+                            className="rounded-md border"
+                        />
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleSaveChanges}>Save Changes</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
