@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
     Select,
@@ -70,13 +70,13 @@ export default function PrincipalTimetablePage() {
     const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
     const [todayIndex, setTodayIndex] = useState(-1);
 
-    useState(() => {
+    useEffect(() => {
         // Monday is 1, Sunday is 0. We want Monday to be 0.
         const day = new Date().getDay() - 1;
         if(day >= 0 && day < 5) {
             setTodayIndex(day);
         }
-    });
+    }, []);
     
     const masterTimetable: MasterTimetable = useMemo(() => {
         const subjects = {
@@ -101,6 +101,9 @@ export default function PrincipalTimetablePage() {
             if (time === "10:30 - 10:45" || time === "14:30 - 14:45") {
               row.isBreak = true;
               days.forEach(day => row[day] = { subject: 'Tea Break' });
+            }
+             if (time === "12:15 - 12:30") {
+              row.isBreak = false; // Not a full break, but short period
             }
             if (time === "12:30 - 13:00") {
               row.isBreak = true;
@@ -310,7 +313,7 @@ export default function PrincipalTimetablePage() {
                                   <TableRow>
                                       <TableHead className="font-bold w-[160px] align-middle">Time</TableHead>
                                       {DAY_HEADERS.map((day, index) => (
-                                        <TableHead key={day} className={cn("font-bold", { 'bg-primary/10': index === todayIndex })}>
+                                        <TableHead key={day} className={cn("font-bold", { 'border-x-2 border-destructive': index === todayIndex })}>
                                             {day}
                                         </TableHead>
                                       ))}
@@ -335,7 +338,7 @@ export default function PrincipalTimetablePage() {
                                                 )}
                                               </TableCell>
                                               {DAYS_OF_WEEK.map((day, dayIndex) => (
-                                                  <TableCell key={day} className={cn("p-1 align-top space-y-1", { 'bg-primary/5': dayIndex === todayIndex })}>
+                                                  <TableCell key={day} className={cn("p-1 align-top space-y-1", { 'border-x-2 border-destructive': dayIndex === todayIndex })}>
                                                      <div className="flex flex-col gap-1">
                                                           {isBreak ? (
                                                             <div className="p-4 h-full">&nbsp;</div>
@@ -363,3 +366,4 @@ export default function PrincipalTimetablePage() {
         </div>
     );
 }
+
