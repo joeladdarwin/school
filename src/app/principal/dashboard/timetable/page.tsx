@@ -41,10 +41,20 @@ export default function PrincipalTimetablePage() {
         if (!classTimetable) return [];
         // Assuming all sections have the same time slots, get them from the first section
         const firstSectionKey = Object.keys(classTimetable)[0];
-        if (!firstSectionKey) return [];
+        if (!firstSectionKey || !classTimetable[firstSectionKey]) return [];
         const firstDayKey = Object.keys(classTimetable[firstSectionKey])[0] as keyof typeof classTimetable[typeof firstSectionKey];
-        return firstDayKey ? Object.keys(classTimetable[firstSectionKey][firstDayKey]).sort() : [];
+        if (!firstDayKey || !classTimetable[firstSectionKey][firstDayKey]) return [];
+        
+        const allTimes = Object.keys(classTimetable[firstSectionKey][firstDayKey]);
+        
+        // Custom sort for school day times
+        return allTimes.sort((a, b) => {
+            const timeA = a.split(' ')[0];
+            const timeB = b.split(' ')[0];
+            return timeA.localeCompare(timeB, undefined, { numeric: true });
+        });
     }, [classTimetable]);
+
 
     const sections = useMemo(() => {
         return classTimetable ? Object.keys(classTimetable).sort() : [];
@@ -52,18 +62,18 @@ export default function PrincipalTimetablePage() {
 
 
     const renderCell = (session: ClassSession | undefined, section: string, isBreak: boolean) => {
-        if (isBreak) return null; // Breaks are handled at the row level
+        if (isBreak) return null;
 
         if (!session || !session.subject) {
             return (
-                <div className="py-2 border-b last:border-b-0">
-                    <div className="font-semibold text-xs text-muted-foreground">{section}: Free</div>
+                <div className="py-2 border-b last:border-b-0 h-[45px] flex items-center">
+                    <span className="font-semibold text-xs text-muted-foreground">{section}: Free</span>
                 </div>
             )
         }
         
         return (
-            <div className="py-2 border-b last:border-b-0">
+            <div className="py-2 border-b last:border-b-0 h-[45px]">
                  <div className="font-semibold text-xs">{section}: {session.subject}</div>
                  <div className="text-xs text-muted-foreground">{session.teacher}</div>
             </div>
@@ -105,7 +115,7 @@ export default function PrincipalTimetablePage() {
                 <CardContent>
                     {classTimetable ? (
                         <div className="overflow-x-auto">
-                           <Table>
+                           <Table className="min-w-full table-fixed">
                               <TableHeader>
                                   <TableRow>
                                       <TableHead className="font-bold w-[120px] align-middle">Time</TableHead>
@@ -115,15 +125,18 @@ export default function PrincipalTimetablePage() {
                               <TableBody>
                                   {timeSlots.map((time, index) => {
                                       const firstSection = sections[0];
+                                      if(!classTimetable[firstSection]?.mon) return null;
+                                      
                                       const isBreak = classTimetable[firstSection]?.mon[time]?.isBreak || false;
+                                      const breakName = isBreak ? classTimetable[firstSection].mon[time].subject : '';
                                       
                                       return (
                                            <TableRow key={index} className={cn(isBreak && 'bg-muted/50')}>
                                               <TableCell className="font-medium whitespace-nowrap align-middle">
-                                                {time}
+                                                <div className="font-bold">{time}</div>
                                                 {isBreak && (
-                                                    <div className="text-xs text-muted-foreground font-semibold pt-1">
-                                                        {classTimetable[firstSection].mon[time].subject}
+                                                    <div className="text-sm text-muted-foreground font-semibold pt-1">
+                                                        {breakName}
                                                     </div>
                                                 )}
                                               </TableCell>

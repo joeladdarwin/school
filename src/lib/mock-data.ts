@@ -334,102 +334,106 @@ export const mockStaffDirectory: StaffMember[] = [
 
 // TIMETABLE MOCK DATA
 
-const englishTeacherTimetable: Timetable[] = [
-    { time: '09:00 - 09:45', mon: { subject: 'English', class: 'X A' }, tue: { subject: 'English', class: 'IX B' }, wed: { subject: 'English', class: 'X A' }, thu: { subject: 'English', class: 'IX B' }, fri: { subject: 'English', class: 'X A' } },
-    { time: '09:45 - 10:30', mon: { subject: 'English', class: 'VI C' }, tue: {}, wed: { subject: 'English', class: 'VI C' }, thu: {}, fri: { subject: 'English', class: 'VI C' } },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'English', class: 'IX B' }, tue: { subject: 'English', class: 'X A' }, wed: { subject: 'English', class: 'IX B' }, thu: { subject: 'English', class: 'X A' }, fri: { subject: 'English', class: 'IX B' } },
-    { time: '11:25 - 12:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
-    { time: '01:25 - 02:10', mon: {}, tue: { subject: 'English', class: 'VI C' }, wed: {}, thu: { subject: 'English', class: 'VI C' }, fri: {} },
+const timeSlots = [
+  "09:00 - 09:45",
+  "09:45 - 10:30",
+  "10:30 - 10:45",
+  "10:45 - 11:30",
+  "11:30 - 12:15",
+  "12:15 - 01:00",
+  "01:00 - 01:45",
+  "01:45 - 02:30",
+  "02:30 - 03:15",
+  "03:15 - 03:30",
+  "03:30 - 04:15",
 ];
+const days = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 
-const socialScienceTeacherTimetable: Timetable[] = [
-    { time: '09:00 - 09:45', mon: { subject: 'English', class: 'VII A' }, tue: { subject: 'Social Science', class: 'VI B' }, wed: { subject: 'English', class: 'VII A' }, thu: { subject: 'Social Science', class: 'VI B' }, fri: { subject: 'English', class: 'VII A' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'English', class: 'VIII C' }, wed: {}, thu: { subject: 'English', class: 'VIII C' }, fri: {} },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'Social Science', class: 'VI B' }, tue: {}, wed: { subject: 'Social Science', class: 'VI B' }, thu: {}, fri: { subject: 'Social Science', class: 'VI B' } },
-    { time: '11:25 - 12:10', mon: { subject: 'English', class: 'VIII C' }, tue: { subject: 'English', class: 'VII A' }, wed: { subject: 'English', class: 'VIII C' }, thu: { subject: 'English', class: 'VII A' }, fri: { subject: 'English', class: 'VIII C' } },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
-    { time: '01:25 - 02:10', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
-];
+function createEmptyTimetable(): Timetable[] {
+  return timeSlots.map(time => {
+    const row: any = { time };
+    days.forEach(day => row[day] = {});
+    if (time === "10:30 - 10:45") {
+      row.isBreak = true;
+      days.forEach(day => row[day] = { subject: 'Tea Break' });
+    }
+    if (time === "12:15 - 01:00") {
+      row.isBreak = true;
+      days.forEach(day => row[day] = { subject: 'Lunch Break' });
+    }
+     if (time === "03:15 - 03:30") {
+      row.isBreak = true;
+      days.forEach(day => row[day] = { subject: 'Tea Break' });
+    }
+    return row;
+  });
+}
 
-const tamilTeacherTimetable: Timetable[] = [
-    { time: '09:00 - 09:45', mon: {}, tue: { subject: 'Tamil', class: 'X B' }, wed: {}, thu: { subject: 'Tamil', class: 'X B' }, fri: {} },
-    { time: '09:45 - 10:30', mon: { subject: 'Tamil', class: 'IX A' }, tue: {}, wed: { subject: 'Tamil', class: 'IX A' }, thu: {}, fri: { subject: 'Tamil', class: 'IX A' } },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'Tamil', class: 'X B' }, tue: { subject: 'Tamil', class: 'IX A' }, wed: { subject: 'Tamil', class: 'X B' }, thu: { subject: 'Tamil', class: 'IX A' }, fri: { subject: 'Tamil', class: 'X B' } },
-    { time: '11:25 - 12:10', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Tamil', class: 'VIII C' }, wed: {}, thu: { subject: 'Tamil', class: 'VIII C' }, fri: {} },
-    { time: '01:25 - 02:10', mon: { subject: 'Tamil', class: 'VIII C' }, tue: {}, wed: { subject: 'Tamil', class: 'VIII C' }, thu: {}, fri: { subject: 'Tamil', class: 'VIII C' } },
-];
+function assignPeriod(timetable: Timetable[], day: (typeof days)[number], time: string, subject: string, className: string) {
+  const timeIndex = timeSlots.indexOf(time);
+  if (timeIndex !== -1) {
+    if (!timetable[timeIndex][day].subject) {
+      timetable[timeIndex][day] = { subject, class: className };
+      return true;
+    }
+  }
+  return false;
+}
 
-const mathsTeacherTimetable: Timetable[] = [
-    // Add a realistic schedule for a maths teacher here
-    { time: '09:00 - 09:45', mon: { subject: 'Maths', class: 'XII A' }, tue: { subject: 'Maths', class: 'XI B' }, wed: { subject: 'Maths', class: 'XII A' }, thu: { subject: 'Maths', class: 'XI B' }, fri: { subject: 'Maths', class: 'XII A' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Maths', class: 'X C' }, wed: {}, thu: { subject: 'Maths', class: 'X C' }, fri: {} },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'Maths', class: 'XI B' }, tue: { subject: 'Maths', class: 'XII A' }, wed: { subject: 'Maths', class: 'XI B' }, thu: { subject: 'Maths', class: 'XII A' }, fri: { subject: 'Maths', class: 'XI B' } },
-    { time: '11:25 - 12:10', mon: { subject: 'Maths', class: 'X C' }, tue: {}, wed: { subject: 'Maths', class: 'X C' }, thu: {}, fri: { subject: 'Correction Work' } },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
-    { time: '01:25 - 02:10', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: {} },
-];
-
-const physicsTeacherTimetable: Timetable[] = [
-    { time: '09:00 - 09:45', mon: { subject: 'Physics', class: 'XII A' }, tue: {}, wed: { subject: 'Physics', class: 'XII A' }, thu: {}, fri: { subject: 'Physics', class: 'XII A' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Physics', class: 'XI B' }, wed: {}, thu: { subject: 'Physics', class: 'XI B' }, fri: {} },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'Physics', class: 'XI B' }, tue: { subject: 'Physics', class: 'XII A' }, wed: { subject: 'Physics', class: 'XI B' }, thu: { subject: 'Physics', class: 'XII A' }, fri: { subject: 'Physics', class: 'XI B' } },
-    { time: '11:25 - 12:10', mon: { subject: 'Science', class: 'IX C' }, tue: {}, wed: { subject: 'Science', class: 'IX C' }, thu: {}, fri: { subject: 'Correction Work' } },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: {}, tue: { subject: 'Science', class: 'IX C' }, wed: {}, thu: { subject: 'Science', class: 'IX C' }, fri: {} },
-    { time: '01:25 - 02:10', mon: { subject: 'Correction Work' }, tue: { subject: 'Physics', class: 'XII A' }, wed: { subject: 'Correction Work' }, thu: { subject: 'Physics', class: 'XI B' }, fri: { subject: 'Physics', class: 'XII A' } },
-];
-
-const chemistryTeacherTimetable: Timetable[] = [
-    // Add a realistic schedule for a chemistry teacher here
-    { time: '09:00 - 09:45', mon: { subject: 'Chemistry', class: 'XI A' }, tue: { subject: 'Chemistry', class: 'XII B' }, wed: { subject: 'Chemistry', class: 'XI A' }, thu: { subject: 'Chemistry', class: 'XII B' }, fri: { subject: 'Chemistry', class: 'XI A' } },
-    { time: '09:45 - 10:30', mon: { subject: 'Science', class: 'X A' }, tue: {}, wed: { subject: 'Science', class: 'X A' }, thu: {}, fri: { subject: 'Science', class: 'X A' } },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'Chemistry', class: 'XII B' }, tue: { subject: 'Chemistry', class: 'XI A' }, wed: { subject: 'Chemistry', class: 'XII B' }, thu: { subject: 'Chemistry', class: 'XI A' }, fri: { subject: 'Chemistry', class: 'XII B' } },
-    { time: '11:25 - 12:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: { subject: 'Correction Work' }, tue: {}, wed: { subject: 'Correction Work' }, thu: {}, fri: { subject: 'Correction Work' } },
-    { time: '01:25 - 02:10', mon: {}, tue: { subject: 'Science', class: 'X A' }, wed: {}, thu: { subject: 'Science', class: 'X A' }, fri: {} },
-];
-
-const computerTeacherTimetable: Timetable[] = [
-    // Add a realistic schedule for a computer teacher here
-    { time: '09:00 - 09:45', mon: { subject: 'Computer Sci', class: 'XI C' }, tue: { subject: 'Computer Sci', class: 'XII A' }, wed: { subject: 'Computer Sci', class: 'XI C' }, thu: { subject: 'Computer Sci', class: 'XII A' }, fri: { subject: 'Computer Sci', class: 'XI C' } },
-    { time: '09:45 - 10:30', mon: {}, tue: { subject: 'Computer Sci', class: 'IX A' }, wed: {}, thu: { subject: 'Computer Sci', class: 'IX A' }, fri: {} },
-    { time: '10:30 - 10:40', mon: { subject: 'Tea Break' }, tue: { subject: 'Tea Break' }, wed: { subject: 'Tea Break' }, thu: { subject: 'Tea Break' }, fri: { subject: 'Tea Break' }, isBreak: true },
-    { time: '10:40 - 11:25', mon: { subject: 'Computer Sci', class: 'XII A' }, tue: { subject: 'Computer Sci', class: 'XI C' }, wed: { subject: 'Computer Sci', class: 'XII A' }, thu: { subject: 'Computer Sci', class: 'XI C' }, fri: { subject: 'Computer Sci', class: 'XII A' } },
-    { time: '11:25 - 12:10', mon: { subject: 'Computer Sci', class: 'IX A' }, tue: {}, wed: { subject: 'Computer Sci', class: 'IX A' }, thu: {}, fri: { subject: 'Lab Session' } },
-    { time: '12:10 - 12:40', mon: { subject: 'Lunch Break' }, tue: { subject: 'Lunch Break' }, wed: { subject: 'Lunch Break' }, thu: { subject: 'Lunch Break' }, fri: { subject: 'Lunch Break' }, isBreak: true },
-    { time: '12:40 - 01:25', mon: { subject: 'Lab Session' }, tue: {}, wed: { subject: 'Lab Session' }, thu: {}, fri: { subject: 'Lab Session' } },
-    { time: '01:25 - 02:10', mon: {}, tue: { subject: 'Correction Work' }, wed: {}, thu: { subject: 'Correction Work' }, fri: {} },
-];
-
-const teacherIdToTimetableMap: Record<string, Timetable[]> = {
-    'Teacher1': englishTeacherTimetable,
-    'Teacher2': tamilTeacherTimetable,
-    'Teacher3': mathsTeacherTimetable,
-    'Teacher4': physicsTeacherTimetable,
-    'Teacher5': socialScienceTeacherTimetable,
-    'Teacher6': tamilTeacherTimetable,
-    'Teacher7': mathsTeacherTimetable,
-    'Teacher8': chemistryTeacherTimetable,
-    'Teacher9': computerTeacherTimetable,
-    'Teacher10': computerTeacherTimetable,
+const subjects = {
+  'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
+  'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
+  'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
 };
 
+const teacherAssignments: Record<string, any[]> = {};
+
+function generateFullSchoolTimetable() {
+    const fullTimetable: Record<string, Timetable[]> = {};
+    for (let i = 1; i <= 10; i++) {
+        teacherAssignments[`Teacher${i}`] = [];
+        fullTimetable[`Teacher${i}`] = createEmptyTimetable();
+    }
+
+    const classes = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+    const sections = ["A", "B", "C", "D"];
+
+    days.forEach(day => {
+        timeSlots.forEach(time => {
+            if (time === "10:30 - 10:45" || time === "12:15 - 01:00" || time === "03:15 - 03:30") return; // Skip breaks
+
+            classes.forEach(cls => {
+                sections.forEach(sec => {
+                    const className = `${cls} ${sec}`;
+                    // Simple round-robin for demonstration. A real implementation would be more complex.
+                    const teacherIndex = Math.floor(Math.random() * 10) + 1;
+                    const teacherId = `Teacher${teacherIndex}`;
+                    
+                    let subject: string;
+                    if(Array.isArray(subjects[teacherId as keyof typeof subjects])) {
+                        const s = subjects[teacherId as keyof typeof subjects] as string[];
+                        subject = s[Math.floor(Math.random() * s.length)];
+                    } else {
+                        subject = subjects[teacherId as keyof typeof subjects] as string;
+                    }
+
+                    // Attempt to assign period, if teacher is free
+                    const assigned = assignPeriod(fullTimetable[teacherId], day, time, subject, className);
+                    if(assigned){
+                        teacherAssignments[teacherId].push({ day, time, class: className, subject });
+                    }
+                });
+            });
+        });
+    });
+
+    return fullTimetable;
+}
+
+const teacherIdToTimetableMap: Record<string, Timetable[]> = generateFullSchoolTimetable();
 
 export function getTimetableByTeacher(teacherId: string): Timetable[] | null {
-    return teacherIdToTimetableMap[teacherId] || physicsTeacherTimetable; // Default timetable
+    return teacherIdToTimetableMap[teacherId] || null;
 }
 
 const teacherIds = Object.keys(teacherIdToTimetableMap);
@@ -452,8 +456,13 @@ export function getMasterTimetable(): MasterTimetable {
                             masterTimetable[className] = {};
                         }
                         if (!masterTimetable[className][section]) {
-                            // Initialize the section with empty days
-                            masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                            // Initialize the section with empty days and times
+                             masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                             timeSlots.forEach(t => {
+                                 days.forEach(d => {
+                                      if(!masterTimetable[className][section][d][t]) masterTimetable[className][section][d][t] = {};
+                                 })
+                             })
                         }
                         
                         masterTimetable[className][section][day][row.time] = {
@@ -463,11 +472,14 @@ export function getMasterTimetable(): MasterTimetable {
                     }
 
                     if(row.isBreak) {
-                         // This is inefficient but ensures breaks are added.
-                         // A better approach would be to have a base timetable structure.
-                        for(const c of Object.values(masterTimetable)) {
-                            for(const s of Object.keys(c)) {
-                                c[s][day][row.time] = { subject: session.subject, isBreak: true };
+                        for (const standard of ["VI", "VII", "VIII", "IX", "X", "XI", "XII"]) {
+                            const className = `Class ${standard}`;
+                            for (const section of ["A", "B", "C", "D"]) {
+                                if (!masterTimetable[className]) masterTimetable[className] = {};
+                                if (!masterTimetable[className][section]) masterTimetable[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                                if (!masterTimetable[className][section][day]) masterTimetable[className][section][day] = {};
+                                
+                                masterTimetable[className][section][day][row.time] = { subject: session.subject, isBreak: true };
                             }
                         }
                     }
