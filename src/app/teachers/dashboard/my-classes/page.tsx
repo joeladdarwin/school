@@ -63,10 +63,20 @@ export default function MyClassesPage() {
     const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
     const [newClassName, setNewClassName] = useState("");
     const [newClassSubject, setNewClassSubject] = useState("");
+    
+    // Edit Class State
+    const [isEditClassModalOpen, setIsEditClassModalOpen] = useState(false);
+    const [editingClass, setEditingClass] = useState<TeacherClass | null>(null);
+    const [editingClassName, setEditingClassName] = useState("");
+    const [editingClassSubject, setEditingClassSubject] = useState("");
 
     // Delete Unit State
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeleteUnitModalOpen, setIsDeleteUnitModalOpen] = useState(false);
     const [deletingUnit, setDeletingUnit] = useState<{ classId: string; unitIndex: number; unitName: string; } | null>(null);
+
+    // Delete Class State
+    const [isDeleteClassModalOpen, setIsDeleteClassModalOpen] = useState(false);
+    const [deletingClass, setDeletingClass] = useState<TeacherClass | null>(null);
 
 
     const handleOpenModal = (classId: string, unit: Unit, unitIndex: number) => {
@@ -151,12 +161,12 @@ export default function MyClassesPage() {
         setNewClassSubject("");
     };
 
-    const handleOpenDeleteModal = (classId: string, unitIndex: number, unitName: string) => {
+    const handleOpenDeleteUnitModal = (classId: string, unitIndex: number, unitName: string) => {
         setDeletingUnit({ classId, unitIndex, unitName });
-        setIsDeleteModalOpen(true);
+        setIsDeleteUnitModalOpen(true);
     };
 
-    const handleConfirmDelete = () => {
+    const handleConfirmDeleteUnit = () => {
         if (!deletingUnit) return;
 
         setClasses(prevClasses =>
@@ -169,8 +179,41 @@ export default function MyClassesPage() {
             })
         );
 
-        setIsDeleteModalOpen(false);
+        setIsDeleteUnitModalOpen(false);
         setDeletingUnit(null);
+    };
+    
+    const handleOpenEditClassModal = (teacherClass: TeacherClass) => {
+        setEditingClass(teacherClass);
+        setEditingClassName(teacherClass.name);
+        setEditingClassSubject(teacherClass.subject);
+        setIsEditClassModalOpen(true);
+    };
+
+    const handleSaveClassChanges = () => {
+        if (!editingClass || !editingClassName || !editingClassSubject) return;
+
+        setClasses(prevClasses =>
+            prevClasses.map(c =>
+                c.id === editingClass.id
+                    ? { ...c, name: editingClassName, subject: editingClassSubject }
+                    : c
+            )
+        );
+        setIsEditClassModalOpen(false);
+        setEditingClass(null);
+    };
+    
+    const handleOpenDeleteClassModal = (teacherClass: TeacherClass) => {
+        setDeletingClass(teacherClass);
+        setIsDeleteClassModalOpen(true);
+    };
+
+    const handleConfirmDeleteClass = () => {
+        if (!deletingClass) return;
+        setClasses(prevClasses => prevClasses.filter(c => c.id !== deletingClass.id));
+        setIsDeleteClassModalOpen(false);
+        setDeletingClass(null);
     };
 
     return (
@@ -190,15 +233,46 @@ export default function MyClassesPage() {
             <Accordion type="single" collapsible className="w-full space-y-4">
               {classes.map((teacherClass) => (
                 <AccordionItem key={teacherClass.id} value={teacherClass.id} className="border rounded-lg bg-card">
-                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                     <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-                        <span>{teacherClass.name} - {teacherClass.subject}</span>
-                        {teacherClass.totalUnits && (
-                            <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
-                                <BookOpen className="h-4 w-4" />
-                                {teacherClass.totalUnits} Total Units
-                            </span>
-                        )}
+                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline" onClick={(e) => {
+                        // Prevent accordion from toggling if clicking on a button
+                        if ((e.target as HTMLElement).closest('button')) {
+                            e.preventDefault();
+                        }
+                    }}>
+                     <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 w-full">
+                        <div className="flex-grow">
+                            <span>{teacherClass.name} - {teacherClass.subject}</span>
+                            {teacherClass.totalUnits > 0 && (
+                                <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md w-fit mt-2">
+                                    <BookOpen className="h-4 w-4" />
+                                    {teacherClass.totalUnits} Total Units
+                                </span>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-0.5 self-start md:self-center">
+                             <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEditClassModal(teacherClass)}>
+                                            <Edit className="h-4 w-4" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Edit Class</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleOpenDeleteClassModal(teacherClass)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Delete Class</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                             </TooltipProvider>
+                        </div>
                      </div>
                   </AccordionTrigger>
                   <AccordionContent className="p-6 pt-0">
@@ -253,7 +327,7 @@ export default function MyClassesPage() {
                                                                 variant="ghost"
                                                                 size="icon"
                                                                 className="h-7 w-7 text-destructive hover:text-destructive"
-                                                                onClick={() => handleOpenDeleteModal(teacherClass.id, index, unit.name)}
+                                                                onClick={() => handleOpenDeleteUnitModal(teacherClass.id, index, unit.name)}
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
                                                             </Button>
@@ -376,7 +450,31 @@ export default function MyClassesPage() {
                 </DialogContent>
             </Dialog>
 
-            <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+            <Dialog open={isEditClassModalOpen} onOpenChange={setIsEditClassModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit Class Details</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                        <div className="space-y-2">
+                           <Label htmlFor="edit-class-name">Class Name</Label>
+                           <Input id="edit-class-name" value={editingClassName} onChange={(e) => setEditingClassName(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="edit-class-subject">Subject</Label>
+                            <Input id="edit-class-subject" value={editingClassSubject} onChange={(e) => setEditingClassSubject(e.target.value)} />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleSaveClassChanges}>Save Changes</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <AlertDialog open={isDeleteUnitModalOpen} onOpenChange={setIsDeleteUnitModalOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -386,12 +484,30 @@ export default function MyClassesPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">
+                        <AlertDialogAction onClick={handleConfirmDeleteUnit} className="bg-destructive hover:bg-destructive/90">
                             Delete
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+
+            <AlertDialog open={isDeleteClassModalOpen} onOpenChange={setIsDeleteClassModalOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the class <span className="font-semibold">"{deletingClass?.name} - {deletingClass?.subject}"</span> and all of its associated syllabus units.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirmDeleteClass} className="bg-destructive hover:bg-destructive/90">
+                            Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
         </div>
     );
 }
