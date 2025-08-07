@@ -233,14 +233,9 @@ export default function MyClassesPage() {
             <Accordion type="single" collapsible className="w-full space-y-4">
               {classes.map((teacherClass) => (
                 <AccordionItem key={teacherClass.id} value={teacherClass.id} className="border rounded-lg bg-card">
-                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline" onClick={(e) => {
-                        // Prevent accordion from toggling if clicking on a button
-                        if ((e.target as HTMLElement).closest('button')) {
-                            e.preventDefault();
-                        }
-                    }}>
+                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                      <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 w-full">
-                        <div className="flex-grow">
+                        <div className="flex-grow text-left">
                             <span>{teacherClass.name} - {teacherClass.subject}</span>
                             {teacherClass.totalUnits > 0 && (
                                 <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md w-fit mt-2">
@@ -249,7 +244,7 @@ export default function MyClassesPage() {
                                 </span>
                             )}
                         </div>
-                        <div className="flex items-center gap-0.5 self-start md:self-center">
+                        <div className="flex items-center gap-0.5 self-start md:self-center" onClick={(e) => e.stopPropagation()}>
                              <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
