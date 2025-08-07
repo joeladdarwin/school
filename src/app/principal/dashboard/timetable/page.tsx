@@ -147,6 +147,12 @@ export default function PrincipalTimetablePage() {
                     allClassSections.forEach(className => {
                         if (assignedClassesThisSlot.has(className)) return;
 
+                        // Make some periods free for Class VI
+                        if (className.startsWith('VI') && Math.random() < 0.2) { // 20% chance of a free period
+                            assignedClassesThisSlot.add(className);
+                            return; // Skip assigning a teacher
+                        }
+
                         let teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
                         let attempts = 0;
                         while (assignedTeachersThisSlot.has(teacherId) && attempts < 10) {
@@ -366,4 +372,3 @@ export default function PrincipalTimetablePage() {
         </div>
     );
 }
-
