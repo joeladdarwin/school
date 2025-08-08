@@ -19,6 +19,7 @@ const localizer = dayjsLocalizer(dayjs);
 export default function EventsCalendarPage() {
     const [events, setEvents] = useState<Event[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const fetchEvents = useCallback(async () => {
         const eventsData = await getEvents();
@@ -27,11 +28,11 @@ export default function EventsCalendarPage() {
 
     useEffect(() => {
         fetchEvents();
-    }, [fetchEvents]);
+    }, [fetchEvents, refreshKey]);
 
     const handleFormSuccess = () => {
         setIsModalOpen(false);
-        fetchEvents();
+        setRefreshKey(prev => prev + 1);
     };
 
     const calendarEvents = useMemo(() => {

@@ -7,7 +7,7 @@ import { UpcomingEventsList } from "@/components/admin/upcoming-events-list";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EventForm } from "@/components/admin/event-form";
+import { EventForm } from "@/components/shared/event-form";
 import type { Event } from "@/lib/types";
 
 export default function AdminUpcomingEventsPage() {

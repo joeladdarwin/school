@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useCallback } from "react";
-import { EventForm } from "@/components/admin/event-form";
+import { EventForm } from "@/components/shared/event-form";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { ExistingEventsList } from "@/components/admin/existing-events-list";
 import { Button } from "@/components/ui/button";
