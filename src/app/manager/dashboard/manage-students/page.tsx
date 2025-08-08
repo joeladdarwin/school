@@ -21,6 +21,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle } from 'lucide-react';
 import { mockTeacherClasses } from "@/lib/mock-data";
 import type { Student, TeacherClass } from '@/lib/types';
@@ -29,22 +32,51 @@ import { useToast } from '@/hooks/use-toast';
 export default function ManageStudentsPage() {
     const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
     
-    // Form state
+    // Form state for student list
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
-    const [newStudentName, setNewStudentName] = useState('');
-    const [newStudentRoll, setNewStudentRoll] = useState('');
     const { toast } = useToast();
+
+    // State for the new student popup form
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [formData, setFormData] = useState({
+        firstName: '',
+        middleName: '',
+        lastName: '',
+        fatherGuardianName: '',
+        dateOfBirth: '',
+        contactNumber: '',
+        contactName: '',
+        address: '',
+        alternateContactNumber: '',
+        bloodGroup: '',
+        hasSibling: 'no',
+        siblingName: '',
+        siblingClass: '',
+        siblingSection: '',
+    });
+    const [targetClassId, setTargetClassId] = useState<string | undefined>();
+    const [newStudentRoll, setNewStudentRoll] = useState('');
+
     
     const selectedClassStudents = useMemo(() => {
         const selClass = classes.find(c => c.id === selectedClassId);
         return selClass ? selClass.students.sort((a, b) => a.rollNumber - b.rollNumber) : [];
     }, [selectedClassId, classes]);
 
+    const handleFormInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { id, value } = e.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
+    const handleSelectChange = (id: string, value: string) => {
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
     const handleAddStudent = () => {
-        if (!selectedClassId || !newStudentName || !newStudentRoll) {
+        if (!targetClassId || !formData.firstName || !newStudentRoll) {
             toast({
                 title: 'Error',
-                description: 'Please select a class and fill all student details.',
+                description: 'Please select a class and fill all required student details.',
                 variant: 'destructive',
             });
             return;
@@ -52,13 +84,14 @@ export default function ManageStudentsPage() {
 
         const newStudent: Student = {
             id: `stud-${Date.now()}`,
-            name: newStudentName,
+            name: [formData.firstName, formData.middleName, formData.lastName].filter(Boolean).join(' '),
             rollNumber: parseInt(newStudentRoll, 10),
+            // Add other fields from formData here if needed for the student object
         };
         
         setClasses(prevClasses => 
             prevClasses.map(c => {
-                if (c.id === selectedClassId) {
+                if (c.id === targetClassId) {
                     return { ...c, students: [...c.students, newStudent] };
                 }
                 return c;
@@ -67,11 +100,18 @@ export default function ManageStudentsPage() {
         
         toast({
             title: 'Student Added',
-            description: `${newStudentName} has been added to the class.`,
+            description: `${newStudent.name} has been added to the class.`,
         });
 
-        // Reset form
-        setNewStudentName('');
+        // Reset form and close modal
+        setIsModalOpen(false);
+        setFormData({
+            firstName: '', middleName: '', lastName: '', fatherGuardianName: '',
+            dateOfBirth: '', contactNumber: '', contactName: '', address: '',
+            alternateContactNumber: '', bloodGroup: '', hasSibling: 'no',
+            siblingName: '', siblingClass: '', siblingSection: '',
+        });
+        setTargetClassId(undefined);
         setNewStudentRoll('');
     };
 
@@ -84,18 +124,24 @@ export default function ManageStudentsPage() {
                 </p>
             </div>
             
-            <div className="grid lg:grid-cols-3 gap-8 items-start">
-                 <Card className="lg:col-span-1">
-                    <CardHeader>
-                        <CardTitle>Add New Student</CardTitle>
-                        <CardDescription>Select a class and enter the student's details.</CardDescription>
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <Card>
+                    <CardHeader className="flex flex-row justify-between items-center">
+                        <div>
+                            <CardTitle>Student List</CardTitle>
+                            <CardDescription>Select a class to see the list of enrolled students.</CardDescription>
+                        </div>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Add New Student
+                            </Button>
+                        </DialogTrigger>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="classSelect">Class</Label>
-                            <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                                <SelectTrigger id="classSelect">
-                                    <SelectValue placeholder="Select a class" />
+                    <CardContent>
+                        <div className="mb-4">
+                           <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                                <SelectTrigger className="w-full md:w-[300px]">
+                                    <SelectValue placeholder="Select a class to view students..." />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {classes.map(c => (
@@ -104,28 +150,6 @@ export default function ManageStudentsPage() {
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="studentName">Student Name</Label>
-                            <Input id="studentName" placeholder="e.g., Rohan Kumar" value={newStudentName} onChange={(e) => setNewStudentName(e.target.value)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="studentRoll">Roll Number</Label>
-                            <Input id="studentRoll" type="number" placeholder="e.g., 45" value={newStudentRoll} onChange={(e) => setNewStudentRoll(e.target.value)} />
-                        </div>
-                    </CardContent>
-                    <CardFooter>
-                        <Button onClick={handleAddStudent} disabled={!selectedClassId}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Student
-                        </Button>
-                    </CardFooter>
-                </Card>
-
-                <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle>Student List</CardTitle>
-                        <CardDescription>Students in the selected class.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
                         <div className="overflow-x-auto max-h-[500px]">
                             <Table>
                                 <TableHeader>
@@ -154,7 +178,116 @@ export default function ManageStudentsPage() {
                         </div>
                     </CardContent>
                 </Card>
-            </div>
+
+                 <DialogContent className="max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>Enroll New Student</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="targetClassId">Assign to Class</Label>
+                                <Select value={targetClassId} onValueChange={setTargetClassId}>
+                                    <SelectTrigger id="targetClassId">
+                                        <SelectValue placeholder="Select a class" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {classes.map(c => (
+                                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="studentRoll">Assign Roll Number</Label>
+                                <Input id="studentRoll" type="number" placeholder="e.g., 45" value={newStudentRoll} onChange={(e) => setNewStudentRoll(e.target.value)} />
+                            </div>
+                        </div>
+                        <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="firstName">First Name</Label>
+                                <Input id="firstName" value={formData.firstName} onChange={handleFormInputChange} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="middleName">Middle Name</Label>
+                                <Input id="middleName" value={formData.middleName} onChange={handleFormInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="lastName">Last Name</Label>
+                                <Input id="lastName" value={formData.lastName} onChange={handleFormInputChange} />
+                            </div>
+                        </div>
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="fatherGuardianName">Father/Guardian Name</Label>
+                                <Input id="fatherGuardianName" value={formData.fatherGuardianName} onChange={handleFormInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                                <Input id="dateOfBirth" type="date" value={formData.dateOfBirth} onChange={handleFormInputChange} />
+                            </div>
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="address">Address</Label>
+                            <Textarea id="address" value={formData.address} onChange={handleFormInputChange} />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="contactName">Emergency Contact Name</Label>
+                                <Input id="contactName" value={formData.contactName} onChange={handleFormInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="contactNumber">Emergency Contact Number</Label>
+                                <Input id="contactNumber" type="tel" value={formData.contactNumber} onChange={handleFormInputChange} />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
+                                <Input id="alternateContactNumber" type="tel" value={formData.alternateContactNumber} onChange={handleFormInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="bloodGroup">Blood Group</Label>
+                                <Input id="bloodGroup" value={formData.bloodGroup} onChange={handleFormInputChange} />
+                            </div>
+                        </div>
+                        <div className="space-y-2 border-t pt-4">
+                            <Label>Any Siblings in Our School?</Label>
+                            <RadioGroup value={formData.hasSibling} onValueChange={(value) => handleSelectChange('hasSibling', value)} className="flex gap-4">
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="yes" id="hasSibling-yes" />
+                                    <Label htmlFor="hasSibling-yes">Yes</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="no" id="hasSibling-no" />
+                                    <Label htmlFor="hasSibling-no">No</Label>
+                                </div>
+                            </RadioGroup>
+                        </div>
+                        {formData.hasSibling === 'yes' && (
+                            <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="siblingName">Sibling's Name</Label>
+                                    <Input id="siblingName" value={formData.siblingName} onChange={handleFormInputChange} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="siblingClass">Class</Label>
+                                    <Input id="siblingClass" value={formData.siblingClass} onChange={handleFormInputChange} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="siblingSection">Section</Label>
+                                    <Input id="siblingSection" value={formData.siblingSection} onChange={handleFormInputChange} />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+                        <Button onClick={handleAddStudent}>Enroll Student</Button>
+                    </DialogFooter>
+                 </DialogContent>
+            </Dialog>
         </div>
     );
 }
+
