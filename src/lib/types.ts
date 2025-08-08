@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -114,6 +115,16 @@ export type TeacherClass = {
   totalUnits?: number;
   units: Unit[];
 };
+
+export type Class = {
+    id: string;
+    name: string; // e.g. "Class VI"
+    sections: {
+        id: string;
+        name: string; // e.g. "A"
+        classTeacher: StaffMember | null;
+    }[];
+}
 
 export type Grade = {
   studentId: string;
