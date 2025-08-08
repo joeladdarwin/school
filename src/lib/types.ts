@@ -173,6 +173,19 @@ export type ResourceBooking = {
   status: 'Pending' | 'Approved' | 'Rejected';
 };
 
+export type BudgetRequest = {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  itemName: string;
+  quantity: number;
+  estimatedCost: number;
+  reason: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  date: string;
+};
+
+
 // Master Timetable Types
 export type ClassSession = {
   subject?: string;

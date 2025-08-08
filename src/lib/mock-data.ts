@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -473,6 +473,42 @@ export const mockResourceBookings: ResourceBooking[] = [
         purpose: 'Science Exhibition Setup',
         status: 'Approved'
     },
+];
+
+export const mockBudgetRequests: BudgetRequest[] = [
+    {
+        id: 'req-1',
+        teacherId: 'teacher-101',
+        teacherName: 'Mr. Ramesh Kumar',
+        itemName: 'New Whiteboard Markers (Pack of 50)',
+        quantity: 5,
+        estimatedCost: 2500,
+        reason: 'Current markers are running out, needed for all English classes.',
+        status: 'Pending',
+        date: '2024-07-28T10:00:00.000Z'
+    },
+    {
+        id: 'req-2',
+        teacherId: 'teacher-201',
+        teacherName: 'Dr. Olivia Chen',
+        itemName: 'Beakers (500ml)',
+        quantity: 20,
+        estimatedCost: 8000,
+        reason: 'To replace broken equipment in the physics lab for upcoming experiments.',
+        status: 'Approved',
+        date: '2024-07-25T14:30:00.000Z'
+    },
+    {
+        id: 'req-3',
+        teacherId: 'teacher-102',
+        teacherName: 'Mrs. Priya Sharma',
+        itemName: 'Shakespeare Complete Works',
+        quantity: 2,
+        estimatedCost: 1500,
+        reason: 'Additional reference books for the senior student library section.',
+        status: 'Rejected',
+        date: '2024-07-22T09:15:00.000Z'
+    }
 ];
 
 // TIMETABLE MOCK DATA

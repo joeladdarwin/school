@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, Users, ClipboardCheck, Award, Megaphone, BarChart} from 'lucide-react';
+import {LayoutDashboard, Users, ClipboardCheck, Award, Megaphone, BarChart, ShoppingBag} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
@@ -14,6 +14,7 @@ const teacherNavLinks = [
   {href: '/teachers/dashboard/gradebook', label: 'Gradebook', icon: Award},
   {href: '/teachers/dashboard/performance', label: 'Performance', icon: BarChart},
   {href: '/teachers/dashboard/announcements', label: 'Announcements', icon: Megaphone},
+  {href: '/teachers/dashboard/budget', label: 'Budget Request', icon: ShoppingBag},
 ];
 
 export function TeacherNav() {

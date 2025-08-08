@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library} from 'lucide-react';
+import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library, ShoppingBag} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
@@ -19,6 +19,7 @@ const principalNavLinks = [
   {href: '/principal/dashboard/events-calendar', label: 'Events Calendar', icon: Calendar},
   {href: '/principal/dashboard/finance', label: 'Financials', icon: DollarSign},
   {href: '/principal/dashboard/resources', label: 'Resources', icon: Library},
+  {href: '/principal/dashboard/budget-approvals', label: 'Budget Approvals', icon: ShoppingBag},
 ];
 
 export function PrincipalNav() {
