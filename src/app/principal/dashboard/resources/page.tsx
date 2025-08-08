@@ -13,22 +13,68 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Check, Clock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from '@/hooks/use-toast';
 import { mockResourceBookings } from '@/lib/mock-data';
 import type { ResourceBooking } from '@/lib/types';
+import { Label } from '@/components/ui/label';
+
+const resources = ['Auditorium', 'Sports Ground'];
+
+function ResourceScheduleTable({ title, bookings }: { title: string; bookings: ResourceBooking[] }) {
+    const approvedBookings = bookings.filter(b => b.status === 'Approved');
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{title} Schedule</CardTitle>
+                <CardDescription>A list of all approved bookings for this resource.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="overflow-x-auto max-h-96">
+                    <Table>
+                        <TableHeader className="sticky top-0 bg-background">
+                            <TableRow>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Time</TableHead>
+                                <TableHead>Booked By</TableHead>
+                                <TableHead>Purpose</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {approvedBookings.length > 0 ? (
+                                approvedBookings.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).map(b => (
+                                    <TableRow key={b.id}>
+                                        <TableCell className="font-medium">{b.date}</TableCell>
+                                        <TableCell>{b.time}</TableCell>
+                                        <TableCell>{b.teacherName}</TableCell>
+                                        <TableCell>{b.purpose}</TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="h-24 text-center">No approved bookings for the {title}.</TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
 
 export default function ResourcesPage() {
     const [bookings, setBookings] = useState<ResourceBooking[]>(mockResourceBookings);
+    const [selectedResource, setSelectedResource] = useState<string>(resources[0]);
     const { toast } = useToast();
 
     const handleStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
@@ -42,6 +88,7 @@ export default function ResourcesPage() {
     };
 
     const pendingRequests = bookings.filter(b => b.status === 'Pending');
+    const filteredBookings = bookings.filter(b => b.resource === selectedResource);
 
     return (
         <div className="space-y-8">
@@ -52,18 +99,26 @@ export default function ResourcesPage() {
                 </p>
             </div>
             
-            <Tabs defaultValue="auditorium">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="auditorium">Auditorium</TabsTrigger>
-                <TabsTrigger value="sports-ground">Sports Ground</TabsTrigger>
-              </TabsList>
-              <TabsContent value="auditorium">
-                 <ResourceScheduleTable title="Auditorium" bookings={bookings.filter(b => b.resource === 'Auditorium')} />
-              </TabsContent>
-              <TabsContent value="sports-ground">
-                <ResourceScheduleTable title="Sports Ground" bookings={bookings.filter(b => b.resource === 'Sports Ground')} />
-              </TabsContent>
-            </Tabs>
+             <Card>
+                <CardHeader>
+                     <div className="space-y-2">
+                        <Label htmlFor="resource-select">Select a Resource</Label>
+                        <Select value={selectedResource} onValueChange={setSelectedResource}>
+                            <SelectTrigger id="resource-select" className="w-full md:w-[300px]">
+                                <SelectValue placeholder="Select a resource..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {resources.map(resource => (
+                                     <SelectItem key={resource} value={resource}>{resource}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <ResourceScheduleTable title={selectedResource} bookings={filteredBookings} />
+                </CardContent>
+            </Card>
             
             <Card>
                 <CardHeader>
@@ -113,48 +168,5 @@ export default function ResourcesPage() {
             </Card>
 
         </div>
-    );
-}
-
-function ResourceScheduleTable({ title, bookings }: { title: string; bookings: ResourceBooking[] }) {
-    const approvedBookings = bookings.filter(b => b.status === 'Approved');
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle>{title} Schedule</CardTitle>
-                <CardDescription>A list of all approved bookings for this resource.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="overflow-x-auto max-h-96">
-                    <Table>
-                        <TableHeader className="sticky top-0 bg-background">
-                            <TableRow>
-                                <TableHead>Date</TableHead>
-                                <TableHead>Time</TableHead>
-                                <TableHead>Booked By</TableHead>
-                                <TableHead>Purpose</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {approvedBookings.length > 0 ? (
-                                approvedBookings.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).map(b => (
-                                    <TableRow key={b.id}>
-                                        <TableCell className="font-medium">{b.date}</TableCell>
-                                        <TableCell>{b.time}</TableCell>
-                                        <TableCell>{b.teacherName}</TableCell>
-                                        <TableCell>{b.purpose}</TableCell>
-                                    </TableRow>
-                                ))
-                            ) : (
-                                <TableRow>
-                                    <TableCell colSpan={4} className="h-24 text-center">No approved bookings for the {title}.</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
-            </CardContent>
-        </Card>
     );
 }
