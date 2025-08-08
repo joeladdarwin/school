@@ -3,13 +3,14 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, Users, ClipboardCheck, Award, Megaphone, BarChart, ShoppingBag} from 'lucide-react';
+import {LayoutDashboard, Users, ClipboardCheck, Award, Megaphone, BarChart, ShoppingBag, ClipboardList} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
 const teacherNavLinks = [
   {href: '/teachers/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true},
   {href: '/teachers/dashboard/my-classes', label: 'My Classes', icon: Users},
+  {href: '/teachers/dashboard/my-classroom', label: 'My Classroom', icon: ClipboardList},
   {href: '/teachers/dashboard/attendance', label: 'Attendance', icon: ClipboardCheck},
   {href: '/teachers/dashboard/gradebook', label: 'Gradebook', icon: Award},
   {href: '/teachers/dashboard/performance', label: 'Performance', icon: BarChart},
