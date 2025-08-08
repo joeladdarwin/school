@@ -29,6 +29,8 @@ import { mockTeacherClasses } from "@/lib/mock-data";
 import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
+const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
 export default function ManageStudentsPage() {
     const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
     
@@ -248,7 +250,18 @@ export default function ManageStudentsPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="bloodGroup">Blood Group</Label>
-                                <Input id="bloodGroup" value={formData.bloodGroup} onChange={handleFormInputChange} />
+                                <Select value={formData.bloodGroup} onValueChange={(value) => handleSelectChange('bloodGroup', value)}>
+                                    <SelectTrigger id="bloodGroup">
+                                        <SelectValue placeholder="Select Blood Group" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {bloodGroups.map((group) => (
+                                            <SelectItem key={group} value={group}>
+                                                {group}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
                         <div className="space-y-2 border-t pt-4">
