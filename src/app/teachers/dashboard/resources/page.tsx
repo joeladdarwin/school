@@ -36,6 +36,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 const resources = ['Auditorium', 'Sports Ground'];
 
@@ -117,8 +118,45 @@ export default function TeacherResourcesPage() {
     }
   
     const handleResourceSubmit = () => {
-        const time = `${bookingStartTime} - ${bookingEndTime}`;
-        console.log("Resource booking submitted:", { resource, bookingDate, time, bookingPurpose });
+        if (!resource || !bookingDate || !bookingStartTime || !bookingEndTime) return;
+
+        const requestedDate = format(bookingDate, 'yyyy-MM-dd');
+        
+        // Convert times to minutes from midnight for easy comparison
+        const requestedStartMinutes = parseInt(bookingStartTime.split(':')[0]) * 60 + parseInt(bookingStartTime.split(':')[1]);
+        const requestedEndMinutes = parseInt(bookingEndTime.split(':')[0]) * 60 + parseInt(bookingEndTime.split(':')[1]);
+
+        if (requestedStartMinutes >= requestedEndMinutes) {
+            toast({
+                title: "Invalid Time",
+                description: "The start time must be before the end time.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        const conflict = bookings.find(booking => {
+            if (booking.resource !== resource || format(new Date(booking.date), 'yyyy-MM-dd') !== requestedDate) {
+                return false;
+            }
+            const [existingStart, existingEnd] = booking.time.split(' - ');
+            const existingStartMinutes = parseInt(existingStart.split(':')[0]) * 60 + parseInt(existingStart.split(':')[1]);
+            const existingEndMinutes = parseInt(existingEnd.split(':')[0]) * 60 + parseInt(existingEnd.split(':')[1]);
+
+            // Check for overlap: (StartA < EndB) and (EndA > StartB)
+            return requestedStartMinutes < existingEndMinutes && requestedEndMinutes > existingStartMinutes;
+        });
+
+        if (conflict) {
+            toast({
+                title: "Booking Conflict",
+                description: `The ${resource} is already booked from ${conflict.time} on this day.`,
+                variant: "destructive",
+            });
+            return;
+        }
+
+        console.log("Resource booking submitted:", { resource, bookingDate: requestedDate, time: `${bookingStartTime} - ${bookingEndTime}`, bookingPurpose });
         toast({
             title: "Resource Request Submitted",
             description: `Your request to book the ${resource} has been sent for approval.`,
