@@ -40,7 +40,6 @@ export default function ManageClassPage() {
     const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
     const [newStandard, setNewStandard] = useState("");
     const [newSection, setNewSection] = useState("");
-    const [newSubject, setNewSubject] = useState("");
     const { toast } = useToast();
 
     const groupedClasses = useMemo(() => {
@@ -67,7 +66,7 @@ export default function ManageClassPage() {
     }, [classes]);
 
     const handleAddClass = () => {
-        if(!newStandard || !newSection || !newSubject) {
+        if(!newStandard || !newSection) {
              toast({
                 title: "Error",
                 description: "Please fill all fields to add a new class.",
@@ -80,7 +79,7 @@ export default function ManageClassPage() {
         const newClass: TeacherClass = {
             id: `class-${Date.now()}`,
             name: newClassName,
-            subject: newSubject,
+            subject: "Not Assigned",
             students: [],
             units: [],
             totalUnits: 0
@@ -95,7 +94,6 @@ export default function ManageClassPage() {
         // Reset and close
         setNewStandard("");
         setNewSection("");
-        setNewSubject("");
         setIsAddClassModalOpen(false);
     }
 
@@ -184,10 +182,6 @@ export default function ManageClassPage() {
                         <div className="space-y-2">
                            <Label htmlFor="section-name">Section Name</Label>
                            <Input id="section-name" placeholder="e.g., C Section" value={newSection} onChange={(e) => setNewSection(e.target.value)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="class-subject">Subject Assigned</Label>
-                            <Input id="class-subject" placeholder="e.g., History" value={newSubject} onChange={(e) => setNewSubject(e.target.value)} />
                         </div>
                     </div>
                     <DialogFooter>
