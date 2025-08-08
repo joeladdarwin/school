@@ -114,6 +114,7 @@ export type TeacherClass = {
   students: Student[];
   totalUnits?: number;
   units: Unit[];
+  classTeacher?: string;
 };
 
 export type Class = {

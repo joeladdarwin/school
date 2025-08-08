@@ -5,8 +5,8 @@ import { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import { mockTeacherClasses } from "@/lib/mock-data";
-import type { TeacherClass } from "@/lib/types";
+import { mockTeacherClasses, mockStaffDirectory } from "@/lib/mock-data";
+import type { TeacherClass, StaffMember } from "@/lib/types";
 import {
   Accordion,
   AccordionContent,
@@ -33,6 +33,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 
 export default function ManageClassPage() {
@@ -40,10 +47,11 @@ export default function ManageClassPage() {
     const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
     const [newStandard, setNewStandard] = useState("");
     const [newSection, setNewSection] = useState("");
+    const [newClassTeacherId, setNewClassTeacherId] = useState<string | undefined>();
     const { toast } = useToast();
 
     const groupedClasses = useMemo(() => {
-        const groups: { [key: string]: { name: string; sections: { id: string; name: string; subject: string }[] } } = {};
+        const groups: { [key: string]: { name: string; sections: { id: string; name: string; classTeacher: string | undefined }[] } } = {};
 
         classes.forEach(cls => {
             const parts = cls.name.split(', ');
@@ -54,7 +62,7 @@ export default function ManageClassPage() {
                 groups[standard] = { name: standard, sections: [] };
             }
             // Sort sections alphabetically
-            groups[standard].sections.push({ id: cls.id, name: sectionName, subject: cls.subject });
+            groups[standard].sections.push({ id: cls.id, name: sectionName, classTeacher: cls.classTeacher });
             groups[standard].sections.sort((a, b) => a.name.localeCompare(b.name));
         });
 
@@ -76,13 +84,16 @@ export default function ManageClassPage() {
         }
 
         const newClassName = `${newStandard}, ${newSection}`;
+        const teacherName = mockStaffDirectory.find(s => s.id === newClassTeacherId)?.firstName;
+        
         const newClass: TeacherClass = {
             id: `class-${Date.now()}`,
             name: newClassName,
-            subject: "Not Assigned",
+            subject: "Not Assigned", // A class itself doesn't have one subject
             students: [],
             units: [],
-            totalUnits: 0
+            totalUnits: 0,
+            classTeacher: teacherName
         };
 
         setClasses(prev => [...prev, newClass]);
@@ -94,6 +105,7 @@ export default function ManageClassPage() {
         // Reset and close
         setNewStandard("");
         setNewSection("");
+        setNewClassTeacherId(undefined);
         setIsAddClassModalOpen(false);
     }
 
@@ -132,7 +144,7 @@ export default function ManageClassPage() {
                                             <TableHeader>
                                                 <TableRow>
                                                     <TableHead>Section</TableHead>
-                                                    <TableHead>Subject Assigned</TableHead>
+                                                    <TableHead>Class Teacher</TableHead>
                                                     <TableHead className="text-right">Actions</TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -140,7 +152,7 @@ export default function ManageClassPage() {
                                                 {group.sections.map(section => (
                                                     <TableRow key={section.id}>
                                                         <TableCell className="font-medium">{section.name}</TableCell>
-                                                        <TableCell>{section.subject}</TableCell>
+                                                        <TableCell>{section.classTeacher || 'Not Assigned'}</TableCell>
                                                         <TableCell className="text-right">
                                                             <Button variant="ghost" size="icon" className="h-8 w-8">
                                                                 <Edit className="h-4 w-4"/>
@@ -182,6 +194,21 @@ export default function ManageClassPage() {
                         <div className="space-y-2">
                            <Label htmlFor="section-name">Section Name</Label>
                            <Input id="section-name" placeholder="e.g., C Section" value={newSection} onChange={(e) => setNewSection(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="class-teacher">Class Teacher</Label>
+                            <Select value={newClassTeacherId} onValueChange={setNewClassTeacherId}>
+                                <SelectTrigger id="class-teacher">
+                                    <SelectValue placeholder="Select a teacher" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {mockStaffDirectory.map((teacher) => (
+                                        <SelectItem key={teacher.id} value={teacher.id}>
+                                            {teacher.firstName} {teacher.lastName}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
                     <DialogFooter>
