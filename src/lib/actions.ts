@@ -287,9 +287,21 @@ export async function deleteStaffAction(deptId: string, staffName: string) {
 
 // News & Events Actions
 export async function getEvents(): Promise<Event[]> {
-    const snapshot = await seedData<Record<string, Event>>('events', defaultEvents.reduce((acc, e) => ({...acc, [e.id]: e}), {}));
-    return Object.values(snapshot || {});
+    const snapshot = await get(ref(db, 'events'));
+     const eventsData = snapshot.val();
+    if (eventsData) {
+        // Ensure the returned value is an array of Event objects
+        return Object.values(eventsData);
+    }
+
+    // If the 'events' node does not exist, seed it with default data
+    const defaultEventsData = defaultEvents.reduce((acc, event) => ({ ...acc, [event.id]: event }), {});
+    await set(ref(db, 'events'), defaultEventsData);
+
+    // Return the default events as an array
+    return defaultEvents;
 }
+
 
 const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters').max(100, 'Title cannot exceed 100 characters'),
@@ -642,3 +654,5 @@ export async function uploadBrochureAction(prevState: any, formData: FormData) {
         return { message: 'Failed to upload brochure.', errors: {} };
     }
 }
+
+    
