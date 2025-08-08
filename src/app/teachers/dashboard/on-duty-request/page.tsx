@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { mockOnDutyRequests, mockTeacherClasses } from '@/lib/mock-data';
-import type { OnDutyRequest, Student } from '@/lib/types';
+import type { OnDutyRequest, Student, TeacherClass } from '@/lib/types';
 import {
   Table,
   TableHeader,
@@ -28,41 +28,81 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from '@/components/ui/checkbox';
+import { PlusCircle, Trash2, UserPlus } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
+type ClassAndSections = {
+  [className: string]: {
+    [section: string]: Student[];
+  };
+};
 
 export default function OnDutyRequestPage() {
     const [requests, setRequests] = useState<OnDutyRequest[]>(mockOnDutyRequests);
     const { toast } = useToast();
-    const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar"); // Mocked for now
+    const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar");
 
     // Form state
     const [reason, setReason] = useState('');
     const [requestDate, setRequestDate] = useState('');
-    const [selectedClassId, setSelectedClassId] = useState<string>(mockTeacherClasses[0].id);
     const [selectedStudents, setSelectedStudents] = useState<Student[]>([]);
 
-    const selectedClass = useMemo(() => mockTeacherClasses.find(c => c.id === selectedClassId), [selectedClassId]);
-
-    const handleStudentSelection = (student: Student, isChecked: boolean) => {
-        setSelectedStudents(prev => {
-            const isAlreadySelected = prev.some(s => s.id === student.id);
-            if (isChecked && !isAlreadySelected) {
-                if (prev.length < 10) {
-                    return [...prev, student];
-                } else {
-                    toast({
-                        title: "Selection Limit Reached",
-                        description: "You can select a maximum of 10 students.",
-                        variant: "destructive",
-                    });
-                    return prev;
-                }
-            } else if (!isChecked && isAlreadySelected) {
-                return prev.filter(s => s.id !== student.id);
+    // New student selection state
+    const [currentClass, setCurrentClass] = useState<string>('');
+    const [currentSection, setCurrentSection] = useState<string>('');
+    const [currentStudentId, setCurrentStudentId] = useState<string>('');
+    
+    const classAndSectionsMap: ClassAndSections = useMemo(() => {
+        const map: ClassAndSections = {};
+        mockTeacherClasses.forEach(cls => {
+            const [className, ...sectionParts] = cls.name.replace('Std ', '').split(', ');
+            const sectionName = sectionParts.join(', ').replace(' Section', '');
+            
+            if (!map[className]) {
+                map[className] = {};
             }
-            return prev;
+            if (!map[className][sectionName]) {
+                map[className][sectionName] = [];
+            }
+            map[className][sectionName].push(...cls.students);
         });
+        return map;
+    }, []);
+
+    const availableClasses = useMemo(() => Object.keys(classAndSectionsMap), [classAndSectionsMap]);
+    const availableSections = useMemo(() => currentClass ? Object.keys(classAndSectionsMap[currentClass]) : [], [currentClass, classAndSectionsMap]);
+    const availableStudents = useMemo(() => {
+        if (!currentClass || !currentSection) return [];
+        const allStudentsInSection = classAndSectionsMap[currentClass][currentSection];
+        // Filter out students who are already selected
+        return allStudentsInSection.filter(s => !selectedStudents.some(ss => ss.id === s.id));
+    }, [currentClass, currentSection, classAndSectionsMap, selectedStudents]);
+
+
+    const handleAddStudent = () => {
+        if (!currentStudentId || selectedStudents.length >= 10) {
+             if (selectedStudents.length >= 10) {
+                 toast({ title: "Limit Reached", description: "You cannot add more than 10 students.", variant: "destructive" });
+             }
+            return;
+        }
+        const studentToAdd = classAndSectionsMap[currentClass][currentSection].find(s => s.id === currentStudentId);
+        if (studentToAdd) {
+            setSelectedStudents(prev => [...prev, studentToAdd]);
+            // Reset selection
+            setCurrentClass('');
+            setCurrentSection('');
+            setCurrentStudentId('');
+        }
+    };
+    
+     const handleRemoveStudent = (studentId: string) => {
+        setSelectedStudents(prev => prev.filter(s => s.id !== studentId));
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -119,7 +159,7 @@ export default function OnDutyRequestPage() {
                     <CardHeader>
                         <CardTitle>Create New Request</CardTitle>
                         <CardDescription>
-                            Select the class, students, and provide a reason for the on-duty request.
+                           Select students and provide a reason for the on-duty request.
                         </CardDescription>
                     </CardHeader>
                     <form onSubmit={handleSubmit}>
@@ -129,47 +169,59 @@ export default function OnDutyRequestPage() {
                                     <Label htmlFor="requestDate">Date</Label>
                                     <Input id="requestDate" type="date" value={requestDate} onChange={(e) => setRequestDate(e.target.value)} />
                                 </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="class">Class</Label>
-                                     <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                                        <SelectTrigger id="class">
-                                            <SelectValue placeholder="Select a class" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {mockTeacherClasses.map((c) => (
-                                                <SelectItem key={c.id} value={c.id}>
-                                                    {c.name} - {c.subject}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="reason">Reason for Request</Label>
                                 <Textarea id="reason" rows={3} placeholder="e.g., For Science Exhibition practice" value={reason} onChange={(e) => setReason(e.target.value)} />
                             </div>
+                           
+                            {/* New Student Selection UI */}
                             <div className="space-y-2">
-                                <Label>Select Students (Max 10)</Label>
-                                <Card className="max-h-60 overflow-y-auto">
-                                    <CardContent className="p-2">
-                                        {selectedClass?.students.map(student => (
-                                            <div key={student.id} className="flex items-center space-x-3 p-2 hover:bg-muted/50 rounded-md">
-                                                <Checkbox 
-                                                    id={`student-${student.id}`} 
-                                                    onCheckedChange={(checked) => handleStudentSelection(student, !!checked)}
-                                                    checked={selectedStudents.some(s => s.id === student.id)}
-                                                    disabled={!selectedStudents.some(s => s.id === student.id) && selectedStudents.length >= 10}
-                                                />
-                                                <Label htmlFor={`student-${student.id}`} className="font-normal flex-grow cursor-pointer">
-                                                    {student.name} (Roll No: {student.rollNumber})
-                                                </Label>
+                                <Label>Add Students (up to 10)</Label>
+                                {selectedStudents.length < 10 && (
+                                     <div className="flex items-center gap-2 p-2 border rounded-md">
+                                        <Select value={currentClass} onValueChange={c => { setCurrentClass(c); setCurrentSection(''); setCurrentStudentId(''); }}>
+                                            <SelectTrigger><SelectValue placeholder="Class" /></SelectTrigger>
+                                            <SelectContent>{availableClasses.map(c => <SelectItem key={c} value={c}>Std {c}</SelectItem>)}</SelectContent>
+                                        </Select>
+                                        <Select value={currentSection} onValueChange={s => { setCurrentSection(s); setCurrentStudentId(''); }} disabled={!currentClass}>
+                                            <SelectTrigger><SelectValue placeholder="Section" /></SelectTrigger>
+                                            <SelectContent>{availableSections.map(s => <SelectItem key={s} value={s}>{s} Section</SelectItem>)}</SelectContent>
+                                        </Select>
+                                        <Select value={currentStudentId} onValueChange={setCurrentStudentId} disabled={!currentSection}>
+                                            <SelectTrigger><SelectValue placeholder="Student" /></SelectTrigger>
+                                            <SelectContent>{availableStudents.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                                        </Select>
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button type="button" size="icon" variant="ghost" onClick={handleAddStudent} disabled={!currentStudentId}>
+                                                        <UserPlus className="h-4 w-4" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent><p>Add Student</p></TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                     </div>
+                                )}
+                            </div>
+                             {/* Display Selected Students */}
+                             {selectedStudents.length > 0 && (
+                                 <div className="space-y-2">
+                                    <Label>Selected Students ({selectedStudents.length}/10)</Label>
+                                    <div className="space-y-2 p-2 border rounded-md max-h-48 overflow-y-auto">
+                                        {selectedStudents.map(student => (
+                                            <div key={student.id} className="flex items-center justify-between p-2 bg-muted/50 rounded-md">
+                                                <p className="text-sm font-medium">{student.name} (Roll No: {student.rollNumber})</p>
+                                                <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleRemoveStudent(student.id)}>
+                                                    <Trash2 className="h-4 w-4 text-destructive"/>
+                                                </Button>
                                             </div>
                                         ))}
-                                    </CardContent>
-                                </Card>
-                                <p className="text-xs text-muted-foreground">{selectedStudents.length} / 10 students selected</p>
-                            </div>
+                                    </div>
+                                 </div>
+                             )}
+
                         </CardContent>
                         <CardFooter>
                             <Button type="submit" className="w-full">Submit Request</Button>
