@@ -18,6 +18,13 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -46,6 +53,7 @@ export default function OnDutyRequestPage() {
     const [requests, setRequests] = useState<OnDutyRequest[]>(mockOnDutyRequests);
     const { toast } = useToast();
     const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar");
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Form state
     const [reason, setReason] = useState('');
@@ -133,10 +141,11 @@ export default function OnDutyRequestPage() {
           description: `Your on-duty request for ${selectedStudents.length} student(s) has been sent for approval.`,
         });
 
-        // Reset form
+        // Reset form and close modal
         setReason('');
         setRequestDate('');
         setSelectedStudents([]);
+        setIsModalOpen(false);
     };
 
     const myRequests = useMemo(() => {
@@ -146,93 +155,26 @@ export default function OnDutyRequestPage() {
     }, [requests, teacherName]);
 
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">On-Duty Requests</h1>
-                <p className="mt-1 text-muted-foreground">
-                    Request on-duty leave for students and track the approval status.
-                </p>
-            </div>
-
-            <div className="grid lg:grid-cols-2 gap-8 items-start">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Create New Request</CardTitle>
-                        <CardDescription>
-                           Select students and provide a reason for the on-duty request.
-                        </CardDescription>
-                    </CardHeader>
-                    <form onSubmit={handleSubmit}>
-                        <CardContent className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                               <div className="space-y-2">
-                                    <Label htmlFor="requestDate">Date</Label>
-                                    <Input id="requestDate" type="date" value={requestDate} onChange={(e) => setRequestDate(e.target.value)} />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="reason">Reason for Request</Label>
-                                <Textarea id="reason" rows={3} placeholder="e.g., For Science Exhibition practice" value={reason} onChange={(e) => setReason(e.target.value)} />
-                            </div>
-                           
-                            {/* New Student Selection UI */}
-                            <div className="space-y-2">
-                                <Label>Add Students (up to 10)</Label>
-                                {selectedStudents.length < 10 && (
-                                     <div className="flex items-center gap-2 p-2 border rounded-md">
-                                        <Select value={currentClass} onValueChange={c => { setCurrentClass(c); setCurrentSection(''); setCurrentStudentId(''); }}>
-                                            <SelectTrigger><SelectValue placeholder="Class" /></SelectTrigger>
-                                            <SelectContent>{availableClasses.map(c => <SelectItem key={c} value={c}>Std {c}</SelectItem>)}</SelectContent>
-                                        </Select>
-                                        <Select value={currentSection} onValueChange={s => { setCurrentSection(s); setCurrentStudentId(''); }} disabled={!currentClass}>
-                                            <SelectTrigger><SelectValue placeholder="Section" /></SelectTrigger>
-                                            <SelectContent>{availableSections.map(s => <SelectItem key={s} value={s}>{s} Section</SelectItem>)}</SelectContent>
-                                        </Select>
-                                        <Select value={currentStudentId} onValueChange={setCurrentStudentId} disabled={!currentSection}>
-                                            <SelectTrigger><SelectValue placeholder="Student" /></SelectTrigger>
-                                            <SelectContent>{availableStudents.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-                                        </Select>
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <Button type="button" size="icon" variant="ghost" onClick={handleAddStudent} disabled={!currentStudentId}>
-                                                        <UserPlus className="h-4 w-4" />
-                                                    </Button>
-                                                </TooltipTrigger>
-                                                <TooltipContent><p>Add Student</p></TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                     </div>
-                                )}
-                            </div>
-                             {/* Display Selected Students */}
-                             {selectedStudents.length > 0 && (
-                                 <div className="space-y-2">
-                                    <Label>Selected Students ({selectedStudents.length}/10)</Label>
-                                    <div className="space-y-2 p-2 border rounded-md max-h-48 overflow-y-auto">
-                                        {selectedStudents.map(student => (
-                                            <div key={student.id} className="flex items-center justify-between p-2 bg-muted/50 rounded-md">
-                                                <p className="text-sm font-medium">{student.name} (Roll No: {student.rollNumber})</p>
-                                                <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleRemoveStudent(student.id)}>
-                                                    <Trash2 className="h-4 w-4 text-destructive"/>
-                                                </Button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                 </div>
-                             )}
-
-                        </CardContent>
-                        <CardFooter>
-                            <Button type="submit" className="w-full">Submit Request</Button>
-                        </CardFooter>
-                    </form>
-                </Card>
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <div className="space-y-8">
+                <div>
+                    <h1 className="text-2xl font-bold font-headline">On-Duty Requests</h1>
+                    <p className="mt-1 text-muted-foreground">
+                        Request on-duty leave for students and track the approval status.
+                    </p>
+                </div>
 
                 <Card>
-                    <CardHeader>
-                        <CardTitle>My Request History</CardTitle>
-                        <CardDescription>A list of all your submitted on-duty requests.</CardDescription>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle>My Request History</CardTitle>
+                            <CardDescription>A list of all your submitted on-duty requests.</CardDescription>
+                        </div>
+                        <DialogTrigger asChild>
+                             <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Create New Request
+                            </Button>
+                        </DialogTrigger>
                     </CardHeader>
                     <CardContent>
                         <div className="overflow-x-auto max-h-[500px]">
@@ -277,6 +219,77 @@ export default function OnDutyRequestPage() {
                     </CardContent>
                 </Card>
             </div>
-        </div>
+             <DialogContent className="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Create New On-Duty Request</DialogTitle>
+                    <DialogDescription>
+                       Select students and provide a reason for the request.
+                    </DialogDescription>
+                </DialogHeader>
+                 <form onSubmit={handleSubmit}>
+                    <CardContent className="space-y-4 pt-4">
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="space-y-2">
+                                <Label htmlFor="requestDate">Date</Label>
+                                <Input id="requestDate" type="date" value={requestDate} onChange={(e) => setRequestDate(e.target.value)} />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="reason">Reason for Request</Label>
+                            <Textarea id="reason" rows={3} placeholder="e.g., For Science Exhibition practice" value={reason} onChange={(e) => setReason(e.target.value)} />
+                        </div>
+                       
+                        <div className="space-y-2">
+                            <Label>Add Students (up to 10)</Label>
+                            {selectedStudents.length < 10 && (
+                                 <div className="flex items-center gap-2 p-2 border rounded-md">
+                                    <Select value={currentClass} onValueChange={c => { setCurrentClass(c); setCurrentSection(''); setCurrentStudentId(''); }}>
+                                        <SelectTrigger><SelectValue placeholder="Class" /></SelectTrigger>
+                                        <SelectContent>{availableClasses.map(c => <SelectItem key={c} value={c}>Std {c}</SelectItem>)}</SelectContent>
+                                    </Select>
+                                    <Select value={currentSection} onValueChange={s => { setCurrentSection(s); setCurrentStudentId(''); }} disabled={!currentClass}>
+                                        <SelectTrigger><SelectValue placeholder="Section" /></SelectTrigger>
+                                        <SelectContent>{availableSections.map(s => <SelectItem key={s} value={s}>{s} Section</SelectItem>)}</SelectContent>
+                                    </Select>
+                                    <Select value={currentStudentId} onValueChange={setCurrentStudentId} disabled={!currentSection}>
+                                        <SelectTrigger><SelectValue placeholder="Student" /></SelectTrigger>
+                                        <SelectContent>{availableStudents.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                                    </Select>
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button type="button" size="icon" variant="ghost" onClick={handleAddStudent} disabled={!currentStudentId}>
+                                                    <UserPlus className="h-4 w-4" />
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>Add Student</p></TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                 </div>
+                            )}
+                        </div>
+                         {selectedStudents.length > 0 && (
+                             <div className="space-y-2">
+                                <Label>Selected Students ({selectedStudents.length}/10)</Label>
+                                <div className="space-y-2 p-2 border rounded-md max-h-48 overflow-y-auto">
+                                    {selectedStudents.map(student => (
+                                        <div key={student.id} className="flex items-center justify-between p-2 bg-muted/50 rounded-md">
+                                            <p className="text-sm font-medium">{student.name} (Roll No: {student.rollNumber})</p>
+                                            <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleRemoveStudent(student.id)}>
+                                                <Trash2 className="h-4 w-4 text-destructive"/>
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </div>
+                             </div>
+                         )}
+
+                    </CardContent>
+                    <DialogFooter>
+                        <Button type="submit" className="w-full">Submit Request</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
