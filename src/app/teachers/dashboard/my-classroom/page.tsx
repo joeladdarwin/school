@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -25,7 +24,7 @@ import { ReportCard } from '@/components/teacher/report-card';
 import type { Student, ExamResult } from '@/lib/types';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { Download } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 
 
 export default function ProgressReportsPage() {
@@ -105,6 +104,85 @@ export default function ProgressReportsPage() {
         doc.save(`progress_report_${selectedClass.name.replace(/\s/g, '_')}_${selectedExam.replace(/\s/g, '_')}.pdf`);
     };
 
+    const handlePrintAllReports = () => {
+        if (!selectedClass || !selectedExam) return;
+
+        const doc = new jsPDF();
+
+        studentReportsData.forEach((report, index) => {
+            if (index > 0) {
+                doc.addPage();
+            }
+
+            // Report Header
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text('St. Lassalle', doc.internal.pageSize.getWidth() / 2, 20, { align: 'center' });
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Academic Progress Report', doc.internal.pageSize.getWidth() / 2, 30, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text(selectedExam, doc.internal.pageSize.getWidth() / 2, 38, { align: 'center' });
+            
+            // Student Info
+            doc.setFontSize(10);
+            autoTable(doc, {
+                body: [
+                    [{content: 'Student Name:', styles: {fontStyle: 'bold'}}, report.student.name, {content: 'Class:', styles: {fontStyle: 'bold'}}, selectedClass.name],
+                    [{content: 'Roll Number:', styles: {fontStyle: 'bold'}}, report.student.rollNumber, {content: 'Date:', styles: {fontStyle: 'bold'}}, new Date().toLocaleDateString()],
+                ],
+                startY: 45,
+                theme: 'plain',
+            });
+            
+            // Marks Table
+            const marksHead = [['Subject', 'Marks Obtained (out of 100)']];
+            const marksBody = report.results.map(r => [r.subject, r.marks ?? 'N/A']);
+            autoTable(doc, {
+                head: marksHead,
+                body: marksBody,
+                startY: (doc as any).lastAutoTable.finalY + 5,
+                theme: 'grid'
+            });
+
+            // Summary Section
+            const validResults = report.results.filter(r => r.marks !== null);
+            const totalMarks = validResults.reduce((acc, curr) => acc + (curr.marks ?? 0), 0);
+            const maxMarks = validResults.length * 100;
+            const percentage = maxMarks > 0 ? ((totalMarks / maxMarks) * 100) : 0;
+
+            let grade = 'N/A';
+            let status = 'N/A';
+             if (maxMarks > 0) {
+                if (percentage >= 90) grade = 'A1';
+                else if (percentage >= 80) grade = 'A2';
+                else if (percentage >= 70) grade = 'B1';
+                else if (percentage >= 60) grade = 'B2';
+                else if (percentage >= 50) grade = 'C1';
+                else if (percentage >= 40) grade = 'C2';
+                else grade = 'D';
+                status = percentage >= 40 ? 'Pass' : 'Fail';
+            }
+            
+            const summaryBody = [
+                ['Total Marks Obtained:', `${totalMarks} / ${maxMarks}`],
+                ['Percentage:', `${percentage.toFixed(2)}%`],
+                ['Grade:', grade],
+                ['Status:', status],
+            ];
+            
+             autoTable(doc, {
+                body: summaryBody,
+                startY: (doc as any).lastAutoTable.finalY + 10,
+                theme: 'grid',
+                styles: { fontStyle: 'bold' },
+                columnStyles: { 1: { halign: 'right', fontStyle: 'normal' } }
+            });
+        });
+
+        doc.save(`all_reports_${selectedClass.name.replace(/\s/g, '_')}_${selectedExam.replace(/\s/g, '_')}.pdf`);
+    };
+
     return (
         <div className="space-y-8">
             <div>
@@ -123,9 +201,9 @@ export default function ProgressReportsPage() {
                                 Select a class and an exam to view student progress reports.
                             </CardDescription>
                         </div>
-                        <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                             <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                                <SelectTrigger className="w-full md:w-[250px]">
+                                <SelectTrigger className="w-full sm:w-[250px]">
                                     <SelectValue placeholder="Select a class" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -137,7 +215,7 @@ export default function ProgressReportsPage() {
                                 </SelectContent>
                             </Select>
                             <Select value={selectedExam} onValueChange={setSelectedExam}>
-                                <SelectTrigger className="w-full md:w-[200px]">
+                                <SelectTrigger className="w-full sm:w-[200px]">
                                     <SelectValue placeholder="Select an exam" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -148,9 +226,13 @@ export default function ProgressReportsPage() {
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Button onClick={handleExportPdf} variant="outline">
+                            <Button onClick={handleExportPdf} variant="outline" className="w-full sm:w-auto">
                                 <Download className="mr-2 h-4 w-4" />
                                 Export as PDF
+                            </Button>
+                            <Button onClick={handlePrintAllReports} variant="outline" className="w-full sm:w-auto">
+                                <Printer className="mr-2 h-4 w-4" />
+                                Print All Reports
                             </Button>
                         </div>
                     </div>
