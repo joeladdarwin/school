@@ -1,11 +1,13 @@
 
 "use client";
 
+import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { DollarSign, Wallet, Users, Banknote } from "lucide-react";
+import { DollarSign, Wallet, Users, Banknote, Eye, EyeOff } from "lucide-react";
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import { Button } from "@/components/ui/button";
 
 const financialData = {
     totalFees: 5000000,
@@ -36,6 +38,7 @@ const chartConfig = {
 };
 
 export default function FinancePage() {
+    const [isCollectedFeesVisible, setIsCollectedFeesVisible] = useState(false);
     const feeCollectionPercentage = (financialData.collectedFees / financialData.totalFees) * 100;
     const totalOutstanding = financialData.outstandingByGrade.reduce((acc, item) => acc + item.amount, 0);
 
@@ -52,10 +55,15 @@ export default function FinancePage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Collected Fees</CardTitle>
-                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsCollectedFeesVisible(!isCollectedFeesVisible)}>
+                            {isCollectedFeesVisible ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                            <span className="sr-only">Toggle visibility</span>
+                        </Button>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{formatCurrency(financialData.collectedFees)}</div>
+                        <div className="text-2xl font-bold">
+                            {isCollectedFeesVisible ? formatCurrency(financialData.collectedFees) : '₹ ••••••••'}
+                        </div>
                         <p className="text-xs text-muted-foreground">out of {formatCurrency(financialData.totalFees)} expected</p>
                     </CardContent>
                 </Card>
