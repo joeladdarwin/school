@@ -73,6 +73,14 @@ export default function ManageClassPage() {
         });
     }, [classes]);
 
+    const availableTeachers = useMemo(() => {
+        const assignedTeacherNames = new Set(classes.map(c => c.classTeacher).filter(Boolean));
+        return mockStaffDirectory.filter(teacher => {
+            const fullName = `${teacher.firstName} ${teacher.lastName}`;
+            return !assignedTeacherNames.has(fullName);
+        });
+    }, [classes]);
+
     const handleAddClass = () => {
         if(!newStandard || !newSection) {
              toast({
@@ -84,7 +92,8 @@ export default function ManageClassPage() {
         }
 
         const newClassName = `${newStandard}, ${newSection}`;
-        const teacherName = mockStaffDirectory.find(s => s.id === newClassTeacherId)?.firstName;
+        const teacher = mockStaffDirectory.find(s => s.id === newClassTeacherId);
+        const teacherName = teacher ? `${teacher.firstName} ${teacher.lastName}` : undefined;
         
         const newClass: TeacherClass = {
             id: `class-${Date.now()}`,
@@ -202,7 +211,7 @@ export default function ManageClassPage() {
                                     <SelectValue placeholder="Select a teacher" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {mockStaffDirectory.map((teacher) => (
+                                    {availableTeachers.map((teacher) => (
                                         <SelectItem key={teacher.id} value={teacher.id}>
                                             {teacher.firstName} {teacher.lastName}
                                         </SelectItem>
