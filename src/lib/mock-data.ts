@@ -218,21 +218,43 @@ export const defaultResources: Resource[] = [
     { id: 'res-sports-ground', name: 'Sports Ground' }
 ];
 
+const createStudent = (id: string, name: string, rollNumber: number): Student => {
+    const [firstName, lastName] = name.split(' ');
+    return {
+        id,
+        name,
+        rollNumber,
+        firstName: firstName || '',
+        middleName: '',
+        lastName: lastName || '',
+        fatherGuardianName: `${lastName}'s Father`,
+        dateOfBirth: '2008-01-01',
+        contactNumber: `987654321${rollNumber}`,
+        contactName: `${lastName}'s Father`,
+        address: `${rollNumber} Main St, City`,
+        alternateContactNumber: `987654320${rollNumber}`,
+        bloodGroup: 'O+',
+        hasSibling: 'no',
+        siblingName: '',
+        siblingClass: '',
+        siblingSection: '',
+    };
+};
 
 // TEACHER DASHBOARD MOCK DATA
 const studentsClass10A: Student[] = [
-  { id: 'stud-1', name: 'Aarav Sharma', rollNumber: 1 },
-  { id: 'stud-2', name: 'Diya Patel', rollNumber: 2 },
-  { id: 'stud-3', name: 'Rohan Kumar', rollNumber: 3 },
-  { id: 'stud-4', name: 'Priya Singh', rollNumber: 4 },
-  { id: 'stud-5', name: 'Arjun Verma', rollNumber: 5 },
+  createStudent('stud-1', 'Aarav Sharma', 1),
+  createStudent('stud-2', 'Diya Patel', 2),
+  createStudent('stud-3', 'Rohan Kumar', 3),
+  createStudent('stud-4', 'Priya Singh', 4),
+  createStudent('stud-5', 'Arjun Verma', 5),
 ];
 
 const studentsClass11B: Student[] = [
-  { id: 'stud-6', name: 'Aditi Gupta', rollNumber: 1 },
-  { id: 'stud-7', name: 'Vikram Reddy', rollNumber: 2 },
-  { id: 'stud-8', name: 'Isha Nair', rollNumber: 3 },
-  { id: 'stud-9', name: 'Kabir Joshi', rollNumber: 4 },
+  createStudent('stud-6', 'Aditi Gupta', 1),
+  createStudent('stud-7', 'Vikram Reddy', 2),
+  createStudent('stud-8', 'Isha Nair', 3),
+  createStudent('stud-9', 'Kabir Joshi', 4),
 ];
 
 export const mockTeacherClasses: TeacherClass[] = [

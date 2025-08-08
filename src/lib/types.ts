@@ -99,20 +99,20 @@ export type Student = {
   id: string;
   name: string;
   rollNumber: number;
-  firstName?: string;
-  middleName?: string;
-  lastName?: string;
-  fatherGuardianName?: string;
-  dateOfBirth?: string;
-  contactNumber?: string;
-  contactName?: string;
-  address?: string;
-  alternateContactNumber?: string;
-  bloodGroup?: string;
-  hasSibling?: 'yes' | 'no';
-  siblingName?: string;
-  siblingClass?: string;
-  siblingSection?: string;
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  fatherGuardianName: string;
+  dateOfBirth: string;
+  contactNumber: string;
+  contactName: string;
+  address: string;
+  alternateContactNumber: string;
+  bloodGroup: string;
+  hasSibling: 'yes' | 'no';
+  siblingName: string;
+  siblingClass: string;
+  siblingSection: string;
 };
 
 export type Unit = {

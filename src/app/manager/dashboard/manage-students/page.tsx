@@ -24,7 +24,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Edit } from 'lucide-react';
 import { mockTeacherClasses } from "@/lib/mock-data";
 import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
@@ -40,8 +40,9 @@ export default function ManageStudentsPage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const { toast } = useToast();
 
-    // State for the new student popup form
+    // State for the new/edit student popup form
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [formData, setFormData] = useState({
         firstName: '',
         middleName: '',
@@ -67,6 +68,47 @@ export default function ManageStudentsPage() {
         return selClass ? selClass.students.sort((a, b) => a.rollNumber - b.rollNumber) : [];
     }, [selectedClassId, classes]);
 
+    const resetForm = () => {
+        setFormData({
+            firstName: '', middleName: '', lastName: '', fatherGuardianName: '',
+            dateOfBirth: '', contactNumber: '', contactName: '', address: '',
+            alternateContactNumber: '', bloodGroup: '', hasSibling: 'no',
+            siblingName: '', siblingClass: '', siblingSection: '',
+        });
+        setTargetClassId(undefined);
+        setNewStudentRoll('');
+        setEditingStudent(null);
+    }
+    
+    const openAddModal = () => {
+        resetForm();
+        setIsModalOpen(true);
+    };
+
+    const openEditModal = (student: Student) => {
+        setEditingStudent(student);
+        setFormData({
+            firstName: student.firstName,
+            middleName: student.middleName,
+            lastName: student.lastName,
+            fatherGuardianName: student.fatherGuardianName,
+            dateOfBirth: student.dateOfBirth,
+            contactNumber: student.contactNumber,
+            contactName: student.contactName,
+            address: student.address,
+            alternateContactNumber: student.alternateContactNumber,
+            bloodGroup: student.bloodGroup,
+            hasSibling: student.hasSibling,
+            siblingName: student.siblingName,
+            siblingClass: student.siblingClass,
+            siblingSection: student.siblingSection,
+        });
+        setTargetClassId(selectedClassId);
+        setNewStudentRoll(String(student.rollNumber));
+        setIsModalOpen(true);
+    };
+    
+
     const handleFormInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { id, value } = e.target;
         setFormData(prev => ({ ...prev, [id]: value }));
@@ -80,7 +122,7 @@ export default function ManageStudentsPage() {
         setFormData(prev => ({ ...prev, siblingClass: value, siblingSection: '' })); // Reset section on class change
     };
 
-    const handleAddStudent = () => {
+    const handleSaveStudent = () => {
         if (!targetClassId || !formData.firstName || !newStudentRoll) {
             toast({
                 title: 'Error',
@@ -90,37 +132,40 @@ export default function ManageStudentsPage() {
             return;
         }
 
-        const newStudent: Student = {
-            id: `stud-${Date.now()}`,
+        const studentData = {
+            id: editingStudent ? editingStudent.id : `stud-${Date.now()}`,
             name: [formData.firstName, formData.middleName, formData.lastName].filter(Boolean).join(' '),
             rollNumber: parseInt(newStudentRoll, 10),
-            // Add other fields from formData here if needed for the student object
+            ...formData,
         };
         
         setClasses(prevClasses => 
             prevClasses.map(c => {
                 if (c.id === targetClassId) {
-                    return { ...c, students: [...c.students, newStudent] };
+                    let updatedStudents;
+                    if (editingStudent) {
+                        updatedStudents = c.students.map(s => s.id === editingStudent.id ? studentData : s);
+                    } else {
+                        updatedStudents = [...c.students, studentData];
+                    }
+                    return { ...c, students: updatedStudents };
+                }
+                if (editingStudent && c.id !== targetClassId) {
+                    // Remove student from old class if class was changed during edit
+                    return { ...c, students: c.students.filter(s => s.id !== editingStudent.id) };
                 }
                 return c;
             })
         );
         
         toast({
-            title: 'Student Added',
-            description: `${newStudent.name} has been added to the class.`,
+            title: editingStudent ? 'Student Updated' : 'Student Added',
+            description: `${studentData.name} has been successfully ${editingStudent ? 'updated' : 'added'}.`,
         });
 
         // Reset form and close modal
         setIsModalOpen(false);
-        setFormData({
-            firstName: '', middleName: '', lastName: '', fatherGuardianName: '',
-            dateOfBirth: '', contactNumber: '', contactName: '', address: '',
-            alternateContactNumber: '', bloodGroup: '', hasSibling: 'no',
-            siblingName: '', siblingClass: '', siblingSection: '',
-        });
-        setTargetClassId(undefined);
-        setNewStudentRoll('');
+        resetForm();
     };
     
     const { siblingClasses, siblingSectionsMap } = useMemo(() => {
@@ -151,7 +196,7 @@ export default function ManageStudentsPage() {
             <div>
                 <h1 className="text-2xl font-bold font-headline">Manage Students</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Add new students to a specific class and section.
+                    Add new students to a specific class and section, or edit existing student details.
                 </p>
             </div>
             
@@ -162,11 +207,9 @@ export default function ManageStudentsPage() {
                             <CardTitle>Student List</CardTitle>
                             <CardDescription>Select a class to see the list of enrolled students.</CardDescription>
                         </div>
-                        <DialogTrigger asChild>
-                            <Button>
-                                <PlusCircle className="mr-2 h-4 w-4" /> Add New Student
-                            </Button>
-                        </DialogTrigger>
+                        <Button onClick={openAddModal}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add New Student
+                        </Button>
                     </CardHeader>
                     <CardContent>
                         <div className="mb-4">
@@ -187,6 +230,8 @@ export default function ManageStudentsPage() {
                                     <TableRow>
                                         <TableHead>Roll No.</TableHead>
                                         <TableHead>Student Name</TableHead>
+                                        <TableHead>Contact Number</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -195,11 +240,17 @@ export default function ManageStudentsPage() {
                                             <TableRow key={student.id}>
                                                 <TableCell>{student.rollNumber}</TableCell>
                                                 <TableCell className="font-medium">{student.name}</TableCell>
+                                                <TableCell>{student.contactNumber || 'N/A'}</TableCell>
+                                                <TableCell className="text-right">
+                                                    <Button variant="ghost" size="icon" onClick={() => openEditModal(student)}>
+                                                        <Edit className="h-4 w-4" />
+                                                    </Button>
+                                                </TableCell>
                                             </TableRow>
                                         ))
                                     ) : (
                                         <TableRow>
-                                            <TableCell colSpan={2} className="h-24 text-center">
+                                            <TableCell colSpan={4} className="h-24 text-center">
                                                 {selectedClassId ? 'No students in this class.' : 'Select a class to see students.'}
                                             </TableCell>
                                         </TableRow>
@@ -212,7 +263,7 @@ export default function ManageStudentsPage() {
 
                  <DialogContent className="max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>Enroll New Student</DialogTitle>
+                        <DialogTitle>{editingStudent ? 'Edit Student Details' : 'Enroll New Student'}</DialogTitle>
                     </DialogHeader>
                     <div className="py-4 space-y-4">
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -343,7 +394,7 @@ export default function ManageStudentsPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                        <Button onClick={handleAddStudent}>Enroll Student</Button>
+                        <Button onClick={handleSaveStudent}>{editingStudent ? 'Save Changes' : 'Enroll Student'}</Button>
                     </DialogFooter>
                  </DialogContent>
             </Dialog>
