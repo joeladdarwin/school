@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import {
     Select,
     SelectContent,
@@ -25,6 +25,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Tooltip,
@@ -37,7 +38,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { MasterTimetable, ClassTimetable, ClassSession, TimeSlot } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Plus } from "lucide-react";
+import { Plus, Edit } from "lucide-react";
 
 const ALL_CLASSES = [
     "Class VI", "Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII"
@@ -59,14 +60,13 @@ const timeSlots: TimeSlot[] = [
     { time: "15:30 - 16:15" },
 ];
 
-// Function to convert 24-hour time to AM/PM format
 const formatTime12Hour = (time24: string): string => {
     if (!time24 || !time24.includes(' - ')) return time24;
     const [start, end] = time24.split(' - ');
     const formatPart = (part: string) => {
         const [hours, minutes] = part.split(':').map(Number);
         const ampm = hours >= 12 ? 'PM' : 'AM';
-        const formattedHours = hours % 12 || 12; // Convert 0 to 12
+        const formattedHours = hours % 12 || 12;
         return `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
     }
     return `${formatPart(start)} - ${formatPart(end)}`;
@@ -83,10 +83,12 @@ const subjectColors: Record<string, string> = {
     'Free': 'bg-accent/20 text-accent-foreground/80'
 };
 
-const ALL_TEACHERS = [
-    'Teacher1', 'Teacher2', 'Teacher3', 'Teacher4', 'Teacher5',
-    'Teacher6', 'Teacher7', 'Teacher8', 'Teacher9', 'Teacher10'
-];
+const TEACHER_SUBJECTS: Record<string, string | string[]> = {
+  'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
+  'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
+  'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
+};
+const ALL_TEACHERS = Object.keys(TEACHER_SUBJECTS);
 
 type DialogInfo = {
     day: (typeof DAYS_OF_WEEK)[number];
@@ -100,7 +102,7 @@ export default function PrincipalTimetablePage() {
     const [todayIndex, setTodayIndex] = useState(-1);
     const [isAssignStaffModalOpen, setIsAssignStaffModalOpen] = useState(false);
     const [dialogInfo, setDialogInfo] = useState<DialogInfo | null>(null);
-    const [selectedTeacher, setSelectedTeacher] = useState<string | undefined>();
+    const [selectedAssignment, setSelectedAssignment] = useState<string | undefined>();
     
     useEffect(() => {
         const day = new Date().getDay() - 1;
@@ -112,16 +114,10 @@ export default function PrincipalTimetablePage() {
     const [masterTimetable, setMasterTimetable] = useState<MasterTimetable>({});
 
     useEffect(() => {
-        const subjects = {
-          'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
-          'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
-          'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
-        };
-
         function createEmptyTimetable(): TimeSlot[] {
           return timeSlots.map(slot => {
             const row: any = { time: slot.time };
-            DAYS_OF_WEEK.forEach(day => row[day] = {};
+            DAYS_OF_WEEK.forEach(day => row[day] = {});
             if (slot.isBreak) {
               row.isBreak = true;
               DAYS_OF_WEEK.forEach(day => row[day] = { subject: slot.breakName });
@@ -176,7 +172,7 @@ export default function PrincipalTimetablePage() {
 
                         if (!assignedTeachersThisSlot.has(teacherId)) {
                             let subject: string;
-                            const teacherSubjects = subjects[teacherId as keyof typeof subjects];
+                            const teacherSubjects = TEACHER_SUBJECTS[teacherId as keyof typeof TEACHER_SUBJECTS];
                             if (Array.isArray(teacherSubjects)) {
                                 subject = teacherSubjects[Math.floor(Math.random() * teacherSubjects.length)];
                             } else {
@@ -232,7 +228,6 @@ export default function PrincipalTimetablePage() {
             }
         });
 
-        // Fill in any gaps with 'Free' periods
         ALL_CLASSES.forEach(className => {
             ["A", "B", "C", "D"].forEach(section => {
                  if (!masterTimetableResult[className]) masterTimetableResult[className] = {};
@@ -259,84 +254,89 @@ export default function PrincipalTimetablePage() {
         return classTimetable ? Object.keys(classTimetable).sort() : [];
     }, [classTimetable]);
 
-    const availableTeachers = useMemo(() => {
+    const availableAssignments = useMemo(() => {
         if (!dialogInfo) return [];
-
         const { day, time } = dialogInfo;
         const busyTeachers = new Set<string>();
 
-        // Find all teachers who are busy at this specific time and day
-        ALL_CLASSES.forEach(className => {
-            sections.forEach(section => {
-                const session = masterTimetable[className]?.[section]?.[day]?.[time];
+        Object.values(masterTimetable).forEach(classData => {
+            Object.values(classData).forEach(sectionData => {
+                const session = sectionData[day]?.[time];
                 if (session?.teacher) {
                     busyTeachers.add(session.teacher);
                 }
             });
         });
 
-        return ALL_TEACHERS.filter(teacher => !busyTeachers.has(teacher));
-    }, [dialogInfo, masterTimetable, sections]);
+        const currentTeacher = masterTimetable[dialogInfo.className]?.[dialogInfo.section]?.[day]?.[time]?.teacher;
+        const availableTeachers = ALL_TEACHERS.filter(teacher => !busyTeachers.has(teacher) || teacher === currentTeacher);
+
+        const assignments: { value: string, label: string }[] = [];
+        availableTeachers.forEach(teacher => {
+            const subjects = TEACHER_SUBJECTS[teacher];
+            if (Array.isArray(subjects)) {
+                subjects.forEach(subject => {
+                    assignments.push({ value: `${teacher}__${subject}`, label: `${teacher} - ${subject}` });
+                });
+            } else {
+                assignments.push({ value: `${teacher}__${subjects}`, label: `${teacher} - ${subjects}` });
+            }
+        });
+        return assignments;
+    }, [dialogInfo, masterTimetable]);
     
     const handleOpenAssignStaffModal = (day: (typeof DAYS_OF_WEEK)[number], time: string, className: string, section: string) => {
         setDialogInfo({day, time, className, section});
-        setSelectedTeacher(undefined);
+        setSelectedAssignment(undefined);
         setIsAssignStaffModalOpen(true);
     }
     
     const handleAssignStaff = () => {
-        if(!dialogInfo || !selectedTeacher) return;
+        if(!dialogInfo || !selectedAssignment) return;
         
         const {className, section, day, time} = dialogInfo;
         
         const newMasterTimetable = JSON.parse(JSON.stringify(masterTimetable));
         
-        const teacherSubjects = {
-          'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
-          'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
-          'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
-        };
+        const [teacher, subject] = selectedAssignment.split('__');
 
-        const subject = teacherSubjects[selectedTeacher as keyof typeof teacherSubjects];
-
-        newMasterTimetable[className][section][day][time] = {
-            teacher: selectedTeacher,
-            subject: Array.isArray(subject) ? subject[0] : subject
-        };
+        newMasterTimetable[className][section][day][time] = { teacher, subject };
         
         setMasterTimetable(newMasterTimetable);
         setIsAssignStaffModalOpen(false);
     }
 
     const renderCell = (session: ClassSession | undefined, day: (typeof DAYS_OF_WEEK)[number], time: string, className: string, section: string) => {
-        if (!session || session.subject === "Free") {
-            return (
-                <div className={cn("relative group py-2 border-b last:border-b-0 h-[45px] flex items-center px-1 rounded-sm", subjectColors['Free'])}>
-                    <span className="font-semibold text-xs">{section}: Free</span>
-                    <DialogTrigger asChild>
-                         <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button size="icon" variant="default" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100" onClick={() => handleOpenAssignStaffModal(day, time, className, section)}>
-                                        <Plus className="h-4 w-4" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Assign Staff</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </DialogTrigger>
-                </div>
-            )
-        }
-        
-        const colorClass = subjectColors[session.subject] || 'bg-gray-100 text-gray-800';
+        const isFree = !session || session.subject === "Free";
+        const colorClass = isFree ? subjectColors['Free'] : (subjectColors[session.subject!] || 'bg-gray-100 text-gray-800');
+
+        const buttonIcon = isFree ? <Plus className="h-4 w-4" /> : <Edit className="h-4 w-4" />;
+        const tooltipText = isFree ? "Assign Staff" : "Change Subject";
 
         return (
-            <div className={cn("py-1 border-b last:border-b-0 h-[45px] px-1 rounded-sm", colorClass)}>
-                 <div className="font-semibold text-xs">{section}: {session.subject}</div>
-                 <div className="text-xs">{session.teacher}</div>
+             <div className={cn("relative group py-1 border-b last:border-b-0 h-[45px] px-1 rounded-sm flex flex-col justify-center", colorClass)}>
+                 <div className="font-semibold text-xs">{section}: {isFree ? "Free" : session.subject}</div>
+                 {!isFree && <div className="text-xs">{session.teacher}</div>}
+                 
+                 <DialogTrigger asChild>
+                     <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button 
+                                    size="icon" 
+                                    variant="default" 
+                                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100" 
+                                    onClick={() => handleOpenAssignStaffModal(day, time, className, section)}
+                                >
+                                    {buttonIcon}
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{tooltipText}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </DialogTrigger>
             </div>
         )
     }
@@ -436,31 +436,33 @@ export default function PrincipalTimetablePage() {
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>Assign Staff</DialogTitle>
-                <CardDescription>
-                    Assign a free teacher to {dialogInfo?.className} {dialogInfo?.section} on {dialogInfo && DAY_HEADERS[DAYS_OF_WEEK.indexOf(dialogInfo.day)]} at {dialogInfo && formatTime12Hour(dialogInfo.time)}.
-                </CardDescription>
+                <DialogDescription>
+                    Assign or change the teacher for {dialogInfo?.className} {dialogInfo?.section} on {dialogInfo && DAY_HEADERS[DAYS_OF_WEEK.indexOf(dialogInfo.day)]} at {dialogInfo && formatTime12Hour(dialogInfo.time)}.
+                </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-                <RadioGroup value={selectedTeacher} onValueChange={setSelectedTeacher}>
+                <RadioGroup value={selectedAssignment} onValueChange={setSelectedAssignment}>
                     <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-                        {availableTeachers.length > 0 ? availableTeachers.map(teacher => (
-                             <div key={teacher} className="flex items-center space-x-2 border p-3 rounded-md">
-                                <RadioGroupItem value={teacher} id={teacher} />
-                                <Label htmlFor={teacher} className="flex-grow">{teacher}</Label>
+                        {availableAssignments.length > 0 ? availableAssignments.map(assignment => (
+                             <div key={assignment.value} className="flex items-center space-x-2 border p-3 rounded-md">
+                                <RadioGroupItem value={assignment.value} id={assignment.value} />
+                                <Label htmlFor={assignment.value} className="flex-grow">{assignment.label}</Label>
                             </div>
                         )) : (
                             <p className="text-sm text-muted-foreground text-center py-4">No teachers are available for this time slot.</p>
                         )}
+                         <div className="flex items-center space-x-2 border p-3 rounded-md">
+                            <RadioGroupItem value="Free__Free" id="free-period" />
+                            <Label htmlFor="free-period" className="flex-grow">Set as Free Period</Label>
+                        </div>
                     </div>
                 </RadioGroup>
             </div>
             <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAssignStaffModalOpen(false)}>Cancel</Button>
-                <Button onClick={handleAssignStaff} disabled={!selectedTeacher}>Assign</Button>
+                <Button onClick={handleAssignStaff} disabled={!selectedAssignment}>Assign</Button>
             </DialogFooter>
         </DialogContent>
       </Dialog>
     );
 }
-
-    
