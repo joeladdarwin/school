@@ -18,8 +18,8 @@ const principalNavLinks = [
   {href: '/principal/dashboard/timetable', label: 'Timetable', icon: CalendarDays},
   {href: '/principal/dashboard/events-calendar', label: 'Events Calendar', icon: Calendar},
   {href: '/principal/dashboard/finance', label: 'Financials', icon: DollarSign},
-  {href: '/principal/dashboard/resources', label: 'Resources', icon: Library},
   {href: '/principal/dashboard/budget-approvals', label: 'Budget Approvals', icon: ShoppingBag},
+  {href: '/principal/dashboard/resources', label: 'Resources', icon: Library},
 ];
 
 export function PrincipalNav() {
