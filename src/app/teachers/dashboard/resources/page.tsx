@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -11,9 +11,18 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { mockResourceBookings } from '@/lib/mock-data';
 import type { ResourceBooking } from '@/lib/types';
+import { Label } from '@/components/ui/label';
+
+const resources = ['Auditorium', 'Sports Ground'];
 
 function ResourceScheduleTable({ title, bookings }: { title: string; bookings: ResourceBooking[] }) {
     const approvedBookings = bookings.filter(b => b.status === 'Approved');
@@ -61,6 +70,11 @@ function ResourceScheduleTable({ title, bookings }: { title: string; bookings: R
 
 export default function TeacherResourcesPage() {
     const [bookings, setBookings] = useState<ResourceBooking[]>(mockResourceBookings);
+    const [selectedResource, setSelectedResource] = useState<string>(resources[0]);
+
+    const filteredBookings = useMemo(() => {
+        return bookings.filter(b => b.resource === selectedResource);
+    }, [bookings, selectedResource]);
 
     return (
         <div className="space-y-8">
@@ -71,18 +85,27 @@ export default function TeacherResourcesPage() {
                 </p>
             </div>
             
-            <Tabs defaultValue="auditorium">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="auditorium">Auditorium</TabsTrigger>
-                <TabsTrigger value="sports-ground">Sports Ground</TabsTrigger>
-              </TabsList>
-              <TabsContent value="auditorium">
-                 <ResourceScheduleTable title="Auditorium" bookings={bookings.filter(b => b.resource === 'Auditorium')} />
-              </TabsContent>
-              <TabsContent value="sports-ground">
-                <ResourceScheduleTable title="Sports Ground" bookings={bookings.filter(b => b.resource === 'Sports Ground')} />
-              </TabsContent>
-            </Tabs>
+            <Card>
+                <CardHeader>
+                     <div className="space-y-2">
+                        <Label htmlFor="resource-select">Select a Resource</Label>
+                        <Select value={selectedResource} onValueChange={setSelectedResource}>
+                            <SelectTrigger id="resource-select" className="w-full md:w-[300px]">
+                                <SelectValue placeholder="Select a resource..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {resources.map(resource => (
+                                     <SelectItem key={resource} value={resource}>{resource}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <ResourceScheduleTable title={selectedResource} bookings={filteredBookings} />
+                </CardContent>
+            </Card>
+
         </div>
     );
 }
