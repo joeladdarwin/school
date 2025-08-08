@@ -31,6 +31,8 @@ import { useToast } from '@/hooks/use-toast';
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
+type ClassAndSectionsMap = { [key: string]: string[] };
+
 export default function ManageStudentsPage() {
     const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
     
@@ -72,6 +74,10 @@ export default function ManageStudentsPage() {
 
     const handleSelectChange = (id: string, value: string) => {
         setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
+    const handleSiblingClassChange = (value: string) => {
+        setFormData(prev => ({ ...prev, siblingClass: value, siblingSection: '' })); // Reset section on class change
     };
 
     const handleAddStudent = () => {
@@ -116,6 +122,29 @@ export default function ManageStudentsPage() {
         setTargetClassId(undefined);
         setNewStudentRoll('');
     };
+    
+    const { siblingClasses, siblingSectionsMap } = useMemo(() => {
+        const classMap: ClassAndSectionsMap = {};
+        mockTeacherClasses.forEach(cls => {
+            const parts = cls.name.split(', ');
+            const standard = parts[0]; // "Std 10"
+            const section = parts[1]; // "A Section"
+            if (!classMap[standard]) {
+                classMap[standard] = [];
+            }
+            if (section) {
+                classMap[standard].push(section);
+            }
+        });
+        return {
+            siblingClasses: Object.keys(classMap).sort(),
+            siblingSectionsMap: classMap,
+        };
+    }, []);
+
+    const availableSiblingSections = useMemo(() => {
+        return formData.siblingClass ? siblingSectionsMap[formData.siblingClass] || [] : [];
+    }, [formData.siblingClass, siblingSectionsMap]);
 
     return (
         <div className="space-y-8">
@@ -279,17 +308,35 @@ export default function ManageStudentsPage() {
                         </div>
                         {formData.hasSibling === 'yes' && (
                             <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2">
+                                <div className="space-y-2 md:col-span-3">
                                     <Label htmlFor="siblingName">Sibling's Name</Label>
                                     <Input id="siblingName" value={formData.siblingName} onChange={handleFormInputChange} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="siblingClass">Class</Label>
-                                    <Input id="siblingClass" value={formData.siblingClass} onChange={handleFormInputChange} />
+                                    <Select value={formData.siblingClass} onValueChange={handleSiblingClassChange}>
+                                        <SelectTrigger id="siblingClass">
+                                            <SelectValue placeholder="Select Class" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {siblingClasses.map(cls => (
+                                                <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="siblingSection">Section</Label>
-                                    <Input id="siblingSection" value={formData.siblingSection} onChange={handleFormInputChange} />
+                                    <Select value={formData.siblingSection} onValueChange={(value) => handleSelectChange('siblingSection', value)} disabled={!formData.siblingClass}>
+                                        <SelectTrigger id="siblingSection">
+                                            <SelectValue placeholder="Select Section" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {availableSiblingSections.map(section => (
+                                                <SelectItem key={section} value={section}>{section}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
                         )}
@@ -303,4 +350,3 @@ export default function ManageStudentsPage() {
         </div>
     );
 }
-
