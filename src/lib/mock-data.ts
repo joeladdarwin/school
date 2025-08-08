@@ -346,52 +346,43 @@ export const mockLeaveApplications: LeaveApplication[] = [
 export const mockStaffDirectory: StaffMember[] = [
     {
         id: 'staff-1',
-        name: 'Dr. Evelyn Reed',
+        firstName: 'Evelyn',
+        lastName: 'Reed',
         role: 'Principal',
         department: 'Administration',
-        contact: '9876543210',
+        contactNumber: '9876543210',
+        educationalQualification: 'Ph.D. in Education',
+        experienceInYears: 20,
+        emergencyContactName: 'Admin Office',
+        emergencyContactNumber: '9876543210',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
         id: 'staff-2',
-        name: 'Mr. Ramesh Kumar',
+        firstName: 'Ramesh',
+        lastName: 'Kumar',
         role: 'Teacher',
         department: 'English',
-        contact: '9876543211',
+        contactNumber: '9876543211',
+        educationalQualification: 'M.A. in English',
+        experienceInYears: 15,
+        emergencyContactName: 'Priya Kumar',
+        emergencyContactNumber: '9876511223',
         avatar: 'https://placehold.co/100x100.png'
     },
     {
         id: 'staff-3',
-        name: 'Mrs. Priya Sharma',
+        firstName: 'Priya',
+        lastName: 'Sharma',
         role: 'Teacher',
         department: 'English',
-        contact: '9876543212',
+        contactNumber: '9876543212',
+        educationalQualification: 'M.A. in English Literature',
+        experienceInYears: 12,
+        emergencyContactName: 'Anil Sharma',
+        emergencyContactNumber: '9876522334',
         avatar: 'https://placehold.co/100x100.png'
     },
-    {
-        id: 'staff-4',
-        name: 'Dr. Olivia Chen',
-        role: 'Teacher',
-        department: 'Physics',
-        contact: '9876543213',
-        avatar: 'https://placehold.co/100x100.png'
-    },
-    {
-        id: 'staff-5',
-        name: 'Mr. Frank Miller',
-        role: 'Librarian',
-        department: 'Library',
-        contact: '9876543214',
-        avatar: 'https://placehold.co/100x100.png'
-    },
-    {
-        id: 'staff-6',
-        name: 'Mr. Tom King',
-        role: 'Physical Director',
-        department: 'Sports',
-        contact: '9876543215',
-        avatar: 'https://placehold.co/100x100.png'
-    }
 ];
 
 export const mockResourceBookings: ResourceBooking[] = [

@@ -161,10 +161,17 @@ export type LeaveApplication = {
 
 export type StaffMember = {
     id: string;
-    name: string;
+    firstName: string;
+    middleName?: string;
+    lastName: string;
     role: string;
+    educationalQualification: string;
+    contactNumber: string;
+    alternateContactNumber?: string;
     department: string;
-    contact: string;
+    experienceInYears: number;
+    emergencyContactName: string;
+    emergencyContactNumber: string;
     avatar: string;
 };
 

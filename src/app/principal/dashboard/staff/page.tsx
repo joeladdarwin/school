@@ -20,11 +20,12 @@ import { Badge } from '@/components/ui/badge';
 export default function StaffDirectoryPage() {
     const [searchTerm, setSearchTerm] = useState('');
 
-    const filteredStaff = mockStaffDirectory.filter(staff =>
-        staff.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        staff.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        staff.role.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredStaff = mockStaffDirectory.filter(staff => {
+        const fullName = [staff.firstName, staff.middleName, staff.lastName].filter(Boolean).join(' ').toLowerCase();
+        return fullName.includes(searchTerm.toLowerCase()) ||
+               staff.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
+               staff.role.toLowerCase().includes(searchTerm.toLowerCase())
+    });
 
     return (
         <div className="space-y-8">
@@ -62,24 +63,27 @@ export default function StaffDirectoryPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {filteredStaff.map((staff) => (
-                                    <TableRow key={staff.id}>
-                                        <TableCell className="font-medium">
-                                            <div className="flex items-center gap-3">
-                                                <Avatar>
-                                                    <AvatarImage src={staff.avatar} alt={staff.name} />
-                                                    <AvatarFallback>{staff.name.charAt(0)}</AvatarFallback>
-                                                </Avatar>
-                                                <span>{staff.name}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge variant="outline">{staff.role}</Badge>
-                                        </TableCell>
-                                        <TableCell>{staff.department}</TableCell>
-                                        <TableCell>{staff.contact}</TableCell>
-                                    </TableRow>
-                                ))}
+                                {filteredStaff.map((staff) => {
+                                    const fullName = [staff.firstName, staff.middleName, staff.lastName].filter(Boolean).join(' ');
+                                    return (
+                                        <TableRow key={staff.id}>
+                                            <TableCell className="font-medium">
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar>
+                                                        <AvatarImage src={staff.avatar} alt={fullName} />
+                                                        <AvatarFallback>{staff.firstName.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <span>{fullName}</span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant="outline">{staff.role}</Badge>
+                                            </TableCell>
+                                            <TableCell>{staff.department}</TableCell>
+                                            <TableCell>{staff.contactNumber}</TableCell>
+                                        </TableRow>
+                                    )
+                                })}
                                 {filteredStaff.length === 0 && (
                                      <TableRow>
                                         <TableCell colSpan={4} className="text-center h-24">No staff members found.</TableCell>
