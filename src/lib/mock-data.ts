@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -395,7 +395,7 @@ export const mockResourceBookings: ResourceBooking[] = [
         resource: 'Auditorium',
         teacherName: 'Mr. Ramesh Kumar',
         date: '2024-08-15',
-        time: '10:00 AM - 12:00 PM',
+        time: '10:00 - 12:00',
         purpose: 'Annual Day Practice',
         status: 'Approved'
     },
@@ -404,7 +404,7 @@ export const mockResourceBookings: ResourceBooking[] = [
         resource: 'Sports Ground',
         teacherName: 'Mr. Tom King',
         date: '2024-08-20',
-        time: '02:00 PM - 04:00 PM',
+        time: '14:00 - 16:00',
         purpose: 'Inter-house Football Match',
         status: 'Approved'
     },
@@ -413,7 +413,7 @@ export const mockResourceBookings: ResourceBooking[] = [
         resource: 'Auditorium',
         teacherName: 'Mrs. Priya Sharma',
         date: '2024-08-22',
-        time: '09:00 AM - 11:00 AM',
+        time: '09:00 - 11:00',
         purpose: 'Debate Club Finals',
         status: 'Pending'
     },
@@ -422,7 +422,7 @@ export const mockResourceBookings: ResourceBooking[] = [
         resource: 'Auditorium',
         teacherName: 'Dr. Olivia Chen',
         date: '2024-09-01',
-        time: '11:00 AM - 01:00 PM',
+        time: '11:00 - 13:00',
         purpose: 'Science Exhibition Setup',
         status: 'Approved'
     },
@@ -464,6 +464,36 @@ export const mockBudgetRequests: BudgetRequest[] = [
         status: 'Rejected',
         date: '2024-07-22T09:15:00.000Z',
         dueDate: '2024-07-30'
+    }
+];
+
+export const mockOnDutyRequests: OnDutyRequest[] = [
+    {
+        id: 'odr-1',
+        teacherId: 'teacher-101',
+        teacherName: 'Mr. Ramesh Kumar',
+        date: '2024-08-10T00:00:00.000Z',
+        reason: 'Participation in Inter-School Debate Competition',
+        students: [studentsClass10A[1], studentsClass10A[3]],
+        status: 'Approved'
+    },
+    {
+        id: 'odr-2',
+        teacherId: 'teacher-102',
+        teacherName: 'Mrs. Priya Sharma',
+        date: '2024-08-12T00:00:00.000Z',
+        reason: 'Zonal Science Fair Preparation',
+        students: [studentsClass11B[0], studentsClass11B[2], studentsClass11B[3]],
+        status: 'Pending'
+    },
+    {
+        id: 'odr-3',
+        teacherId: 'teacher-101',
+        teacherName: 'Mr. Ramesh Kumar',
+        date: '2024-08-05T00:00:00.000Z',
+        reason: 'State-level essay writing competition.',
+        students: [studentsClass10A[0]],
+        status: 'Rejected'
     }
 ];
 

@@ -186,6 +186,16 @@ export type BudgetRequest = {
   dueDate: string;
 };
 
+export type OnDutyRequest = {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  date: string;
+  reason: string;
+  students: Student[];
+  status: 'Pending' | 'Approved' | 'Rejected';
+};
+
 
 // Master Timetable Types
 export type ClassSession = {
