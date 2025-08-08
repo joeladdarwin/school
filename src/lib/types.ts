@@ -163,6 +163,16 @@ export type StaffMember = {
     avatar: string;
 };
 
+export type ResourceBooking = {
+  id: string;
+  resource: 'Auditorium' | 'Sports Ground';
+  teacherName: string;
+  date: string;
+  time: string;
+  purpose: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+};
+
 // Master Timetable Types
 export type ClassSession = {
   subject?: string;

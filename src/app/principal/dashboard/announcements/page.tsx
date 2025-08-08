@@ -14,9 +14,32 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
 export default function PrincipalAnnouncementsPage() {
     const [audience, setAudience] = useState<string>('all');
+    const [title, setTitle] = useState('');
+    const [message, setMessage] = useState('');
+    const [showSuccess, setShowSuccess] = useState(false);
+    const { toast } = useToast();
+
+    const handleSubmit = () => {
+        // In a real app, this would send the announcement to a server
+        console.log('Posting announcement:', { title, audience, message });
+        
+        // Reset form
+        setTitle('');
+        setMessage('');
+        setAudience('all');
+        
+        // Show success toast
+        toast({
+          title: "Announcement Posted!",
+          description: `Your announcement for "${title}" has been successfully posted.`,
+        });
+    };
 
     return (
         <div className="space-y-8">
@@ -38,7 +61,7 @@ export default function PrincipalAnnouncementsPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <Label htmlFor="title">Title / Subject</Label>
-                            <Input id="title" placeholder="e.g., School Reopening Date" />
+                            <Input id="title" placeholder="e.g., School Reopening Date" value={title} onChange={(e) => setTitle(e.target.value)} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="audience">Audience</Label>
@@ -56,11 +79,11 @@ export default function PrincipalAnnouncementsPage() {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="announcement">Message</Label>
-                        <Textarea id="announcement" rows={6} placeholder="Type your announcement here..." />
+                        <Textarea id="announcement" rows={6} placeholder="Type your announcement here..." value={message} onChange={(e) => setMessage(e.target.value)} />
                     </div>
                 </CardContent>
                 <CardFooter>
-                    <Button>Post Announcement</Button>
+                    <Button onClick={handleSubmit} disabled={!title || !message}>Post Announcement</Button>
                 </CardFooter>
             </Card>
         </div>

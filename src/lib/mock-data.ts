@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -434,6 +434,45 @@ export const mockStaffDirectory: StaffMember[] = [
         contact: '9876543215',
         avatar: 'https://placehold.co/100x100.png'
     }
+];
+
+export const mockResourceBookings: ResourceBooking[] = [
+    {
+        id: 'res-1',
+        resource: 'Auditorium',
+        teacherName: 'Mr. Ramesh Kumar',
+        date: '2024-08-15',
+        time: '10:00 AM - 12:00 PM',
+        purpose: 'Annual Day Practice',
+        status: 'Approved'
+    },
+    {
+        id: 'res-2',
+        resource: 'Sports Ground',
+        teacherName: 'Mr. Tom King',
+        date: '2024-08-20',
+        time: '02:00 PM - 04:00 PM',
+        purpose: 'Inter-house Football Match',
+        status: 'Approved'
+    },
+    {
+        id: 'res-3',
+        resource: 'Auditorium',
+        teacherName: 'Mrs. Priya Sharma',
+        date: '2024-08-22',
+        time: '09:00 AM - 11:00 AM',
+        purpose: 'Debate Club Finals',
+        status: 'Pending'
+    },
+    {
+        id: 'res-4',
+        resource: 'Auditorium',
+        teacherName: 'Dr. Olivia Chen',
+        date: '2024-09-01',
+        time: '11:00 AM - 01:00 PM',
+        purpose: 'Science Exhibition Setup',
+        status: 'Approved'
+    },
 ];
 
 // TIMETABLE MOCK DATA

@@ -3,19 +3,22 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck} from 'lucide-react';
+import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
 const principalNavLinks = [
   {href: '/principal/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true},
+  {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone},
   {href: '/principal/dashboard/leaves', label: 'Leave Approvals', icon: ClipboardCheck},
   {href: '/principal/dashboard/staff', label: 'Staff Directory', icon: Users},
-  {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone},
-  {href: '/principal/dashboard/timetable', label: 'Timetable', icon: CalendarDays},
-  {href: '/principal/dashboard/performance', label: 'Performance', icon: BarChart},
-  {href: '/principal/dashboard/attendance', label: 'Student Attendance', icon: UserCheck},
+  {href: '/principal/dashboard/student-attendance', label: 'Student Attendance', icon: UserCheck},
   {href: '/principal/dashboard/teachers-attendance', label: 'Teachers Attendance', icon: UserCheck},
+  {href: '/principal/dashboard/performance', label: 'Performance', icon: BarChart},
+  {href: '/principal/dashboard/timetable', label: 'Timetable', icon: CalendarDays},
+  {href: '/principal/dashboard/events-calendar', label: 'Events Calendar', icon: Calendar},
+  {href: '/principal/dashboard/finance', label: 'Financials', icon: DollarSign},
+  {href: '/principal/dashboard/resources', label: 'Resources', icon: Library},
 ];
 
 export function PrincipalNav() {
@@ -26,7 +29,7 @@ export function PrincipalNav() {
         <div className="p-4 border-b">
             <Logo />
         </div>
-        <nav className="p-4 flex-grow">
+        <nav className="p-4 flex-grow overflow-y-auto">
             <ul className="space-y-1">
             {principalNavLinks.map(link => {
                 const isActive = link.exact
