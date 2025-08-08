@@ -23,6 +23,9 @@ import {
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ReportCard } from '@/components/teacher/report-card';
 import type { Student, ExamResult } from '@/lib/types';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { Download } from 'lucide-react';
 
 
 export default function ProgressReportsPage() {
@@ -38,7 +41,7 @@ export default function ProgressReportsPage() {
     }, [selectedClassId, assignedClasses]);
 
     const studentReportsData = useMemo(() => {
-        if (!selectedClass || !selectedExam) return [];
+        if (!selectedClass) return [];
 
         return selectedClass.students.map(student => {
             const report: { student: Student; results: { subject: string; marks: number | null }[] } = {
@@ -60,6 +63,47 @@ export default function ProgressReportsPage() {
         });
 
     }, [selectedClass, selectedExam]);
+    
+    const handleExportPdf = () => {
+        if (!selectedClass || !selectedExam) return;
+
+        const doc = new jsPDF();
+        
+        doc.setFontSize(18);
+        doc.text(`Progress Report - ${selectedClass.name}`, 14, 22);
+        doc.setFontSize(12);
+        doc.text(`Exam: ${selectedExam}`, 14, 30);
+
+        const tableColumn = ["Roll No.", "Student Name", ...allSubjects, "Total", "Percentage"];
+        const tableRows: (string | number)[][] = [];
+
+        studentReportsData.forEach(report => {
+            const validResults = report.results.filter(r => r.marks !== null);
+            const totalMarks = validResults.reduce((acc, curr) => acc + (curr.marks ?? 0), 0);
+            const maxMarks = validResults.length * 100;
+            const percentage = maxMarks > 0 ? ((totalMarks / maxMarks) * 100).toFixed(2) + "%" : "N/A";
+
+            const row = [
+                report.student.rollNumber,
+                report.student.name,
+                ...allSubjects.map(subject => {
+                    const result = report.results.find(r => r.subject === subject);
+                    return result?.marks ?? 'N/A';
+                }),
+                totalMarks,
+                percentage
+            ];
+            tableRows.push(row);
+        });
+
+        autoTable(doc, {
+            head: [tableColumn],
+            body: tableRows,
+            startY: 35,
+        });
+        
+        doc.save(`progress_report_${selectedClass.name.replace(/\s/g, '_')}_${selectedExam.replace(/\s/g, '_')}.pdf`);
+    };
 
     return (
         <div className="space-y-8">
@@ -104,6 +148,10 @@ export default function ProgressReportsPage() {
                                     ))}
                                 </SelectContent>
                             </Select>
+                            <Button onClick={handleExportPdf} variant="outline">
+                                <Download className="mr-2 h-4 w-4" />
+                                Export as PDF
+                            </Button>
                         </div>
                     </div>
                 </CardHeader>
