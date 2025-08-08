@@ -350,6 +350,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
     revalidatePath('/admin/dashboard/upcoming-events');
+    revalidatePath('/principal/dashboard/events-calendar');
     return { message: `Event "${title}" added successfully!`, errors: {} };
   } catch (error) {
       console.error('Failed to save event:', error);
@@ -398,6 +399,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
         revalidatePath('/news');
         revalidatePath('/news/upcoming');
         revalidatePath('/admin/dashboard/news');
+        revalidatePath('/principal/dashboard/events-calendar');
         return { message: `Event "${title}" updated successfully!`, errors: {} };
     } catch (error) {
         console.error('Failed to update event:', error);
@@ -410,6 +412,7 @@ export async function deleteEventAction(eventId: number) {
     revalidatePath('/news');
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
+    revalidatePath('/principal/dashboard/events-calendar');
 }
 
 // Achievements Actions
