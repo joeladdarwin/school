@@ -22,7 +22,7 @@ import { mockResourceBookings } from '@/lib/mock-data';
 import type { ResourceBooking } from '@/lib/types';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Library, CalendarPlus } from 'lucide-react';
+import { Library } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -92,7 +92,8 @@ export default function TeacherResourcesPage() {
     const [isResourceModalOpen, setIsResourceModalOpen] = useState(false);
     const [resource, setResourceState] = useState<string | undefined>();
     const [bookingDate, setBookingDate] = useState<Date | undefined>();
-    const [bookingTime, setBookingTime] = useState("");
+    const [bookingStartTime, setBookingStartTime] = useState("");
+    const [bookingEndTime, setBookingEndTime] = useState("");
     const [bookingPurpose, setBookingPurpose] = useState("");
 
     const filteredBookings = useMemo(() => {
@@ -103,7 +104,8 @@ export default function TeacherResourcesPage() {
     const resetResourceModal = () => {
         setResourceState(undefined);
         setBookingDate(undefined);
-        setBookingTime("");
+        setBookingStartTime("");
+        setBookingEndTime("");
         setBookingPurpose("");
     }
   
@@ -115,7 +117,8 @@ export default function TeacherResourcesPage() {
     }
   
     const handleResourceSubmit = () => {
-        console.log("Resource booking submitted:", { resource, bookingDate, bookingTime, bookingPurpose });
+        const time = `${bookingStartTime} - ${bookingEndTime}`;
+        console.log("Resource booking submitted:", { resource, bookingDate, time, bookingPurpose });
         toast({
             title: "Resource Request Submitted",
             description: `Your request to book the ${resource} has been sent for approval.`,
@@ -133,7 +136,7 @@ export default function TeacherResourcesPage() {
                         View booking schedules and request to book a shared school resource.
                     </p>
                 </div>
-                <DialogTrigger asChild>
+                 <DialogTrigger asChild>
                     <Button>
                         <Library className="mr-2 h-4 w-4" />
                         Book a Resource
@@ -202,10 +205,16 @@ export default function TeacherResourcesPage() {
                     </div>
                 </div>
                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="booking-time" className="text-right">
-                        Time
+                    <Label htmlFor="booking-start-time" className="text-right">
+                        Start Time
                     </Label>
-                    <Input id="booking-time" type="time" className="col-span-3" value={bookingTime} onChange={(e) => setBookingTime(e.target.value)} />
+                    <Input id="booking-start-time" type="time" className="col-span-3" value={bookingStartTime} onChange={(e) => setBookingStartTime(e.target.value)} />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="booking-end-time" className="text-right">
+                        End Time
+                    </Label>
+                    <Input id="booking-end-time" type="time" className="col-span-3" value={bookingEndTime} onChange={(e) => setBookingEndTime(e.target.value)} />
                 </div>
                 <div className="grid grid-cols-4 items-start gap-4">
                     <Label htmlFor="booking-purpose" className="text-right pt-2">
@@ -224,7 +233,7 @@ export default function TeacherResourcesPage() {
             </div>
             <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => handleResourceModalOpenChange(false)}>Cancel</Button>
-                <Button type="submit" onClick={handleResourceSubmit} disabled={!resource || !bookingDate || !bookingTime || !bookingPurpose}>Submit Request</Button>
+                <Button type="submit" onClick={handleResourceSubmit} disabled={!resource || !bookingDate || !bookingStartTime || !bookingEndTime || !bookingPurpose}>Submit Request</Button>
             </DialogFooter>
         </DialogContent>
       </Dialog>
