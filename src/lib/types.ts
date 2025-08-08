@@ -183,6 +183,7 @@ export type BudgetRequest = {
   reason: string;
   status: 'Pending' | 'Approved' | 'Rejected';
   date: string;
+  dueDate: string;
 };
 
 

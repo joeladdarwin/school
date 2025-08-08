@@ -58,7 +58,8 @@ export default function BudgetApprovalPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Date</TableHead>
+                                    <TableHead>Requested On</TableHead>
+                                    <TableHead>Due Date</TableHead>
                                     <TableHead>Teacher</TableHead>
                                     <TableHead>Item</TableHead>
                                     <TableHead>Cost</TableHead>
@@ -71,6 +72,7 @@ export default function BudgetApprovalPage() {
                                 {sortedRequests.map((request) => (
                                     <TableRow key={request.id}>
                                         <TableCell>{format(parseISO(request.date), "dd MMM, yyyy")}</TableCell>
+                                        <TableCell>{format(parseISO(request.dueDate), "dd MMM, yyyy")}</TableCell>
                                         <TableCell className="font-medium">{request.teacherName}</TableCell>
                                         <TableCell>{request.itemName} (Qty: {request.quantity})</TableCell>
                                         <TableCell>{formatCurrency(request.estimatedCost)}</TableCell>
@@ -102,7 +104,7 @@ export default function BudgetApprovalPage() {
                                 ))}
                                 {requests.length === 0 && (
                                      <TableRow>
-                                        <TableCell colSpan={7} className="text-center h-24">No budget requests found.</TableCell>
+                                        <TableCell colSpan={8} className="text-center h-24">No budget requests found.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>

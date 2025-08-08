@@ -485,7 +485,8 @@ export const mockBudgetRequests: BudgetRequest[] = [
         estimatedCost: 2500,
         reason: 'Current markers are running out, needed for all English classes.',
         status: 'Pending',
-        date: '2024-07-28T10:00:00.000Z'
+        date: '2024-07-28T10:00:00.000Z',
+        dueDate: '2024-08-05'
     },
     {
         id: 'req-2',
@@ -496,7 +497,8 @@ export const mockBudgetRequests: BudgetRequest[] = [
         estimatedCost: 8000,
         reason: 'To replace broken equipment in the physics lab for upcoming experiments.',
         status: 'Approved',
-        date: '2024-07-25T14:30:00.000Z'
+        date: '2024-07-25T14:30:00.000Z',
+        dueDate: '2024-08-01'
     },
     {
         id: 'req-3',
@@ -507,7 +509,8 @@ export const mockBudgetRequests: BudgetRequest[] = [
         estimatedCost: 1500,
         reason: 'Additional reference books for the senior student library section.',
         status: 'Rejected',
-        date: '2024-07-22T09:15:00.000Z'
+        date: '2024-07-22T09:15:00.000Z',
+        dueDate: '2024-07-30'
     }
 ];
 

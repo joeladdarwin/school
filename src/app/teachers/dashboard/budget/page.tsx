@@ -34,13 +34,14 @@ export default function BudgetRequestPage() {
     const [quantity, setQuantity] = useState<number | string>('');
     const [estimatedCost, setEstimatedCost] = useState<number | string>('');
     const [reason, setReason] = useState('');
+    const [dueDate, setDueDate] = useState('');
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!itemName || !quantity || !estimatedCost || !reason) {
+        if (!itemName || !quantity || !estimatedCost || !reason || !dueDate) {
             toast({
                 title: "Incomplete Form",
-                description: "Please fill out all fields.",
+                description: "Please fill out all fields, including the due date.",
                 variant: "destructive",
             });
             return;
@@ -56,6 +57,7 @@ export default function BudgetRequestPage() {
             reason,
             status: 'Pending',
             date: new Date().toISOString(),
+            dueDate,
         };
 
         setRequests(prev => [newRequest, ...prev]);
@@ -70,6 +72,7 @@ export default function BudgetRequestPage() {
         setQuantity('');
         setEstimatedCost('');
         setReason('');
+        setDueDate('');
     };
 
     const myRequests = useMemo(() => {
@@ -110,6 +113,10 @@ export default function BudgetRequestPage() {
                                     <Label htmlFor="estimatedCost">Estimated Cost (INR)</Label>
                                     <Input id="estimatedCost" type="number" placeholder="e.g., 25000" value={estimatedCost} onChange={(e) => setEstimatedCost(Number(e.target.value))} />
                                 </div>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="dueDate">Due Date</Label>
+                                <Input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="reason">Reason for Request</Label>
