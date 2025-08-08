@@ -115,6 +115,9 @@ export default function ProgressReportsPage() {
                                     <TableRow>
                                         <TableHead>Roll No.</TableHead>
                                         <TableHead>Student Name</TableHead>
+                                        {allSubjects.map(subject => (
+                                            <TableHead key={subject} className="text-right">{subject}</TableHead>
+                                        ))}
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -123,6 +126,14 @@ export default function ProgressReportsPage() {
                                         <TableRow key={report.student.id}>
                                             <TableCell>{report.student.rollNumber}</TableCell>
                                             <TableCell className="font-medium">{report.student.name}</TableCell>
+                                            {allSubjects.map(subject => {
+                                                const result = report.results.find(r => r.subject === subject);
+                                                return (
+                                                    <TableCell key={subject} className="text-right">
+                                                        {result?.marks ?? 'N/A'}
+                                                    </TableCell>
+                                                )
+                                            })}
                                             <TableCell className="text-right">
                                                <Dialog>
                                                     <DialogTrigger asChild>
