@@ -264,3 +264,10 @@ export type ClassTimetable = {
 export type MasterTimetable = {
   [className: string]: ClassTimetable;
 };
+
+export type TimeSlot = {
+    time: string;
+    isBreak?: boolean;
+    breakName?: string;
+    [day: string]: any; 
+};

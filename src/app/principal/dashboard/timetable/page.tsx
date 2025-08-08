@@ -35,7 +35,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { MasterTimetable, ClassTimetable, ClassSession, Timetable } from "@/lib/types";
+import type { MasterTimetable, ClassTimetable, ClassSession, TimeSlot } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 
@@ -44,19 +44,19 @@ const ALL_CLASSES = [
 ];
 const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const timeSlots = [
-    "09:00 - 09:45",
-    "09:45 - 10:30",
-    "10:30 - 10:45", // Tea Break
-    "10:45 - 11:30",
-    "11:30 - 12:15",
-    "12:15 - 12:30", // Short period before lunch
-    "12:30 - 13:00", // Lunch Break
-    "13:00 - 13:45",
-    "13:45 - 14:30",
-    "14:30 - 14:45", // Tea Break
-    "14:45 - 15:30",
-    "15:30 - 16:15",
+const timeSlots: TimeSlot[] = [
+    { time: "09:00 - 09:45" },
+    { time: "09:45 - 10:30" },
+    { time: "10:30 - 10:45", isBreak: true, breakName: "Tea Break" },
+    { time: "10:45 - 11:30" },
+    { time: "11:30 - 12:15" },
+    { time: "12:15 - 12:30" },
+    { time: "12:30 - 13:00", isBreak: true, breakName: "Lunch Break" },
+    { time: "13:00 - 13:45" },
+    { time: "13:45 - 14:30" },
+    { time: "14:30 - 14:45", isBreak: true, breakName: "Tea Break" },
+    { time: "14:45 - 15:30" },
+    { time: "15:30 - 16:15" },
 ];
 
 // Function to convert 24-hour time to AM/PM format
@@ -117,21 +117,20 @@ export default function PrincipalTimetablePage() {
           'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
         };
 
-        function createEmptyTimetable(): Timetable[] {
-          return timeSlots.map(time => {
-            const row: any = { time };
+        function createEmptyTimetable(): TimeSlot[] {
+          return timeSlots.map(slot => {
+            const row: any = { time: slot.time };
             DAYS_OF_WEEK.forEach(day => row[day] = {});
-            if (["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)) {
+            if (slot.isBreak) {
               row.isBreak = true;
-              const breakName = time === "12:30 - 13:00" ? "Lunch Break" : "Tea Break";
-              DAYS_OF_WEEK.forEach(day => row[day] = { subject: breakName });
+              DAYS_OF_WEEK.forEach(day => row[day] = { subject: slot.breakName });
             }
             return row;
           });
         }
 
-        function assignPeriod(timetable: Timetable[], day: (typeof DAYS_OF_WEEK)[number], time: string, subject: string, className: string) {
-          const timeIndex = timeSlots.indexOf(time);
+        function assignPeriod(timetable: TimeSlot[], day: (typeof DAYS_OF_WEEK)[number], time: string, subject: string, className: string) {
+          const timeIndex = timeSlots.findIndex(s => s.time === time);
           if (timeIndex !== -1 && !timetable[timeIndex][day].subject) {
             timetable[timeIndex][day] = { subject, class: className };
             return true;
@@ -142,7 +141,7 @@ export default function PrincipalTimetablePage() {
         const teacherAssignments: Record<string, any[]> = {};
 
         function generateFullSchoolTimetable() {
-            const fullTimetable: Record<string, Timetable[]> = {};
+            const fullTimetable: Record<string, TimeSlot[]> = {};
             for (let i = 1; i <= 10; i++) {
                 teacherAssignments[`Teacher${i}`] = [];
                 fullTimetable[`Teacher${i}`] = createEmptyTimetable();
@@ -153,8 +152,8 @@ export default function PrincipalTimetablePage() {
             const allClassSections = classes.flatMap(cls => sections.map(sec => `${cls} ${sec}`));
 
             DAYS_OF_WEEK.forEach(day => {
-                timeSlots.forEach(time => {
-                    if (["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time)) return;
+                timeSlots.forEach(slot => {
+                    if (slot.isBreak) return;
 
                     const assignedTeachersThisSlot: Set<string> = new Set();
                     const assignedClassesThisSlot: Set<string> = new Set();
@@ -183,9 +182,9 @@ export default function PrincipalTimetablePage() {
                                 subject = teacherSubjects as string;
                             }
 
-                            const assigned = assignPeriod(fullTimetable[teacherId], day, time, subject, className);
+                            const assigned = assignPeriod(fullTimetable[teacherId], day, slot.time, subject, className);
                             if (assigned) {
-                                teacherAssignments[teacherId].push({ day, time, class: className, subject });
+                                teacherAssignments[teacherId].push({ day, time: slot.time, class: className, subject });
                                 assignedTeachersThisSlot.add(teacherId);
                                 assignedClassesThisSlot.add(className);
                             }
@@ -240,10 +239,9 @@ export default function PrincipalTimetablePage() {
 
                 DAYS_OF_WEEK.forEach(day => {
                     if (!masterTimetableResult[className][section][day]) masterTimetableResult[className][section][day] = {};
-                    timeSlots.forEach(time => {
-                        const isBreak = ["10:30 - 10:45", "12:30 - 13:00", "14:30 - 14:45"].includes(time);
-                        if(!isBreak && !masterTimetableResult[className][section][day][time]){
-                            masterTimetableResult[className][section][day][time] = { subject: 'Free' }
+                    timeSlots.forEach(slot => {
+                        if(!slot.isBreak && !masterTimetableResult[className][section][day][slot.time]){
+                            masterTimetableResult[className][section][day][slot.time] = { subject: 'Free' }
                         }
                     })
                 })
@@ -256,14 +254,6 @@ export default function PrincipalTimetablePage() {
         return selectedClass ? masterTimetable[selectedClass] : null;
     }, [selectedClass, masterTimetable]);
     
-    const sortedTimeSlots = useMemo(() => {
-        return [...timeSlots].sort((a, b) => {
-            const timeA = parseInt(a.split(':')[0], 10) * 60 + parseInt(a.split(':')[1].split(' ')[0], 10);
-            const timeB = parseInt(b.split(':')[0], 10) * 60 + parseInt(b.split(':')[1].split(' ')[0], 10);
-            return timeA - timeB;
-        });
-    }, []);
-
     const sections = useMemo(() => {
         return classTimetable ? Object.keys(classTimetable).sort() : [];
     }, [classTimetable]);
@@ -398,17 +388,17 @@ export default function PrincipalTimetablePage() {
                                   </TableRow>
                               </TableHeader>
                               <TableBody>
-                                  {sortedTimeSlots.map((time, index) => {
+                                  {timeSlots.map((slot, index) => {
                                       const firstSection = sections[0];
                                       if(!classTimetable || !firstSection || !classTimetable[firstSection]?.mon) return null;
                                       
-                                      const isBreak = classTimetable[firstSection]?.mon[time]?.isBreak || false;
-                                      const breakName = isBreak && classTimetable[firstSection].mon[time].subject ? classTimetable[firstSection].mon[time].subject : '';
+                                      const isBreak = classTimetable[firstSection]?.mon[slot.time]?.isBreak || false;
+                                      const breakName = isBreak && classTimetable[firstSection].mon[slot.time].subject ? classTimetable[firstSection].mon[slot.time].subject : '';
                                       
                                       return (
                                            <TableRow key={index} className={cn(isBreak && 'bg-muted/50')}>
                                               <TableCell className="font-medium whitespace-nowrap align-middle">
-                                                <div className="font-bold">{formatTime12Hour(time)}</div>
+                                                <div className="font-bold">{formatTime12Hour(slot.time)}</div>
                                                 {isBreak && (
                                                     <div className="text-sm text-muted-foreground font-semibold pt-1">
                                                         {breakName}
@@ -423,7 +413,7 @@ export default function PrincipalTimetablePage() {
                                                           ) : (
                                                             sections.map(section => (
                                                                 <div key={`${section}-${day}`} className="">
-                                                                    {renderCell(classTimetable[section]?.[day]?.[time], day, time, selectedClass || '', section)}
+                                                                    {renderCell(classTimetable[section]?.[day]?.[slot.time], day, slot.time, selectedClass || '', section)}
                                                                 </div>
                                                              ))
                                                           )}
