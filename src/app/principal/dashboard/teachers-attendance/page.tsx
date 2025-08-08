@@ -1,0 +1,184 @@
+
+"use client";
+
+import { useState, useMemo, useEffect } from 'react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Calendar } from "@/components/ui/calendar";
+import { mockStaffDirectory } from "@/lib/mock-data";
+import { addDays, differenceInDays, format } from "date-fns";
+import type { StaffMember } from "@/lib/types";
+import type { DateRange } from "react-day-picker";
+
+type AttendanceStatus = "Present" | "Absent";
+type AttendanceRecord = {
+    date: Date;
+    status: AttendanceStatus;
+};
+type TeacherAttendanceSummary = StaffMember & {
+    presentDays: number;
+    absentDays: number;
+};
+
+const initialDateRange: DateRange = {
+    from: addDays(new Date(), -6),
+    to: new Date(),
+};
+
+export default function PrincipalTeachersAttendancePage() {
+    const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
+    const [teacherAttendanceData, setTeacherAttendanceData] = useState<TeacherAttendanceSummary[]>([]);
+
+    useEffect(() => {
+        if (!dateRange?.from || !dateRange?.to) {
+            setTeacherAttendanceData([]);
+            return;
+        };
+
+        const totalDays = differenceInDays(dateRange.to, dateRange.from) + 1;
+        
+        const generatedData = mockStaffDirectory.map(teacher => {
+            let presentCount = 0;
+            // This is mock data generation for the range
+            for (let i = 0; i < totalDays; i++) {
+                const isPresent = Math.random() > 0.05; // Approx 5% absent
+                if (isPresent) {
+                    presentCount++;
+                }
+            }
+            return {
+                ...teacher,
+                presentDays: presentCount,
+                absentDays: totalDays - presentCount,
+            };
+        });
+        setTeacherAttendanceData(generatedData);
+    }, [dateRange]);
+
+
+    const chartConfig = {
+      present: {
+        label: "Present Days",
+        color: "hsl(var(--chart-2))",
+      },
+      absent: {
+        label: "Absent Days",
+        color: "hsl(var(--destructive))",
+      },
+    };
+    
+    const formattedDateRange = useMemo(() => {
+        if(!dateRange?.from) return "Select a date range";
+        if(!dateRange.to) return format(dateRange.from, "PPP");
+        return `${format(dateRange.from, "PPP")} - ${format(dateRange.to, "PPP")}`;
+    }, [dateRange]);
+
+    return (
+        <div className="space-y-8">
+            <div>
+                <h1 className="text-2xl font-bold font-headline">Teacher Attendance</h1>
+                <p className="mt-1 text-muted-foreground">
+                    Monitor teacher attendance over a selected date range.
+                </p>
+            </div>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle>Attendance for {formattedDateRange}</CardTitle>
+                    <CardDescription>
+                        Select a date range to view the attendance summary for all teachers.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-8">
+                    <div className="grid md:grid-cols-3 gap-8">
+                        <div className="md:col-span-1 flex justify-center">
+                           <Calendar
+                                mode="range"
+                                selected={dateRange}
+                                onSelect={setDateRange}
+                                className="rounded-md border"
+                            />
+                        </div>
+                        <div className="md:col-span-2">
+                            {teacherAttendanceData.length > 0 ? (
+                               <div className="grid gap-8">
+                                    <Card>
+                                        <CardHeader>
+                                            <CardTitle>Attendance Overview Chart</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                                                <BarChart data={teacherAttendanceData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                                                     <CartesianGrid vertical={false} />
+                                                    <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} angle={-45} textAnchor="end" height={60} />
+                                                    <YAxis />
+                                                    <ChartTooltip content={<ChartTooltipContent />} />
+                                                    <Bar dataKey="presentDays" fill="var(--color-present)" radius={4} />
+                                                </BarChart>
+                                            </ChartContainer>
+                                        </CardContent>
+                                    </Card>
+                               </div>
+                            ) : (
+                                <p className="text-center text-muted-foreground py-8">Select a date range to view attendance data.</p>
+                            )}
+                        </div>
+                    </div>
+                    
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Attendance Details</CardTitle>
+                            <CardDescription>Total present and absent days for each teacher in the selected range.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="max-h-[400px] overflow-y-auto">
+                             <div className="overflow-x-auto">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Teacher Name</TableHead>
+                                            <TableHead>Department</TableHead>
+                                            <TableHead>Present Days</TableHead>
+                                            <TableHead className="text-right">Absent Days</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {teacherAttendanceData.map((teacher) => (
+                                            <TableRow key={teacher.id}>
+                                                <TableCell className="font-medium">{teacher.name}</TableCell>
+                                                <TableCell>{teacher.department}</TableCell>
+                                                <TableCell>
+                                                    <Badge variant="secondary">{teacher.presentDays}</Badge>
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    <Badge variant={teacher.absentDays > 0 ? 'destructive' : 'secondary'}>{teacher.absentDays}</Badge>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                        {teacherAttendanceData.length === 0 && (
+                                            <TableRow>
+                                                <TableCell colSpan={4} className="h-24 text-center">
+                                                    No attendance data to display for the selected range.
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </CardContent>
+                    </Card>
+                
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
