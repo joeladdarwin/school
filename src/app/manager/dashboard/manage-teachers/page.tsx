@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Copy } from 'lucide-react';
 import { mockStaffDirectory } from '@/lib/mock-data';
 import type { StaffMember } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
@@ -42,6 +42,8 @@ export default function ManageTeachersPage() {
     const [staff, setStaff] = useState<StaffMember[]>(mockStaffDirectory);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { toast } = useToast();
+    const [newTeacherCredentials, setNewTeacherCredentials] = useState<{ loginId: string; password: string } | null>(null);
+
 
     // Form state
     const [formData, setFormData] = useState({
@@ -135,26 +137,29 @@ export default function ManageTeachersPage() {
 
         setStaff(prev => [newTeacher, ...prev]);
         
-        toast({
-            title: 'Teacher Added',
-            description: `${formData.firstName} ${formData.lastName} has been added to the staff directory.`,
-        });
+        // Prepare credentials for the confirmation dialog
+        setNewTeacherCredentials({ loginId: newTeacher.loginId, password: 'password123' });
 
         // Reset form and close modal
         resetForm();
         setIsModalOpen(false);
     };
 
+    const handleCopyToClipboard = () => {
+        if (newTeacherCredentials) {
+            const textToCopy = `Login ID: ${newTeacherCredentials.loginId}\nPassword: ${newTeacherCredentials.password}`;
+            navigator.clipboard.writeText(textToCopy);
+            toast({
+                title: "Copied!",
+                description: "Credentials copied to clipboard.",
+            });
+        }
+    };
+
+
     return (
         <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">Manage Teachers</h1>
-                <p className="mt-1 text-muted-foreground">
-                    Add new teachers to the school directory.
-                </p>
-            </div>
-            
-             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
@@ -317,6 +322,34 @@ export default function ManageTeachersPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+             <Dialog open={!!newTeacherCredentials} onOpenChange={() => setNewTeacherCredentials(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>New Teacher Profile Created!</DialogTitle>
+                        <DialogDescription>
+                            The following credentials have been generated for the new teacher.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                        <div className="space-y-1">
+                            <Label>Login ID</Label>
+                            <p className="font-mono p-2 bg-muted rounded-md text-sm">{newTeacherCredentials?.loginId}</p>
+                        </div>
+                        <div className="space-y-1">
+                            <Label>Password</Label>
+                            <p className="font-mono p-2 bg-muted rounded-md text-sm">{newTeacherCredentials?.password}</p>
+                        </div>
+                    </div>
+                    <DialogFooter className="sm:justify-between gap-2">
+                        <Button onClick={handleCopyToClipboard} variant="secondary">
+                            <Copy className="mr-2 h-4 w-4" /> Copy Credentials
+                        </Button>
+                        <Button onClick={() => setNewTeacherCredentials(null)}>Done</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
-}
+
+    
