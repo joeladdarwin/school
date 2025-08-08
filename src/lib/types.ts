@@ -113,7 +113,7 @@ export type TeacherClass = {
 
 export type Grade = {
   studentId: string;
-  marks: number;
+  marks: number | null;
 };
 
 export type ExamResult = {

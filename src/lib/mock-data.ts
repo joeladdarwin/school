@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -215,32 +215,32 @@ export const defaultContactInfo: ContactInfo = {
 
 
 // TEACHER DASHBOARD MOCK DATA
+const studentsClass10A: Student[] = [
+  { id: 'stud-1', name: 'Aarav Sharma', rollNumber: 1 },
+  { id: 'stud-2', name: 'Diya Patel', rollNumber: 2 },
+  { id: 'stud-3', name: 'Rohan Kumar', rollNumber: 3 },
+  { id: 'stud-4', name: 'Priya Singh', rollNumber: 4 },
+  { id: 'stud-5', name: 'Arjun Verma', rollNumber: 5 },
+];
+
+const studentsClass11B: Student[] = [
+  { id: 'stud-6', name: 'Aditi Gupta', rollNumber: 1 },
+  { id: 'stud-7', name: 'Vikram Reddy', rollNumber: 2 },
+  { id: 'stud-8', name: 'Isha Nair', rollNumber: 3 },
+  { id: 'stud-9', name: 'Kabir Joshi', rollNumber: 4 },
+];
+
 export const mockTeacherClasses: TeacherClass[] = [
   {
     id: 'class-10a',
     name: 'Std 10, A Section',
     subject: 'English',
     totalUnits: 12,
-    students: [
-      { id: 'stud-1', name: 'Aarav Sharma', rollNumber: 1 },
-      { id: 'stud-2', name: 'Diya Patel', rollNumber: 2 },
-      { id: 'stud-3', name: 'Rohan Kumar', rollNumber: 3 },
-      { id: 'stud-4', name: 'Priya Singh', rollNumber: 4 },
-      { id: 'stud-5', name: 'Arjun Verma', rollNumber: 5 },
-    ],
+    students: studentsClass10A,
     units: [
         { name: "Prose: Two Gentlemen of Verona", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-20" },
         { name: "Poem: The Castle", plannedStartDate: "2025-06-21", plannedEndDate: "2025-06-28" },
         { name: "Supplementary: The Tempest", plannedStartDate: "2025-06-29", plannedEndDate: "2025-07-10" },
-        { name: "Prose: In Celebration of Being Alive", plannedStartDate: "2025-07-11", plannedEndDate: "2025-07-22" },
-        { name: "Poem: All the World’s a Stage", plannedStartDate: "2025-07-23", plannedEndDate: "2025-07-30" },
-        { name: "Supplementary: The Story of a Winged-Car", plannedStartDate: "2025-08-01", plannedEndDate: "2025-08-12" },
-        { name: "Prose: The Chair", plannedStartDate: "2025-08-13", plannedEndDate: "2025-08-23" },
-        { name: "Poem: Is Life But a Dream?", plannedStartDate: "2025-08-24", plannedEndDate: "2025-08-31" },
-        { name: "Supplementary: The First Patient", plannedStartDate: "2025-09-02", plannedEndDate: "2025-09-12" },
-        { name: "Prose: The Accidental Tourist", plannedStartDate: "2025-09-13", plannedEndDate: "2025-09-24" },
-        { name: "Poem: The Spider and the Fly", plannedStartDate: "2025-09-25", plannedEndDate: "2025-10-04" },
-        { name: "Grammar & Composition", plannedStartDate: "2025-10-05", plannedEndDate: "2025-10-20" },
     ]
   },
   {
@@ -248,102 +248,40 @@ export const mockTeacherClasses: TeacherClass[] = [
     name: 'Std 11, B Section',
     subject: 'Physics',
     totalUnits: 10,
-    students: [
-      { id: 'stud-6', name: 'Aditi Gupta', rollNumber: 1 },
-      { id: 'stud-7', name: 'Vikram Reddy', rollNumber: 2 },
-      { id: 'stud-8', name: 'Isha Nair', rollNumber: 3 },
-      { id: 'stud-9', name: 'Kabir Joshi', rollNumber: 4 },
-    ],
+    students: studentsClass11B,
     units: [
         { name: "Unit 1: Nature of Physical World and Measurement", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-25" },
         { name: "Unit 2: Kinematics", plannedStartDate: "2025-06-26", plannedEndDate: "2025-07-10" },
         { name: "Unit 3: Laws of Motion", plannedStartDate: "2025-07-11", plannedEndDate: "2025-07-25" },
-        { name: "Unit 4: Work, Energy and Power", plannedStartDate: "2025-07-26", plannedEndDate: "2025-08-10" },
-        { name: "Unit 5: Motion of System of Particles and Rigid Bodies", plannedStartDate: "2025-08-12", plannedEndDate: "2025-08-28" },
-        { name: "Unit 6: Gravitation", plannedStartDate: "2025-08-29", plannedEndDate: "2025-09-15" },
-        { name: "Unit 7: Properties of Bulk Matter", plannedStartDate: "2025-09-16", plannedEndDate: "2025-09-30" },
-        { name: "Unit 8: Thermodynamics", plannedStartDate: "2025-10-01", plannedEndDate: "2025-10-18" },
-        { name: "Unit 9: Behaviour of Perfect Gas and Kinetic Theory", plannedStartDate: "2025-10-21", plannedEndDate: "2025-11-05" },
-        { name: "Unit 10: Oscillations and Waves", plannedStartDate: "2025-11-06", plannedEndDate: "2025-11-25" },
     ]
   },
 ];
 
 export const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
-export const allSubjects = ["English", "Physics", "Chemistry", "Maths", "Tamil", "Social", "Computer Sci"];
+export const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];
 
+const generateGrades = (students: Student[], examName: string) => {
+    return students.map(student => ({
+        studentId: student.id,
+        marks: examName === "Final Exam" 
+            ? (student.rollNumber % 2 === 0 ? Math.floor(Math.random() * 20) + 80 : Math.floor(Math.random() * 40) + 45)
+            : Math.floor(Math.random() * 50) + 50 // Random marks between 50 and 100 for other exams
+    }));
+};
 
-export const mockGradeData: ClassGrades[] = [
-  {
-    classId: 'class-10a',
-    subject: 'English',
-    results: [
-      {
-        examName: "Quarterly Exam",
-        grades: [
-          { studentId: 'stud-1', marks: 85 },
-          { studentId: 'stud-2', marks: 92 },
-          { studentId: 'stud-3', marks: 78 },
-          { studentId: 'stud-4', marks: 64 },
-          { studentId: 'stud-5', marks: 88 },
-        ]
-      },
-      {
-        examName: "Half-Yearly Exam",
-        grades: [
-          { studentId: 'stud-1', marks: 82 },
-          { studentId: 'stud-2', marks: 95 },
-          { studentId: 'stud-3', marks: 81 },
-          { studentId: 'stud-4', marks: 70 },
-          { studentId: 'stud-5', marks: 90 },
-        ]
-      },
-      {
-        examName: "Final Exam",
-        grades: [
-          { studentId: 'stud-1', marks: 88 },
-          { studentId: 'stud-2', marks: 94 },
-          { studentId: 'stud-3', marks: 85 },
-          { studentId: 'stud-4', marks: 72 },
-          { studentId: 'stud-5', marks: 91 },
-        ]
-      }
-    ]
-  },
-  {
-    classId: 'class-11b',
-    subject: 'Physics',
-    results: [
-      {
-        examName: "Quarterly Exam",
-        grades: [
-          { studentId: 'stud-6', marks: 75 },
-          { studentId: 'stud-7', marks: 81 },
-          { studentId: 'stud-8', marks: 68 },
-          { studentId: 'stud-9', marks: 90 },
-        ]
-      },
-      {
-        examName: "Half-Yearly Exam",
-        grades: [
-          { studentId: 'stud-6', marks: 79 },
-          { studentId: 'stud-7', marks: 85 },
-          { studentId: 'stud-8', marks: 65 },
-          { studentId: 'stud-9', marks: 93 },
-        ]
-      },
-      {
-        examName: "Final Exam",
-        grades: [
-          { studentId: 'stud-6', marks: 82 },
-          { studentId: 'stud-7', marks: 83 },
-          { studentId: 'stud-8', marks: 70 },
-          { studentId: 'stud-9', marks: 95 },
-        ]
-      }
-    ]
-  }
-];
+const generateSubjectGrades = (classId: string, subject: string, students: Student[]): ClassGrades => ({
+    classId,
+    subject,
+    results: exams.map(examName => ({
+        examName,
+        grades: generateGrades(students, examName)
+    }))
+});
+
+export const mockGradeData: ClassGrades[] = allSubjects.flatMap(subject => [
+    generateSubjectGrades('class-10a', subject, studentsClass10A),
+    generateSubjectGrades('class-11b', subject, studentsClass11B)
+]);
 
 // PRINCIPAL DASHBOARD MOCK DATA
 export const mockLeaveApplications: LeaveApplication[] = [
