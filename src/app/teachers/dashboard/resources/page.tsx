@@ -21,6 +21,21 @@ import {
 import { mockResourceBookings } from '@/lib/mock-data';
 import type { ResourceBooking } from '@/lib/types';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Library, CalendarPlus } from 'lucide-react';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+    DialogDescription,
+} from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 const resources = ['Auditorium', 'Sports Ground'];
 
@@ -71,18 +86,59 @@ function ResourceScheduleTable({ title, bookings }: { title: string; bookings: R
 export default function TeacherResourcesPage() {
     const [bookings, setBookings] = useState<ResourceBooking[]>(mockResourceBookings);
     const [selectedResource, setSelectedResource] = useState<string>(resources[0]);
+    const { toast } = useToast();
+    
+    // State for resource modal
+    const [isResourceModalOpen, setIsResourceModalOpen] = useState(false);
+    const [resource, setResourceState] = useState<string | undefined>();
+    const [bookingDate, setBookingDate] = useState<Date | undefined>();
+    const [bookingTime, setBookingTime] = useState("");
+    const [bookingPurpose, setBookingPurpose] = useState("");
 
     const filteredBookings = useMemo(() => {
         return bookings.filter(b => b.resource === selectedResource);
     }, [bookings, selectedResource]);
+    
+    // --- Resource Modal ---
+    const resetResourceModal = () => {
+        setResourceState(undefined);
+        setBookingDate(undefined);
+        setBookingTime("");
+        setBookingPurpose("");
+    }
+  
+    const handleResourceModalOpenChange = (isOpen: boolean) => {
+        setIsResourceModalOpen(isOpen);
+        if(!isOpen) {
+            resetResourceModal();
+        }
+    }
+  
+    const handleResourceSubmit = () => {
+        console.log("Resource booking submitted:", { resource, bookingDate, bookingTime, bookingPurpose });
+        toast({
+            title: "Resource Request Submitted",
+            description: `Your request to book the ${resource} has been sent for approval.`,
+        });
+        handleResourceModalOpenChange(false);
+    }
 
     return (
+      <Dialog open={isResourceModalOpen} onOpenChange={handleResourceModalOpenChange}>
         <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">School Resources</h1>
-                <p className="mt-1 text-muted-foreground">
-                    View booking schedules for shared school resources. To book a resource, use the "Book Resource" button in the header.
-                </p>
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold font-headline">School Resources</h1>
+                    <p className="mt-1 text-muted-foreground">
+                        View booking schedules and request to book a shared school resource.
+                    </p>
+                </div>
+                <DialogTrigger asChild>
+                    <Button>
+                        <Library className="mr-2 h-4 w-4" />
+                        Book a Resource
+                    </Button>
+                </DialogTrigger>
             </div>
             
             <Card>
@@ -107,5 +163,70 @@ export default function TeacherResourcesPage() {
             </Card>
 
         </div>
+         <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+                <DialogTitle>Book a School Resource</DialogTitle>
+                <DialogDescription>
+                    Request to book a shared resource like the auditorium or sports ground.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="resource-type" className="text-right">
+                        Resource
+                    </Label>
+                    <div className="col-span-3">
+                        <Select value={resource} onValueChange={setResourceState}>
+                            <SelectTrigger id="resource-type">
+                                <SelectValue placeholder="Select a resource" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Auditorium">Auditorium</SelectItem>
+                                <SelectItem value="Sports Ground">Sports Ground</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="booking-date" className="text-right">
+                        Date
+                    </Label>
+                    <div className="col-span-3">
+                        <Calendar
+                            mode="single"
+                            selected={bookingDate}
+                            onSelect={setBookingDate}
+                            className="rounded-md border w-auto inline-block"
+                            disabled={(date) => date < new Date() || date > new Date(new Date().setMonth(new Date().getMonth() + 2))}
+                        />
+                    </div>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="booking-time" className="text-right">
+                        Time
+                    </Label>
+                    <Input id="booking-time" type="time" className="col-span-3" value={bookingTime} onChange={(e) => setBookingTime(e.target.value)} />
+                </div>
+                <div className="grid grid-cols-4 items-start gap-4">
+                    <Label htmlFor="booking-purpose" className="text-right pt-2">
+                        Purpose
+                    </Label>
+                    <div className="col-span-3">
+                        <Textarea
+                            id="booking-purpose"
+                            value={bookingPurpose}
+                            onChange={(e) => setBookingPurpose(e.target.value)}
+                            placeholder="e.g., Annual day practice for Class 10"
+                            rows={3}
+                        />
+                    </div>
+                </div>
+            </div>
+            <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => handleResourceModalOpenChange(false)}>Cancel</Button>
+                <Button type="submit" onClick={handleResourceSubmit} disabled={!resource || !bookingDate || !bookingTime || !bookingPurpose}>Submit Request</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
 }
