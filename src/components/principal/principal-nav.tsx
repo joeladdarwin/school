@@ -14,7 +14,7 @@ const principalNavLinks = [
   {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone},
   {href: '/principal/dashboard/timetable', label: 'Timetable', icon: CalendarDays},
   {href: '/principal/dashboard/performance', label: 'Performance', icon: BarChart},
-  {href: '/principal/dashboard/attendance', label: 'Attendance', icon: UserCheck},
+  {href: '/principal/dashboard/attendance', label: 'Student Attendance', icon: UserCheck},
 ];
 
 export function PrincipalNav() {
