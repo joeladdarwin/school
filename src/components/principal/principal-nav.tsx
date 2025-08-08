@@ -17,7 +17,6 @@ const principalNavLinks = [
   {href: '/principal/dashboard/teachers-attendance', label: 'Teachers Attendance', icon: UserCheck},
   {href: '/principal/dashboard/performance', label: 'Performance', icon: BarChart},
   {href: '/principal/dashboard/timetable', label: 'Master Timetable', icon: CalendarDays},
-  {href: '/principal/dashboard/manage-timetable', label: 'Manage Timetable', icon: CalendarDays},
   {href: '/principal/dashboard/events-calendar', label: 'Events Calendar', icon: Calendar},
   {href: '/principal/dashboard/finance', label: 'Financials', icon: DollarSign},
   {href: '/principal/dashboard/budget-approvals', label: 'Budget Approvals', icon: ShoppingBag},
@@ -61,3 +60,5 @@ export function PrincipalNav() {
     </div>
   );
 }
+
+    

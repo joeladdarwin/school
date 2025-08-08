@@ -61,6 +61,7 @@ const timeSlots: TimeSlot[] = [
 
 // Function to convert 24-hour time to AM/PM format
 const formatTime12Hour = (time24: string): string => {
+    if (!time24 || !time24.includes(' - ')) return time24;
     const [start, end] = time24.split(' - ');
     const formatPart = (part: string) => {
         const [hours, minutes] = part.split(':').map(Number);
@@ -120,7 +121,7 @@ export default function PrincipalTimetablePage() {
         function createEmptyTimetable(): TimeSlot[] {
           return timeSlots.map(slot => {
             const row: any = { time: slot.time };
-            DAYS_OF_WEEK.forEach(day => row[day] = {});
+            DAYS_OF_WEEK.forEach(day => row[day] = {};
             if (slot.isBreak) {
               row.isBreak = true;
               DAYS_OF_WEEK.forEach(day => row[day] = { subject: slot.breakName });
@@ -461,3 +462,5 @@ export default function PrincipalTimetablePage() {
       </Dialog>
     );
 }
+
+    
