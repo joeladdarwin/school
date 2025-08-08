@@ -260,13 +260,28 @@ export const mockTeacherClasses: TeacherClass[] = [
 export const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
 export const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];
 
-const generateGrades = (students: Student[], examName: string) => {
-    return students.map(student => ({
-        studentId: student.id,
-        marks: examName === "Final Exam" 
-            ? (student.rollNumber % 2 === 0 ? Math.floor(Math.random() * 20) + 80 : Math.floor(Math.random() * 40) + 45)
-            : Math.floor(Math.random() * 50) + 50 // Random marks between 50 and 100 for other exams
-    }));
+const generateGrades = (students: Student[], examName: string, subject: string) => {
+    return students.map(student => {
+        // Create a deterministic seed from student, exam, and subject details
+        const seed = student.rollNumber + examName.length + subject.length;
+        // Simple pseudo-random number generator
+        const pseudoRandom = (seed * 9301 + 49297) % 233280;
+        const normalized = pseudoRandom / 233280;
+
+        let marks: number;
+        if (examName === "Final Exam") {
+            marks = student.rollNumber % 2 === 0
+                ? Math.floor(normalized * 20) + 80 // 80-99
+                : Math.floor(normalized * 40) + 45; // 45-84
+        } else {
+            marks = Math.floor(normalized * 50) + 50; // 50-99
+        }
+
+        return {
+            studentId: student.id,
+            marks: marks
+        };
+    });
 };
 
 const generateSubjectGrades = (classId: string, subject: string, students: Student[]): ClassGrades => ({
@@ -274,7 +289,7 @@ const generateSubjectGrades = (classId: string, subject: string, students: Stude
     subject,
     results: exams.map(examName => ({
         examName,
-        grades: generateGrades(students, examName)
+        grades: generateGrades(students, examName, subject)
     }))
 });
 
