@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, Users, UserPlus, Library} from 'lucide-react';
+import {LayoutDashboard, Users, UserPlus, Library, CalendarDays} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
@@ -12,6 +12,7 @@ const managerNavLinks = [
   {href: '/manager/dashboard/manage-teachers', label: 'Manage Teachers', icon: Users},
   {href: '/manager/dashboard/manage-class', label: 'Manage Class', icon: Library},
   {href: '/manager/dashboard/manage-students', label: 'Manage Students', icon: UserPlus},
+  {href: '/manager/dashboard/manage-timetable', label: 'Manage Timetable', icon: CalendarDays},
 ];
 
 export function ManagerNav() {
