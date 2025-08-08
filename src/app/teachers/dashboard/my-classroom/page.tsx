@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -125,11 +126,10 @@ export default function ProgressReportsPage() {
             doc.text(selectedExam, doc.internal.pageSize.getWidth() / 2, 38, { align: 'center' });
             
             // Student Info
-            doc.setFontSize(10);
             autoTable(doc, {
                 body: [
                     [{content: 'Student Name:', styles: {fontStyle: 'bold'}}, report.student.name, {content: 'Class:', styles: {fontStyle: 'bold'}}, selectedClass.name],
-                    [{content: 'Roll Number:', styles: {fontStyle: 'bold'}}, report.student.rollNumber, {content: 'Date:', styles: {fontStyle: 'bold'}}, new Date().toLocaleDateString()],
+                    [{content: 'Roll Number:', styles: {fontStyle: 'bold'}}, report.student.rollNumber.toString(), {content: 'Date:', styles: {fontStyle: 'bold'}}, new Date().toLocaleDateString()],
                 ],
                 startY: 45,
                 theme: 'plain',
