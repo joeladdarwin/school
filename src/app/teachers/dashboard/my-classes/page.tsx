@@ -242,58 +242,53 @@ export default function MyClassesPage() {
             <Accordion type="single" collapsible className="w-full space-y-4">
               {classes.map((teacherClass) => (
                 <AccordionItem key={teacherClass.id} value={teacherClass.id} className="border rounded-lg bg-card">
-                  <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline" onClick={(e) => {
-                      // Stop propagation if the click is on a button inside the trigger
-                      if (e.target instanceof HTMLElement && e.target.closest('button')) {
-                          e.preventDefault();
-                      }
-                  }}>
-                     <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 w-full">
-                        <div className="flex-grow text-left">
-                            <span>{teacherClass.name} - {teacherClass.subject}</span>
-                            {teacherClass.totalUnits > 0 && (
-                                <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md w-fit mt-2">
-                                    <BookOpen className="h-4 w-4" />
-                                    {teacherClass.totalUnits} Total Units
-                                </span>
-                            )}
-                        </div>
-                        <div className="flex items-center gap-0.5 self-start md:self-center">
-                             <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyClass(teacherClass)}>
-                                            <Copy className="h-4 w-4" />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>Copy Class</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEditClassModal(teacherClass)}>
-                                            <Edit className="h-4 w-4" />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>Edit Class</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleOpenDeleteClassModal(teacherClass)}>
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>Delete Class</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                             </TooltipProvider>
-                        </div>
-                     </div>
-                  </AccordionTrigger>
+                  <div className="flex items-center p-6">
+                    <AccordionTrigger className="flex-grow text-lg font-semibold hover:no-underline pr-4">
+                       <div className="flex-grow text-left">
+                           <span>{teacherClass.name} - {teacherClass.subject}</span>
+                           {teacherClass.totalUnits > 0 && (
+                               <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md w-fit mt-2">
+                                   <BookOpen className="h-4 w-4" />
+                                   {teacherClass.totalUnits} Total Units
+                               </span>
+                           )}
+                       </div>
+                    </AccordionTrigger>
+                    <div className="flex items-center gap-0.5 self-center">
+                        <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => {e.stopPropagation(); handleCopyClass(teacherClass)}}>
+                                    <Copy className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Copy Class</p>
+                            </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => {e.stopPropagation(); handleOpenEditClassModal(teacherClass)}}>
+                                    <Edit className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Edit Class</p>
+                            </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={(e) => {e.stopPropagation(); handleOpenDeleteClassModal(teacherClass)}}>
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Delete Class</p>
+                            </TooltipContent>
+                        </Tooltip>
+                        </TooltipProvider>
+                    </div>
+                  </div>
                   <AccordionContent className="p-6 pt-0">
                      <Card>
                         <CardContent className="pt-6">
