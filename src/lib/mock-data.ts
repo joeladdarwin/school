@@ -346,8 +346,12 @@ export const mockLeaveApplications: LeaveApplication[] = [
 export const mockStaffDirectory: StaffMember[] = [
     {
         id: 'staff-1',
+        loginId: 'evelyn.reed',
         firstName: 'Evelyn',
         lastName: 'Reed',
+        dateOfBirth: '1975-03-10',
+        gender: 'Female',
+        maritalStatus: 'Married',
         role: 'Principal',
         department: 'Administration',
         contactNumber: '9876543210',
@@ -359,8 +363,12 @@ export const mockStaffDirectory: StaffMember[] = [
     },
     {
         id: 'staff-2',
+        loginId: 'ramesh.kumar',
         firstName: 'Ramesh',
         lastName: 'Kumar',
+        dateOfBirth: '1980-05-22',
+        gender: 'Male',
+        maritalStatus: 'Married',
         role: 'Teacher',
         department: 'English',
         contactNumber: '9876543211',
@@ -372,8 +380,12 @@ export const mockStaffDirectory: StaffMember[] = [
     },
     {
         id: 'staff-3',
+        loginId: 'priya.sharma',
         firstName: 'Priya',
         lastName: 'Sharma',
+        dateOfBirth: '1984-09-15',
+        gender: 'Female',
+        maritalStatus: 'Married',
         role: 'Teacher',
         department: 'English',
         contactNumber: '9876543212',

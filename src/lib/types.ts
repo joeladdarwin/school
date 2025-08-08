@@ -1,4 +1,3 @@
-
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -161,9 +160,13 @@ export type LeaveApplication = {
 
 export type StaffMember = {
     id: string;
+    loginId: string;
     firstName: string;
     middleName?: string;
     lastName: string;
+    dateOfBirth: string;
+    gender: 'Male' | 'Female' | 'Other';
+    maritalStatus: 'Single' | 'Married' | 'Other';
     role: string;
     educationalQualification: string;
     contactNumber: string;

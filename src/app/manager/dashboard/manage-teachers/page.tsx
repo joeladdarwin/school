@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,13 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle } from 'lucide-react';
@@ -38,9 +45,13 @@ export default function ManageTeachersPage() {
 
     // Form state
     const [formData, setFormData] = useState({
+        loginId: '',
         firstName: '',
         middleName: '',
         lastName: '',
+        dateOfBirth: '',
+        gender: '',
+        maritalStatus: '',
         role: '',
         educationalQualification: '',
         contactNumber: '',
@@ -51,16 +62,35 @@ export default function ManageTeachersPage() {
         emergencyContactNumber: '',
     });
 
+    useEffect(() => {
+        const { firstName, lastName, dateOfBirth } = formData;
+        if (firstName && lastName && dateOfBirth) {
+            const dob = new Date(dateOfBirth);
+            const day = String(dob.getDate()).padStart(2, '0');
+            const month = String(dob.getMonth() + 1).padStart(2, '0');
+            const suggestedLogin = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${day}${month}`;
+            setFormData(prev => ({ ...prev, loginId: suggestedLogin }));
+        }
+    }, [formData.firstName, formData.lastName, formData.dateOfBirth]);
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
         setFormData(prev => ({ ...prev, [id]: value }));
     };
 
+    const handleSelectChange = (id: string, value: string) => {
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
     const resetForm = () => {
         setFormData({
+            loginId: '',
             firstName: '',
             middleName: '',
             lastName: '',
+            dateOfBirth: '',
+            gender: '',
+            maritalStatus: '',
             role: '',
             educationalQualification: '',
             contactNumber: '',
@@ -74,7 +104,7 @@ export default function ManageTeachersPage() {
 
     const handleAddTeacher = () => {
         // Basic validation
-        if (!formData.firstName || !formData.lastName || !formData.role || !formData.department) {
+        if (!formData.firstName || !formData.lastName || !formData.role || !formData.department || !formData.dateOfBirth || !formData.gender || !formData.maritalStatus || !formData.loginId) {
             toast({
                 title: 'Error',
                 description: 'Please fill all the required fields.',
@@ -85,9 +115,13 @@ export default function ManageTeachersPage() {
 
         const newTeacher: StaffMember = {
             id: `staff-${Date.now()}`,
+            loginId: formData.loginId,
             firstName: formData.firstName,
             middleName: formData.middleName,
             lastName: formData.lastName,
+            dateOfBirth: formData.dateOfBirth,
+            gender: formData.gender as 'Male' | 'Female' | 'Other',
+            maritalStatus: formData.maritalStatus as 'Single' | 'Married' | 'Other',
             role: formData.role,
             educationalQualification: formData.educationalQualification,
             contactNumber: formData.contactNumber,
@@ -139,6 +173,7 @@ export default function ManageTeachersPage() {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Name</TableHead>
+                                        <TableHead>Login ID</TableHead>
                                         <TableHead>Role</TableHead>
                                         <TableHead>Department</TableHead>
                                         <TableHead>Contact</TableHead>
@@ -158,6 +193,7 @@ export default function ManageTeachersPage() {
                                                         <span>{fullName}</span>
                                                     </div>
                                                 </TableCell>
+                                                <TableCell>{member.loginId}</TableCell>
                                                 <TableCell>
                                                     <Badge variant="outline">{member.role}</Badge>
                                                 </TableCell>
@@ -192,6 +228,43 @@ export default function ManageTeachersPage() {
                                 <Input id="lastName" value={formData.lastName} onChange={handleInputChange} />
                             </div>
                         </div>
+                        
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                             <div className="space-y-2">
+                                <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                                <Input id="dateOfBirth" type="date" value={formData.dateOfBirth} onChange={handleInputChange} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="loginId">Suggested Login ID</Label>
+                                <Input id="loginId" value={formData.loginId} readOnly />
+                            </div>
+                         </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="gender">Gender</Label>
+                                <Select value={formData.gender} onValueChange={(value) => handleSelectChange('gender', value)}>
+                                    <SelectTrigger id="gender"><SelectValue placeholder="Select Gender" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Male">Male</SelectItem>
+                                        <SelectItem value="Female">Female</SelectItem>
+                                        <SelectItem value="Other">Other</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="maritalStatus">Marital Status</Label>
+                                <Select value={formData.maritalStatus} onValueChange={(value) => handleSelectChange('maritalStatus', value)}>
+                                    <SelectTrigger id="maritalStatus"><SelectValue placeholder="Select Status" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Single">Single</SelectItem>
+                                        <SelectItem value="Married">Married</SelectItem>
+                                        <SelectItem value="Other">Other</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="role">Role</Label>
