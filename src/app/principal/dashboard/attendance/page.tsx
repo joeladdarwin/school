@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
     Select,
@@ -19,55 +19,80 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
+import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Calendar } from "@/components/ui/calendar";
 import { mockTeacherClasses } from "@/lib/mock-data";
-import { format } from "date-fns";
+import { addDays, differenceInDays, format } from "date-fns";
 import type { Student } from "@/lib/types";
+import type { DateRange } from "react-day-picker";
 
 type AttendanceStatus = "Present" | "Absent";
-type AttendanceRecord = Student & { status: AttendanceStatus };
-
-const COLORS = {
-  Present: "hsl(var(--chart-2))",
-  Absent: "hsl(var(--destructive))",
+type AttendanceRecord = {
+    date: Date;
+    status: AttendanceStatus;
+};
+type StudentAttendanceSummary = Student & {
+    presentDays: number;
+    absentDays: number;
 };
 
+const initialDateRange: DateRange = {
+    from: addDays(new Date(), -6),
+    to: new Date(),
+};
 
 export default function PrincipalAttendancePage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
 
     const selectedClass = useMemo(() => mockTeacherClasses.find(c => c.id === selectedClassId), [selectedClassId]);
 
-    const attendanceData: AttendanceRecord[] = useMemo(() => {
-        if (!selectedClass) return [];
-        // This is mock data. In a real app, you would fetch this from a database.
-        return selectedClass.students.map(student => ({
-            ...student,
-            status: Math.random() > 0.1 ? "Present" : "Absent", // Approx 10% absent
-        }));
-    }, [selectedClass]);
+    const studentAttendanceData: StudentAttendanceSummary[] = useMemo(() => {
+        if (!selectedClass || !dateRange?.from || !dateRange?.to) return [];
 
-    const chartData = useMemo(() => {
-        const presentCount = attendanceData.filter(s => s.status === 'Present').length;
-        const absentCount = attendanceData.length - presentCount;
-        return [
-            { name: 'Present', value: presentCount, fill: COLORS.Present },
-            { name: 'Absent', value: absentCount, fill: COLORS.Absent },
-        ];
-    }, [attendanceData]);
+        const totalDays = differenceInDays(dateRange.to, dateRange.from) + 1;
+        
+        return selectedClass.students.map(student => {
+            let presentCount = 0;
+            // This is mock data generation for the range
+            for (let i = 0; i < totalDays; i++) {
+                const isPresent = Math.random() > 0.1; // Approx 10% absent
+                if (isPresent) {
+                    presentCount++;
+                }
+            }
+            return {
+                ...student,
+                presentDays: presentCount,
+                absentDays: totalDays - presentCount,
+            };
+        });
+    }, [selectedClass, dateRange]);
 
     const chartConfig = {
-      Present: { label: "Present", color: COLORS.Present },
-      Absent: { label: "Absent", color: COLORS.Absent },
+      present: {
+        label: "Present Days",
+        color: "hsl(var(--chart-2))",
+      },
+      absent: {
+        label: "Absent Days",
+        color: "hsl(var(--destructive))",
+      },
     };
+    
+    const formattedDateRange = useMemo(() => {
+        if(!dateRange?.from) return "Select a date range";
+        if(!dateRange.to) return format(dateRange.from, "PPP");
+        return `${format(dateRange.from, "PPP")} - ${format(dateRange.to, "PPP")}`;
+    }, [dateRange]);
 
     return (
         <div className="space-y-8">
             <div>
                 <h1 className="text-2xl font-bold font-headline">Student Attendance</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Monitor daily student attendance for any class.
+                    Monitor student attendance for any class over a selected date range.
                 </p>
             </div>
 
@@ -75,9 +100,9 @@ export default function PrincipalAttendancePage() {
                 <CardHeader>
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div>
-                            <CardTitle>Attendance for {format(new Date(), "PPP")}</CardTitle>
+                            <CardTitle>Attendance for {formattedDateRange}</CardTitle>
                             <CardDescription>
-                                Select a class to view the attendance details.
+                                Select a class and a date range to view the attendance summary.
                             </CardDescription>
                         </div>
                         <Select value={selectedClassId} onValueChange={setSelectedClassId}>
@@ -95,66 +120,75 @@ export default function PrincipalAttendancePage() {
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-8">
-                    {selectedClass ? (
-                       <div className="grid md:grid-cols-2 gap-8">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Attendance Overview</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                     <ChartContainer
-                                        config={chartConfig}
-                                        className="mx-auto aspect-square h-[250px]"
-                                    >
-                                        <PieChart>
-                                            <ChartTooltip content={<ChartTooltipContent nameKey="value" hideLabel />} />
-                                            <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={60}>
-                                                 {chartData.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={entry.fill} />
-                                                ))}
-                                            </Pie>
-                                            <ChartLegend
-                                                content={<ChartLegendContent nameKey="name" />}
-                                                className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
-                                            />
-                                        </PieChart>
-                                    </ChartContainer>
-                                </CardContent>
-                            </Card>
-                             <Card>
-                                <CardHeader>
-                                    <CardTitle>Attendance Details</CardTitle>
-                                </CardHeader>
-                                <CardContent className="max-h-[300px] overflow-y-auto">
-                                     <div className="overflow-x-auto">
-                                        <Table>
-                                            <TableHeader>
-                                                <TableRow>
-                                                    <TableHead>Roll No.</TableHead>
-                                                    <TableHead>Student Name</TableHead>
-                                                    <TableHead className="text-right">Status</TableHead>
+                    <div className="grid md:grid-cols-3 gap-8">
+                        <div className="md:col-span-1 flex justify-center">
+                           <Calendar
+                                mode="range"
+                                selected={dateRange}
+                                onSelect={setDateRange}
+                                className="rounded-md border"
+                            />
+                        </div>
+                        <div className="md:col-span-2">
+                            {selectedClass ? (
+                               <div className="grid gap-8">
+                                    <Card>
+                                        <CardHeader>
+                                            <CardTitle>Attendance Overview Chart</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                                                <BarChart data={studentAttendanceData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                                                     <CartesianGrid vertical={false} />
+                                                    <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} />
+                                                    <YAxis />
+                                                    <ChartTooltip content={<ChartTooltipContent />} />
+                                                    <Bar dataKey="presentDays" fill="var(--color-present)" radius={4} />
+                                                </BarChart>
+                                            </ChartContainer>
+                                        </CardContent>
+                                    </Card>
+                               </div>
+                            ) : (
+                                <p className="text-center text-muted-foreground py-8">Please select a class to view attendance data.</p>
+                            )}
+                        </div>
+                    </div>
+                    {selectedClass && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Attendance Details</CardTitle>
+                                <CardDescription>Total present and absent days for each student in the selected range.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="max-h-[400px] overflow-y-auto">
+                                 <div className="overflow-x-auto">
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Roll No.</TableHead>
+                                                <TableHead>Student Name</TableHead>
+                                                <TableHead>Present Days</TableHead>
+                                                <TableHead className="text-right">Absent Days</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {studentAttendanceData.map((student) => (
+                                                <TableRow key={student.id}>
+                                                    <TableCell>{student.rollNumber}</TableCell>
+                                                    <TableCell className="font-medium">{student.name}</TableCell>
+                                                    <TableCell>
+                                                        <Badge variant="secondary">{student.presentDays}</Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        <Badge variant={student.absentDays > 0 ? 'destructive' : 'secondary'}>{student.absentDays}</Badge>
+                                                    </TableCell>
                                                 </TableRow>
-                                            </TableHeader>
-                                            <TableBody>
-                                                {attendanceData.map((student) => (
-                                                    <TableRow key={student.id}>
-                                                        <TableCell>{student.rollNumber}</TableCell>
-                                                        <TableCell className="font-medium">{student.name}</TableCell>
-                                                        <TableCell className="text-right">
-                                                            <Badge variant={student.status === 'Present' ? 'secondary' : 'destructive'}>
-                                                                {student.status}
-                                                            </Badge>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ))}
-                                            </TableBody>
-                                        </Table>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                       </div>
-                    ) : (
-                        <p className="text-center text-muted-foreground py-8">Please select a class to view attendance data.</p>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </div>
+                            </CardContent>
+                        </Card>
                     )}
                 </CardContent>
             </Card>
