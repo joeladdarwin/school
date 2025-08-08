@@ -45,15 +45,19 @@ const initialDateRange: DateRange = {
 export default function PrincipalAttendancePage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
     const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
+    const [studentAttendanceData, setStudentAttendanceData] = useState<StudentAttendanceSummary[]>([]);
 
     const selectedClass = useMemo(() => mockTeacherClasses.find(c => c.id === selectedClassId), [selectedClassId]);
 
-    const studentAttendanceData: StudentAttendanceSummary[] = useMemo(() => {
-        if (!selectedClass || !dateRange?.from || !dateRange?.to) return [];
+    useEffect(() => {
+        if (!selectedClass || !dateRange?.from || !dateRange?.to) {
+            setStudentAttendanceData([]);
+            return;
+        };
 
         const totalDays = differenceInDays(dateRange.to, dateRange.from) + 1;
         
-        return selectedClass.students.map(student => {
+        const generatedData = selectedClass.students.map(student => {
             let presentCount = 0;
             // This is mock data generation for the range
             for (let i = 0; i < totalDays; i++) {
@@ -68,7 +72,9 @@ export default function PrincipalAttendancePage() {
                 absentDays: totalDays - presentCount,
             };
         });
+        setStudentAttendanceData(generatedData);
     }, [selectedClass, dateRange]);
+
 
     const chartConfig = {
       present: {
@@ -130,7 +136,7 @@ export default function PrincipalAttendancePage() {
                             />
                         </div>
                         <div className="md:col-span-2">
-                            {selectedClass ? (
+                            {selectedClass && studentAttendanceData.length > 0 ? (
                                <div className="grid gap-8">
                                     <Card>
                                         <CardHeader>
@@ -184,6 +190,13 @@ export default function PrincipalAttendancePage() {
                                                     </TableCell>
                                                 </TableRow>
                                             ))}
+                                            {studentAttendanceData.length === 0 && (
+                                                <TableRow>
+                                                    <TableCell colSpan={4} className="h-24 text-center">
+                                                        {selectedClass ? "Generating data..." : "No data available."}
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
                                         </TableBody>
                                     </Table>
                                 </div>
