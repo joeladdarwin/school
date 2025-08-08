@@ -89,6 +89,11 @@ export type Achievement = {
     image: string;
 };
 
+export type Resource = {
+  id: string;
+  name: string;
+}
+
 // Teacher Dashboard Types
 export type Student = {
   id: string;
@@ -162,11 +167,6 @@ export type StaffMember = {
     contact: string;
     avatar: string;
 };
-
-export type Resource = {
-  id: string;
-  name: string;
-}
 
 export type ResourceBooking = {
   id: string;

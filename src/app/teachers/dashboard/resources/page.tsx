@@ -129,7 +129,14 @@ export default function TeacherResourcesPage() {
     }
   
     const handleResourceSubmit = () => {
-        if (!resource || !bookingDate || !bookingStartTime || !bookingEndTime) return;
+        if (!resource || !bookingDate || !bookingStartTime || !bookingEndTime) {
+             toast({
+                title: "Incomplete Form",
+                description: "Please fill out all fields.",
+                variant: "destructive",
+            });
+            return;
+        }
 
         const requestedDate = format(bookingDate, 'yyyy-MM-dd');
         
@@ -147,7 +154,7 @@ export default function TeacherResourcesPage() {
         }
 
         const conflict = bookings.find(booking => {
-            if (booking.resource !== resource || format(new Date(booking.date), 'yyyy-MM-dd') !== requestedDate) {
+            if (booking.resource !== resource || format(new Date(booking.date), 'yyyy-MM-dd') !== requestedDate || booking.status !== 'Approved') {
                 return false;
             }
             const [existingStart, existingEnd] = booking.time.split(' - ');
