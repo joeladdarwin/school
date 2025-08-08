@@ -21,14 +21,13 @@ export default function EventsCalendarPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
 
-    const fetchEvents = useCallback(async () => {
-        const eventsData = await getEvents();
-        setEvents(eventsData);
-    }, []);
-
     useEffect(() => {
+        const fetchEvents = async () => {
+            const eventsData = await getEvents();
+            setEvents(eventsData);
+        };
         fetchEvents();
-    }, [fetchEvents, refreshKey]);
+    }, [refreshKey]);
 
     const handleFormSuccess = () => {
         setIsModalOpen(false);
