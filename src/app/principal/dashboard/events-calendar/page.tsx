@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { EventForm } from '@/components/admin/event-form';
+import { EventForm } from '@/components/shared/event-form';
 
 dayjs.locale('en');
 const localizer = dayjsLocalizer(dayjs);
