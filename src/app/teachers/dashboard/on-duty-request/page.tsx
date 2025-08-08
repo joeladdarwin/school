@@ -21,6 +21,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -285,9 +286,9 @@ export default function OnDutyRequestPage() {
                          )}
 
                     </CardContent>
-                    <DialogFooter>
+                    <CardFooter>
                         <Button type="submit" className="w-full">Submit Request</Button>
-                    </DialogFooter>
+                    </CardFooter>
                 </form>
             </DialogContent>
         </Dialog>
