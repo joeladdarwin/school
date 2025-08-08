@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { useState, useEffect } from 'react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -19,14 +19,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, Clock, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from '@/hooks/use-toast';
 import { mockResourceBookings } from '@/lib/mock-data';
-import type { ResourceBooking } from '@/lib/types';
+import type { ResourceBooking, Resource } from '@/lib/types';
 import { Label } from '@/components/ui/label';
-
-const resources = ['Auditorium', 'Sports Ground'];
+import { getResources } from '@/lib/actions';
 
 function ResourceScheduleTable({ title, bookings }: { title: string; bookings: ResourceBooking[] }) {
     const approvedBookings = bookings.filter(b => b.status === 'Approved');
@@ -74,8 +73,20 @@ function ResourceScheduleTable({ title, bookings }: { title: string; bookings: R
 
 export default function ResourcesPage() {
     const [bookings, setBookings] = useState<ResourceBooking[]>(mockResourceBookings);
-    const [selectedResource, setSelectedResource] = useState<string>(resources[0]);
+    const [resources, setResources] = useState<Resource[]>([]);
+    const [selectedResource, setSelectedResource] = useState<string>('');
     const { toast } = useToast();
+
+     useEffect(() => {
+        const fetchResources = async () => {
+            const data = await getResources();
+            setResources(data);
+            if (data.length > 0) {
+                setSelectedResource(data[0].name);
+            }
+        };
+        fetchResources();
+    }, []);
 
     const handleStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
         setBookings(prev => 
@@ -109,14 +120,14 @@ export default function ResourcesPage() {
                             </SelectTrigger>
                             <SelectContent>
                                 {resources.map(resource => (
-                                     <SelectItem key={resource} value={resource}>{resource}</SelectItem>
+                                     <SelectItem key={resource.id} value={resource.name}>{resource.name}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <ResourceScheduleTable title={selectedResource} bookings={filteredBookings} />
+                    {selectedResource && <ResourceScheduleTable title={selectedResource} bookings={filteredBookings} />}
                 </CardContent>
             </Card>
             

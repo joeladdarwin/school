@@ -163,9 +163,14 @@ export type StaffMember = {
     avatar: string;
 };
 
+export type Resource = {
+  id: string;
+  name: string;
+}
+
 export type ResourceBooking = {
   id: string;
-  resource: 'Auditorium' | 'Sports Ground';
+  resource: string;
   teacherName: string;
   date: string;
   time: string;

@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -647,5 +647,59 @@ export async function uploadBrochureAction(prevState: any, formData: FormData) {
     } catch (error) {
         console.error('Failed to upload brochure:', error);
         return { message: 'Failed to upload brochure.', errors: {} };
+    }
+}
+
+// Resource Actions
+const addResourceSchema = z.object({
+  name: z.string().min(3, "Resource name must be at least 3 characters"),
+});
+
+export async function getResources(): Promise<Resource[]> {
+    const snapshot = await seedData<Record<string, Resource>>('resources', defaultResources.reduce((acc, r) => ({...acc, [r.id]: r}), {}));
+    return snapshot ? Object.values(snapshot) : [];
+}
+
+export async function addResourceAction(prevState: any, formData: FormData) {
+    const validatedFields = addResourceSchema.safeParse({
+        name: formData.get('name'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed.",
+        };
+    }
+
+    try {
+        const id = `res-${validatedFields.data.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
+        const newResource: Resource = {
+            id,
+            name: validatedFields.data.name,
+        };
+        
+        await set(ref(db, `resources/${id}`), newResource);
+        
+        revalidatePath('/admin/dashboard/resources');
+        revalidatePath('/principal/dashboard/resources');
+        revalidatePath('/teachers/dashboard/resources');
+        return { message: 'Resource added successfully!', errors: {} };
+    } catch (error) {
+        console.error('Failed to add resource:', error);
+        return { message: 'Failed to add resource.', errors: {} };
+    }
+}
+
+export async function deleteResourceAction(resourceId: string) {
+    try {
+        await remove(ref(db, `resources/${resourceId}`));
+        revalidatePath('/admin/dashboard/resources');
+        revalidatePath('/principal/dashboard/resources');
+        revalidatePath('/teachers/dashboard/resources');
+        return { success: true, message: 'Resource deleted successfully.' };
+    } catch (error) {
+        console.error('Failed to delete resource:', error);
+        return { success: false, message: 'Failed to delete resource.' };
     }
 }

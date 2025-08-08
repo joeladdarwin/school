@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -212,6 +212,11 @@ export const defaultContactInfo: ContactInfo = {
     phone: "(+91) 461-234-5678",
     address: "123 Beach Road, Thoothukudi, Tamil Nadu 628001"
 };
+
+export const defaultResources: Resource[] = [
+    { id: 'res-auditorium', name: 'Auditorium' },
+    { id: 'res-sports-ground', name: 'Sports Ground' }
+];
 
 
 // TEACHER DASHBOARD MOCK DATA
