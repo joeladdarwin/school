@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -103,21 +104,27 @@ body {
 
   .bg-theme-default {
     --background: 0 0% 100%;
+    --foreground: 222 84% 4.9%;
   }
   .bg-theme-light {
     --background: 210 40% 98%; /* Lighter grey */
+    --foreground: 222 84% 4.9%;
   }
   .bg-theme-dark {
     --background: 224 71% 4%; /* Darker blue */
+    --foreground: 210 40% 98%; /* Ensure text is light */
   }
   .dark .bg-theme-default {
     --background: 222 47% 11.2%;
+    --foreground: 210 40% 98%;
   }
   .dark .bg-theme-light {
     --background: 217.2 32.6% 17.5%; /* Darker secondary */
+    --foreground: 210 40% 98%;
   }
   .dark .bg-theme-dark {
     --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
   }
 }
 
