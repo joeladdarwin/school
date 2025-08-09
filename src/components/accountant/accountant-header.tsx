@@ -1,0 +1,55 @@
+
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
+import { LogOut, Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { AccountantNav } from "./accountant-nav";
+import { useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+export function AccountantHeader() {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  const handleLogout = () => {
+    // In a real app, you would invalidate the session here.
+    window.location.href = '/';
+  };
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-4">
+            <div className="md:hidden">
+                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="outline" size="icon">
+                        <Menu className="h-4 w-4" />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
+                      <div className="p-4 border-b">
+                        <Logo />
+                      </div>
+                      <div onClick={() => setIsSheetOpen(false)}>
+                        <AccountantNav />
+                      </div>
+                    </SheetContent>
+                  </Sheet>
+            </div>
+            <div className="hidden md:block text-lg font-semibold">
+              Accountant Dashboard
+            </div>
+        </div>
+        <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -47,6 +47,9 @@ export default function StaffLoginPage() {
     } else if (data.username === "manager" && data.password === "teacher") {
         setLoginError(null);
         router.push('/manager/dashboard');
+    } else if (data.username === "accountant" && data.password === "teacher") {
+        setLoginError(null);
+        router.push('/accountant/dashboard');
     }
     else {
         setLoginError("Invalid username or password.");
