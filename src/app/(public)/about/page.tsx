@@ -2,7 +2,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, Eye, BookOpen } from "lucide-react";
 import Image from "next/image";
-import { getAboutUsContent } from "@/lib/actions";
+import { getAboutUsContent, getSchoolName } from "@/lib/actions";
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const schoolName = await getSchoolName();
+  const content = await getAboutUsContent();
+  return {
+    title: `About Us | ${schoolName}`,
+    description: content.mission,
+  };
+}
 
 export default async function AboutPage() {
   const content = await getAboutUsContent();
