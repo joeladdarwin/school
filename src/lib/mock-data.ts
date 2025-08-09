@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -217,6 +217,17 @@ export const defaultResources: Resource[] = [
     { id: 'res-auditorium', name: 'Auditorium' },
     { id: 'res-sports-ground', name: 'Sports Ground' }
 ];
+
+export const defaultManagerConfig: ManagerConfig = {
+    enabled: true,
+    features: {
+        manageTeachers: { enabled: true, label: "Manage Teachers", description: "Add or remove teachers from the directory." },
+        manageClass: { enabled: true, label: "Manage Class", description: "Create classes and assign teachers." },
+        manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students into classes." },
+        manageTimetable: { enabled: true, label: "Manage Timetable", description: "View the master timetable for all classes." },
+        configureTimetable: { enabled: true, label: "Configure Timetable", description: "Set school hours and period durations." }
+    }
+};
 
 const createStudent = (id: string, name: string, rollNumber: number): Student => {
     const [firstName, lastName] = name.split(' ');

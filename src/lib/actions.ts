@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -701,5 +701,22 @@ export async function deleteResourceAction(resourceId: string) {
     } catch (error) {
         console.error('Failed to delete resource:', error);
         return { success: false, message: 'Failed to delete resource.' };
+    }
+}
+
+// Manager Configuration Actions
+export async function getManagerConfig(): Promise<ManagerConfig> {
+    return seedData<ManagerConfig>('configuration/manager', defaultManagerConfig);
+}
+
+export async function updateManagerConfigAction(newConfig: ManagerConfig) {
+    try {
+        await set(ref(db, 'configuration/manager'), newConfig);
+        revalidatePath('/manager/dashboard'); // Revalidate all manager pages
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Manager configuration updated successfully.' };
+    } catch (error) {
+        console.error('Failed to update manager configuration:', error);
+        return { success: false, message: 'Failed to update configuration.' };
     }
 }

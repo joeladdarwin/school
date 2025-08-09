@@ -283,3 +283,21 @@ export type TimeSlot = {
     breakName?: string;
     [day: string]: any; 
 };
+
+// Admin Configuration Types
+export type ManagerFeature = {
+    enabled: boolean;
+    label: string;
+    description: string;
+};
+
+export type ManagerConfig = {
+    enabled: boolean;
+    features: {
+        manageTeachers: ManagerFeature;
+        manageClass: ManagerFeature;
+        manageStudents: ManagerFeature;
+        manageTimetable: ManagerFeature;
+        configureTimetable: ManagerFeature;
+    }
+}
