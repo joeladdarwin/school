@@ -71,12 +71,6 @@ export function AdminHeader() {
               </Button>
             )}
             <Button asChild variant="outline">
-              <Link href="/admin/dashboard/configuration">
-                <Settings className="mr-2 h-4 w-4" />
-                Configuration
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
               <Link href="/admin/dashboard/settings">
                 <Settings className="mr-2 h-4 w-4" />
                 Site Setting
