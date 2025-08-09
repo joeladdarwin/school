@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
-import { ChevronLeft, ChevronRight, Receipt, Edit, History, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Receipt, Edit, History, Info, Settings } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { StaffMember, SalaryChangeRequest } from '@/lib/types';
@@ -47,10 +47,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
 type StaffSalary = StaffMember & { salary: number; status: SalaryStatus; paidOn?: string; presentDays: number; };
+type PayCycleOption = 'start_of_month' | 'specific_date' | 'last_working_day' | 'last_day_of_month';
 
 // This function now generates data for a specific month
 const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
@@ -119,6 +121,11 @@ export default function TeacherSalariesPage() {
     const [newSalary, setNewSalary] = useState('');
     const [changeReason, setChangeReason] = useState('');
     const [salaryRequests, setSalaryRequests] = useState<SalaryChangeRequest[]>(mockSalaryChangeRequests);
+
+    // Pay cycle state
+    const [isPayCycleModalOpen, setIsPayCycleModalOpen] = useState(false);
+    const [payCycleOption, setPayCycleOption] = useState<PayCycleOption>('last_working_day');
+    const [payCycleDate, setPayCycleDate] = useState<number>(1);
 
      useEffect(() => {
         setStaffSalaries(generateSalaryDataForMonth(currentMonth));
@@ -259,8 +266,8 @@ export default function TeacherSalariesPage() {
         setEditingRequest(request);
         setNewSalary(String(request.requestedSalary));
         setChangeReason(request.reason);
-        setIsHistoryModalOpen(false); // Close history modal
-        setIsEditModalOpen(true); // Open edit modal
+        setIsHistoryModalOpen(false);
+        setIsEditModalOpen(true);
     }
 
     const handleSubmitSalaryChange = () => {
@@ -304,15 +311,154 @@ export default function TeacherSalariesPage() {
         setIsEditModalOpen(false);
     };
 
+    const handleSavePayCycle = () => {
+        console.log("Saving pay cycle:", { option: payCycleOption, date: payCycleDate });
+        toast({
+            title: "Pay Cycle Updated",
+            description: "The new pay cycle configuration has been saved.",
+        });
+        setIsPayCycleModalOpen(false);
+    };
+
 
     return (
         <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">Teacher Salaries</h1>
-                <p className="mt-1 text-muted-foreground">
-                    Manage and process monthly salaries for all staff members.
-                </p>
-            </div>
+            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{editingRequest ? 'Edit' : 'Request'} Salary Change for {editingStaff?.firstName} {editingStaff?.lastName}</DialogTitle>
+                        <DialogDescription>
+                            The current salary is {formatCurrency(editingStaff?.salary || 0)}. Submit a request for the principal's approval.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="newSalary">New Salary Amount (INR)</Label>
+                            <Input id="newSalary" type="number" value={newSalary} onChange={(e) => setNewSalary(e.target.value)} placeholder="e.g. 55000"/>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="changeReason">Reason for Change</Label>
+                            <Textarea id="changeReason" value={changeReason} onChange={(e) => setChangeReason(e.target.value)} placeholder="e.g., Annual increment, promotion, etc."/>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleSubmitSalaryChange}>Submit Request</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={isHistoryModalOpen} onOpenChange={setIsHistoryModalOpen}>
+                <DialogContent className="max-w-4xl">
+                    <DialogHeader>
+                        <DialogTitle>Salary Change Request History</DialogTitle>
+                        <DialogDescription>A log of all submitted salary change requests.</DialogDescription>
+                    </DialogHeader>
+                    <div className="max-h-[60vh] overflow-y-auto">
+                        <TooltipProvider>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Teacher</TableHead>
+                                        <TableHead>Current Salary</TableHead>
+                                        <TableHead>Requested Salary</TableHead>
+                                        <TableHead>Reason</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {salaryRequests.map(req => (
+                                        <TableRow key={req.id}>
+                                            <TableCell>{req.teacherName}</TableCell>
+                                            <TableCell>{formatCurrency(req.currentSalary)}</TableCell>
+                                            <TableCell>{formatCurrency(req.requestedSalary)}</TableCell>
+                                            <TableCell className="max-w-xs truncate">{req.reason}</TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-2">
+                                                    <Badge className={cn({
+                                                        "bg-green-500 text-white": req.status === 'Approved',
+                                                        "bg-yellow-500 text-white": req.status === 'Pending',
+                                                        "bg-red-500 text-white": req.status === 'Rejected',
+                                                    })}>{req.status}</Badge>
+                                                    {req.status === 'Approved' && req.approvedDate && (
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer"/>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent>
+                                                                <p>Approved on: {format(new Date(req.approvedDate), 'PPP')}</p>
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                {req.status === 'Pending' && (
+                                                    <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
+                                                        <Edit className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </TooltipProvider>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={isPayCycleModalOpen} onOpenChange={setIsPayCycleModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Change Pay Cycle</DialogTitle>
+                        <DialogDescription>
+                            Configure when the monthly salary is processed. This will affect when the status changes from 'Pending' to 'Paid'.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                        <RadioGroup value={payCycleOption} onValueChange={(value) => setPayCycleOption(value as PayCycleOption)} className="space-y-2">
+                             <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="start_of_month" id="start_of_month" />
+                                <Label htmlFor="start_of_month">Start of the Month</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="last_working_day" id="last_working_day" />
+                                <Label htmlFor="last_working_day">Last Working Day of the Month</Label>
+                            </div>
+                             <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="last_day_of_month" id="last_day_of_month" />
+                                <Label htmlFor="last_day_of_month">Last Day of the Month</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="specific_date" id="specific_date" />
+                                <Label htmlFor="specific_date" className="flex-grow">Specific Date</Label>
+                                {payCycleOption === 'specific_date' && (
+                                     <Select value={String(payCycleDate)} onValueChange={(value) => setPayCycleDate(Number(value))}>
+                                        <SelectTrigger className="w-[120px]">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
+                                                <SelectItem key={day} value={String(day)}>{day}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            </div>
+                        </RadioGroup>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleSavePayCycle}>Save Changes</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
             
             <Card>
                 <CardHeader>
@@ -340,6 +486,9 @@ export default function TeacherSalariesPage() {
                             )}
                              <Button variant="secondary" onClick={() => setIsHistoryModalOpen(true)}>
                                 <History className="mr-2 h-4 w-4"/> View Request History
+                            </Button>
+                             <Button variant="secondary" onClick={() => setIsPayCycleModalOpen(true)}>
+                                <Settings className="mr-2 h-4 w-4"/> Change Pay Cycle
                             </Button>
                         </div>
                     </div>
@@ -438,95 +587,6 @@ export default function TeacherSalariesPage() {
                 </CardFooter>
             </Card>
 
-            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-                 <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>{editingRequest ? 'Edit' : 'Request'} Salary Change for {editingStaff?.firstName} {editingStaff?.lastName}</DialogTitle>
-                        <DialogDescription>
-                            The current salary is {formatCurrency(editingStaff?.salary || 0)}. Submit a request for the principal's approval.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="py-4 space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="newSalary">New Salary Amount (INR)</Label>
-                            <Input id="newSalary" type="number" value={newSalary} onChange={(e) => setNewSalary(e.target.value)} placeholder="e.g. 55000"/>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="changeReason">Reason for Change</Label>
-                            <Textarea id="changeReason" value={changeReason} onChange={(e) => setChangeReason(e.target.value)} placeholder="e.g., Annual increment, promotion, etc."/>
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleSubmitSalaryChange}>Submit Request</Button>
-                    </DialogFooter>
-                 </DialogContent>
-            </Dialog>
-
-            <Dialog open={isHistoryModalOpen} onOpenChange={setIsHistoryModalOpen}>
-                 <DialogContent className="max-w-4xl">
-                    <DialogHeader>
-                        <DialogTitle>Salary Change Request History</DialogTitle>
-                        <DialogDescription>A log of all submitted salary change requests.</DialogDescription>
-                    </DialogHeader>
-                     <div className="max-h-[60vh] overflow-y-auto">
-                         <TooltipProvider>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Teacher</TableHead>
-                                        <TableHead>Current Salary</TableHead>
-                                        <TableHead>Requested Salary</TableHead>
-                                        <TableHead>Reason</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {salaryRequests.map(req => (
-                                        <TableRow key={req.id}>
-                                            <TableCell>{req.teacherName}</TableCell>
-                                            <TableCell>{formatCurrency(req.currentSalary)}</TableCell>
-                                            <TableCell>{formatCurrency(req.requestedSalary)}</TableCell>
-                                            <TableCell className="max-w-xs truncate">{req.reason}</TableCell>
-                                            <TableCell>
-                                                <div className="flex items-center gap-2">
-                                                    <Badge className={cn({
-                                                        "bg-green-500 text-white": req.status === 'Approved',
-                                                        "bg-yellow-500 text-white": req.status === 'Pending',
-                                                        "bg-red-500 text-white": req.status === 'Rejected',
-                                                    })}>{req.status}</Badge>
-                                                    {req.status === 'Approved' && req.approvedDate && (
-                                                        <Tooltip>
-                                                            <TooltipTrigger asChild>
-                                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer"/>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent>
-                                                                <p>Approved on: {format(new Date(req.approvedDate), 'PPP')}</p>
-                                                            </TooltipContent>
-                                                        </Tooltip>
-                                                    )}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                {req.status === 'Pending' && (
-                                                    <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
-                                                        <Edit className="h-4 w-4" />
-                                                    </Button>
-                                                )}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                         </TooltipProvider>
-                     </div>
-                 </DialogContent>
-            </Dialog>
         </div>
     );
 }
-
-    

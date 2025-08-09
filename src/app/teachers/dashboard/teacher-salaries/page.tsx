@@ -48,12 +48,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
 type StaffSalary = StaffMember & { salary: number; status: SalaryStatus; paidOn?: string; presentDays: number; };
-type PayCycleOption = 'start_of_month' | 'specific_date' | 'last_working_day' | 'last_day_of_month';
 
 // This function now generates data for a specific month
 const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
@@ -122,11 +120,6 @@ export default function TeacherSalariesPage() {
     const [newSalary, setNewSalary] = useState('');
     const [changeReason, setChangeReason] = useState('');
     const [salaryRequests, setSalaryRequests] = useState<SalaryChangeRequest[]>(mockSalaryChangeRequests);
-
-    // Pay cycle state
-    const [isPayCycleModalOpen, setIsPayCycleModalOpen] = useState(false);
-    const [payCycleOption, setPayCycleOption] = useState<PayCycleOption>('last_working_day');
-    const [payCycleDate, setPayCycleDate] = useState<number>(1);
 
      useEffect(() => {
         setStaffSalaries(generateSalaryDataForMonth(currentMonth));
@@ -267,8 +260,8 @@ export default function TeacherSalariesPage() {
         setEditingRequest(request);
         setNewSalary(String(request.requestedSalary));
         setChangeReason(request.reason);
-        setIsHistoryModalOpen(false);
-        setIsEditModalOpen(true);
+        setIsHistoryModalOpen(false); // Close history modal
+        setIsEditModalOpen(true); // Open edit modal
     }
 
     const handleSubmitSalaryChange = () => {
@@ -311,15 +304,6 @@ export default function TeacherSalariesPage() {
         }
         setIsEditModalOpen(false);
     };
-    
-    const handleSavePayCycle = () => {
-        console.log("Saving pay cycle:", { option: payCycleOption, date: payCycleDate });
-        toast({
-            title: "Pay Cycle Updated",
-            description: "The new pay cycle configuration has been saved.",
-        });
-        setIsPayCycleModalOpen(false);
-    };
 
 
     return (
@@ -357,9 +341,6 @@ export default function TeacherSalariesPage() {
                             )}
                              <Button variant="secondary" onClick={() => setIsHistoryModalOpen(true)}>
                                 <History className="mr-2 h-4 w-4"/> View Request History
-                            </Button>
-                            <Button variant="secondary" onClick={() => setIsPayCycleModalOpen(true)}>
-                                <Settings className="mr-2 h-4 w-4"/> Change Pay Cycle
                             </Button>
                         </div>
                     </div>
@@ -545,55 +526,8 @@ export default function TeacherSalariesPage() {
                      </div>
                  </DialogContent>
             </Dialog>
-            
-             <Dialog open={isPayCycleModalOpen} onOpenChange={setIsPayCycleModalOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Change Pay Cycle</DialogTitle>
-                        <DialogDescription>
-                            Configure when the monthly salary is processed. This will affect when the status changes from 'Pending' to 'Paid'.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="py-4 space-y-4">
-                        <RadioGroup value={payCycleOption} onValueChange={(value) => setPayCycleOption(value as PayCycleOption)} className="space-y-2">
-                             <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="start_of_month" id="start_of_month" />
-                                <Label htmlFor="start_of_month">Start of the Month</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="last_working_day" id="last_working_day" />
-                                <Label htmlFor="last_working_day">Last Working Day of the Month</Label>
-                            </div>
-                             <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="last_day_of_month" id="last_day_of_month" />
-                                <Label htmlFor="last_day_of_month">Last Day of the Month</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="specific_date" id="specific_date" />
-                                <Label htmlFor="specific_date" className="flex-grow">Specific Date</Label>
-                                {payCycleOption === 'specific_date' && (
-                                     <Select value={String(payCycleDate)} onValueChange={(value) => setPayCycleDate(Number(value))}>
-                                        <SelectTrigger className="w-[120px]">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
-                                                <SelectItem key={day} value={String(day)}>{day}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            </div>
-                        </RadioGroup>
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleSavePayCycle}>Save Changes</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }
+
+    
