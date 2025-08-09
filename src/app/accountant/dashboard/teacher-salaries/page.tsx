@@ -208,7 +208,8 @@ export default function TeacherSalariesPage() {
         setEditingStaff(staffMember || null);
         setNewSalary(String(request.requestedSalary));
         setChangeReason(request.reason);
-        setIsEditModalOpen(true);
+        setIsHistoryModalOpen(false); // Close history modal
+        setIsEditModalOpen(true); // Open edit modal
     }
 
     const handleSubmitSalaryChange = () => {
@@ -255,138 +256,133 @@ export default function TeacherSalariesPage() {
 
     return (
         <div className="space-y-8">
-            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-            <Dialog open={isHistoryModalOpen} onOpenChange={setIsHistoryModalOpen}>
-                <div>
-                    <h1 className="text-2xl font-bold font-headline">Teacher Salaries</h1>
-                    <p className="mt-1 text-muted-foreground">
-                        Manage and process monthly salaries for all staff members.
-                    </p>
-                </div>
-                
-                <Card>
-                    <CardHeader>
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                            <div className="flex-grow">
-                                <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="icon" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
-                                        <ChevronLeft className="h-4 w-4" />
-                                    </Button>
-                                    <CardTitle className="text-center w-48">{format(currentMonth, 'MMMM yyyy')}</CardTitle>
-                                    <Button variant="outline" size="icon" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} disabled={currentMonth.getMonth() === new Date().getMonth() && currentMonth.getFullYear() === new Date().getFullYear()}>
-                                        <ChevronRight className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                                <CardDescription>View staff salaries and process payments.</CardDescription>
+            <div>
+                <h1 className="text-2xl font-bold font-headline">Teacher Salaries</h1>
+                <p className="mt-1 text-muted-foreground">
+                    Manage and process monthly salaries for all staff members.
+                </p>
+            </div>
+            
+            <Card>
+                <CardHeader>
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div className="flex-grow">
+                            <div className="flex items-center gap-2">
+                                <Button variant="outline" size="icon" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
+                                    <ChevronLeft className="h-4 w-4" />
+                                </Button>
+                                <CardTitle className="text-center w-48">{format(currentMonth, 'MMMM yyyy')}</CardTitle>
+                                <Button variant="outline" size="icon" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} disabled={currentMonth.getMonth() === new Date().getMonth() && currentMonth.getFullYear() === new Date().getFullYear()}>
+                                    <ChevronRight className="h-4 w-4" />
+                                </Button>
                             </div>
-                            <div className="flex gap-2">
-                                {selectedIds.size > 0 && (
-                                    <Button onClick={() => handleProcessSalaries(Array.from(selectedIds))}>
-                                        Process ({selectedIds.size}) Selected
-                                    </Button>
-                                )}
-                                <DialogTrigger asChild>
-                                     <Button variant="secondary" onClick={() => setIsHistoryModalOpen(true)}>
-                                        <History className="mr-2 h-4 w-4"/> View Request History
-                                    </Button>
-                                </DialogTrigger>
-                            </div>
+                            <CardDescription>View staff salaries and process payments.</CardDescription>
                         </div>
-                        <div className="flex flex-col md:flex-row gap-2 mt-4 pt-4 border-t">
-                            <Input
-                                placeholder="Search by name..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="max-w-sm"
-                            />
-                            <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                                <SelectTrigger className="w-full md:w-[200px]">
-                                    <SelectValue placeholder="Filter by department" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {uniqueDepartments.map(dept => (
-                                        <SelectItem key={dept} value={dept}>{dept}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                        <div className="flex gap-2">
+                            {selectedIds.size > 0 && (
+                                <Button onClick={() => handleProcessSalaries(Array.from(selectedIds))}>
+                                    Process ({selectedIds.size}) Selected
+                                </Button>
+                            )}
+                             <Button variant="secondary" onClick={() => setIsHistoryModalOpen(true)}>
+                                <History className="mr-2 h-4 w-4"/> View Request History
+                            </Button>
                         </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-[50px]">
+                    </div>
+                    <div className="flex flex-col md:flex-row gap-2 mt-4 pt-4 border-t">
+                        <Input
+                            placeholder="Search by name..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="max-w-sm"
+                        />
+                        <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                            <SelectTrigger className="w-full md:w-[200px]">
+                                <SelectValue placeholder="Filter by department" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {uniqueDepartments.map(dept => (
+                                    <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-[50px]">
+                                        <Checkbox
+                                            checked={selectedIds.size === filteredStaff.length && filteredStaff.length > 0}
+                                            onCheckedChange={toggleSelectAll}
+                                        />
+                                    </TableHead>
+                                    <TableHead>Teacher Name</TableHead>
+                                    <TableHead>Department</TableHead>
+                                    <TableHead>Salary Amount</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {filteredStaff.length > 0 ? filteredStaff.map((staff) => (
+                                    <TableRow key={staff.id} data-state={selectedIds.has(staff.id) && "selected"}>
+                                        <TableCell>
                                             <Checkbox
-                                                checked={selectedIds.size === filteredStaff.length && filteredStaff.length > 0}
-                                                onCheckedChange={toggleSelectAll}
+                                                checked={selectedIds.has(staff.id)}
+                                                onCheckedChange={() => toggleSelection(staff.id)}
                                             />
-                                        </TableHead>
-                                        <TableHead>Teacher Name</TableHead>
-                                        <TableHead>Department</TableHead>
-                                        <TableHead>Salary Amount</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
+                                        </TableCell>
+                                        <TableCell className="font-medium">{staff.firstName} {staff.lastName}</TableCell>
+                                        <TableCell>{staff.department}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-2">
+                                                {formatCurrency(staff.salary)}
+                                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => openEditModalForNewRequest(staff)}>
+                                                    <Edit className="h-3 w-3 text-muted-foreground" />
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Badge className={cn({
+                                                'bg-green-500 text-white hover:bg-green-600': staff.status === 'Paid',
+                                                'bg-yellow-500 text-white hover:bg-yellow-600': staff.status === 'Pending',
+                                                'bg-blue-500 text-white hover:bg-blue-600': staff.status === 'Processing',
+                                            })}>{staff.status}</Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {staff.status === 'Pending' && (
+                                                <Button size="sm" onClick={() => handleProcessSalaries([staff.id])}>Process Salary</Button>
+                                            )}
+                                            {staff.status === 'Paid' && (
+                                                <Button size="sm" variant="outline" onClick={() => handleGeneratePayslip(staff)}>
+                                                    <Receipt className="mr-2 h-4 w-4" />
+                                                    Payslip
+                                                </Button>
+                                            )}
+                                        </TableCell>
                                     </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {filteredStaff.length > 0 ? filteredStaff.map((staff) => (
-                                        <TableRow key={staff.id} data-state={selectedIds.has(staff.id) && "selected"}>
-                                            <TableCell>
-                                                <Checkbox
-                                                    checked={selectedIds.has(staff.id)}
-                                                    onCheckedChange={() => toggleSelection(staff.id)}
-                                                />
-                                            </TableCell>
-                                            <TableCell className="font-medium">{staff.firstName} {staff.lastName}</TableCell>
-                                            <TableCell>{staff.department}</TableCell>
-                                            <TableCell>
-                                                <div className="flex items-center gap-2">
-                                                    {formatCurrency(staff.salary)}
-                                                    <DialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => openEditModalForNewRequest(staff)}>
-                                                            <Edit className="h-3 w-3 text-muted-foreground" />
-                                                        </Button>
-                                                    </DialogTrigger>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>
-                                                <Badge className={cn({
-                                                    'bg-green-500 text-white hover:bg-green-600': staff.status === 'Paid',
-                                                    'bg-yellow-500 text-white hover:bg-yellow-600': staff.status === 'Pending',
-                                                    'bg-blue-500 text-white hover:bg-blue-600': staff.status === 'Processing',
-                                                })}>{staff.status}</Badge>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                {staff.status === 'Pending' && (
-                                                    <Button size="sm" onClick={() => handleProcessSalaries([staff.id])}>Process Salary</Button>
-                                                )}
-                                                {staff.status === 'Paid' && (
-                                                    <Button size="sm" variant="outline" onClick={() => handleGeneratePayslip(staff)}>
-                                                        <Receipt className="mr-2 h-4 w-4" />
-                                                        Payslip
-                                                    </Button>
-                                                )}
-                                            </TableCell>
-                                        </TableRow>
-                                    )) : (
-                                        <TableRow>
-                                            <TableCell colSpan={7} className="h-24 text-center">
-                                                No staff found for the current filters.
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </CardContent>
-                    <CardFooter>
-                        <div className="text-xs text-muted-foreground">
-                            {selectedIds.size} of {filteredStaff.length} staff selected.
-                        </div>
-                    </CardFooter>
-                </Card>
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={7} className="h-24 text-center">
+                                            No staff found for the current filters.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <div className="text-xs text-muted-foreground">
+                        {selectedIds.size} of {filteredStaff.length} staff selected.
+                    </div>
+                </CardFooter>
+            </Card>
 
+            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
                  <DialogContent>
                     <DialogHeader>
                         <DialogTitle>{editingRequest ? 'Edit' : 'Request'} Salary Change for {editingStaff?.firstName} {editingStaff?.lastName}</DialogTitle>
@@ -411,7 +407,9 @@ export default function TeacherSalariesPage() {
                         <Button onClick={handleSubmitSalaryChange}>Submit Request</Button>
                     </DialogFooter>
                  </DialogContent>
+            </Dialog>
 
+            <Dialog open={isHistoryModalOpen} onOpenChange={setIsHistoryModalOpen}>
                  <DialogContent className="max-w-4xl">
                     <DialogHeader>
                         <DialogTitle>Salary Change Request History</DialogTitle>
@@ -445,11 +443,9 @@ export default function TeacherSalariesPage() {
                                         </TableCell>
                                         <TableCell className="text-right">
                                             {req.status === 'Pending' && (
-                                                <DialogTrigger asChild>
-                                                    <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
-                                                        <Edit className="h-4 w-4" />
-                                                    </Button>
-                                                </DialogTrigger>
+                                                <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
+                                                    <Edit className="h-4 w-4" />
+                                                </Button>
                                             )}
                                         </TableCell>
                                     </TableRow>
@@ -458,8 +454,6 @@ export default function TeacherSalariesPage() {
                         </Table>
                      </div>
                  </DialogContent>
-
-            </Dialog>
             </Dialog>
         </div>
     );
