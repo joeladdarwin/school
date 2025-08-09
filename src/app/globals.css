@@ -7,7 +7,7 @@ body {
 }
 
 @layer base {
-  :root {
+  :root, .theme-default {
     --background: 0 0% 100%;
     --foreground: 222 84% 4.9%;
     --card: 0 0% 100%;
@@ -34,7 +34,7 @@ body {
     --chart-5: 27 87% 67%;
   }
 
-  .dark {
+  .dark:root, .dark .theme-default {
     --background: 222 47% 11.2%;
     --foreground: 210 40% 98%;
     --card: 222 47% 11.2%;
@@ -61,32 +61,24 @@ body {
     --chart-5: 340 75% 55%;
   }
 
-  .admin-theme {
-    --background: 210 6% 93%; /* #ECEEF0 */
-    --foreground: 215 14% 34%; /* #4A5568 */
-    --card: 0 0% 100%;
-    --card-foreground: 215 14% 34%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 215 14% 34%;
-    --primary: 217 91% 60%; /* #3875D7 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 6% 93%;
-    --secondary-foreground: 215 14% 34%;
-    --muted: 210 6% 93%;
-    --muted-foreground: 215 14% 44%;
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%; /* #D63638 */
-    --destructive-foreground: 0 0% 100%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 0 0% 100%;
-    --ring: 217 91% 60%;
-    
-    --wp-admin-sidebar-bg: 210 11% 15%; /* #23282D */
-    --wp-admin-sidebar-text: 210 17% 82%; /* #C3C4C7 */
-    --wp-admin-sidebar-hover-bg: 210 11% 23%; /* #363B40 */
-    --wp-admin-sidebar-active-bg: 217 91% 60%; /* #3875D7 */
-    --wp-admin-sidebar-active-text: 0 0% 100%;
+  .theme-ocean {
+    --primary: 195 85% 41%; /* Ocean Blue */
+    --accent: 170 76% 40%; /* Teal */
+  }
+
+  .dark .theme-ocean {
+    --primary: 195 75% 55%;
+    --accent: 170 66% 50%;
+  }
+
+  .theme-sunset {
+    --primary: 25 95% 53%; /* Sunset Orange */
+    --accent: 271 91% 63%; /* Vivid Purple */
+  }
+
+  .dark .theme-sunset {
+    --primary: 25 85% 63%;
+    --accent: 271 81% 73%;
   }
 }
 

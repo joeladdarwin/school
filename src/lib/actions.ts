@@ -597,14 +597,7 @@ export async function updateThemeAction(prevState: any, formData: FormData) {
 
   try {
     await set(ref(db, 'activeTheme'), validatedFields.data.theme);
-    revalidatePath('/');
-    revalidatePath('/about');
-    revalidatePath('/academics');
-    revalidatePath('/admissions');
-    revalidatePath('/news');
-    revalidatePath('/contact');
-    revalidatePath('/faq');
-    revalidatePath('/admin/dashboard/themes');
+    revalidatePath('/'); // Revalidate all pages to apply new theme
     return { message: 'Theme updated successfully!' };
   } catch (error) {
     console.error('Failed to save theme:', error);

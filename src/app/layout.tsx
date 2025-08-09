@@ -4,21 +4,23 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 import { cn } from '@/lib/utils';
-import { ThemeProvider } from '@/components/theme-provider';
 import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
+import { getActiveTheme } from '@/lib/actions';
 
 export const metadata: Metadata = {
   title: 'St Lassalle Thoothukudi',
   description: 'A modern school website powered by Next.js and AI.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const activeTheme = await getActiveTheme();
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={activeTheme}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
