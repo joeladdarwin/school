@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +35,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from '@/components/ui/textarea';
+import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from "recharts";
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 
 const initialExpenses = [
     { id: 1, date: '2024-07-25', category: 'Utilities', description: 'Electricity Bill', amount: 75000 },
@@ -56,6 +58,28 @@ export default function SchoolExpensesPage() {
         description: '',
         amount: ''
     });
+
+    const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(value);
+
+    const chartData = useMemo(() => {
+        const dataByCategory = expenses.reduce((acc, expense) => {
+            if (!acc[expense.category]) {
+                acc[expense.category] = 0;
+            }
+            acc[expense.category] += expense.amount;
+            return acc;
+        }, {} as Record<string, number>);
+
+        return Object.entries(dataByCategory).map(([name, total]) => ({
+            name,
+            total,
+        })).sort((a,b) => b.total - a.total);
+    }, [expenses]);
+
+    const chartConfig = {
+        total: { label: "Total", color: "hsl(var(--primary))" },
+    };
+
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData(prev => ({ ...prev, [e.target.id]: e.target.value }));
@@ -89,8 +113,6 @@ export default function SchoolExpensesPage() {
         setIsModalOpen(false);
         setFormData({ date: '', category: '', description: '', amount: '' });
     };
-
-    const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
     const handleExportCSV = () => {
         const csvHeader = "Date,Category,Description,Amount\n";
@@ -126,6 +148,24 @@ export default function SchoolExpensesPage() {
                         Log and track all operational expenses for the school.
                     </p>
                 </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Expense Summary</CardTitle>
+                        <CardDescription>A visual breakdown of expenses by category.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                            <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 30 }}>
+                                <CartesianGrid horizontal={false} />
+                                <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tickMargin={8} width={100} />
+                                <XAxis dataKey="total" type="number" hide />
+                                <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => formatCurrency(value as number)} hideLabel />} />
+                                <Bar dataKey="total" fill="var(--color-total)" radius={4} />
+                            </BarChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
                 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
