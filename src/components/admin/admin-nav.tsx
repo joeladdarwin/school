@@ -3,26 +3,66 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings} from 'lucide-react';
 import {cn} from '@/lib/utils';
-import {Button} from '@/components/ui/button';
 import { Logo } from '../logo';
+import { getMenuConfig } from '@/lib/actions';
+import { useEffect, useState } from 'react';
+import type { MenuConfig } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
 
-const adminNavLinks = [
-  {href: '/admin/dashboard', label: 'Dashboard', icon: Home, exact: true},
-  {href: '/admin/dashboard/home', label: 'Home Page', icon: Home},
-  {href: '/admin/dashboard/about', label: 'About Us', icon: Info},
-  {href: '/admin/dashboard/academics', label: 'Academics', icon: BookOpen},
-  {href: '/admin/dashboard/achievements', label: 'Achievements', icon: Trophy},
-  {href: '/admin/dashboard/admissions', label: 'Admissions', icon: GraduationCap},
-  {href: '/admin/dashboard/news', label: 'Existing Events', icon: Megaphone},
-  {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar},
-  {href: '/admin/dashboard/resources', label: 'Resources', icon: Library},
-  {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail},
+const allAdminNavLinks = [
+  {href: '/admin/dashboard', label: 'Dashboard', icon: Home, exact: true, menuKey: 'home'},
+  {href: '/admin/dashboard/home', label: 'Home Page', icon: Home, menuKey: 'home'},
+  {href: '/admin/dashboard/about', label: 'About Us', icon: Info, menuKey: 'aboutUs'},
+  {href: '/admin/dashboard/academics', label: 'Academics', icon: BookOpen, menuKey: 'academics'},
+  {href: '/admin/dashboard/achievements', label: 'Achievements', icon: Trophy, menuKey: 'achievements'},
+  {href: '/admin/dashboard/admissions', label: 'Admissions', icon: GraduationCap, menuKey: 'admissions'},
+  {href: '/admin/dashboard/news', label: 'Existing Events', icon: Megaphone, menuKey: 'newsAndEvents'},
+  {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar, menuKey: 'newsAndEvents'},
+  {href: '/admin/dashboard/resources', label: 'Resources', icon: Library, menuKey: 'resources'},
+  {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
+  {href: '/admin/dashboard/configuration', label: 'Configuration', icon: Settings, menuKey: 'configuration'},
+  {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
 ];
+
+function NavSkeleton() {
+    return (
+        <div className="p-4 flex-grow">
+            <ul className="space-y-1">
+                {Array.from({ length: allAdminNavLinks.length }).map((_, i) => (
+                    <li key={i}>
+                        <Skeleton className="h-10 w-full" />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
 
 export function AdminNav() {
   const pathname = usePathname();
+  const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
+
+  useEffect(() => {
+    getMenuConfig().then(setMenuConfig);
+  }, []);
+
+  if (!menuConfig) {
+      return (
+        <div className="h-full flex flex-col">
+            <div className="p-4 border-b"><Logo /></div>
+            <NavSkeleton />
+        </div>
+      );
+  }
+  
+  const enabledLinks = allAdminNavLinks.filter(link => {
+      // Always show dashboard, configuration, and settings
+      if (['Dashboard', 'Configuration', 'Site Settings'].includes(link.label)) return true;
+      const key = link.menuKey as keyof MenuConfig;
+      return menuConfig[key]?.enabled;
+  });
 
   return (
     <div className="h-full flex flex-col">
@@ -31,7 +71,7 @@ export function AdminNav() {
         </div>
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">
-            {adminNavLinks.map(link => {
+            {enabledLinks.map(link => {
                 const isActive = link.exact
                 ? pathname === link.href
                 : pathname.startsWith(link.href) && !link.exact;

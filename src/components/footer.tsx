@@ -1,9 +1,28 @@
 
+"use client";
+
 import Link from "next/link";
 import { Logo } from "./logo";
-import { navLinks } from "@/lib/mock-data";
+import { navLinks as staticNavLinks } from "@/lib/mock-data";
+import { useState, useEffect } from "react";
+import { getMenuConfig } from "@/lib/actions";
+import type { MenuConfig } from "@/lib/types";
 
 export function Footer() {
+  const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
+
+  useEffect(() => {
+    getMenuConfig().then(setMenuConfig);
+  }, []);
+
+  const navLinks = menuConfig 
+    ? staticNavLinks.filter(link => {
+        const key = link.label.toLowerCase().replace(/ & /g, 'And').replace(/\s+/g, '');
+        return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
+      })
+    : staticNavLinks;
+
+
   return (
     <footer className="border-t">
       <div className="container flex flex-col items-center justify-between gap-6 py-10 md:h-24 md:flex-row md:py-0">

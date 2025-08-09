@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultMenuConfig } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -758,5 +758,20 @@ export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
         return { success: true, message: 'Teacher configuration updated successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+// Menu Configuration Actions
+export async function getMenuConfig(): Promise<MenuConfig> {
+    return seedData<MenuConfig>('configuration/menu', defaultMenuConfig);
+}
+
+export async function updateMenuConfigAction(newConfig: MenuConfig) {
+    try {
+        await set(ref(db, 'configuration/menu'), newConfig);
+        revalidatePath('/'); // Revalidate all pages that might use the nav
+        return { success: true, message: 'Menu configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update menu configuration.' };
     }
 }

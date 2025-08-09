@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -272,6 +272,17 @@ export const defaultTeacherConfig: TeacherConfig = {
         resources: { enabled: true, label: "Resources", description: "Book shared school resources." },
         onDutyRequest: { enabled: true, label: "On-Duty Request", description: "Request on-duty leave for students." }
     }
+};
+
+export const defaultMenuConfig: MenuConfig = {
+    home: { enabled: true, label: 'Home', description: 'The main landing page of the website.' },
+    aboutUs: { enabled: true, label: 'About Us', description: 'Page with mission, vision, and history.' },
+    academics: { enabled: true, label: 'Academics', description: 'Shows departments and faculty.' },
+    achievements: { enabled: true, label: 'Achievements', description: 'Displays student achievements.' },
+    admissions: { enabled: true, label: 'Admissions', description: 'Information about the admission process.' },
+    newsAndEvents: { enabled: true, label: 'News & Events', description: 'Lists recent and upcoming events.' },
+    contact: { enabled: true, label: 'Contact', description: 'Displays school contact information.' },
+    faq: { enabled: true, label: 'FAQ', description: 'Frequently Asked Questions page.' },
 };
 
 const createStudent = (id: string, name: string, rollNumber: number): Student => {

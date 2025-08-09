@@ -8,9 +8,10 @@ import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
-import { navLinks } from "@/lib/mock-data";
+import { navLinks as staticNavLinks } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
-import type { NavLink as NavLinkType } from "@/lib/types";
+import type { NavLink as NavLinkType, MenuConfig } from "@/lib/types";
+import { getMenuConfig } from "@/lib/actions";
 
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import i18n from '@/i18n/config';
@@ -19,10 +20,6 @@ import {
   DropdownMenuContent, 
   DropdownMenuItem, 
   DropdownMenuTrigger,
-  DropdownMenuPortal,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger
 } from "@/components/ui/dropdown-menu";
 
 function HeaderContent() {
@@ -30,14 +27,24 @@ function HeaderContent() {
   const pathname = usePathname();
   const { i18n, t } = useTranslation();
   const [isClient, setIsClient] = useState(false);
+  const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
 
   useEffect(() => {
     setIsClient(true);
+    getMenuConfig().then(setMenuConfig);
   }, []);
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
   };
+  
+  const navLinks = menuConfig 
+    ? staticNavLinks.filter(link => {
+        const key = link.label.toLowerCase().replace(/ & /g, 'And').replace(/\s+/g, '');
+        return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
+      })
+    : staticNavLinks;
+
 
   const NavLink: React.FC<{ link: NavLinkType; isMobile?: boolean }> = ({ link, isMobile = false }) => {
     const hasSubLinks = link.subLinks && link.subLinks.length > 0;

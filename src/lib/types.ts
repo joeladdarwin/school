@@ -346,3 +346,20 @@ export type TeacherConfig = {
         onDutyRequest: Feature;
     }
 }
+
+export type MenuItemConfig = {
+    enabled: boolean;
+    label: string;
+    description: string;
+};
+
+export type MenuConfig = {
+    home: MenuItemConfig;
+    aboutUs: MenuItemConfig;
+    academics: MenuItemConfig;
+    achievements: MenuItemConfig;
+    admissions: MenuItemConfig;
+    newsAndEvents: MenuItemConfig;
+    contact: MenuItemConfig;
+    faq: MenuItemConfig;
+};
