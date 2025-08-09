@@ -547,6 +547,7 @@ export const mockSalaryChangeRequests: SalaryChangeRequest[] = [
         reason: 'Standard annual increment.',
         status: 'Approved',
         requestedDate: '2024-07-25T14:30:00.000Z',
+        approvedDate: '2024-07-26T11:00:00.000Z',
     }
 ];
 

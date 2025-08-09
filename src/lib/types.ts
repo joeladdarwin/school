@@ -246,6 +246,7 @@ export type SalaryChangeRequest = {
     reason: string;
     status: 'Pending' | 'Approved' | 'Rejected';
     requestedDate: string;
+    approvedDate?: string;
 };
 
 

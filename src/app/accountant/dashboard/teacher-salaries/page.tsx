@@ -33,15 +33,20 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
-import { ChevronLeft, ChevronRight, Receipt, Edit, History } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Receipt, Edit, History, Info } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { StaffMember, SalaryChangeRequest } from '@/lib/types';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
@@ -204,8 +209,8 @@ export default function TeacherSalariesPage() {
 
     const openEditModalForExistingRequest = (request: SalaryChangeRequest) => {
         const staffMember = staffSalaries.find(s => s.id === request.teacherId);
-        setEditingRequest(request);
         setEditingStaff(staffMember || null);
+        setEditingRequest(request);
         setNewSalary(String(request.requestedSalary));
         setChangeReason(request.reason);
         setIsHistoryModalOpen(false); // Close history modal
@@ -416,42 +421,56 @@ export default function TeacherSalariesPage() {
                         <DialogDescription>A log of all submitted salary change requests.</DialogDescription>
                     </DialogHeader>
                      <div className="max-h-[60vh] overflow-y-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Teacher</TableHead>
-                                    <TableHead>Current Salary</TableHead>
-                                    <TableHead>Requested Salary</TableHead>
-                                    <TableHead>Reason</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {salaryRequests.map(req => (
-                                    <TableRow key={req.id}>
-                                        <TableCell>{req.teacherName}</TableCell>
-                                        <TableCell>{formatCurrency(req.currentSalary)}</TableCell>
-                                        <TableCell>{formatCurrency(req.requestedSalary)}</TableCell>
-                                        <TableCell className="max-w-xs truncate">{req.reason}</TableCell>
-                                        <TableCell>
-                                            <Badge className={cn({
-                                                "bg-green-500 text-white": req.status === 'Approved',
-                                                "bg-yellow-500 text-white": req.status === 'Pending',
-                                                "bg-red-500 text-white": req.status === 'Rejected',
-                                            })}>{req.status}</Badge>
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            {req.status === 'Pending' && (
-                                                <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
-                                                    <Edit className="h-4 w-4" />
-                                                </Button>
-                                            )}
-                                        </TableCell>
+                         <TooltipProvider>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Teacher</TableHead>
+                                        <TableHead>Current Salary</TableHead>
+                                        <TableHead>Requested Salary</TableHead>
+                                        <TableHead>Reason</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                </TableHeader>
+                                <TableBody>
+                                    {salaryRequests.map(req => (
+                                        <TableRow key={req.id}>
+                                            <TableCell>{req.teacherName}</TableCell>
+                                            <TableCell>{formatCurrency(req.currentSalary)}</TableCell>
+                                            <TableCell>{formatCurrency(req.requestedSalary)}</TableCell>
+                                            <TableCell className="max-w-xs truncate">{req.reason}</TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-2">
+                                                    <Badge className={cn({
+                                                        "bg-green-500 text-white": req.status === 'Approved',
+                                                        "bg-yellow-500 text-white": req.status === 'Pending',
+                                                        "bg-red-500 text-white": req.status === 'Rejected',
+                                                    })}>{req.status}</Badge>
+                                                    {req.status === 'Approved' && req.approvedDate && (
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer"/>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent>
+                                                                <p>Approved on: {format(new Date(req.approvedDate), 'PPP')}</p>
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                {req.status === 'Pending' && (
+                                                    <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
+                                                        <Edit className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                         </TooltipProvider>
                      </div>
                  </DialogContent>
             </Dialog>
