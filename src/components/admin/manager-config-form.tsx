@@ -2,14 +2,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ManagerConfig, ManagerFeature } from "@/lib/types";
+import type { ManagerConfig, Feature } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { updateManagerConfigAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
 
 export function ManagerConfigForm({ initialConfig }: { initialConfig: ManagerConfig }) {
     const [config, setConfig] = useState(initialConfig);

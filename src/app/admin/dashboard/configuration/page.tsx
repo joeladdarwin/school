@@ -1,9 +1,12 @@
 
-import { getManagerConfig } from "@/lib/actions";
-import { ManagerConfigForm } from "@/components/admin/manager-config-form";
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig } from "@/lib/actions";
+import { RoleConfigClient } from "@/components/admin/role-config-client";
 
 export default async function AdminConfigurationPage() {
     const managerConfig = await getManagerConfig();
+    const principalConfig = await getPrincipalConfig();
+    const accountantConfig = await getAccountantConfig();
+    const teacherConfig = await getTeacherConfig();
 
     return (
         <div className="space-y-8">
@@ -14,7 +17,12 @@ export default async function AdminConfigurationPage() {
                 </p>
             </div>
 
-            <ManagerConfigForm initialConfig={managerConfig} />
+            <RoleConfigClient
+                initialManagerConfig={managerConfig}
+                initialPrincipalConfig={principalConfig}
+                initialAccountantConfig={accountantConfig}
+                initialTeacherConfig={teacherConfig}
+            />
         </div>
     );
 }

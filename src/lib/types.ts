@@ -285,7 +285,7 @@ export type TimeSlot = {
 };
 
 // Admin Configuration Types
-export type ManagerFeature = {
+export type Feature = {
     enabled: boolean;
     label: string;
     description: string;
@@ -294,10 +294,55 @@ export type ManagerFeature = {
 export type ManagerConfig = {
     enabled: boolean;
     features: {
-        manageTeachers: ManagerFeature;
-        manageClass: ManagerFeature;
-        manageStudents: ManagerFeature;
-        manageTimetable: ManagerFeature;
-        configureTimetable: ManagerFeature;
+        manageTeachers: Feature;
+        manageClass: Feature;
+        manageStudents: Feature;
+        manageTimetable: Feature;
+        configureTimetable: Feature;
+    }
+}
+
+export type PrincipalConfig = {
+    enabled: boolean;
+    features: {
+        announcements: Feature;
+        leaveApprovals: Feature;
+        onDutyApprovals: Feature;
+        staffDirectory: Feature;
+        studentAttendance: Feature;
+        teacherAttendance: Feature;
+        performance: Feature;
+        masterTimetable: Feature;
+        eventsCalendar: Feature;
+        financials: Feature;
+        budgetApprovals: Feature;
+        salaryApprovals: Feature;
+        resources: Feature;
+    }
+}
+
+export type AccountantConfig = {
+    enabled: boolean;
+    features: {
+        collectFees: Feature;
+        teacherSalaries: Feature;
+        schoolExpenses: Feature;
+        financialReports: Feature;
+        feeDefaulters: Feature;
+    }
+}
+
+export type TeacherConfig = {
+    enabled: boolean;
+    features: {
+        myClasses: Feature;
+        progressReports: Feature;
+        attendance: Feature;
+        gradebook: Feature;
+        performance: Feature;
+        announcements: Feature;
+        budgetRequest: Feature;
+        resources: Feature;
+        onDutyRequest: Feature;
     }
 }

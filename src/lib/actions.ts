@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -704,7 +704,7 @@ export async function deleteResourceAction(resourceId: string) {
     }
 }
 
-// Manager Configuration Actions
+// Role Configuration Actions
 export async function getManagerConfig(): Promise<ManagerConfig> {
     return seedData<ManagerConfig>('configuration/manager', defaultManagerConfig);
 }
@@ -712,11 +712,51 @@ export async function getManagerConfig(): Promise<ManagerConfig> {
 export async function updateManagerConfigAction(newConfig: ManagerConfig) {
     try {
         await set(ref(db, 'configuration/manager'), newConfig);
-        revalidatePath('/manager/dashboard'); // Revalidate all manager pages
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Manager configuration updated successfully.' };
     } catch (error) {
-        console.error('Failed to update manager configuration:', error);
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getPrincipalConfig(): Promise<PrincipalConfig> {
+    return seedData<PrincipalConfig>('configuration/principal', defaultPrincipalConfig);
+}
+
+export async function updatePrincipalConfigAction(newConfig: PrincipalConfig) {
+    try {
+        await set(ref(db, 'configuration/principal'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Principal configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getAccountantConfig(): Promise<AccountantConfig> {
+    return seedData<AccountantConfig>('configuration/accountant', defaultAccountantConfig);
+}
+
+export async function updateAccountantConfigAction(newConfig: AccountantConfig) {
+    try {
+        await set(ref(db, 'configuration/accountant'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Accountant configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getTeacherConfig(): Promise<TeacherConfig> {
+    return seedData<TeacherConfig>('configuration/teacher', defaultTeacherConfig);
+}
+
+export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
+    try {
+        await set(ref(db, 'configuration/teacher'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Teacher configuration updated successfully.' };
+    } catch (error) {
         return { success: false, message: 'Failed to update configuration.' };
     }
 }

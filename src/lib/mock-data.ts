@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -226,6 +226,51 @@ export const defaultManagerConfig: ManagerConfig = {
         manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students into classes." },
         manageTimetable: { enabled: true, label: "Manage Timetable", description: "View the master timetable for all classes." },
         configureTimetable: { enabled: true, label: "Configure Timetable", description: "Set school hours and period durations." }
+    }
+};
+
+export const defaultPrincipalConfig: PrincipalConfig = {
+    enabled: true,
+    features: {
+        announcements: { enabled: true, label: "Announcements", description: "Post school-wide announcements." },
+        leaveApprovals: { enabled: true, label: "Leave Approvals", description: "Approve or reject teacher leave requests." },
+        onDutyApprovals: { enabled: true, label: "On-Duty Approvals", description: "Approve or reject student on-duty requests." },
+        staffDirectory: { enabled: true, label: "Staff Directory", description: "View all staff members." },
+        studentAttendance: { enabled: true, label: "Student Attendance", description: "Monitor student attendance records." },
+        teacherAttendance: { enabled: true, label: "Teacher Attendance", description: "Monitor teacher attendance records." },
+        performance: { enabled: true, label: "Performance", description: "Analyze student performance data." },
+        masterTimetable: { enabled: true, label: "Master Timetable", description: "View and manage the school's master timetable." },
+        eventsCalendar: { enabled: true, label: "Events Calendar", description: "View and manage all school events." },
+        financials: { enabled: true, label: "Financials", description: "Get a high-level overview of school finances." },
+        budgetApprovals: { enabled: true, label: "Budget Approvals", description: "Approve or reject budget requests." },
+        salaryApprovals: { enabled: true, label: "Salary Approvals", description: "Approve or reject salary adjustment requests." },
+        resources: { enabled: true, label: "Resources", description: "Manage bookings for shared school resources." }
+    }
+};
+
+export const defaultAccountantConfig: AccountantConfig = {
+    enabled: true,
+    features: {
+        collectFees: { enabled: true, label: "Collect Fees", description: "View fee status and record payments." },
+        teacherSalaries: { enabled: true, label: "Teacher Salaries", description: "Process monthly salaries for staff." },
+        schoolExpenses: { enabled: true, label: "School Expenses", description: "Log and track all operational expenses." },
+        financialReports: { enabled: true, label: "Financial Reports", description: "Generate financial summaries." },
+        feeDefaulters: { enabled: true, label: "Fee Defaulters", description: "Track students with overdue payments." }
+    }
+};
+
+export const defaultTeacherConfig: TeacherConfig = {
+    enabled: true,
+    features: {
+        myClasses: { enabled: true, label: "My Classes", description: "Manage curriculum and syllabus for assigned classes." },
+        progressReports: { enabled: true, label: "Progress Reports", description: "Generate and view student academic reports." },
+        attendance: { enabled: true, label: "Attendance", description: "Mark daily attendance for classes." },
+        gradebook: { enabled: true, label: "Gradebook", description: "Enter and manage student marks for exams." },
+        performance: { enabled: true, label: "Performance", description: "Analyze student performance in subjects." },
+        announcements: { enabled: true, label: "Announcements", description: "Post announcements for classes." },
+        budgetRequest: { enabled: true, label: "Budget Request", description: "Request budget for new items." },
+        resources: { enabled: true, label: "Resources", description: "Book shared school resources." },
+        onDutyRequest: { enabled: true, label: "On-Duty Request", description: "Request on-duty leave for students." }
     }
 };
 

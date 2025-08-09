@@ -6,26 +6,78 @@ import {usePathname} from 'next/navigation';
 import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library, ShoppingBag, UserPlus, Coins} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
+import type { PrincipalConfig } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { getPrincipalConfig } from '@/lib/actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const principalNavLinks = [
-  {href: '/principal/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true},
-  {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone},
-  {href: '/principal/dashboard/leaves', label: 'Leave Approvals', icon: ClipboardCheck},
-  {href: '/principal/dashboard/on-duty-approvals', label: 'On-Duty Approvals', icon: UserPlus},
-  {href: '/principal/dashboard/staff', label: 'Staff Directory', icon: Users},
-  {href: '/principal/dashboard/student-attendance', label: 'Student Attendance', icon: UserCheck},
-  {href: '/principal/dashboard/teachers-attendance', label: 'Teachers Attendance', icon: UserCheck},
-  {href: '/principal/dashboard/performance', label: 'Performance', icon: BarChart},
-  {href: '/principal/dashboard/timetable', label: 'Master Timetable', icon: CalendarDays},
-  {href: '/principal/dashboard/events-calendar', label: 'Events Calendar', icon: Calendar},
-  {href: '/principal/dashboard/finance', label: 'Financials', icon: DollarSign},
-  {href: '/principal/dashboard/budget-approvals', label: 'Budget Approvals', icon: ShoppingBag},
-  {href: '/principal/dashboard/salary-approvals', label: 'Salary Approvals', icon: Coins},
-  {href: '/principal/dashboard/resources', label: 'Resources', icon: Library},
+
+const allPrincipalNavLinks = [
+  {href: '/principal/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true, featureKey: 'dashboard'},
+  {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone, featureKey: 'announcements'},
+  {href: '/principal/dashboard/leaves', label: 'Leave Approvals', icon: ClipboardCheck, featureKey: 'leaveApprovals'},
+  {href: '/principal/dashboard/on-duty-approvals', label: 'On-Duty Approvals', icon: UserPlus, featureKey: 'onDutyApprovals'},
+  {href: '/principal/dashboard/staff', label: 'Staff Directory', icon: Users, featureKey: 'staffDirectory'},
+  {href: '/principal/dashboard/student-attendance', label: 'Student Attendance', icon: UserCheck, featureKey: 'studentAttendance'},
+  {href: '/principal/dashboard/teachers-attendance', label: 'Teachers Attendance', icon: UserCheck, featureKey: 'teacherAttendance'},
+  {href: '/principal/dashboard/performance', label: 'Performance', icon: BarChart, featureKey: 'performance'},
+  {href: '/principal/dashboard/timetable', label: 'Master Timetable', icon: CalendarDays, featureKey: 'masterTimetable'},
+  {href: '/principal/dashboard/events-calendar', label: 'Events Calendar', icon: Calendar, featureKey: 'eventsCalendar'},
+  {href: '/principal/dashboard/finance', label: 'Financials', icon: DollarSign, featureKey: 'financials'},
+  {href: '/principal/dashboard/budget-approvals', label: 'Budget Approvals', icon: ShoppingBag, featureKey: 'budgetApprovals'},
+  {href: '/principal/dashboard/salary-approvals', label: 'Salary Approvals', icon: Coins, featureKey: 'salaryApprovals'},
+  {href: '/principal/dashboard/resources', label: 'Resources', icon: Library, featureKey: 'resources'},
 ];
+
+function NavSkeleton() {
+    return (
+        <div className="p-4 flex-grow overflow-y-auto">
+            <ul className="space-y-1">
+                {Array.from({ length: allPrincipalNavLinks.length }).map((_, i) => (
+                    <li key={i}>
+                        <Skeleton className="h-10 w-full" />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
 
 export function PrincipalNav() {
   const pathname = usePathname();
+  const [config, setConfig] = useState<PrincipalConfig | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getPrincipalConfig().then(data => {
+      setConfig(data);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) {
+    return (
+        <div className="h-full flex flex-col">
+            <div className="p-4 border-b"><Logo /></div>
+            <NavSkeleton />
+        </div>
+    );
+  }
+  
+  if (!config || !config.enabled) {
+      return (
+        <div className="h-full flex flex-col">
+            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 text-sm text-muted-foreground">Principal role is disabled.</div>
+        </div>
+      );
+  }
+
+  const enabledLinks = allPrincipalNavLinks.filter(link => {
+      if (link.featureKey === 'dashboard') return true;
+      return config.features[link.featureKey as keyof typeof config.features]?.enabled;
+  });
+
 
   return (
     <div className="h-full flex flex-col">
@@ -34,7 +86,7 @@ export function PrincipalNav() {
         </div>
         <nav className="p-4 flex-grow overflow-y-auto">
             <ul className="space-y-1">
-            {principalNavLinks.map(link => {
+            {enabledLinks.map(link => {
                 const isActive = link.exact
                 ? pathname === link.href
                 : pathname.startsWith(link.href);

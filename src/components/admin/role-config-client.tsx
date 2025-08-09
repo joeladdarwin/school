@@ -1,0 +1,184 @@
+
+"use client";
+
+import { useState, useTransition } from "react";
+import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig } from "@/lib/types";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig;
+
+function RoleConfigCard({
+    title,
+    description,
+    config,
+    onConfigChange,
+    onSave,
+    isPending,
+}: {
+    title: string;
+    description: string;
+    config: Config;
+    onConfigChange: (newConfig: Config) => void;
+    onSave: () => void;
+    isPending: boolean;
+}) {
+    const handleRoleToggle = () => {
+        onConfigChange({ ...config, enabled: !config.enabled });
+    };
+
+    const handleFeatureToggle = (featureKey: string) => {
+        onConfigChange({
+            ...config,
+            features: {
+                ...config.features,
+                [featureKey]: {
+                    ...config.features[featureKey as keyof typeof config.features],
+                    enabled: !config.features[featureKey as keyof typeof config.features].enabled,
+                },
+            },
+        });
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>{title}</CardTitle>
+                        <CardDescription>{description}</CardDescription>
+                    </div>
+                     <Switch
+                        id={`${title}-role-switch`}
+                        checked={config.enabled}
+                        onCheckedChange={handleRoleToggle}
+                    />
+                </div>
+            </CardHeader>
+            {config.enabled && (
+                <CardContent className="space-y-6 transition-opacity duration-300">
+                    <div className="space-y-4">
+                        <h3 className="text-md font-medium text-muted-foreground">Feature Permissions</h3>
+                        {Object.entries(config.features).map(([key, feature]) => (
+                            <div key={key} className="flex items-center justify-between rounded-lg border p-4">
+                                <div className="space-y-0.5">
+                                    <Label htmlFor={`feature-${key}`}>{feature.label}</Label>
+                                    <p className="text-sm text-muted-foreground">
+                                        {feature.description}
+                                    </p>
+                                </div>
+                                <Switch
+                                    id={`feature-${key}`}
+                                    checked={feature.enabled}
+                                    onCheckedChange={() => handleFeatureToggle(key)}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    <Button onClick={onSave} disabled={isPending}>
+                        {isPending ? `Saving ${title}...` : `Save ${title} Configuration`}
+                    </Button>
+                </CardContent>
+            )}
+        </Card>
+    );
+}
+
+export function RoleConfigClient({
+    initialManagerConfig,
+    initialPrincipalConfig,
+    initialAccountantConfig,
+    initialTeacherConfig,
+}: {
+    initialManagerConfig: ManagerConfig;
+    initialPrincipalConfig: PrincipalConfig;
+    initialAccountantConfig: AccountantConfig;
+    initialTeacherConfig: TeacherConfig;
+}) {
+    const [managerConfig, setManagerConfig] = useState(initialManagerConfig);
+    const [principalConfig, setPrincipalConfig] = useState(initialPrincipalConfig);
+    const [accountantConfig, setAccountantConfig] = useState(initialAccountantConfig);
+    const [teacherConfig, setTeacherConfig] = useState(initialTeacherConfig);
+
+    const [isPending, startTransition] = useTransition();
+    const { toast } = useToast();
+
+    const createSaveHandler = (updateAction: (config: any) => Promise<any>, roleName: string) => () => {
+        startTransition(async () => {
+            let configToSave;
+            if (roleName === 'Manager') configToSave = managerConfig;
+            if (roleName === 'Principal') configToSave = principalConfig;
+            if (roleName === 'Accountant') configToSave = accountantConfig;
+            if (roleName === 'Teacher') configToSave = teacherConfig;
+            
+            const result = await updateAction(configToSave);
+            if (result.success) {
+                toast({ title: "Success", description: result.message });
+            } else {
+                toast({ title: "Error", description: result.message, variant: "destructive" });
+            }
+        });
+    };
+
+    return (
+       <Accordion type="multiple" className="w-full space-y-4">
+            <AccordionItem value="manager-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Manager Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Manager Role Configuration"
+                        description="Enable the Manager role and toggle access to specific features."
+                        config={managerConfig}
+                        onConfigChange={(newConfig) => setManagerConfig(newConfig as ManagerConfig)}
+                        onSave={createSaveHandler(updateManagerConfigAction, 'Manager')}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="principal-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Principal Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Principal Role Configuration"
+                        description="Enable the Principal role and toggle access to specific features."
+                        config={principalConfig}
+                        onConfigChange={(newConfig) => setPrincipalConfig(newConfig as PrincipalConfig)}
+                        onSave={createSaveHandler(updatePrincipalConfigAction, 'Principal')}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="accountant-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Accountant Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Accountant Role Configuration"
+                        description="Enable the Accountant role and toggle access to specific features."
+                        config={accountantConfig}
+                        onConfigChange={(newConfig) => setAccountantConfig(newConfig as AccountantConfig)}
+                        onSave={createSaveHandler(updateAccountantConfigAction, 'Accountant')}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="teacher-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Teacher Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Teacher Role Configuration"
+                        description="Enable the Teacher role and toggle access to specific features."
+                        config={teacherConfig}
+                        onConfigChange={(newConfig) => setTeacherConfig(newConfig as TeacherConfig)}
+                        onSave={createSaveHandler(updateTeacherConfigAction, 'Teacher')}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+       </Accordion>
+    );
+}

@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getManagerConfig } from '@/lib/actions';
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig } from '@/lib/actions';
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -33,18 +33,28 @@ export default function StaffLoginPage() {
 
   const onSubmit = async (data: LoginFormData) => {
     // This is a mock login. In a real app, you would authenticate against a server.
-    const isTeacher = /^Teacher([1-9]|10)$/.test(data.username);
+    const isTeacherLogin = /^Teacher([1-9]|10)$/.test(data.username);
 
     if (data.username === "principal" && data.password === "teacher") {
-        setLoginError(null);
-        router.push('/principal/dashboard');
-    } else if (isTeacher && data.password === "password") {
-        setLoginError(null);
-        // Store the logged-in teacher's username
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('teacherUsername', data.username);
+        const principalConfig = await getPrincipalConfig();
+        if (principalConfig.enabled) {
+            setLoginError(null);
+            router.push('/principal/dashboard');
+        } else {
+             setLoginError("Principal role has been disabled by the administrator.");
         }
-        router.push('/teachers/dashboard');
+    } else if (isTeacherLogin && data.password === "password") {
+        const teacherConfig = await getTeacherConfig();
+        if(teacherConfig.enabled) {
+            setLoginError(null);
+            // Store the logged-in teacher's username
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('teacherUsername', data.username);
+            }
+            router.push('/teachers/dashboard');
+        } else {
+            setLoginError("Teacher role has been disabled by the administrator.");
+        }
     } else if (data.username === "manager" && data.password === "teacher") {
         const managerConfig = await getManagerConfig();
         if (managerConfig.enabled) {
@@ -54,8 +64,13 @@ export default function StaffLoginPage() {
             setLoginError("Manager role has been disabled by the administrator.");
         }
     } else if (data.username === "accountant" && data.password === "teacher") {
-        setLoginError(null);
-        router.push('/accountant/dashboard');
+        const accountantConfig = await getAccountantConfig();
+        if (accountantConfig.enabled) {
+            setLoginError(null);
+            router.push('/accountant/dashboard');
+        } else {
+            setLoginError("Accountant role has been disabled by the administrator.");
+        }
     }
     else {
         setLoginError("Invalid username or password.");
