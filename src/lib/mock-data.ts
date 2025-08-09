@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -524,6 +524,29 @@ export const mockOnDutyRequests: OnDutyRequest[] = [
         reason: 'State-level essay writing competition.',
         students: [studentsClass10A[0]],
         status: 'Rejected'
+    }
+];
+
+export const mockSalaryChangeRequests: SalaryChangeRequest[] = [
+    {
+        id: 'scr-1',
+        teacherId: 'staff-2',
+        teacherName: 'Ramesh Kumar',
+        currentSalary: 72500,
+        requestedSalary: 75000,
+        reason: 'Annual performance-based increment.',
+        status: 'Pending',
+        requestedDate: '2024-07-28T10:00:00.000Z',
+    },
+    {
+        id: 'scr-2',
+        teacherId: 'staff-3',
+        teacherName: 'Priya Sharma',
+        currentSalary: 68000,
+        requestedSalary: 70000,
+        reason: 'Standard annual increment.',
+        status: 'Approved',
+        requestedDate: '2024-07-25T14:30:00.000Z',
     }
 ];
 

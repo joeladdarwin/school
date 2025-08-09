@@ -237,6 +237,17 @@ export type OnDutyRequest = {
   status: 'Pending' | 'Approved' | 'Rejected';
 };
 
+export type SalaryChangeRequest = {
+    id: string;
+    teacherId: string;
+    teacherName: string;
+    currentSalary: number;
+    requestedSalary: number;
+    reason: string;
+    status: 'Pending' | 'Approved' | 'Rejected';
+    requestedDate: string;
+};
+
 
 // Master Timetable Types
 export type ClassSession = {
@@ -271,5 +282,3 @@ export type TimeSlot = {
     breakName?: string;
     [day: string]: any; 
 };
-
-    
