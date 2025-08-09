@@ -43,6 +43,8 @@ const initialExpenses = [
     { id: 2, date: '2024-07-22', category: 'Maintenance', description: 'Plumbing repairs in Block B', amount: 15000 },
     { id: 3, date: '2024-07-20', category: 'Supplies', description: 'Purchase of lab chemicals', amount: 45000 },
     { id: 4, date: '2024-07-15', category: 'Transportation', description: 'Bus fuel for the month', amount: 80000 },
+    { id: 5, date: '2024-06-28', category: 'Events', description: 'Annual Sports Day expenses', amount: 120000 },
+    { id: 6, date: '2024-06-25', category: 'Utilities', description: 'Internet and Phone Bill', amount: 25000 },
 ];
 const expenseCategories = ['Utilities', 'Maintenance', 'Supplies', 'Transportation', 'Events', 'Other'];
 
@@ -50,6 +52,7 @@ export default function SchoolExpensesPage() {
     const [expenses, setExpenses] = useState(initialExpenses);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { toast } = useToast();
+    const [filterCategory, setFilterCategory] = useState<string>("All");
 
     // Form state
     const [formData, setFormData] = useState({
@@ -60,6 +63,13 @@ export default function SchoolExpensesPage() {
     });
 
     const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(value);
+
+    const filteredExpenses = useMemo(() => {
+        if (filterCategory === "All") {
+            return expenses;
+        }
+        return expenses.filter(expense => expense.category === filterCategory);
+    }, [expenses, filterCategory]);
 
     const chartData = useMemo(() => {
         const dataByCategory = expenses.reduce((acc, expense) => {
@@ -116,7 +126,7 @@ export default function SchoolExpensesPage() {
 
     const handleExportCSV = () => {
         const csvHeader = "Date,Category,Description,Amount\n";
-        const csvRows = expenses.map(e => 
+        const csvRows = filteredExpenses.map(e => 
             [
                 format(new Date(e.date), 'yyyy-MM-dd'),
                 `"${e.category}"`,
@@ -168,20 +178,31 @@ export default function SchoolExpensesPage() {
                 </Card>
                 
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Expense Log</CardTitle>
-                            <CardDescription>A record of all recent school expenses.</CardDescription>
-                        </div>
-                        <div className="flex gap-2">
-                            <Button variant="outline" onClick={handleExportCSV}>
-                                <Download className="mr-2 h-4 w-4" /> Export as CSV
-                            </Button>
-                            <DialogTrigger asChild>
-                                <Button>
-                                    <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
+                    <CardHeader>
+                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <CardTitle>Expense Log</CardTitle>
+                                <CardDescription>A record of all recent school expenses.</CardDescription>
+                            </div>
+                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
+                                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                                    <SelectTrigger className="w-full sm:w-[200px]">
+                                        <SelectValue placeholder="Filter by category..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="All">All Categories</SelectItem>
+                                        {expenseCategories.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                                <Button variant="outline" onClick={handleExportCSV} className="w-full sm:w-auto">
+                                    <Download className="mr-2 h-4 w-4" /> Export as CSV
                                 </Button>
-                            </DialogTrigger>
+                                <DialogTrigger asChild>
+                                    <Button className="w-full sm:w-auto">
+                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
+                                    </Button>
+                                </DialogTrigger>
+                            </div>
                         </div>
                     </CardHeader>
                     <CardContent>
@@ -196,7 +217,7 @@ export default function SchoolExpensesPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {expenses.map((expense) => (
+                                    {filteredExpenses.map((expense) => (
                                         <TableRow key={expense.id}>
                                             <TableCell>{format(new Date(expense.date), 'PPP')}</TableCell>
                                             <TableCell className="font-medium">{expense.category}</TableCell>
@@ -204,6 +225,13 @@ export default function SchoolExpensesPage() {
                                             <TableCell className="text-right">{formatCurrency(expense.amount)}</TableCell>
                                         </TableRow>
                                     ))}
+                                    {filteredExpenses.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="h-24 text-center">
+                                                No expenses found for this category.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
                                 </TableBody>
                             </Table>
                         </div>
