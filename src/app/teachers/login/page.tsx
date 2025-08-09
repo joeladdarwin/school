@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { getManagerConfig } from '@/lib/actions';
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -30,7 +31,7 @@ export default function StaffLoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = (data: LoginFormData) => {
+  const onSubmit = async (data: LoginFormData) => {
     // This is a mock login. In a real app, you would authenticate against a server.
     const isTeacher = /^Teacher([1-9]|10)$/.test(data.username);
 
@@ -45,8 +46,13 @@ export default function StaffLoginPage() {
         }
         router.push('/teachers/dashboard');
     } else if (data.username === "manager" && data.password === "teacher") {
-        setLoginError(null);
-        router.push('/manager/dashboard');
+        const managerConfig = await getManagerConfig();
+        if (managerConfig.enabled) {
+            setLoginError(null);
+            router.push('/manager/dashboard');
+        } else {
+            setLoginError("Manager role has been disabled by the administrator.");
+        }
     } else if (data.username === "accountant" && data.password === "teacher") {
         setLoginError(null);
         router.push('/accountant/dashboard');
