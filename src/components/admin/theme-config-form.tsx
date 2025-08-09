@@ -14,6 +14,8 @@ const themes = [
     { name: 'Default', value: 'theme-default', primary: 'bg-blue-500', accent: 'bg-yellow-400' },
     { name: 'Ocean', value: 'theme-ocean', primary: 'bg-cyan-600', accent: 'bg-teal-500' },
     { name: 'Sunset', value: 'theme-sunset', primary: 'bg-orange-600', accent: 'bg-purple-600' },
+    { name: 'Forest', value: 'theme-forest', primary: 'bg-green-700', accent: 'bg-amber-700' },
+    { name: 'Ruby', value: 'theme-ruby', primary: 'bg-red-600', accent: 'bg-amber-400' },
 ];
 
 export function ThemeConfigForm() {
@@ -52,7 +54,7 @@ export function ThemeConfigForm() {
                 <RadioGroup
                     value={selectedTheme}
                     onValueChange={setSelectedTheme}
-                    className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                    className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4"
                 >
                     {themes.map((theme) => (
                         <Label

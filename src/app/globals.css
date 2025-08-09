@@ -80,6 +80,26 @@ body {
     --primary: 25 85% 63%;
     --accent: 271 81% 73%;
   }
+
+  .theme-forest {
+    --primary: 120 39% 40%; /* Forest Green */
+    --accent: 30 59% 50%; /* Warm Brown */
+  }
+
+  .dark .theme-forest {
+    --primary: 120 39% 55%;
+    --accent: 30 59% 65%;
+  }
+
+  .theme-ruby {
+    --primary: 340 79% 49%; /* Ruby Red */
+    --accent: 40 90% 60%; /* Soft Gold */
+  }
+
+  .dark .theme-ruby {
+    --primary: 340 79% 64%;
+    --accent: 40 90% 70%;
+  }
 }
 
 @layer base {
