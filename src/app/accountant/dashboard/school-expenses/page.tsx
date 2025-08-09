@@ -104,7 +104,7 @@ export default function SchoolExpensesPage() {
     };
 
     const chartData = useMemo(() => {
-        const dataByCategory = expenses.reduce((acc, expense) => {
+        const dataByCategory = filteredExpenses.reduce((acc, expense) => {
             if (!acc[expense.category]) {
                 acc[expense.category] = 0;
             }
@@ -116,7 +116,7 @@ export default function SchoolExpensesPage() {
             name,
             total,
         })).sort((a,b) => b.total - a.total);
-    }, [expenses]);
+    }, [filteredExpenses]);
 
     const chartConfig = {
         total: { label: "Total", color: "hsl(var(--primary))" },
@@ -194,7 +194,7 @@ export default function SchoolExpensesPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Expense Summary</CardTitle>
-                        <CardDescription>A visual breakdown of expenses by category.</CardDescription>
+                        <CardDescription>A visual breakdown of expenses by category for the selected filters.</CardDescription>
                     </CardHeader>
                     <CardContent>
                        <ChartContainer config={chartConfig} className="h-[250px] w-full">
