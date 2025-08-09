@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { useState, useMemo, useEffect } from 'react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -16,30 +16,163 @@ import { Badge } from '@/components/ui/badge';
 import { mockStaffDirectory } from "@/lib/mock-data";
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { addMonths, format, subMonths } from 'date-fns';
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { ChevronLeft, ChevronRight, Receipt } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import type { StaffMember } from '@/lib/types';
+
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
-const currentMonth = format(new Date(), 'MMMM yyyy');
+type StaffSalary = StaffMember & { salary: number; status: SalaryStatus; paidOn?: string };
+
+// This function now generates data for a specific month
+const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
+    return mockStaffDirectory.map(staff => {
+        // Create a deterministic but varied seed based on staff ID and month
+        const seed = parseInt(staff.id.replace(/\D/g, '')) + month.getMonth() + month.getFullYear();
+        const statusOptions: SalaryStatus[] = ['Paid', 'Pending', 'Processing', 'Paid', 'Paid']; // Skew towards 'Paid'
+        const status = statusOptions[seed % statusOptions.length];
+
+        let paidOn: string | undefined;
+        if (status === 'Paid') {
+            const paidDate = new Date(month.getFullYear(), month.getMonth(), 5 + (seed % 10));
+            paidOn = format(paidDate, 'yyyy-MM-dd');
+        }
+
+        return {
+            ...staff,
+            salary: 50000 + (staff.experienceInYears * 1500), // Mock salary calculation
+            status,
+            paidOn
+        };
+    });
+};
 
 export default function TeacherSalariesPage() {
     const { toast } = useToast();
+    const [currentMonth, setCurrentMonth] = useState(new Date());
+    const [staffSalaries, setStaffSalaries] = useState<StaffSalary[]>([]);
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [searchTerm, setSearchTerm] = useState('');
+    const [departmentFilter, setDepartmentFilter] = useState('All');
 
-    const handleProcessSalary = (teacherName: string) => {
-        toast({
-            title: "Salary Processed",
-            description: `Salary for ${teacherName} for ${currentMonth} has been processed.`,
+     useEffect(() => {
+        setStaffSalaries(generateSalaryDataForMonth(currentMonth));
+        setSelectedIds(new Set()); // Clear selection on month change
+    }, [currentMonth]);
+    
+    const uniqueDepartments = useMemo(() => ['All', ...new Set(mockStaffDirectory.map(s => s.department))], []);
+    
+    const filteredStaff = useMemo(() => {
+        return staffSalaries.filter(staff => {
+            const fullName = `${staff.firstName} ${staff.lastName}`.toLowerCase();
+            const searchLower = searchTerm.toLowerCase();
+
+            const matchesSearch = fullName.includes(searchLower);
+            const matchesDept = departmentFilter === 'All' || staff.department === departmentFilter;
+            
+            return matchesSearch && matchesDept;
         });
-        // In a real app, update state and call a server action.
-    };
+    }, [staffSalaries, searchTerm, departmentFilter]);
     
     const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
+    
+    const handleStatusUpdate = (ids: string[], status: SalaryStatus) => {
+        setStaffSalaries(prev =>
+            prev.map(staff => {
+                if (ids.includes(staff.id)) {
+                    return { ...staff, status, paidOn: status === 'Paid' ? format(new Date(), 'yyyy-MM-dd') : staff.paidOn };
+                }
+                return staff;
+            })
+        );
+    };
 
-    // Mock salary and status
-    const staffWithSalary = mockStaffDirectory.map(staff => ({
-        ...staff,
-        salary: 50000 + (staff.experienceInYears * 1000), // Mock salary calculation
-        status: ['Paid', 'Pending', 'Processing'][staff.id.length % 3] as SalaryStatus
-    }));
+    const handleProcessSalaries = (idsToProcess: string[]) => {
+        handleStatusUpdate(idsToProcess, 'Paid');
+        toast({
+            title: "Salaries Processed",
+            description: `${idsToProcess.length} salar${idsToProcess.length > 1 ? 'ies' : 'y'} for ${format(currentMonth, 'MMMM yyyy')} marked as paid.`,
+        });
+        setSelectedIds(new Set());
+    };
+    
+    const handleGeneratePayslip = (staff: StaffSalary) => {
+        const doc = new jsPDF();
+
+        doc.setFontSize(22);
+        doc.setFont('helvetica', 'bold');
+        doc.text("St. Lassalle School", 105, 20, { align: 'center' });
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Payslip for ${format(currentMonth, 'MMMM yyyy')}`, 105, 30, { align: 'center' });
+        doc.setLineWidth(0.5);
+        doc.line(14, 35, 196, 35);
+        
+        doc.setFontSize(12);
+        autoTable(doc, {
+            body: [
+                ['Employee Name:', `${staff.firstName} ${staff.lastName}`],
+                ['Department:', staff.department],
+                ['Role:', staff.role],
+                ['Paid On:', staff.paidOn ? format(new Date(staff.paidOn), 'PPP') : 'N/A'],
+            ],
+            startY: 40,
+            theme: 'plain',
+            styles: { fontSize: 12 },
+            columnStyles: { 0: { fontStyle: 'bold' } }
+        });
+
+        const lastTableY = (doc as any).lastAutoTable.finalY;
+
+        autoTable(doc, {
+            startY: lastTableY + 10,
+            head: [['Description', 'Amount']],
+            body: [
+                ['Base Salary', formatCurrency(staff.salary)],
+            ],
+            foot: [['Net Salary', formatCurrency(staff.salary)]],
+            theme: 'striped',
+            headStyles: { fillColor: [35, 40, 45] },
+            footStyles: { fontStyle: 'bold', fillColor: [230, 230, 230], textColor: 0 },
+        });
+
+        doc.setFontSize(10);
+        doc.text("This is a computer-generated payslip.", 14, (doc as any).lastAutoTable.finalY + 20);
+
+        doc.save(`payslip_${staff.firstName}_${staff.lastName}_${format(currentMonth, 'MM_yyyy')}.pdf`);
+    };
+
+    const toggleSelection = (id: string) => {
+        setSelectedIds(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(id)) {
+                newSet.delete(id);
+            } else {
+                newSet.add(id);
+            }
+            return newSet;
+        });
+    };
+    
+    const toggleSelectAll = () => {
+        if (selectedIds.size === filteredStaff.length) {
+            setSelectedIds(new Set());
+        } else {
+            setSelectedIds(new Set(filteredStaff.map(s => s.id)));
+        }
+    };
+
 
     return (
         <div className="space-y-8">
@@ -52,14 +185,55 @@ export default function TeacherSalariesPage() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle>Salary Status for {currentMonth}</CardTitle>
-                    <CardDescription>View staff salaries and process payments.</CardDescription>
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div className="flex-grow">
+                             <div className="flex items-center gap-2">
+                                <Button variant="outline" size="icon" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
+                                    <ChevronLeft className="h-4 w-4" />
+                                </Button>
+                                <CardTitle className="text-center w-48">{format(currentMonth, 'MMMM yyyy')}</CardTitle>
+                                <Button variant="outline" size="icon" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} disabled={currentMonth.getMonth() === new Date().getMonth() && currentMonth.getFullYear() === new Date().getFullYear()}>
+                                    <ChevronRight className="h-4 w-4" />
+                                </Button>
+                            </div>
+                            <CardDescription>View staff salaries and process payments.</CardDescription>
+                        </div>
+                        {selectedIds.size > 0 && (
+                            <Button onClick={() => handleProcessSalaries(Array.from(selectedIds))}>
+                                Process ({selectedIds.size}) Selected Salaries
+                            </Button>
+                        )}
+                    </div>
+                    <div className="flex flex-col md:flex-row gap-2 mt-4 pt-4 border-t">
+                        <Input
+                            placeholder="Search by name..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="max-w-sm"
+                        />
+                        <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                            <SelectTrigger className="w-full md:w-[200px]">
+                                <SelectValue placeholder="Filter by department" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {uniqueDepartments.map(dept => (
+                                    <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </CardHeader>
                 <CardContent>
                      <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <TableHead className="w-[50px]">
+                                        <Checkbox
+                                            checked={selectedIds.size === filteredStaff.length && filteredStaff.length > 0}
+                                            onCheckedChange={toggleSelectAll}
+                                        />
+                                    </TableHead>
                                     <TableHead>Teacher Name</TableHead>
                                     <TableHead>Department</TableHead>
                                     <TableHead>Role</TableHead>
@@ -69,30 +243,53 @@ export default function TeacherSalariesPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {staffWithSalary.map((staff) => (
-                                    <TableRow key={staff.id}>
+                                {filteredStaff.length > 0 ? filteredStaff.map((staff) => (
+                                    <TableRow key={staff.id} data-state={selectedIds.has(staff.id) && "selected"}>
+                                        <TableCell>
+                                            <Checkbox
+                                                checked={selectedIds.has(staff.id)}
+                                                onCheckedChange={() => toggleSelection(staff.id)}
+                                            />
+                                        </TableCell>
                                         <TableCell className="font-medium">{staff.firstName} {staff.lastName}</TableCell>
                                         <TableCell>{staff.department}</TableCell>
                                         <TableCell>{staff.role}</TableCell>
                                         <TableCell>{formatCurrency(staff.salary)}</TableCell>
                                         <TableCell>
                                             <Badge className={cn({
-                                                'bg-green-500 text-white': staff.status === 'Paid',
-                                                'bg-yellow-500 text-white': staff.status === 'Pending',
-                                                'bg-blue-500 text-white': staff.status === 'Processing',
+                                                'bg-green-500 text-white hover:bg-green-600': staff.status === 'Paid',
+                                                'bg-yellow-500 text-white hover:bg-yellow-600': staff.status === 'Pending',
+                                                'bg-blue-500 text-white hover:bg-blue-600': staff.status === 'Processing',
                                             })}>{staff.status}</Badge>
                                         </TableCell>
                                         <TableCell className="text-right">
                                             {staff.status === 'Pending' && (
-                                                <Button size="sm" onClick={() => handleProcessSalary(`${staff.firstName} ${staff.lastName}`)}>Process Salary</Button>
+                                                <Button size="sm" onClick={() => handleProcessSalaries([staff.id])}>Process Salary</Button>
+                                            )}
+                                            {staff.status === 'Paid' && (
+                                                 <Button size="sm" variant="outline" onClick={() => handleGeneratePayslip(staff)}>
+                                                    <Receipt className="mr-2 h-4 w-4" />
+                                                    Payslip
+                                                </Button>
                                             )}
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={7} className="h-24 text-center">
+                                            No staff found for the current filters.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </div>
                 </CardContent>
+                 <CardFooter>
+                    <div className="text-xs text-muted-foreground">
+                        {selectedIds.size} of {filteredStaff.length} staff selected.
+                    </div>
+                </CardFooter>
             </Card>
         </div>
     );
