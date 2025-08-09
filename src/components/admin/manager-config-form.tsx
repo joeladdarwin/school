@@ -72,27 +72,26 @@ export function ManagerConfigForm({ initialConfig }: { initialConfig: ManagerCon
                     />
                 </div>
 
-                <div className={cn(
-                    "space-y-4 transition-opacity duration-300",
-                    !config.enabled && "opacity-50 pointer-events-none"
-                )}>
-                    <h3 className="text-md font-medium text-muted-foreground">Feature Permissions</h3>
-                    {Object.entries(config.features).map(([key, feature]) => (
-                        <div key={key} className="flex items-center justify-between rounded-lg border p-4">
-                            <div className="space-y-0.5">
-                                <Label htmlFor={`feature-${key}`}>{feature.label}</Label>
-                                <p className="text-sm text-muted-foreground">
-                                    {feature.description}
-                                </p>
+                {config.enabled && (
+                    <div className="space-y-4 transition-opacity duration-300">
+                        <h3 className="text-md font-medium text-muted-foreground">Feature Permissions</h3>
+                        {Object.entries(config.features).map(([key, feature]) => (
+                            <div key={key} className="flex items-center justify-between rounded-lg border p-4">
+                                <div className="space-y-0.5">
+                                    <Label htmlFor={`feature-${key}`}>{feature.label}</Label>
+                                    <p className="text-sm text-muted-foreground">
+                                        {feature.description}
+                                    </p>
+                                </div>
+                                <Switch
+                                    id={`feature-${key}`}
+                                    checked={feature.enabled}
+                                    onCheckedChange={() => handleFeatureToggle(key as keyof ManagerConfig['features'])}
+                                />
                             </div>
-                            <Switch
-                                id={`feature-${key}`}
-                                checked={feature.enabled}
-                                onCheckedChange={() => handleFeatureToggle(key as keyof ManagerConfig['features'])}
-                            />
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                )}
 
                 <Button onClick={handleSave} disabled={isPending}>
                     {isPending ? "Saving..." : "Save Configuration"}
