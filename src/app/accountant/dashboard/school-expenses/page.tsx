@@ -13,7 +13,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PlusCircle, Download } from 'lucide-react';
+import { PlusCircle, Download, Calendar as CalendarIcon, X } from 'lucide-react';
 import {
     Select,
     SelectContent,
@@ -37,6 +37,11 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import type { DateRange } from "react-day-picker";
+import { cn } from "@/lib/utils";
+
 
 const initialExpenses = [
     { id: 1, date: '2024-07-25', category: 'Utilities', description: 'Electricity Bill', amount: 75000 },
@@ -52,7 +57,12 @@ export default function SchoolExpensesPage() {
     const [expenses, setExpenses] = useState(initialExpenses);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { toast } = useToast();
+
+    // Filter states
     const [filterCategory, setFilterCategory] = useState<string>("All");
+    const [dateRange, setDateRange] = useState<DateRange | undefined>();
+    const [minAmount, setMinAmount] = useState<string>('');
+    const [maxAmount, setMaxAmount] = useState<string>('');
 
     // Form state
     const [formData, setFormData] = useState({
@@ -65,11 +75,33 @@ export default function SchoolExpensesPage() {
     const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(value);
 
     const filteredExpenses = useMemo(() => {
-        if (filterCategory === "All") {
-            return expenses;
-        }
-        return expenses.filter(expense => expense.category === filterCategory);
-    }, [expenses, filterCategory]);
+        return expenses.filter(expense => {
+            // Category filter
+            if (filterCategory !== "All" && expense.category !== filterCategory) {
+                return false;
+            }
+            // Date range filter
+            if (dateRange?.from) {
+                const expenseDate = parseISO(expense.date);
+                if (expenseDate < dateRange.from) return false;
+                if (dateRange.to && expenseDate > dateRange.to) return false;
+            }
+            // Amount filter
+            const min = parseFloat(minAmount);
+            const max = parseFloat(maxAmount);
+            if (!isNaN(min) && expense.amount < min) return false;
+            if (!isNaN(max) && expense.amount > max) return false;
+
+            return true;
+        });
+    }, [expenses, filterCategory, dateRange, minAmount, maxAmount]);
+    
+    const resetFilters = () => {
+        setFilterCategory("All");
+        setDateRange(undefined);
+        setMinAmount('');
+        setMaxAmount('');
+    };
 
     const chartData = useMemo(() => {
         const dataByCategory = expenses.reduce((acc, expense) => {
@@ -179,14 +211,27 @@ export default function SchoolExpensesPage() {
                 
                 <Card>
                     <CardHeader>
-                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
                             <div>
                                 <CardTitle>Expense Log</CardTitle>
                                 <CardDescription>A record of all recent school expenses.</CardDescription>
                             </div>
-                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
+                                <DialogTrigger asChild>
+                                    <Button className="w-full sm:w-auto">
+                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
+                                    </Button>
+                                </DialogTrigger>
+                                <Button variant="outline" onClick={handleExportCSV} className="w-full sm:w-auto">
+                                    <Download className="mr-2 h-4 w-4" /> Export as CSV
+                                </Button>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap items-end gap-2 p-4 border rounded-lg bg-muted/50">
+                            <div className="grid gap-1 flex-grow min-w-[150px]">
+                                <Label htmlFor="category-filter">Category</Label>
                                 <Select value={filterCategory} onValueChange={setFilterCategory}>
-                                    <SelectTrigger className="w-full sm:w-[200px]">
+                                    <SelectTrigger id="category-filter">
                                         <SelectValue placeholder="Filter by category..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -194,15 +239,52 @@ export default function SchoolExpensesPage() {
                                         {expenseCategories.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
-                                <Button variant="outline" onClick={handleExportCSV} className="w-full sm:w-auto">
-                                    <Download className="mr-2 h-4 w-4" /> Export as CSV
-                                </Button>
-                                <DialogTrigger asChild>
-                                    <Button className="w-full sm:w-auto">
-                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
-                                    </Button>
-                                </DialogTrigger>
                             </div>
+                            <div className="grid gap-1 flex-grow min-w-[150px]">
+                                <Label>Date Range</Label>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            id="date"
+                                            variant="outline"
+                                            className={cn("justify-start text-left font-normal", !dateRange && "text-muted-foreground")}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {dateRange?.from ? (
+                                                dateRange.to ? (
+                                                    <>{format(dateRange.from, "LLL dd, y")} - {format(dateRange.to, "LLL dd, y")}</>
+                                                ) : (
+                                                    format(dateRange.from, "LLL dd, y")
+                                                )
+                                            ) : (
+                                                <span>Pick a date range</span>
+                                            )}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            initialFocus
+                                            mode="range"
+                                            defaultMonth={dateRange?.from}
+                                            selected={dateRange}
+                                            onSelect={setDateRange}
+                                            numberOfMonths={2}
+                                        />
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
+                            <div className="grid gap-1 flex-grow min-w-[120px]">
+                                <Label htmlFor="min-amount">Min Amount</Label>
+                                <Input id="min-amount" type="number" placeholder="₹ Min" value={minAmount} onChange={(e) => setMinAmount(e.target.value)} />
+                            </div>
+                            <div className="grid gap-1 flex-grow min-w-[120px]">
+                                <Label htmlFor="max-amount">Max Amount</Label>
+                                <Input id="max-amount" type="number" placeholder="₹ Max" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} />
+                            </div>
+                            <Button variant="ghost" onClick={resetFilters}>
+                                <X className="mr-2 h-4 w-4" />
+                                Reset
+                            </Button>
                         </div>
                     </CardHeader>
                     <CardContent>
@@ -219,7 +301,7 @@ export default function SchoolExpensesPage() {
                                 <TableBody>
                                     {filteredExpenses.map((expense) => (
                                         <TableRow key={expense.id}>
-                                            <TableCell>{format(new Date(expense.date), 'PPP')}</TableCell>
+                                            <TableCell>{format(parseISO(expense.date), 'PPP')}</TableCell>
                                             <TableCell className="font-medium">{expense.category}</TableCell>
                                             <TableCell>{expense.description}</TableCell>
                                             <TableCell className="text-right">{formatCurrency(expense.amount)}</TableCell>
@@ -228,7 +310,7 @@ export default function SchoolExpensesPage() {
                                     {filteredExpenses.length === 0 && (
                                         <TableRow>
                                             <TableCell colSpan={4} className="h-24 text-center">
-                                                No expenses found for this category.
+                                                No expenses found for the selected filters.
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -252,7 +334,7 @@ export default function SchoolExpensesPage() {
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="category">Category</Label>
-                         <Select value={formData.category} onValueChange={handleSelectChange}>
+                         <Select onValueChange={handleSelectChange} value={formData.category}>
                             <SelectTrigger id="category">
                                 <SelectValue placeholder="Select a category" />
                             </SelectTrigger>
