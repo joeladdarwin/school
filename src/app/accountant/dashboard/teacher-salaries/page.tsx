@@ -70,25 +70,31 @@ const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
     };
     const workingDays = getWorkingDaysInMonth(month);
 
-    return mockStaffDirectory.map(staff => {
-        // Create a deterministic but varied seed based on staff ID and month
-        const seed = parseInt(staff.id.replace(/\D/g, '')) + month.getMonth() + month.getFullYear();
-        const statusOptions: SalaryStatus[] = ['Paid', 'Pending', 'Processing', 'Paid', 'Paid']; // Skew towards 'Paid'
-        const status = statusOptions[seed % statusOptions.length];
+    const today = new Date();
+    const isCurrentMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
+    const isPastMonth = month.getFullYear() < today.getFullYear() || (month.getFullYear() === today.getFullYear() && month.getMonth() < today.getMonth());
 
+
+    return mockStaffDirectory.map(staff => {
+        const seed = parseInt(staff.id.replace(/\D/g, '')) + month.getMonth() + month.getFullYear();
+        
+        let status: SalaryStatus = 'Pending';
         let paidOn: string | undefined;
-        if (status === 'Paid') {
+
+        if (isPastMonth) {
+            status = 'Paid';
             const paidDate = new Date(month.getFullYear(), month.getMonth(), 5 + (seed % 10));
             paidOn = format(paidDate, 'yyyy-MM-dd');
+        } else if (isCurrentMonth) {
+            status = 'Pending';
         }
 
-        // Mock present days - ensure it's not more than total working days
         const absentDays = Math.floor((seed % 5) * 0.5); // 0, 0, 1, 1, 2
         const presentDays = Math.max(0, workingDays - absentDays);
 
         return {
             ...staff,
-            salary: 50000 + (staff.experienceInYears * 1500), // Mock salary calculation
+            salary: 50000 + (staff.experienceInYears * 1500),
             status,
             paidOn,
             presentDays,
