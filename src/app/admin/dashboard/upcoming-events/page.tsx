@@ -1,54 +1,44 @@
 
-'use client';
+import { getMetadataForPage } from "@/lib/actions";
+import { UpcomingEventsClient } from "@/components/admin/upcoming-events-client";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { MetadataForm } from "@/components/admin/metadata-form";
 
-import { useState } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { UpcomingEventsList } from "@/components/admin/upcoming-events-list";
-import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EventForm } from "@/components/shared/event-form";
-import type { Event } from "@/lib/types";
-
-export default function AdminUpcomingEventsPage() {
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const handleFormSuccess = () => {
-        setIsModalOpen(false);
-        setRefreshKey(prev => prev + 1); // Trigger a refresh
-    };
+export default async function AdminUpcomingEventsPage() {
+    const metadata = await getMetadataForPage('upcoming-events');
 
     return (
         <div className="space-y-8">
-             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Upcoming Events</CardTitle>
-                            <CardDescription>A list of all scheduled future events, grouped by month.</CardDescription>
-                        </div>
-                         <Button onClick={() => setIsModalOpen(true)}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Event
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        <UpcomingEventsList refreshKey={refreshKey} />
-                    </CardContent>
-                </Card>
+            <div>
+                <h1 className="text-2xl font-bold font-headline">Manage Upcoming Events Page</h1>
+                <p className="mt-1 text-muted-foreground">
+                    Update events and SEO settings for the public upcoming events page.
+                </p>
+            </div>
 
-                 <DialogContent className="max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>Add New Event</DialogTitle>
-                    </DialogHeader>
-                    <EventForm
-                        onEventAdded={handleFormSuccess}
-                        eventToEdit={null}
-                        showImageFields={false}
-                    />
-                </DialogContent>
-            </Dialog>
+            <Accordion type="multiple" defaultValue={['content']} className="w-full space-y-4">
+                <AccordionItem value="content" className="border rounded-lg bg-card">
+                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        Page Content
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                       <UpcomingEventsClient />
+                    </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="seo" className="border rounded-lg bg-card">
+                     <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        SEO & Metadata
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                        <MetadataForm pageKey="upcoming-events" initialData={metadata} />
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
         </div>
     );
 }

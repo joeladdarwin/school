@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig, PageMetadata } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultMenuConfig, defaultSchoolName } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -802,5 +802,46 @@ export async function updateMenuConfigAction(newConfig: MenuConfig) {
         return { success: true, message: 'Menu configuration updated successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to update menu configuration.' };
+    }
+}
+
+
+// Metadata Actions
+const metadataSchema = z.object({
+  pageKey: z.string(),
+  metaTitle: z.string().min(3, "Title must be at least 3 characters").max(60, "Title cannot exceed 60 characters"),
+  metaDescription: z.string().min(10, "Description must be at least 10 characters").max(160, "Description cannot exceed 160 characters"),
+});
+
+export async function getMetadataForPage(pageKey: string): Promise<PageMetadata | null> {
+    const allMetadata = await seedData<Record<string, PageMetadata>>('metadata', defaultMetadata);
+    return allMetadata[pageKey] || null;
+}
+
+export async function updateMetadataAction(prevState: any, formData: FormData) {
+    const validatedFields = metadataSchema.safeParse({
+        pageKey: formData.get('pageKey'),
+        metaTitle: formData.get('metaTitle'),
+        metaDescription: formData.get('metaDescription'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed.",
+        };
+    }
+
+    const { pageKey, metaTitle, metaDescription } = validatedFields.data;
+
+    try {
+        await set(ref(db, `metadata/${pageKey}`), {
+            title: metaTitle,
+            description: metaDescription,
+        });
+        revalidatePath(`/${pageKey}`, 'layout');
+        return { message: 'Metadata updated successfully!', errors: {} };
+    } catch (error) {
+        return { message: 'Failed to update metadata.', errors: {} };
     }
 }

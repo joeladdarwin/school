@@ -363,3 +363,9 @@ export type MenuConfig = {
     contact: MenuItemConfig;
     faq: MenuItemConfig;
 };
+
+// SEO Types
+export type PageMetadata = {
+    title: string;
+    description: string;
+};

@@ -14,6 +14,9 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import type { Course } from "@/lib/types";
 
+// This is now a client component, metadata needs to be in a parent layout or handled differently.
+// For this app structure, we will manage metadata in the parent layout or move it to a server component if needed.
+
 export default function AcademicsPage() {
   const { t } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);

@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig, PageMetadata } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -287,6 +287,17 @@ export const defaultMenuConfig: MenuConfig = {
     faq: { enabled: true, label: 'FAQ', description: 'Frequently Asked Questions page.' },
 };
 
+export const defaultMetadata: Record<string, PageMetadata> = {
+    home: { title: "Welcome to St. Lassalle", description: "Fostering excellence, character, and community." },
+    about: { title: "About Our School", description: "Learn about our rich history, mission, and vision." },
+    academics: { title: "Our Academic Programs", description: "Explore the comprehensive curriculum and dedicated faculty." },
+    achievements: { title: "Student Achievements", description: "Celebrating the outstanding accomplishments of our students." },
+    admissions: { title: "Admissions Process", description: "Join our school community. Find key dates and apply online." },
+    news: { title: "News & Events", description: "Stay up-to-date with the latest happenings on campus." },
+    "upcoming-events": { title: "Upcoming Events Calendar", description: "Plan ahead with our calendar of events and holidays." },
+    contact: { title: "Contact Us", description: "Get in touch with our team. We're here to help." },
+};
+
 const createStudent = (id: string, name: string, rollNumber: number): Student => {
     const [firstName, lastName] = name.split(' ');
     return {
@@ -425,7 +436,7 @@ export const mockLeaveApplications: LeaveApplication[] = [
     },
     {
         id: 'leave-4',
-        teacherName: 'திரு. முருகன்',
+        teacherName: 'திரு.முருகன்',
         teacherId: 'teacher-103',
         startDate: '2024-07-28',
         endDate: '2024-07-28',

@@ -1,0 +1,70 @@
+
+'use client';
+
+import { useState, useCallback } from "react";
+import { EventForm } from "@/components/shared/event-form";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { ExistingEventsList } from "@/components/admin/existing-events-list";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PlusCircle } from "lucide-react";
+import type { Event } from "@/lib/types";
+
+export function NewsPageClient() {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+    const [refreshKey, setRefreshKey] = useState(0);
+
+    const handleAddClick = () => {
+        setEditingEvent(null);
+        setIsModalOpen(true);
+    };
+    
+    const handleEditClick = (event: Event) => {
+        setEditingEvent(event);
+        setIsModalOpen(true);
+    };
+
+    const handleRefresh = useCallback(() => {
+        setRefreshKey(prev => prev + 1);
+    }, []);
+
+    const handleFormSuccess = () => {
+        setIsModalOpen(false);
+        handleRefresh();
+    };
+
+    return (
+        <div className="space-y-8">
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <div className="space-y-8">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                           <div>
+                             <CardTitle>Existing Events</CardTitle>
+                             <CardDescription>A list of all events, including past ones. You can edit or delete them.</CardDescription>
+                           </div>
+                            <Button onClick={handleAddClick}>
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Add Event
+                            </Button>
+                        </CardHeader>
+                        <CardContent>
+                            <ExistingEventsList key={refreshKey} onEdit={handleEditClick} onRefresh={handleRefresh} />
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <DialogContent className="max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>{editingEvent ? 'Edit Event' : 'Add New Event'}</DialogTitle>
+                    </DialogHeader>
+                    <EventForm
+                        onEventAdded={handleFormSuccess}
+                        eventToEdit={editingEvent}
+                    />
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}

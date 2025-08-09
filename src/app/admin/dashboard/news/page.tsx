@@ -1,70 +1,44 @@
 
-'use client';
+import { getMetadataForPage } from "@/lib/actions";
+import { NewsPageClient } from "@/components/admin/news-page-client";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { MetadataForm } from "@/components/admin/metadata-form";
 
-import { useState, useTransition, useCallback } from "react";
-import { EventForm } from "@/components/shared/event-form";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { ExistingEventsList } from "@/components/admin/existing-events-list";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { PlusCircle } from "lucide-react";
-import type { Event } from "@/lib/types";
-
-export default function AdminNewsPage() {
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingEvent, setEditingEvent] = useState<Event | null>(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const handleAddClick = () => {
-        setEditingEvent(null);
-        setIsModalOpen(true);
-    };
-    
-    const handleEditClick = (event: Event) => {
-        setEditingEvent(event);
-        setIsModalOpen(true);
-    };
-
-    const handleRefresh = useCallback(() => {
-        setRefreshKey(prev => prev + 1);
-    }, []);
-
-    const handleFormSuccess = () => {
-        setIsModalOpen(false);
-        handleRefresh();
-    };
+export default async function AdminNewsPage() {
+    const metadata = await getMetadataForPage('news');
 
     return (
         <div className="space-y-8">
-            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                <div className="space-y-8">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                           <div>
-                             <CardTitle>Existing Events</CardTitle>
-                             <CardDescription>A list of all events, including past ones. You can edit or delete them.</CardDescription>
-                           </div>
-                            <Button onClick={handleAddClick}>
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Add Event
-                            </Button>
-                        </CardHeader>
-                        <CardContent>
-                            <ExistingEventsList key={refreshKey} onEdit={handleEditClick} onRefresh={handleRefresh} />
-                        </CardContent>
-                    </Card>
-                </div>
+            <div>
+                <h1 className="text-2xl font-bold font-headline">Manage News & Events Page</h1>
+                <p className="mt-1 text-muted-foreground">
+                    Update events and SEO settings for the public news and events page.
+                </p>
+            </div>
 
-                <DialogContent className="max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>{editingEvent ? 'Edit Event' : 'Add New Event'}</DialogTitle>
-                    </DialogHeader>
-                    <EventForm
-                        onEventAdded={handleFormSuccess}
-                        eventToEdit={editingEvent}
-                    />
-                </DialogContent>
-            </Dialog>
+            <Accordion type="multiple" defaultValue={['content']} className="w-full space-y-4">
+                <AccordionItem value="content" className="border rounded-lg bg-card">
+                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        Page Content
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                       <NewsPageClient />
+                    </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="seo" className="border rounded-lg bg-card">
+                     <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        SEO & Metadata
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                        <MetadataForm pageKey="news" initialData={metadata} />
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
         </div>
     );
 }
