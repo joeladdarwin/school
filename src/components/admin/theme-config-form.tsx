@@ -17,12 +17,34 @@ const colorThemes = [
     { name: 'Sunset', value: 'theme-sunset', primary: 'bg-orange-600', accent: 'bg-purple-600' },
     { name: 'Forest', value: 'theme-forest', primary: 'bg-green-700', accent: 'bg-amber-700' },
     { name: 'Ruby', value: 'theme-ruby', primary: 'bg-red-600', accent: 'bg-amber-400' },
+    { name: 'Sapphire', value: 'theme-sapphire', primary: 'bg-blue-600', accent: 'bg-gray-400' },
+    { name: 'Emerald', value: 'theme-emerald', primary: 'bg-emerald-600', accent: 'bg-gray-300' },
+    { name: 'Amethyst', value: 'theme-amethyst', primary: 'bg-purple-600', accent: 'bg-purple-200' },
+    { name: 'Topaz', value: 'theme-topaz', primary: 'bg-amber-500', accent: 'bg-yellow-700' },
+    { name: 'Garnet', value: 'theme-garnet', primary: 'bg-red-800', accent: 'bg-gray-600' },
+    { name: 'Aquamarine', value: 'theme-aquamarine', primary: 'bg-cyan-400', accent: 'bg-teal-200' },
+    { name: 'Rose', value: 'theme-rose', primary: 'bg-pink-500', accent: 'bg-pink-100' },
+    { name: 'Onyx', value: 'theme-onyx', primary: 'bg-gray-900', accent: 'bg-gray-200' },
+    { name: 'Citrine', value: 'theme-citrine', primary: 'bg-yellow-500', accent: 'bg-orange-400' },
+    { name: 'Jade', value: 'theme-jade', primary: 'bg-green-600', accent: 'bg-green-100' },
+    { name: 'Slate Blue', value: 'theme-slate_blue', primary: 'bg-slate-600', accent: 'bg-slate-200' },
+    { name: 'Coral', value: 'theme-coral', primary: 'bg-red-400', accent: 'bg-teal-100' },
+    { name: 'Lavender', value: 'theme-lavender', primary: 'bg-indigo-400', accent: 'bg-purple-400' },
+    { name: 'Mint', value: 'theme-mint', primary: 'bg-emerald-400', accent: 'bg-gray-200' },
+    { name: 'Peach', value: 'theme-peach', primary: 'bg-orange-300', accent: 'bg-orange-100' },
 ];
 
 const backgroundThemes = [
     { name: 'Default', value: 'bg-theme-default', light: 'bg-white', dark: 'bg-slate-900' },
     { name: 'Light', value: 'bg-theme-light', light: 'bg-slate-100', dark: 'bg-slate-800' },
     { name: 'Dark', value: 'bg-theme-dark', light: 'bg-slate-800', dark: 'bg-slate-950' },
+    { name: 'Sepia', value: 'bg-theme-sepia', light: 'bg-yellow-50', dark: 'bg-yellow-950' },
+    { name: 'Slate', value: 'bg-theme-slate_bg', light: 'bg-slate-200', dark: 'bg-slate-800' },
+    { name: 'Sky', value: 'bg-theme-sky', light: 'bg-blue-50', dark: 'bg-blue-950' },
+    { name: 'Olive', value: 'bg-theme-olive', light: 'bg-lime-50', dark: 'bg-lime-950' },
+    { name: 'Plum', value: 'bg-theme-plum', light: 'bg-purple-50', dark: 'bg-purple-950' },
+    { name: 'Cream', value: 'bg-theme-cream', light: 'bg-orange-50', dark: 'bg-orange-950' },
+    { name: 'Midnight', value: 'bg-theme-midnight', light: 'bg-gray-800', dark: 'bg-gray-950' },
 ];
 
 export function ThemeConfigForm() {
@@ -85,7 +107,7 @@ export function ThemeConfigForm() {
                     <RadioGroup
                         value={colorTheme}
                         onValueChange={setColorTheme}
-                        className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4"
+                        className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"
                     >
                         {colorThemes.map((theme) => (
                             <Label
@@ -114,7 +136,7 @@ export function ThemeConfigForm() {
                      <RadioGroup
                         value={backgroundTheme}
                         onValueChange={setBackgroundTheme}
-                        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
                     >
                          {backgroundThemes.map((theme) => (
                             <Label
