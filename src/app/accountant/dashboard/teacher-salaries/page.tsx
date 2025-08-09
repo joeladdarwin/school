@@ -82,6 +82,7 @@ export default function TeacherSalariesPage() {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
     const [editingStaff, setEditingStaff] = useState<StaffSalary | null>(null);
+    const [editingRequest, setEditingRequest] = useState<SalaryChangeRequest | null>(null);
     const [newSalary, setNewSalary] = useState('');
     const [changeReason, setChangeReason] = useState('');
     const [salaryRequests, setSalaryRequests] = useState<SalaryChangeRequest[]>(mockSalaryChangeRequests);
@@ -193,15 +194,25 @@ export default function TeacherSalariesPage() {
         }
     };
     
-    const handleOpenEditModal = (staff: StaffSalary) => {
+    const openEditModalForNewRequest = (staff: StaffSalary) => {
         setEditingStaff(staff);
+        setEditingRequest(null);
         setNewSalary('');
         setChangeReason('');
         setIsEditModalOpen(true);
     };
 
+    const openEditModalForExistingRequest = (request: SalaryChangeRequest) => {
+        const staffMember = staffSalaries.find(s => s.id === request.teacherId);
+        setEditingRequest(request);
+        setEditingStaff(staffMember || null);
+        setNewSalary(String(request.requestedSalary));
+        setChangeReason(request.reason);
+        setIsEditModalOpen(true);
+    }
+
     const handleSubmitSalaryChange = () => {
-        if (!editingStaff || !newSalary || !changeReason) {
+        if ((!editingStaff && !editingRequest) || !newSalary || !changeReason) {
             toast({
                 title: "Incomplete Form",
                 description: "Please enter the new salary and a reason for the change.",
@@ -210,25 +221,34 @@ export default function TeacherSalariesPage() {
             return;
         }
 
-        const newRequest: SalaryChangeRequest = {
-            id: `scr-${Date.now()}`,
-            teacherId: editingStaff.id,
-            teacherName: `${editingStaff.firstName} ${editingStaff.lastName}`,
-            currentSalary: editingStaff.salary,
-            requestedSalary: Number(newSalary),
-            reason: changeReason,
-            status: 'Pending',
-            requestedDate: new Date().toISOString(),
-        };
+        if (editingRequest) { // Editing an existing request
+            setSalaryRequests(prev => prev.map(req => 
+                req.id === editingRequest.id 
+                ? { ...req, requestedSalary: Number(newSalary), reason: changeReason }
+                : req
+            ));
+             toast({
+                title: "Request Updated",
+                description: `Salary change request for ${editingRequest.teacherName} has been updated.`,
+            });
 
-        // In a real app, this would be saved to a database
-        setSalaryRequests(prev => [newRequest, ...prev]);
-
-        toast({
-            title: "Request Submitted",
-            description: `Salary change request for ${editingStaff.firstName} ${editingStaff.lastName} has been sent for approval.`,
-        });
-
+        } else if (editingStaff) { // Creating a new request
+            const newRequest: SalaryChangeRequest = {
+                id: `scr-${Date.now()}`,
+                teacherId: editingStaff.id,
+                teacherName: `${editingStaff.firstName} ${editingStaff.lastName}`,
+                currentSalary: editingStaff.salary,
+                requestedSalary: Number(newSalary),
+                reason: changeReason,
+                status: 'Pending',
+                requestedDate: new Date().toISOString(),
+            };
+            setSalaryRequests(prev => [newRequest, ...prev]);
+            toast({
+                title: "Request Submitted",
+                description: `Salary change request for ${editingStaff.firstName} ${editingStaff.lastName} has been sent for approval.`,
+            });
+        }
         setIsEditModalOpen(false);
     };
 
@@ -324,7 +344,7 @@ export default function TeacherSalariesPage() {
                                                 <div className="flex items-center gap-2">
                                                     {formatCurrency(staff.salary)}
                                                     <DialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleOpenEditModal(staff)}>
+                                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => openEditModalForNewRequest(staff)}>
                                                             <Edit className="h-3 w-3 text-muted-foreground" />
                                                         </Button>
                                                     </DialogTrigger>
@@ -369,7 +389,7 @@ export default function TeacherSalariesPage() {
 
                  <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Request Salary Change for {editingStaff?.firstName} {editingStaff?.lastName}</DialogTitle>
+                        <DialogTitle>{editingRequest ? 'Edit' : 'Request'} Salary Change for {editingStaff?.firstName} {editingStaff?.lastName}</DialogTitle>
                         <DialogDescription>
                             The current salary is {formatCurrency(editingStaff?.salary || 0)}. Submit a request for the principal's approval.
                         </DialogDescription>
@@ -406,6 +426,7 @@ export default function TeacherSalariesPage() {
                                     <TableHead>Requested Salary</TableHead>
                                     <TableHead>Reason</TableHead>
                                     <TableHead>Status</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -421,6 +442,15 @@ export default function TeacherSalariesPage() {
                                                 "bg-yellow-500 text-white": req.status === 'Pending',
                                                 "bg-red-500 text-white": req.status === 'Rejected',
                                             })}>{req.status}</Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {req.status === 'Pending' && (
+                                                <DialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon" onClick={() => openEditModalForExistingRequest(req)}>
+                                                        <Edit className="h-4 w-4" />
+                                                    </Button>
+                                                </DialogTrigger>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}
