@@ -40,7 +40,9 @@ function HeaderContent() {
   
   const navLinks = menuConfig 
     ? staticNavLinks.filter(link => {
-        const key = link.label.toLowerCase().replace(/ & /g, 'And').replace(/\s+/g, '');
+        const key = link.label.toLowerCase().replace(/ & /g, 'And').replace(/\s/g, '').replace('Us', 'Us');
+        if (key === "aboutus") return menuConfig.aboutUs?.enabled ?? true;
+        if (key === "newsandevents") return menuConfig.newsAndEvents?.enabled ?? true;
         return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
       })
     : staticNavLinks;
