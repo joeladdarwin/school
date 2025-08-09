@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, Wallet, Receipt, ShoppingCart} from 'lucide-react';
+import {LayoutDashboard, Wallet, Receipt, ShoppingCart, BookText, UserX} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
@@ -12,6 +12,8 @@ const accountantNavLinks = [
   {href: '/accountant/dashboard/collect-fees', label: 'Collect Fees', icon: Wallet},
   {href: '/accountant/dashboard/teacher-salaries', label: 'Teacher Salaries', icon: Receipt},
   {href: '/accountant/dashboard/school-expenses', label: 'School Expenses', icon: ShoppingCart},
+  {href: '/accountant/dashboard/financial-reports', label: 'Financial Reports', icon: BookText},
+  {href: '/accountant/dashboard/fee-defaulters', label: 'Fee Defaulters', icon: UserX},
 ];
 
 export function AccountantNav() {

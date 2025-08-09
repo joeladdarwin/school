@@ -24,35 +24,113 @@ import { mockTeacherClasses } from "@/lib/mock-data";
 import type { Student } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import jsPDF from 'jspdf';
+import { Receipt } from 'lucide-react';
+import { format } from 'date-fns';
 
 type FeeStatus = 'Paid' | 'Due' | 'Overdue';
-type StudentFee = Student & { feeStatus: FeeStatus, amount: number };
+type StudentFee = Student & { feeStatus: FeeStatus, amount: number, lastPaidDate?: string };
 
 export default function CollectFeesPage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
     const { toast } = useToast();
 
     // In a real app, fee status would come from a database. Here we'll generate it.
-    const studentFeeData: StudentFee[] = useMemo(() => {
+    const [studentFeeData, setStudentFeeData] = useState<StudentFee[]>(() => {
+         const selectedClass = mockTeacherClasses.find(c => c.id === mockTeacherClasses[0]?.id);
+         if (!selectedClass) return [];
+         return selectedClass.students.map((student, index) => {
+             const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
+             const status = statuses[student.rollNumber % statuses.length];
+             return {
+                 ...student,
+                 feeStatus: status,
+                 amount: 15000,
+                 lastPaidDate: status === 'Paid' ? format(new Date(2024, 5, 15 + index), 'yyyy-MM-dd') : undefined,
+             };
+         });
+    });
+
+    useMemo(() => {
         const selectedClass = mockTeacherClasses.find(c => c.id === selectedClassId);
-        if (!selectedClass) return [];
-        return selectedClass.students.map(student => {
+        if (!selectedClass) {
+            setStudentFeeData([]);
+            return;
+        }
+        setStudentFeeData(selectedClass.students.map((student, index) => {
             const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
             const status = statuses[student.rollNumber % statuses.length];
             return {
                 ...student,
                 feeStatus: status,
-                amount: 15000, // Mock fee amount
+                amount: 15000,
+                lastPaidDate: status === 'Paid' ? format(new Date(2024, 5, 15 + index), 'yyyy-MM-dd') : undefined,
             };
-        });
+        }));
     }, [selectedClassId]);
     
-    const handleMarkAsPaid = (studentName: string) => {
+    const handleMarkAsPaid = (studentId: string) => {
+        setStudentFeeData(prevData => 
+            prevData.map(student => 
+                student.id === studentId 
+                ? { ...student, feeStatus: 'Paid', lastPaidDate: format(new Date(), 'yyyy-MM-dd') } 
+                : student
+            )
+        );
+
+        const student = studentFeeData.find(s => s.id === studentId);
         toast({
             title: "Fee Status Updated",
-            description: `${studentName}'s fee has been marked as paid.`,
+            description: `${student?.name}'s fee has been marked as paid.`,
         });
-        // Here you would typically update the state and call a server action.
+    };
+    
+    const handleGenerateReceipt = (student: StudentFee) => {
+        const doc = new jsPDF();
+
+        doc.setFontSize(22);
+        doc.setFont('helvetica', 'bold');
+        doc.text("St. Lassalle School", 105, 20, { align: 'center' });
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'normal');
+        doc.text("Fee Receipt", 105, 30, { align: 'center' });
+
+        doc.setLineWidth(0.5);
+        doc.line(14, 35, 196, 35);
+
+        doc.setFontSize(12);
+        const receiptInfo = [
+            ['Receipt No:', `RCPT-${student.id.slice(-4)}${new Date().getFullYear()}`],
+            ['Date:', student.lastPaidDate ? format(new Date(student.lastPaidDate), 'PPP') : 'N/A'],
+            ['Student Name:', student.name],
+            ['Roll No:', String(student.rollNumber)],
+            ['Class:', mockTeacherClasses.find(c => c.id === selectedClassId)?.name || 'N/A'],
+        ];
+
+        autoTable(doc, {
+            body: receiptInfo,
+            startY: 40,
+            theme: 'plain',
+            styles: { fontSize: 12 },
+            columnStyles: { 0: { fontStyle: 'bold' } }
+        });
+        
+        const lastTableY = (doc as any).lastAutoTable.finalY;
+
+        autoTable(doc, {
+            startY: lastTableY + 10,
+            head: [['Description', 'Amount']],
+            body: [['Tuition Fee - Academic Year 2024-25', formatCurrency(student.amount)]],
+            foot: [['Total Paid', formatCurrency(student.amount)]],
+            theme: 'striped',
+            headStyles: { fillColor: [35, 40, 45] },
+            footStyles: { fontStyle: 'bold', fillColor: [230, 230, 230], textColor: 0 },
+        });
+
+        doc.setFontSize(10);
+        doc.text("This is a computer-generated receipt and does not require a signature.", 14, (doc as any).lastAutoTable.finalY + 20);
+
+        doc.save(`receipt_${student.name.replace(/\s/g, '_')}.pdf`);
     };
 
     const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
@@ -105,14 +183,19 @@ export default function CollectFeesPage() {
                                         <TableCell>{formatCurrency(student.amount)}</TableCell>
                                         <TableCell>
                                             <Badge className={cn({
-                                                'bg-green-500 text-white': student.feeStatus === 'Paid',
-                                                'bg-yellow-500 text-white': student.feeStatus === 'Due',
-                                                'bg-red-500 text-white': student.feeStatus === 'Overdue',
+                                                'bg-green-500 hover:bg-green-600 text-white': student.feeStatus === 'Paid',
+                                                'bg-yellow-500 hover:bg-yellow-600 text-white': student.feeStatus === 'Due',
+                                                'bg-red-500 hover:bg-red-600 text-white': student.feeStatus === 'Overdue',
                                             })}>{student.feeStatus}</Badge>
                                         </TableCell>
-                                        <TableCell className="text-right">
-                                            {student.feeStatus !== 'Paid' && (
-                                                <Button size="sm" onClick={() => handleMarkAsPaid(student.name)}>Mark as Paid</Button>
+                                        <TableCell className="text-right space-x-2">
+                                            {student.feeStatus !== 'Paid' ? (
+                                                <Button size="sm" onClick={() => handleMarkAsPaid(student.id)}>Mark as Paid</Button>
+                                            ) : (
+                                                 <Button size="sm" variant="outline" onClick={() => handleGenerateReceipt(student)}>
+                                                    <Receipt className="mr-2 h-4 w-4" />
+                                                    Generate Receipt
+                                                </Button>
                                             )}
                                         </TableCell>
                                     </TableRow>

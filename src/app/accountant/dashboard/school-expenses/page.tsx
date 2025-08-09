@@ -41,6 +41,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import type { DateRange } from "react-day-picker";
 import { cn } from "@/lib/utils";
+import { Progress } from '@/components/ui/progress';
 
 
 const initialExpenses = [
@@ -51,7 +52,16 @@ const initialExpenses = [
     { id: 5, date: '2024-06-28', category: 'Events', description: 'Annual Sports Day expenses', amount: 120000 },
     { id: 6, date: '2024-06-25', category: 'Utilities', description: 'Internet and Phone Bill', amount: 25000 },
 ];
-const expenseCategories = ['Utilities', 'Maintenance', 'Supplies', 'Transportation', 'Events', 'Other'];
+const expenseCategories = ['Utilities', 'Maintenance', 'Supplies', 'Transportation', 'Events', 'Salaries', 'Other'];
+const categoryBudgets: Record<string, number> = {
+    'Utilities': 120000,
+    'Maintenance': 50000,
+    'Supplies': 100000,
+    'Transportation': 100000,
+    'Events': 150000,
+    'Salaries': 900000,
+    'Other': 30000,
+};
 
 export default function SchoolExpensesPage() {
     const [expenses, setExpenses] = useState(initialExpenses);
@@ -76,22 +86,16 @@ export default function SchoolExpensesPage() {
 
     const filteredExpenses = useMemo(() => {
         return expenses.filter(expense => {
-            // Category filter
-            if (filterCategory !== "All" && expense.category !== filterCategory) {
-                return false;
-            }
-            // Date range filter
+            if (filterCategory !== "All" && expense.category !== filterCategory) return false;
             if (dateRange?.from) {
                 const expenseDate = parseISO(expense.date);
                 if (expenseDate < dateRange.from) return false;
                 if (dateRange.to && expenseDate > dateRange.to) return false;
             }
-            // Amount filter
             const min = parseFloat(minAmount);
             const max = parseFloat(maxAmount);
             if (!isNaN(min) && expense.amount < min) return false;
             if (!isNaN(max) && expense.amount > max) return false;
-
             return true;
         });
     }, [expenses, filterCategory, dateRange, minAmount, maxAmount]);
@@ -115,11 +119,12 @@ export default function SchoolExpensesPage() {
         return Object.entries(dataByCategory).map(([name, total]) => ({
             name,
             total,
+            budget: categoryBudgets[name] || 0,
         })).sort((a,b) => b.total - a.total);
     }, [filteredExpenses]);
 
     const chartConfig = {
-        total: { label: "Total", color: "hsl(var(--primary))" },
+        total: { label: "Spent", color: "hsl(var(--primary))" },
     };
 
 
@@ -162,7 +167,7 @@ export default function SchoolExpensesPage() {
             [
                 format(new Date(e.date), 'yyyy-MM-dd'),
                 `"${e.category}"`,
-                `"${e.description.replace(/"/g, '""')}"`, // Escape double quotes
+                `"${e.description.replace(/"/g, '""')}"`,
                 e.amount
             ].join(',')
         ).join('\n');
@@ -190,24 +195,47 @@ export default function SchoolExpensesPage() {
                         Log and track all operational expenses for the school.
                     </p>
                 </div>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Expense Summary</CardTitle>
-                        <CardDescription>A visual breakdown of expenses by category for the selected filters.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                            <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 30 }}>
-                                <CartesianGrid horizontal={false} />
-                                <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tickMargin={8} width={100} />
-                                <XAxis dataKey="total" type="number" hide />
-                                <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => formatCurrency(value as number)} hideLabel />} />
-                                <Bar dataKey="total" fill="var(--color-total)" radius={4} />
-                            </BarChart>
-                        </ChartContainer>
-                    </CardContent>
-                </Card>
+                
+                <div className="grid md:grid-cols-2 gap-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Expense Summary</CardTitle>
+                            <CardDescription>A visual breakdown of expenses by category for the selected filters.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                                <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 30 }}>
+                                    <CartesianGrid horizontal={false} />
+                                    <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tickMargin={8} width={100} />
+                                    <XAxis dataKey="total" type="number" hide />
+                                    <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => formatCurrency(value as number)} hideLabel />} />
+                                    <Bar dataKey="total" fill="var(--color-total)" radius={4} />
+                                </BarChart>
+                            </ChartContainer>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Budget vs. Actuals</CardTitle>
+                            <CardDescription>Track spending against the allocated budget for each category.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4 max-h-[250px] overflow-y-auto pr-2">
+                           {chartData.map(item => {
+                               const percentage = item.budget > 0 ? (item.total / item.budget) * 100 : 0;
+                               return (
+                                   <div key={item.name} className="space-y-1">
+                                       <div className="flex justify-between text-sm">
+                                           <span className="font-medium">{item.name}</span>
+                                           <span className="text-muted-foreground">{formatCurrency(item.total)} / {formatCurrency(item.budget)}</span>
+                                       </div>
+                                       <Progress value={percentage} className={cn(percentage > 100 && "[&>div]:bg-destructive")} />
+                                   </div>
+                               );
+                           })}
+                           {chartData.length === 0 && <p className="text-center text-muted-foreground">No data for selected filters.</p>}
+                        </CardContent>
+                    </Card>
+                </div>
                 
                 <Card>
                     <CardHeader>
