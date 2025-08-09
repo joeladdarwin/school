@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,8 +25,10 @@ import type { Student } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { Receipt } from 'lucide-react';
 import { format } from 'date-fns';
+import { getSchoolName } from '@/lib/actions';
 
 type FeeStatus = 'Paid' | 'Due' | 'Overdue';
 type StudentFee = Student & { feeStatus: FeeStatus, amount: number, lastPaidDate?: string };
@@ -34,6 +36,11 @@ type StudentFee = Student & { feeStatus: FeeStatus, amount: number, lastPaidDate
 export default function CollectFeesPage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
     const { toast } = useToast();
+    const [schoolName, setSchoolName] = useState("St. Lassalle School");
+
+    useEffect(() => {
+        getSchoolName().then(setSchoolName);
+    }, []);
 
     // In a real app, fee status would come from a database. Here we'll generate it.
     const [studentFeeData, setStudentFeeData] = useState<StudentFee[]>(() => {
@@ -90,7 +97,7 @@ export default function CollectFeesPage() {
 
         doc.setFontSize(22);
         doc.setFont('helvetica', 'bold');
-        doc.text("St. Lassalle School", 105, 20, { align: 'center' });
+        doc.text(schoolName, 105, 20, { align: 'center' });
         doc.setFontSize(16);
         doc.setFont('helvetica', 'normal');
         doc.text("Fee Receipt", 105, 30, { align: 'center' });

@@ -122,6 +122,8 @@ export const academicsFaqs: FaqItem[] = [
 
 // DEFAULT DATA FOR FIREBASE SEEDING
 
+export const defaultSchoolName: string = "St. Lassalle Thoothukudi";
+
 export const defaultAboutUsContent: AboutUsContent = {
     mission: "To provide a high-quality, comprehensive, and meaningful education for all students. We are committed to fostering a supportive and dynamic learning environment.",
     vision: "To empower students to acquire, demonstrate, articulate, and value knowledge and skills that will support them as life-long learners.",

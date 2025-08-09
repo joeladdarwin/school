@@ -5,12 +5,15 @@ import './globals.css';
 
 import { cn } from '@/lib/utils';
 import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
-import { getThemeConfig } from '@/lib/actions';
+import { getThemeConfig, getSchoolName } from '@/lib/actions';
 
-export const metadata: Metadata = {
-  title: 'St Lassalle Thoothukudi',
-  description: 'A modern school website powered by Next.js and AI.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const schoolName = await getSchoolName();
+  return {
+    title: schoolName,
+    description: `A modern school website for ${schoolName}, powered by Next.js and AI.`,
+  };
+}
 
 export default async function RootLayout({
   children,

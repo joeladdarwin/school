@@ -14,7 +14,7 @@ import {
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultMenuConfig } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultMenuConfig, defaultSchoolName } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -26,6 +26,38 @@ async function seedData<T>(path: string, defaultData: T): Promise<T> {
     }
     return snapshot.val();
 }
+
+// School Name Actions
+export async function getSchoolName(): Promise<string> {
+    return seedData<string>('schoolName', defaultSchoolName);
+}
+
+const schoolNameSchema = z.object({
+  schoolName: z.string().min(3, 'School name must be at least 3 characters long.'),
+});
+
+export async function updateSchoolNameAction(prevState: any, formData: FormData) {
+  const validatedFields = schoolNameSchema.safeParse({
+    schoolName: formData.get('schoolName'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Validation failed.",
+    };
+  }
+
+  try {
+    await set(ref(db, 'schoolName'), validatedFields.data.schoolName);
+    revalidatePath('/', 'layout'); // Revalidate all pages to update metadata and components
+    return { message: 'School name updated successfully!' };
+  } catch (error) {
+    console.error('Failed to update school name:', error);
+    return { message: 'Failed to update school name.', errors: {} };
+  }
+}
+
 
 // Welcome Message Actions
 const welcomeMessageSchema = z.object({
@@ -572,8 +604,8 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
 
 // Theme actions
 const themeSchema = z.object({
-  colorTheme: z.enum(['theme-default', 'theme-ocean', 'theme-sunset', 'theme-forest', 'theme-ruby']),
-  backgroundTheme: z.enum(['bg-theme-default', 'bg-theme-light', 'bg-theme-dark']),
+  colorTheme: z.enum(['theme-default', 'theme-ocean', 'theme-sunset', 'theme-forest', 'theme-ruby', 'theme-sapphire', 'theme-emerald', 'theme-amethyst', 'theme-topaz', 'theme-garnet', 'theme-aquamarine', 'theme-rose', 'theme-onyx', 'theme-citrine', 'theme-jade', 'theme-slate_blue', 'theme-coral', 'theme-lavender', 'theme-mint', 'theme-peach']),
+  backgroundTheme: z.enum(['bg-theme-default', 'bg-theme-light', 'bg-theme-dark', 'bg-theme-sepia', 'bg-theme-slate_bg', 'bg-theme-sky', 'bg-theme-olive', 'bg-theme-plum', 'bg-theme-cream', 'bg-theme-midnight']),
 });
 
 export async function getThemeConfig() {
@@ -601,7 +633,7 @@ export async function updateThemeAction(prevState: any, formData: FormData) {
 
   try {
     await set(ref(db, 'themeConfig'), validatedFields.data);
-    revalidatePath('/'); // Revalidate all pages to apply new theme
+    revalidatePath('/', 'layout');
     return { message: 'Theme updated successfully!' };
   } catch (error) {
     console.error('Failed to save theme:', error);
@@ -766,7 +798,7 @@ export async function getMenuConfig(): Promise<MenuConfig> {
 export async function updateMenuConfigAction(newConfig: MenuConfig) {
     try {
         await set(ref(db, 'configuration/menu'), newConfig);
-        revalidatePath('/'); // Revalidate all pages that might use the nav
+        revalidatePath('/', 'layout'); // Revalidate all pages that might use the nav
         return { success: true, message: 'Menu configuration updated successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to update menu configuration.' };

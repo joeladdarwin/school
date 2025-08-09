@@ -1,7 +1,8 @@
 
-import { getMenuConfig } from "@/lib/actions";
+import { getMenuConfig, getSchoolName } from "@/lib/actions";
 import { MenuConfigForm } from "@/components/admin/menu-config-form";
 import { ThemeConfigForm } from "@/components/admin/theme-config-form";
+import { SchoolNameForm } from "@/components/admin/school-name-form";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Accordion,
@@ -12,6 +13,7 @@ import {
 
 export default async function AdminSettingsPage() {
     const menuConfig = await getMenuConfig();
+    const schoolName = await getSchoolName();
 
     return (
         <div className="space-y-8">
@@ -31,12 +33,22 @@ export default async function AdminSettingsPage() {
                          <MenuConfigForm initialConfig={menuConfig} />
                     </AccordionContent>
                 </AccordionItem>
+
                 <AccordionItem value="theme-config" className="border rounded-lg bg-card">
                     <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
-                        Site Color Theme Configuration
+                        Site Appearance Configuration
                     </AccordionTrigger>
                     <AccordionContent className="p-6 pt-0">
                          <ThemeConfigForm />
+                    </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="school-name-config" className="border rounded-lg bg-card">
+                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        School Name Configuration
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                         <SchoolNameForm currentSchoolName={schoolName} />
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>

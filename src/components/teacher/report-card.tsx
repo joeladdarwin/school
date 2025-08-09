@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import type { Student } from '@/lib/types';
+import { getSchoolName } from '@/lib/actions';
+
 
 interface ReportCardProps {
     student: Student;
@@ -24,6 +26,11 @@ interface ReportCardProps {
 }
 
 export function ReportCard({ student, className, exam, results }: ReportCardProps) {
+    const [schoolName, setSchoolName] = useState("St. Lassalle");
+
+    useEffect(() => {
+        getSchoolName().then(setSchoolName);
+    }, []);
 
     const { totalMarks, percentage, grade, status } = useMemo(() => {
         const validResults = results.filter(r => r.marks !== null);
