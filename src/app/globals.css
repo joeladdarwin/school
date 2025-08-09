@@ -100,6 +100,25 @@ body {
     --primary: 340 79% 64%;
     --accent: 40 90% 70%;
   }
+
+  .bg-theme-default {
+    --background: 0 0% 100%;
+  }
+  .bg-theme-light {
+    --background: 210 40% 98%; /* Lighter grey */
+  }
+  .bg-theme-dark {
+    --background: 224 71% 4%; /* Darker blue */
+  }
+  .dark .bg-theme-default {
+    --background: 222 47% 11.2%;
+  }
+  .dark .bg-theme-light {
+    --background: 217.2 32.6% 17.5%; /* Darker secondary */
+  }
+  .dark .bg-theme-dark {
+    --background: 224 71% 4%;
+  }
 }
 
 @layer base {

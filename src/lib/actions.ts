@@ -572,20 +572,24 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
 
 // Theme actions
 const themeSchema = z.object({
-  theme: z.enum(['theme-default', 'theme-ocean', 'theme-sunset']),
+  colorTheme: z.enum(['theme-default', 'theme-ocean', 'theme-sunset', 'theme-forest', 'theme-ruby']),
+  backgroundTheme: z.enum(['bg-theme-default', 'bg-theme-light', 'bg-theme-dark']),
 });
 
-export async function getActiveTheme() {
-    const snapshot = await get(ref(db, 'activeTheme'));
+export async function getThemeConfig() {
+    const snapshot = await get(ref(db, 'themeConfig'));
     if (snapshot.exists()) {
         return snapshot.val();
     }
-    return 'theme-default';
+    const defaultConfig = { colorTheme: 'theme-default', backgroundTheme: 'bg-theme-default' };
+    await set(ref(db, 'themeConfig'), defaultConfig);
+    return defaultConfig;
 }
 
 export async function updateThemeAction(prevState: any, formData: FormData) {
   const validatedFields = themeSchema.safeParse({
-    theme: formData.get('theme'),
+    colorTheme: formData.get('colorTheme'),
+    backgroundTheme: formData.get('backgroundTheme'),
   });
   
   if (!validatedFields.success) {
@@ -596,7 +600,7 @@ export async function updateThemeAction(prevState: any, formData: FormData) {
   }
 
   try {
-    await set(ref(db, 'activeTheme'), validatedFields.data.theme);
+    await set(ref(db, 'themeConfig'), validatedFields.data);
     revalidatePath('/'); // Revalidate all pages to apply new theme
     return { message: 'Theme updated successfully!' };
   } catch (error) {
