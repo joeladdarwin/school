@@ -50,10 +50,26 @@ import {
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
-type StaffSalary = StaffMember & { salary: number; status: SalaryStatus; paidOn?: string };
+type StaffSalary = StaffMember & { salary: number; status: SalaryStatus; paidOn?: string; presentDays: number; };
 
 // This function now generates data for a specific month
 const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
+    const getWorkingDaysInMonth = (date: Date) => {
+        const year = date.getFullYear();
+        const monthIndex = date.getMonth();
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        let count = 0;
+        for (let day = 1; day <= daysInMonth; day++) {
+            const currentDate = new Date(year, monthIndex, day);
+            const dayOfWeek = currentDate.getDay(); // 0 = Sunday, 6 = Saturday
+            if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                count++;
+            }
+        }
+        return count;
+    };
+    const workingDays = getWorkingDaysInMonth(month);
+
     return mockStaffDirectory.map(staff => {
         // Create a deterministic but varied seed based on staff ID and month
         const seed = parseInt(staff.id.replace(/\D/g, '')) + month.getMonth() + month.getFullYear();
@@ -66,11 +82,16 @@ const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
             paidOn = format(paidDate, 'yyyy-MM-dd');
         }
 
+        // Mock present days - ensure it's not more than total working days
+        const absentDays = Math.floor((seed % 5) * 0.5); // 0, 0, 1, 1, 2
+        const presentDays = Math.max(0, workingDays - absentDays);
+
         return {
             ...staff,
             salary: 50000 + (staff.experienceInYears * 1500), // Mock salary calculation
             status,
-            paidOn
+            paidOn,
+            presentDays,
         };
     });
 };
@@ -348,6 +369,7 @@ export default function TeacherSalariesPage() {
                                     </TableHead>
                                     <TableHead>Teacher Name</TableHead>
                                     <TableHead>Department</TableHead>
+                                    <TableHead>Present Days</TableHead>
                                     <TableHead>Salary Amount</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
@@ -364,6 +386,7 @@ export default function TeacherSalariesPage() {
                                         </TableCell>
                                         <TableCell className="font-medium">{staff.firstName} {staff.lastName}</TableCell>
                                         <TableCell>{staff.department}</TableCell>
+                                        <TableCell>{staff.presentDays}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-2">
                                                 {formatCurrency(staff.salary)}
@@ -499,3 +522,5 @@ export default function TeacherSalariesPage() {
         </div>
     );
 }
+
+    
