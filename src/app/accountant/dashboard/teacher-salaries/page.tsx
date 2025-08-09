@@ -82,6 +82,7 @@ export default function TeacherSalariesPage() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [searchTerm, setSearchTerm] = useState('');
     const [departmentFilter, setDepartmentFilter] = useState('All');
+    const [workingDays, setWorkingDays] = useState(0);
 
     // State for salary change requests
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -95,6 +96,24 @@ export default function TeacherSalariesPage() {
      useEffect(() => {
         setStaffSalaries(generateSalaryDataForMonth(currentMonth));
         setSelectedIds(new Set()); // Clear selection on month change
+        
+        const getWorkingDaysInMonth = (date: Date) => {
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let count = 0;
+            for (let day = 1; day <= daysInMonth; day++) {
+                const currentDate = new Date(year, month, day);
+                const dayOfWeek = currentDate.getDay(); // 0 = Sunday, 6 = Saturday
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                    count++;
+                }
+            }
+            return count;
+        };
+
+        setWorkingDays(getWorkingDaysInMonth(currentMonth));
+
     }, [currentMonth]);
     
     const uniqueDepartments = useMemo(() => ['All', ...new Set(mockStaffDirectory.map(s => s.department))], []);
@@ -272,7 +291,7 @@ export default function TeacherSalariesPage() {
                 <CardHeader>
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div className="flex-grow">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 mb-1">
                                 <Button variant="outline" size="icon" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
                                     <ChevronLeft className="h-4 w-4" />
                                 </Button>
@@ -280,6 +299,9 @@ export default function TeacherSalariesPage() {
                                 <Button variant="outline" size="icon" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} disabled={currentMonth.getMonth() === new Date().getMonth() && currentMonth.getFullYear() === new Date().getFullYear()}>
                                     <ChevronRight className="h-4 w-4" />
                                 </Button>
+                                <Badge variant="secondary" className="ml-2 text-base py-1 px-3">
+                                    Total Working Days: {workingDays}
+                                </Badge>
                             </div>
                             <CardDescription>View staff salaries and process payments.</CardDescription>
                         </div>
