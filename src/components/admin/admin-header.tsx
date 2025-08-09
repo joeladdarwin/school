@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu, ExternalLink } from "lucide-react";
+import { LogOut, Menu, ExternalLink, Settings } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AdminNav } from "./admin-nav";
 import { useState, useMemo } from "react";
@@ -70,6 +70,12 @@ export function AdminHeader() {
                 </Link>
               </Button>
             )}
+            <Button asChild variant="outline">
+              <Link href="/admin/dashboard/configuration">
+                <Settings className="mr-2 h-4 w-4" />
+                Configuration
+              </Link>
+            </Button>
             <ThemeToggle />
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
