@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Download } from 'lucide-react';
 import {
     Select,
     SelectContent,
@@ -92,6 +92,31 @@ export default function SchoolExpensesPage() {
 
     const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
+    const handleExportCSV = () => {
+        const csvHeader = "Date,Category,Description,Amount\n";
+        const csvRows = expenses.map(e => 
+            [
+                format(new Date(e.date), 'yyyy-MM-dd'),
+                `"${e.category}"`,
+                `"${e.description.replace(/"/g, '""')}"`, // Escape double quotes
+                e.amount
+            ].join(',')
+        ).join('\n');
+
+        const csvString = `${csvHeader}${csvRows}`;
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `school-expenses-${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+         toast({ title: "Export Successful", description: "The expense log has been downloaded as a CSV file." });
+    };
+
     return (
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
             <div className="space-y-8">
@@ -108,11 +133,16 @@ export default function SchoolExpensesPage() {
                             <CardTitle>Expense Log</CardTitle>
                             <CardDescription>A record of all recent school expenses.</CardDescription>
                         </div>
-                        <DialogTrigger asChild>
-                            <Button>
-                                <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
+                        <div className="flex gap-2">
+                            <Button variant="outline" onClick={handleExportCSV}>
+                                <Download className="mr-2 h-4 w-4" /> Export as CSV
                             </Button>
-                        </DialogTrigger>
+                            <DialogTrigger asChild>
+                                <Button>
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
+                                </Button>
+                            </DialogTrigger>
+                        </div>
                     </CardHeader>
                     <CardContent>
                          <div className="overflow-x-auto">
