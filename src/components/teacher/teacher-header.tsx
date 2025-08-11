@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu, ExternalLink, CalendarPlus, Library, Bug } from "lucide-react";
+import { LogOut, Menu, ExternalLink, CalendarPlus, Library, Bug, User } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TeacherNav } from "./teacher-nav";
 import { useState } from "react";
@@ -112,6 +112,12 @@ export function TeacherHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            <Button asChild variant="outline">
+                <Link href="/teachers/dashboard/personal">
+                    <User className="mr-2 h-4 w-4" />
+                    Personal
+                </Link>
+            </Button>
             <Dialog open={isLeaveModalOpen} onOpenChange={handleLeaveModalOpenChange}>
                 <DialogTrigger asChild>
                     <Button variant="outline">
