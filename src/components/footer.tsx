@@ -56,6 +56,12 @@ export function Footer() {
         >
             Teacher Login
         </Link>
+        <a
+            href="mailto:support@stlassalle.edu?subject=Website Issue Report"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+            Report Issue
+        </a>
         </nav>
       </div>
     </footer>
