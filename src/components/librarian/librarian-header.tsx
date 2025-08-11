@@ -3,11 +3,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, Users } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LibrarianNav } from "./librarian-nav";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import Link from "next/link";
 
 export function LibrarianHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -44,6 +45,12 @@ export function LibrarianHeader() {
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
             <ThemeToggle />
+            <Button asChild variant="outline">
+                <Link href="/librarian/dashboard/track-members">
+                    <Users className="mr-2 h-4 w-4" />
+                    Track Members
+                </Link>
+            </Button>
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout
