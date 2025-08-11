@@ -3,12 +3,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, User } from 'lucide-react';
+import { User, ClipboardPenLine, BookCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
 const navLinks = [
-  { href: '/student/dashboard/personal', label: 'Personal', icon: User, exact: true },
+  { href: '/student/dashboard/personal', label: 'Personal', icon: User },
+  { href: '/student/dashboard/homework', label: 'Homework', icon: BookCheck },
+  { href: '/student/dashboard/apply-leave', label: 'Apply Leave', icon: ClipboardPenLine },
 ];
 
 export function StudentNav() {
@@ -22,9 +24,7 @@ export function StudentNav() {
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">
             {navLinks.map(link => {
-                const isActive = link.exact
-                ? pathname === link.href
-                : pathname.startsWith(link.href);
+                const isActive = pathname.startsWith(link.href);
 
                 return (
                 <li key={link.href}>
