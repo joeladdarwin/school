@@ -419,5 +419,3 @@ export type BookIssuance = {
   dueDate: string;
   returnedDate?: string;
 };
-
-    

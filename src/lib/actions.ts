@@ -11,14 +11,14 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Remark } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark } from './types';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
 
 // Helper function to seed a single document if it doesn't exist
-async function seedDocument<T>(docPath: string, defaultData: T): Promise<T> {
-    const docRef = doc(db, docPath);
+async function seedDocument<T>(collectionPath: string, docId: string, defaultData: T): Promise<T> {
+    const docRef = doc(db, collectionPath, docId);
     const docSnap = await getDoc(docRef);
     if (!docSnap.exists()) {
         await setDoc(docRef, defaultData);
@@ -31,7 +31,7 @@ async function seedDocument<T>(docPath: string, defaultData: T): Promise<T> {
 async function seedCollection<T extends { id: string | number }>(collectionPath: string, defaultData: T[]): Promise<T[]> {
     const collectionRef = collection(db, collectionPath);
     const snapshot = await getDocs(collectionRef);
-    if (snapshot.empty) {
+    if (snapshot.empty && defaultData.length > 0) {
         const batch = writeBatch(db);
         defaultData.forEach((item) => {
             const docRef = doc(db, collectionPath, String(item.id));
@@ -46,7 +46,7 @@ async function seedCollection<T extends { id: string | number }>(collectionPath:
 
 // School Name Actions
 export async function getSchoolName(): Promise<string> {
-    const configDoc = await seedDocument<{ name: string }>('config/school', { name: defaultSchoolName });
+    const configDoc = await seedDocument<{ name: string }>('config', 'school', { name: defaultSchoolName });
     return configDoc.name;
 }
 
@@ -67,7 +67,7 @@ export async function updateSchoolNameAction(prevState: any, formData: FormData)
   }
 
   try {
-    await setDoc(doc(db, 'config/school'), { name: validatedFields.data.schoolName });
+    await setDoc(doc(db, 'config', 'school'), { name: validatedFields.data.schoolName });
     revalidatePath('/', 'layout'); // Revalidate all pages to update metadata and components
     return { message: 'School name updated successfully!' };
   } catch (error) {
@@ -85,7 +85,7 @@ const welcomeMessageSchema = z.object({
 const defaultWelcomeMessage = "Welcome to St. Lassalle Thoothukudi! We're dedicated to fostering a vibrant learning community where students can achieve their full potential through academic excellence, a vibrant community, and innovative programs.";
 
 export async function getWelcomeMessage() {
-  const welcomeDoc = await seedDocument<{ message: string }>('config/welcomeMessage', { message: defaultWelcomeMessage });
+  const welcomeDoc = await seedDocument<{ message: string }>('config', 'welcomeMessage', { message: defaultWelcomeMessage });
   return welcomeDoc.message;
 }
 
@@ -102,7 +102,7 @@ export async function updateWelcomeMessageAction(prevState: any, formData: FormD
   }
 
   try {
-    await setDoc(doc(db, 'config/welcomeMessage'), { message: validatedFields.data.welcomeMessage });
+    await setDoc(doc(db, 'config', 'welcomeMessage'), { message: validatedFields.data.welcomeMessage });
     revalidatePath('/');
     revalidatePath('/admin/dashboard/home');
     return { message: 'Welcome message updated successfully!' };
@@ -165,7 +165,7 @@ export async function getBannerImages(): Promise<string[]> {
 
 // About Us Page Actions
 export async function getAboutUsContent(): Promise<AboutUsContent> {
-  return seedDocument<AboutUsContent>('pages/aboutUs', defaultAboutUsContent);
+  return seedDocument<AboutUsContent>('pages', 'aboutUs', defaultAboutUsContent);
 }
 
 const aboutUsSchema = z.object({
@@ -195,7 +195,7 @@ export async function updateAboutUsContentAction(prevState: any, formData: FormD
   }
 
   try {
-    await setDoc(doc(db, 'pages/aboutUs'), validatedFields.data, { merge: true });
+    await setDoc(doc(db, 'pages', 'aboutUs'), validatedFields.data, { merge: true });
     revalidatePath('/about');
     revalidatePath('/admin/dashboard/about');
     return { message: 'About Us content updated successfully!', errors: {} };
@@ -219,7 +219,7 @@ export async function updateAboutUsImageAction(prevState: any, formData: FormDat
 
     try {
         const imageUrl = await saveFileAndGetURL(validatedFields.data.historyImage, 'about');
-        await setDoc(doc(db, 'pages/aboutUs'), { historyImage: imageUrl }, { merge: true });
+        await setDoc(doc(db, 'pages', 'aboutUs'), { historyImage: imageUrl }, { merge: true });
 
         revalidatePath('/about');
         revalidatePath('/admin/dashboard/about');
@@ -565,7 +565,7 @@ export async function deleteAchievementAction(achievementId: string) {
 
 // Contact Page Actions
 export async function getContactInfo(): Promise<ContactInfo> {
-  return seedDocument<ContactInfo>('pages/contact', defaultContactInfo);
+  return seedDocument<ContactInfo>('pages', 'contactInfo', defaultContactInfo);
 }
 
 const contactInfoSchema = z.object({
@@ -591,7 +591,7 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
   }
 
   try {
-    await setDoc(doc(db, 'pages/contact'), validatedFields.data);
+    await setDoc(doc(db, 'pages', 'contactInfo'), validatedFields.data);
     revalidatePath('/contact');
     revalidatePath('/admin/dashboard/contact');
     return { message: 'Contact information updated successfully!', errors: {} };
@@ -609,7 +609,7 @@ const themeSchema = z.object({
 
 export async function getThemeConfig() {
     const defaultConfig = { colorTheme: 'theme-default', backgroundTheme: 'bg-theme-default' };
-    return seedDocument('config/theme', defaultConfig);
+    return seedDocument('config', 'theme', defaultConfig);
 }
 
 export async function updateThemeAction(prevState: any, formData: FormData) {
@@ -626,7 +626,7 @@ export async function updateThemeAction(prevState: any, formData: FormData) {
   }
 
   try {
-    await setDoc(doc(db, 'config/theme'), validatedFields.data);
+    await setDoc(doc(db, 'config', 'theme'), validatedFields.data);
     revalidatePath('/', 'layout');
     return { message: 'Theme updated successfully!' };
   } catch (error) {
@@ -644,7 +644,7 @@ const brochureUploadSchema = z.object({
 });
 
 export async function getBrochureUrl(): Promise<string | null> {
-    const docSnap = await getDoc(doc(db, 'pages/admissions'));
+    const docSnap = await getDoc(doc(db, 'pages', 'admissions'));
     if (docSnap.exists()) {
         return docSnap.data().brochureUrl || null;
     }
@@ -665,7 +665,7 @@ export async function uploadBrochureAction(prevState: any, formData: FormData) {
 
     try {
         const url = await saveFileAndGetURL(validatedFields.data.brochure, 'brochures');
-        await setDoc(doc(db, 'pages/admissions'), { brochureUrl: url });
+        await setDoc(doc(db, 'pages', 'admissions'), { brochureUrl: url });
 
         revalidatePath('/admissions');
         revalidatePath('/admin/dashboard/admissions');
@@ -731,12 +731,12 @@ export async function deleteResourceAction(resourceId: string) {
 
 // Role Configuration Actions
 export async function getManagerConfig(): Promise<ManagerConfig> {
-    return seedDocument<ManagerConfig>('configuration/manager', defaultManagerConfig);
+    return seedDocument<ManagerConfig>('configuration', 'manager', defaultManagerConfig);
 }
 
 export async function updateManagerConfigAction(newConfig: ManagerConfig) {
     try {
-        await setDoc(doc(db, 'configuration/manager'), newConfig);
+        await setDoc(doc(db, 'configuration', 'manager'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Manager configuration updated successfully.' };
     } catch (error) {
@@ -745,12 +745,12 @@ export async function updateManagerConfigAction(newConfig: ManagerConfig) {
 }
 
 export async function getPrincipalConfig(): Promise<PrincipalConfig> {
-    return seedDocument<PrincipalConfig>('configuration/principal', defaultPrincipalConfig);
+    return seedDocument<PrincipalConfig>('configuration', 'principal', defaultPrincipalConfig);
 }
 
 export async function updatePrincipalConfigAction(newConfig: PrincipalConfig) {
     try {
-        await setDoc(doc(db, 'configuration/principal'), newConfig);
+        await setDoc(doc(db, 'configuration', 'principal'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Principal configuration updated successfully.' };
     } catch (error) {
@@ -759,12 +759,12 @@ export async function updatePrincipalConfigAction(newConfig: PrincipalConfig) {
 }
 
 export async function getAccountantConfig(): Promise<AccountantConfig> {
-    return seedDocument<AccountantConfig>('configuration/accountant', defaultAccountantConfig);
+    return seedDocument<AccountantConfig>('configuration', 'accountant', defaultAccountantConfig);
 }
 
 export async function updateAccountantConfigAction(newConfig: AccountantConfig) {
     try {
-        await setDoc(doc(db, 'configuration/accountant'), newConfig);
+        await setDoc(doc(db, 'configuration', 'accountant'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Accountant configuration updated successfully.' };
     } catch (error) {
@@ -773,12 +773,12 @@ export async function updateAccountantConfigAction(newConfig: AccountantConfig) 
 }
 
 export async function getTeacherConfig(): Promise<TeacherConfig> {
-    return seedDocument<TeacherConfig>('configuration/teacher', defaultTeacherConfig);
+    return seedDocument<TeacherConfig>('configuration', 'teacher', defaultTeacherConfig);
 }
 
 export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
     try {
-        await setDoc(doc(db, 'configuration/teacher'), newConfig);
+        await setDoc(doc(db, 'configuration', 'teacher'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Teacher configuration updated successfully.' };
     } catch (error) {
@@ -787,12 +787,12 @@ export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
 }
 
 export async function getLibrarianConfig(): Promise<LibrarianConfig> {
-    return seedDocument<LibrarianConfig>('configuration/librarian', defaultLibrarianConfig);
+    return seedDocument<LibrarianConfig>('configuration', 'librarian', defaultLibrarianConfig);
 }
 
 export async function updateLibrarianConfigAction(newConfig: LibrarianConfig) {
     try {
-        await setDoc(doc(db, 'configuration/librarian'), newConfig);
+        await setDoc(doc(db, 'configuration', 'librarian'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Librarian configuration updated successfully.' };
     } catch (error) {
@@ -801,12 +801,12 @@ export async function updateLibrarianConfigAction(newConfig: LibrarianConfig) {
 }
 
 export async function getStudentConfig(): Promise<StudentConfig> {
-    return seedDocument<StudentConfig>('configuration/student', defaultStudentConfig);
+    return seedDocument<StudentConfig>('configuration', 'student', defaultStudentConfig);
 }
 
 export async function updateStudentConfigAction(newConfig: StudentConfig) {
     try {
-        await setDoc(doc(db, 'configuration/student'), newConfig);
+        await setDoc(doc(db, 'configuration', 'student'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Student configuration updated successfully.' };
     } catch (error) {
@@ -817,12 +817,12 @@ export async function updateStudentConfigAction(newConfig: StudentConfig) {
 
 // Menu Configuration Actions
 export async function getMenuConfig(): Promise<MenuConfig> {
-    return seedDocument<MenuConfig>('configuration/menu', defaultMenuConfig);
+    return seedDocument<MenuConfig>('configuration', 'menu', defaultMenuConfig);
 }
 
 export async function updateMenuConfigAction(newConfig: MenuConfig) {
     try {
-        await setDoc(doc(db, 'configuration/menu'), newConfig);
+        await setDoc(doc(db, 'configuration', 'menu'), newConfig);
         revalidatePath('/', 'layout'); // Revalidate all pages that might use the nav
         return { success: true, message: 'Menu configuration updated successfully.' };
     } catch (error) {
@@ -839,11 +839,11 @@ const metadataSchema = z.object({
 });
 
 export async function getMetadataForPage(pageKey: string): Promise<PageMetadata | null> {
-    const docSnap = await getDoc(doc(db, `metadata/${pageKey}`));
+    const docSnap = await getDoc(doc(db, 'metadata', pageKey));
     if(docSnap.exists()){
         return docSnap.data() as PageMetadata;
     }
-    await setDoc(doc(db, `metadata/${pageKey}`), defaultMetadata[pageKey] || { title: '', description: '' });
+    await setDoc(doc(db, 'metadata', pageKey), defaultMetadata[pageKey] || { title: '', description: '' });
     return defaultMetadata[pageKey] || null;
 }
 
@@ -864,7 +864,7 @@ export async function updateMetadataAction(prevState: any, formData: FormData) {
     const { pageKey, metaTitle, metaDescription } = validatedFields.data;
 
     try {
-        await setDoc(doc(db, `metadata/${pageKey}`), {
+        await setDoc(doc(db, 'metadata', pageKey), {
             title: metaTitle,
             description: metaDescription,
         });
@@ -878,9 +878,9 @@ export async function updateMetadataAction(prevState: any, formData: FormData) {
 // Remarks/Homework Actions
 export async function getTodaysRemarks(): Promise<Remark[]> {
     const today = new Date().toISOString().split('T')[0];
-    const remarksRef = collection(db, `remarks/${today}/entries`);
-    const snapshot = await getDocs(remarksRef);
-    if(!snapshot.empty) {
+    const remarksCollectionRef = collection(db, 'remarks', today, 'entries');
+    const snapshot = await getDocs(remarksCollectionRef);
+    if (!snapshot.empty) {
         return snapshot.docs.map(doc => doc.data() as Remark);
     }
     return [];
@@ -889,6 +889,6 @@ export async function getTodaysRemarks(): Promise<Remark[]> {
 export async function saveRemarkAction(remark: Remark) {
     const { date, teacherId, class: className } = remark;
     const remarkId = `${teacherId}-${className}-${Date.now()}`.replace(/[^a-zA-Z0-9-]/g, '');
-    const remarkDocRef = doc(db, `remarks/${date}/entries/${remarkId}`);
+    const remarkDocRef = doc(db, 'remarks', date, 'entries', remarkId);
     await setDoc(remarkDocRef, remark);
 }

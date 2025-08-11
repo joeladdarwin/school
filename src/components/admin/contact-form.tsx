@@ -56,9 +56,9 @@ export function ContactForm({ contactInfo }: { contactInfo: ContactInfo }) {
                 <SubmitButton />
 
                 {state?.message && (
-                    <Alert variant={state.errors ? 'destructive' : 'default'} className="mt-4">
+                    <Alert variant={state.errors && Object.keys(state.errors).length > 0 ? 'destructive' : 'default'} className="mt-4">
                     <Terminal className="h-4 w-4" />
-                    <AlertTitle>{state.errors ? 'Error' : 'Success'}</AlertTitle>
+                    <AlertTitle>{state.errors && Object.keys(state.errors).length > 0 ? 'Error' : 'Success'}</AlertTitle>
                     <AlertDescription>{state.message}</AlertDescription>
                     </Alert>
                 )}
