@@ -11,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Remark } from './types';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
@@ -859,4 +859,16 @@ export async function updateMetadataAction(prevState: any, formData: FormData) {
     } catch (error) {
         return { message: 'Failed to update metadata.', errors: {} };
     }
+}
+
+// Remarks/Homework Actions
+export async function getTodaysRemarks(): Promise<Remark[]> {
+    const today = new Date().toISOString().split('T')[0];
+    const remarksRef = ref(db, `remarks/${today}`);
+    const snapshot = await get(remarksRef);
+    if(snapshot.exists()) {
+        const data = snapshot.val();
+        return Object.values(data);
+    }
+    return [];
 }

@@ -133,6 +133,15 @@ export type TeacherClass = {
   classTeacher?: string;
 };
 
+export type Remark = {
+    teacherId: string;
+    class: string;
+    subject: string;
+    unitsCovered: string;
+    homework: string;
+    date: string;
+}
+
 export type Class = {
     id: string;
     name: string; // e.g. "Class VI"

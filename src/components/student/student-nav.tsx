@@ -3,13 +3,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, ClipboardPenLine, BookCheck } from 'lucide-react';
+import { User, ClipboardPenLine, BookCheck, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/logo';
 
 const navLinks = [
   { href: '/student/dashboard/personal', label: 'Personal', icon: User },
-  { href: '/student/dashboard/homework', label: 'Homework', icon: BookCheck },
+  { href: '/student/dashboard/todays-homework', label: 'Today\'s Homework', icon: Clock },
   { href: '/student/dashboard/apply-leave', label: 'Apply Leave', icon: ClipboardPenLine },
 ];
 

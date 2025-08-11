@@ -1,6 +1,8 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
+import { set, ref } from 'firebase/database';
+import { db } from './firebase';
 
 export const navLinks: NavLink[] = [
     { href: "/", label: "Home", labelKey: "home" },
@@ -375,6 +377,12 @@ export const mockTeacherClasses: TeacherClass[] = [
     ]
   },
 ];
+
+export async function saveRemarkAction(remark: Remark) {
+    const { date, teacherId, class: className } = remark;
+    const remarkId = `${teacherId}-${className}-${Date.now()}`.replace(/[^a-zA-Z0-9-]/g, '');
+    await set(ref(db, `remarks/${date}/${remarkId}`), remark);
+}
 
 export const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
 export const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];

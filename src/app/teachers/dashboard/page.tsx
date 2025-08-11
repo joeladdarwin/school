@@ -9,14 +9,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { getMasterTimetable } from "@/lib/mock-data"; 
+import { getMasterTimetable, saveRemarkAction } from "@/lib/mock-data"; 
 import type { Timetable, TimetableSession, MasterTimetable, SectionTimetable } from "@/lib/types";
 import { ChevronLeft, ChevronRight, LayoutDashboard, Users, FileText, ClipboardCheck, Award, BarChart, Megaphone, ShoppingBag, Library, UserPlus } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 type SessionInfo = {
     day: string;
     time: string;
     subject: string;
+    classInfo: string;
 };
 
 // Helper to extract a single teacher's timetable from the master schedule
@@ -116,6 +118,9 @@ export default function TeacherDashboardPage() {
     const [timetable, setTimetable] = useState<Timetable[] | null>(null);
     const [teacherName, setTeacherName] = useState<string | null>(null);
     const [currentTime, setCurrentTime] = useState(new Date());
+    const [unitsCovered, setUnitsCovered] = useState('');
+    const [homeworkGiven, setHomeworkGiven] = useState('');
+    const { toast } = useToast();
 
     // Site Tour State
     const [isTourOpen, setIsTourOpen] = useState(false);
@@ -147,22 +152,39 @@ export default function TeacherDashboardPage() {
         }
     }, []);
 
-    const handleOpenRemarksModal = (day: string, time: string, subject: string) => {
+    const handleOpenRemarksModal = (day: string, time: string, subject: string, classInfo: string) => {
         if (subject.toLowerCase().includes('break') || subject.toLowerCase().includes('free')) {
             return;
         }
-        setSelectedSession({ day, time, subject });
+        setSelectedSession({ day, time, subject, classInfo });
+        setUnitsCovered('');
+        setHomeworkGiven('');
         setIsRemarksModalOpen(true);
     };
 
-    const handleRemarksSubmit = () => {
-        // Here you would typically save the remarks to a database
-        console.log("Saving remarks for", selectedSession);
+    const handleRemarksSubmit = async () => {
+        if (!selectedSession || !teacherName) return;
+        
+        const remarkData = {
+            teacherId: teacherName,
+            class: selectedSession.classInfo,
+            subject: selectedSession.subject,
+            unitsCovered,
+            homework: homeworkGiven,
+            date: new Date().toISOString().split('T')[0] // YYYY-MM-DD
+        };
+        
+        await saveRemarkAction(remarkData);
+        toast({
+            title: "Remarks Saved",
+            description: "Your remarks and homework have been successfully saved.",
+        });
         setIsRemarksModalOpen(false);
     };
     
     const renderCell = (day: string, dayKey: keyof Omit<Timetable, 'time' | 'isBreak'>, time: string, session: TimetableSession) => {
         const subject = session.subject || "Free Period";
+        const classInfo = session.class || "";
         const isActionable = !subject.toLowerCase().includes('break') && !subject.toLowerCase().includes('free') && session.subject;
         
         const currentDayIndex = currentTime.getDay(); // Sunday: 0, Monday: 1...
@@ -193,13 +215,13 @@ export default function TeacherDashboardPage() {
                     isCurrentSession && 'bg-accent/30'
                 )}
             >
-                {subject} {session.class && `- ${session.class}`}
+                {subject} {classInfo && `- ${classInfo}`}
                 {isActionable && (
                     <Button 
                         variant="outline" 
                         size="sm" 
                         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleOpenRemarksModal(day, time, `${subject} - ${session.class}`)}
+                        onClick={() => handleOpenRemarksModal(day, time, subject, classInfo)}
                     >
                         Remarks
                     </Button>
@@ -278,11 +300,11 @@ export default function TeacherDashboardPage() {
                     <div className="py-4 space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="units-covered">Units Covered</Label>
-                            <Textarea id="units-covered" placeholder="e.g., Chapter 5: Newton's Laws, sections 1-3" />
+                            <Textarea id="units-covered" placeholder="e.g., Chapter 5: Newton's Laws, sections 1-3" value={unitsCovered} onChange={(e) => setUnitsCovered(e.target.value)} />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="homework-given">Homework Given</Label>
-                            <Textarea id="homework-given" placeholder="e.g., Read section 4 and answer questions 1-5 on page 62." />
+                            <Textarea id="homework-given" placeholder="e.g., Read section 4 and answer questions 1-5 on page 62." value={homeworkGiven} onChange={(e) => setHomeworkGiven(e.target.value)} />
                         </div>
                     </div>
                     <DialogFooter>
