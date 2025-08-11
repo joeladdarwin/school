@@ -20,9 +20,10 @@ export function Footer() {
         const key = link.label.toLowerCase().replace(/ & /g, 'And').replace(/\s/g, '');
         if (key === "aboutus") return menuConfig.aboutUs?.enabled ?? true;
         if (key === "newsandevents") return menuConfig.newsAndEvents?.enabled ?? true;
+        if (key === 'faq') return menuConfig.faq?.enabled;
         return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
       })
-    : staticNavLinks;
+    : [];
 
 
   return (
@@ -69,3 +70,5 @@ export function Footer() {
     </footer>
   );
 }
+
+    

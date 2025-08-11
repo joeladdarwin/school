@@ -13,7 +13,6 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { mockStaffDirectory, mockSalaryChangeRequests } from "@/lib/mock-data";
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { addMonths, format, subMonths } from 'date-fns';
@@ -49,6 +48,7 @@ import {
 } from "@/components/ui/tooltip";
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { getSchoolName } from '@/lib/actions';
+import { mockStaffDirectory, mockSalaryChangeRequests } from "@/lib/mock-data";
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
@@ -598,3 +598,6 @@ export default function TeacherSalariesPage() {
     );
 }
 
+
+
+    

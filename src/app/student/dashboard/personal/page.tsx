@@ -31,7 +31,7 @@ export default function PersonalDetailsPage() {
                 foundStudent = cls.students.find(s => `student${s.rollNumber}` === studentUsername);
                 if (foundStudent) break;
             }
-            setStudent(foundStudent || mockTeacherClasses[0].students[0]);
+            setStudent(foundStudent || null);
         } else {
              // Fallback to a default student for display purposes
              setStudent(mockTeacherClasses[0].students[0]);
@@ -157,3 +157,5 @@ export default function PersonalDetailsPage() {
         </div>
     );
 }
+
+    
