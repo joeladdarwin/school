@@ -9,9 +9,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { getMasterTimetable, saveRemarkAction } from "@/lib/mock-data"; 
+import { getMasterTimetable } from "@/lib/mock-data"; 
+import { saveRemarkAction } from "@/lib/actions";
 import type { Timetable, TimetableSession, MasterTimetable, SectionTimetable } from "@/lib/types";
-import { ChevronLeft, ChevronRight, LayoutDashboard, Users, FileText, ClipboardCheck, Award, BarChart, Megaphone, ShoppingBag, Library, UserPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, Users, FileText, ClipboardCheck, Award, BarChart, Megaphone, ShoppingBag, Library, UserPlus, User } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 type SessionInfo = {
