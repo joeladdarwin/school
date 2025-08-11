@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, Bug } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PrincipalNav } from "./principal-nav";
 import { useState } from "react";
@@ -43,6 +43,12 @@ export function PrincipalHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
+            <Button asChild variant="outline">
+                <a href="mailto:support@stlassalle.edu?subject=Website Issue Report">
+                    <Bug className="mr-2 h-4 w-4" />
+                    Report Issue
+                </a>
+            </Button>
             <ThemeToggle />
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />

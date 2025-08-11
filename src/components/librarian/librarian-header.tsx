@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu, Users } from "lucide-react";
+import { LogOut, Menu, Users, Bug } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LibrarianNav } from "./librarian-nav";
 import { useState } from "react";
@@ -44,13 +44,19 @@ export function LibrarianHeader() {
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
-            <ThemeToggle />
             <Button asChild variant="outline">
-                <Link href="/librarian/dashboard/manage-members">
+                <Link href="/librarian/dashboard/track-members">
                     <Users className="mr-2 h-4 w-4" />
-                    Manage Members
+                    Track Members
                 </Link>
             </Button>
+             <Button asChild variant="outline">
+                <a href="mailto:support@stlassalle.edu?subject=Website Issue Report">
+                    <Bug className="mr-2 h-4 w-4" />
+                    Report Issue
+                </a>
+            </Button>
+            <ThemeToggle />
             <Button variant="ghost" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout
