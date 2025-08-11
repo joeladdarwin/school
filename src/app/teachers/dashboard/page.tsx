@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { getMasterTimetable } from "@/lib/mock-data"; 
 import type { Timetable, TimetableSession, MasterTimetable, SectionTimetable } from "@/lib/types";
+import { ChevronLeft, ChevronRight, LayoutDashboard, Users, FileText, ClipboardCheck, Award, BarChart, Megaphone, ShoppingBag, Library, UserPlus } from 'lucide-react';
 
 type SessionInfo = {
     day: string;
@@ -76,6 +77,38 @@ function extractTeacherTimetable(master: MasterTimetable, teacherId: string): Ti
     return teacherTimetable;
 }
 
+const tourSteps = [
+    {
+        icon: LayoutDashboard,
+        title: "Welcome to Your Dashboard!",
+        description: "This is your main dashboard. Your weekly class schedule is displayed here for quick reference. You can click on a class to add remarks or homework."
+    },
+    {
+        icon: Users,
+        title: "My Classes",
+        description: "Manage the syllabus for your assigned classes. You can add, edit, or delete syllabus units and set planned completion dates."
+    },
+    {
+        icon: FileText,
+        title: "Progress Reports",
+        description: "Generate and view individual student progress reports. This is where you can see a consolidated view of marks across all subjects for a student."
+    },
+    {
+        icon: ClipboardCheck,
+        title: "Attendance & Gradebook",
+        description: "Use the 'Attendance' page to mark daily student attendance. The 'Gradebook' page is where you enter student marks for various exams."
+    },
+    {
+        icon: BarChart,
+        title: "Performance Analytics",
+        description: "Analyze student performance for your subjects. You can compare results between different exams to track progress over time."
+    },
+    {
+        icon: Megaphone,
+        title: "Announcements & Requests",
+        description: "Post announcements or homework for your classes using the 'Announcements' page. You can also request a budget for classroom items or book shared school resources like the auditorium."
+    }
+];
 
 export default function TeacherDashboardPage() {
     const [isRemarksModalOpen, setIsRemarksModalOpen] = useState(false);
@@ -83,6 +116,10 @@ export default function TeacherDashboardPage() {
     const [timetable, setTimetable] = useState<Timetable[] | null>(null);
     const [teacherName, setTeacherName] = useState<string | null>(null);
     const [currentTime, setCurrentTime] = useState(new Date());
+
+    // Site Tour State
+    const [isTourOpen, setIsTourOpen] = useState(false);
+    const [tourStep, setTourStep] = useState(0);
 
      useEffect(() => {
         const timer = setInterval(() => {
@@ -100,6 +137,12 @@ export default function TeacherDashboardPage() {
                 const masterTimetable = getMasterTimetable();
                 const tt = extractTeacherTimetable(masterTimetable, storedUsername);
                 setTimetable(tt);
+            }
+            
+            const hasSeenTour = localStorage.getItem('teacherTourSeen');
+            if (!hasSeenTour) {
+                setIsTourOpen(true);
+                localStorage.setItem('teacherTourSeen', 'true');
             }
         }
     }, []);
@@ -178,6 +221,8 @@ export default function TeacherDashboardPage() {
         )
     }
 
+    const CurrentTourStep = tourSteps[tourStep].icon;
+
     return (
         <div className="space-y-8">
             <div className="mb-8">
@@ -245,6 +290,50 @@ export default function TeacherDashboardPage() {
                            <Button type="button" variant="secondary">Cancel</Button>
                         </DialogClose>
                         <Button type="submit" onClick={handleRemarksSubmit}>Save Remarks</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            
+             {/* Site Tour Dialog */}
+            <Dialog open={isTourOpen} onOpenChange={setIsTourOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader className="items-center text-center">
+                        <div className="p-4 bg-primary/10 rounded-full w-fit mb-4">
+                            <CurrentTourStep className="h-8 w-8 text-primary" />
+                        </div>
+                        <DialogTitle className="text-2xl font-headline">{tourSteps[tourStep].title}</DialogTitle>
+                        <DialogDescription className="text-base">
+                            {tourSteps[tourStep].description}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex items-center justify-center space-x-2 py-2">
+                        {tourSteps.map((_, index) => (
+                            <div
+                                key={index}
+                                className={cn(
+                                    "h-2 w-2 rounded-full transition-all duration-300",
+                                    tourStep === index ? "w-6 bg-primary" : "bg-muted-foreground/50"
+                                )}
+                            />
+                        ))}
+                    </div>
+                    <DialogFooter className="sm:justify-between pt-4">
+                        <Button
+                            variant="outline"
+                            onClick={() => setTourStep(prev => prev - 1)}
+                            disabled={tourStep === 0}
+                        >
+                           <ChevronLeft className="mr-2 h-4 w-4" /> Previous
+                        </Button>
+                        {tourStep < tourSteps.length - 1 ? (
+                            <Button onClick={() => setTourStep(prev => prev + 1)}>
+                                Next <ChevronRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        ) : (
+                            <Button onClick={() => setIsTourOpen(false)}>
+                                Finish
+                            </Button>
+                        )}
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
