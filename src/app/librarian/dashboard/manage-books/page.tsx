@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -13,7 +13,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, BookUp } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -22,19 +22,40 @@ import {
   DialogDescription,
   DialogFooter,
   DialogClose,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { mockBooks } from '@/lib/mock-data';
-import type { Book } from '@/lib/types';
+import { mockBooks, mockTeacherClasses, mockStaffDirectory, mockBookIssuances } from '@/lib/mock-data';
+import type { Book, Student, StaffMember, BookIssuance, TeacherClass } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { addDays } from 'date-fns';
+
+type ClassAndSectionsMap = { [className: string]: TeacherClass[] };
 
 export default function ManageBooksPage() {
     const [books, setBooks] = useState<Book[]>(mockBooks);
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [issuances, setIssuances] = useState<BookIssuance[]>(mockBookIssuances);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingBook, setEditingBook] = useState<Book | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
     const { toast } = useToast();
+
+    // Lend Book Modal State
+    const [isLendModalOpen, setIsLendModalOpen] = useState(false);
+    const [lendBookId, setLendBookId] = useState<string | undefined>();
+    const [lendToType, setLendToType] = useState<'student' | 'teacher' | ''>('');
+    const [lendTeacherId, setLendTeacherId] = useState<string | undefined>();
+    const [lendClassId, setLendClassId] = useState<string | undefined>();
+    const [lendStudentId, setLendStudentId] = useState<string | undefined>();
+
 
     // Form state for new/edit book
     const [formData, setFormData] = useState({
@@ -62,8 +83,8 @@ export default function ManageBooksPage() {
         setEditingBook(null);
     };
 
-    const handleModalOpenChange = (isOpen: boolean) => {
-        setIsModalOpen(isOpen);
+    const handleEditModalOpenChange = (isOpen: boolean) => {
+        setIsEditModalOpen(isOpen);
         if (!isOpen) {
             resetForm();
         }
@@ -71,7 +92,7 @@ export default function ManageBooksPage() {
 
     const handleAddClick = () => {
         resetForm();
-        setIsModalOpen(true);
+        setIsEditModalOpen(true);
     };
 
     const handleEditClick = (book: Book) => {
@@ -82,7 +103,7 @@ export default function ManageBooksPage() {
             isbn: book.isbn,
             quantity: book.quantity,
         });
-        setIsModalOpen(true);
+        setIsEditModalOpen(true);
     };
 
     const handleSaveBook = () => {
@@ -93,30 +114,19 @@ export default function ManageBooksPage() {
 
         if (editingBook) {
             // Update existing book
-            const updatedBook: Book = {
-                ...editingBook,
-                title: formData.title,
-                author: formData.author,
-                isbn: formData.isbn,
-                quantity: formData.quantity,
-                // available is not directly edited, it's calculated
-            };
-            setBooks(prev => prev.map(b => b.id === updatedBook.id ? updatedBook : b));
+            setBooks(prev => prev.map(b => b.id === editingBook.id ? { ...b, ...formData } : b));
             toast({ title: "Book Updated", description: `"${formData.title}" has been updated.` });
         } else {
             // Add new book
             const newBook: Book = {
                 id: `book-${Date.now()}`,
-                title: formData.title,
-                author: formData.author,
-                isbn: formData.isbn,
-                quantity: formData.quantity,
-                available: formData.quantity, // Initially all are available
+                ...formData,
+                available: formData.quantity,
             };
             setBooks(prev => [newBook, ...prev]);
             toast({ title: "Book Added", description: `"${formData.title}" has been added to the catalog.` });
         }
-        handleModalOpenChange(false);
+        handleEditModalOpenChange(false);
     };
 
     const handleDeleteBook = (bookId: string) => {
@@ -124,8 +134,65 @@ export default function ManageBooksPage() {
         toast({ title: "Book Deleted", description: "The book has been removed from the catalog.", variant: "destructive" });
     };
 
+    // --- Lend Book Logic ---
+    const resetLendForm = () => {
+        setLendBookId(undefined);
+        setLendToType('');
+        setLendTeacherId(undefined);
+        setLendClassId(undefined);
+        setLendStudentId(undefined);
+    };
+    
+    const handleLendModalOpenChange = (isOpen: boolean) => {
+        setIsLendModalOpen(isOpen);
+        if(!isOpen) {
+            resetLendForm();
+        }
+    };
+    
+    const availableBooksForLending = useMemo(() => books.filter(b => b.available > 0), [books]);
+
+    const lendableClasses = useMemo(() => {
+        const classNames = new Set(mockTeacherClasses.map(c => c.name.split(',')[0].trim()));
+        return Array.from(classNames);
+    }, []);
+    
+    const lendableSections = useMemo(() => {
+        if (!lendClassId) return [];
+        return mockTeacherClasses.filter(c => c.name.startsWith(lendClassId));
+    }, [lendClassId]);
+
+    const lendableStudents = useMemo(() => {
+        const selectedClass = mockTeacherClasses.find(c => c.id === lendClassId);
+        return selectedClass?.students || [];
+    }, [lendClassId]);
+
+
+    const handleLendSave = () => {
+        const memberId = lendToType === 'teacher' ? lendTeacherId : lendStudentId;
+        if (!lendBookId || !memberId) {
+            toast({ title: "Error", description: "Please select a book and a member.", variant: "destructive" });
+            return;
+        }
+        
+        const newIssuance: BookIssuance = {
+            id: `issue-${Date.now()}`,
+            bookId: lendBookId,
+            memberId: memberId,
+            issuedDate: new Date().toISOString(),
+            dueDate: addDays(new Date(), 14).toISOString(),
+        };
+
+        setIssuances(prev => [...prev, newIssuance]);
+        setBooks(prev => prev.map(b => b.id === lendBookId ? { ...b, available: b.available - 1 } : b));
+        
+        toast({ title: "Book Issued!", description: `The book has been successfully issued.` });
+        handleLendModalOpenChange(false);
+    }
+
     return (
-        <Dialog open={isModalOpen} onOpenChange={handleModalOpenChange}>
+      <>
+        <Dialog open={isEditModalOpen} onOpenChange={handleEditModalOpenChange}>
             <div className="space-y-8">
                 <div>
                     <h1 className="text-2xl font-bold font-headline">Manage Books</h1>
@@ -151,6 +218,11 @@ export default function ManageBooksPage() {
                                 <Button onClick={handleAddClick} className="w-full sm:w-auto">
                                     <PlusCircle className="mr-2 h-4 w-4" /> Add New Book
                                 </Button>
+                                <DialogTrigger asChild>
+                                    <Button variant="secondary" onClick={() => handleLendModalOpenChange(true)}>
+                                        <BookUp className="mr-2 h-4 w-4" /> Lend Book
+                                    </Button>
+                                </DialogTrigger>
                             </div>
                         </div>
                     </CardHeader>
@@ -228,5 +300,81 @@ export default function ManageBooksPage() {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+        
+        <Dialog open={isLendModalOpen} onOpenChange={handleLendModalOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Lend a Book</DialogTitle>
+                    <DialogDescription>Select a book and the member who is borrowing it.</DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="lend-book">Book Name</Label>
+                        <Select value={lendBookId} onValueChange={setLendBookId}>
+                            <SelectTrigger id="lend-book"><SelectValue placeholder="Select a book..." /></SelectTrigger>
+                            <SelectContent>
+                                {availableBooksForLending.map(book => (
+                                    <SelectItem key={book.id} value={book.id}>{book.title} ({book.available} available)</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="lend-to-type">Lend To</Label>
+                        <Select value={lendToType} onValueChange={(v) => setLendToType(v as 'student' | 'teacher')}>
+                            <SelectTrigger id="lend-to-type"><SelectValue placeholder="Select member type..." /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="student">Student</SelectItem>
+                                <SelectItem value="teacher">Teacher</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    
+                    {lendToType === 'teacher' && (
+                        <div className="space-y-2">
+                            <Label htmlFor="lend-teacher">Teacher Name</Label>
+                            <Select value={lendTeacherId} onValueChange={setLendTeacherId}>
+                                <SelectTrigger id="lend-teacher"><SelectValue placeholder="Select a teacher..." /></SelectTrigger>
+                                <SelectContent>
+                                    {mockStaffDirectory.map(teacher => (
+                                        <SelectItem key={teacher.id} value={teacher.id}>{teacher.firstName} {teacher.lastName}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
+
+                    {lendToType === 'student' && (
+                        <div className="grid grid-cols-2 gap-4">
+                             <div className="space-y-2 col-span-2">
+                                <Label htmlFor="lend-class">Class</Label>
+                                <Select value={lendClassId} onValueChange={id => {setLendClassId(id); setLendStudentId(undefined);}}>
+                                    <SelectTrigger id="lend-class"><SelectValue placeholder="Select a class..." /></SelectTrigger>
+                                    <SelectContent>
+                                        {mockTeacherClasses.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2 col-span-2">
+                                <Label htmlFor="lend-student">Student</Label>
+                                <Select value={lendStudentId} onValueChange={setLendStudentId} disabled={!lendClassId}>
+                                    <SelectTrigger id="lend-student"><SelectValue placeholder="Select a student..." /></SelectTrigger>
+                                    <SelectContent>
+                                        {lendableStudents.map(student => (
+                                            <SelectItem key={student.id} value={student.id}>{student.name} (Roll no: {student.rollNumber})</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    )}
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                    <Button onClick={handleLendSave}>Save</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+      </>
     );
 }
