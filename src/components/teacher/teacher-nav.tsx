@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, Users, ClipboardCheck, Award, Megaphone, BarChart, ShoppingBag, ClipboardList, FileText, Library, UserPlus} from 'lucide-react';
+import {LayoutDashboard, Users, ClipboardCheck, Award, Megaphone, BarChart, ShoppingBag, ClipboardList, FileText, Library, UserPlus, User} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 import type { TeacherConfig } from '@/lib/types';
@@ -22,6 +22,7 @@ const allTeacherNavLinks = [
   {href: '/teachers/dashboard/budget', label: 'Budget Request', icon: ShoppingBag, featureKey: 'budgetRequest' },
   {href: '/teachers/dashboard/resources', label: 'Resources', icon: Library, featureKey: 'resources' },
   {href: '/teachers/dashboard/on-duty-request', label: 'On-Duty Request', icon: UserPlus, featureKey: 'onDutyRequest' },
+  {href: '/teachers/dashboard/personal', label: 'Personal', icon: User, featureKey: 'personal'},
 ];
 
 function NavSkeleton() {

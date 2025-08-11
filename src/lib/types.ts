@@ -344,6 +344,7 @@ export type TeacherConfig = {
         budgetRequest: Feature;
         resources: Feature;
         onDutyRequest: Feature;
+        personal: Feature;
     }
 }
 

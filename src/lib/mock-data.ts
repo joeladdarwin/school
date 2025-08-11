@@ -272,7 +272,8 @@ export const defaultTeacherConfig: TeacherConfig = {
         announcements: { enabled: true, label: "Announcements", description: "Post announcements for classes." },
         budgetRequest: { enabled: true, label: "Budget Request", description: "Request budget for new items." },
         resources: { enabled: true, label: "Resources", description: "Book shared school resources." },
-        onDutyRequest: { enabled: true, label: "On-Duty Request", description: "Request on-duty leave for students." }
+        onDutyRequest: { enabled: true, label: "On-Duty Request", description: "Request on-duty leave for students." },
+        personal: { enabled: true, label: "Personal", description: "View personal details, leave balances, and payslips." }
     }
 };
 
