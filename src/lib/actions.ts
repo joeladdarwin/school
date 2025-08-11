@@ -4,7 +4,7 @@
 import {z} from 'zod';
 import {revalidatePath} from 'next/cache';
 import { db, storage } from './firebase';
-import { ref, get, set, remove, child, update } from 'firebase/database';
+import { doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch } from 'firebase/firestore';
 import { 
     ref as storageRef, 
     uploadBytes, 
@@ -16,20 +16,38 @@ import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCa
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
 
-// Helper function to seed data if a path doesn't exist
-async function seedData<T>(path: string, defaultData: T): Promise<T> {
-    const dbRef = ref(db);
-    const snapshot = await get(child(dbRef, path));
-    if (!snapshot.exists()) {
-        await set(ref(db, path), defaultData);
+// Helper function to seed a single document if it doesn't exist
+async function seedDocument<T>(docPath: string, defaultData: T): Promise<T> {
+    const docRef = doc(db, docPath);
+    const docSnap = await getDoc(docRef);
+    if (!docSnap.exists()) {
+        await setDoc(docRef, defaultData);
         return defaultData;
     }
-    return snapshot.val();
+    return docSnap.data() as T;
 }
+
+// Helper function to seed a collection if it's empty
+async function seedCollection<T extends { id: string | number }>(collectionPath: string, defaultData: T[]): Promise<T[]> {
+    const collectionRef = collection(db, collectionPath);
+    const snapshot = await getDocs(collectionRef);
+    if (snapshot.empty) {
+        const batch = writeBatch(db);
+        defaultData.forEach((item) => {
+            const docRef = doc(db, collectionPath, String(item.id));
+            batch.set(docRef, item);
+        });
+        await batch.commit();
+        return defaultData;
+    }
+    return snapshot.docs.map(doc => doc.data() as T);
+}
+
 
 // School Name Actions
 export async function getSchoolName(): Promise<string> {
-    return seedData<string>('schoolName', defaultSchoolName);
+    const configDoc = await seedDocument<{ name: string }>('config/school', { name: defaultSchoolName });
+    return configDoc.name;
 }
 
 const schoolNameSchema = z.object({
@@ -49,7 +67,7 @@ export async function updateSchoolNameAction(prevState: any, formData: FormData)
   }
 
   try {
-    await set(ref(db, 'schoolName'), validatedFields.data.schoolName);
+    await setDoc(doc(db, 'config/school'), { name: validatedFields.data.schoolName });
     revalidatePath('/', 'layout'); // Revalidate all pages to update metadata and components
     return { message: 'School name updated successfully!' };
   } catch (error) {
@@ -67,13 +85,8 @@ const welcomeMessageSchema = z.object({
 const defaultWelcomeMessage = "Welcome to St. Lassalle Thoothukudi! We're dedicated to fostering a vibrant learning community where students can achieve their full potential through academic excellence, a vibrant community, and innovative programs.";
 
 export async function getWelcomeMessage() {
-  const snapshot = await get(ref(db, 'welcomeMessage'));
-  if (snapshot.exists()) {
-    return snapshot.val();
-  }
-  // Seed if not exists
-  await set(ref(db, 'welcomeMessage'), defaultWelcomeMessage);
-  return defaultWelcomeMessage;
+  const welcomeDoc = await seedDocument<{ message: string }>('config/welcomeMessage', { message: defaultWelcomeMessage });
+  return welcomeDoc.message;
 }
 
 export async function updateWelcomeMessageAction(prevState: any, formData: FormData) {
@@ -89,7 +102,7 @@ export async function updateWelcomeMessageAction(prevState: any, formData: FormD
   }
 
   try {
-    await set(ref(db, 'welcomeMessage'), validatedFields.data.welcomeMessage);
+    await setDoc(doc(db, 'config/welcomeMessage'), { message: validatedFields.data.welcomeMessage });
     revalidatePath('/');
     revalidatePath('/admin/dashboard/home');
     return { message: 'Welcome message updated successfully!' };
@@ -126,10 +139,12 @@ export async function uploadBannerImageAction(prevState: any, formData: FormData
   
   try {
     const imageUrl = await saveFileAndGetURL(validatedFields.data.bannerImage, 'banners');
-    const dbRef = ref(db, 'bannerImages');
-    const snapshot = await get(dbRef);
-    const currentImages = snapshot.val() || [];
-    await set(dbRef, [...currentImages, imageUrl]);
+    
+    const bannerDocRef = doc(db, 'config', 'bannerImages');
+    const docSnap = await getDoc(bannerDocRef);
+    const currentImages = docSnap.exists() ? docSnap.data().urls : [];
+    
+    await setDoc(bannerDocRef, { urls: [...currentImages, imageUrl] });
 
     revalidatePath('/');
     revalidatePath('/admin/dashboard/home');
@@ -141,13 +156,16 @@ export async function uploadBannerImageAction(prevState: any, formData: FormData
 }
 
 export async function getBannerImages(): Promise<string[]> {
-    const snapshot = await get(ref(db, 'bannerImages'));
-    return snapshot.exists() ? snapshot.val() : [];
+    const docSnap = await getDoc(doc(db, 'config', 'bannerImages'));
+    if (docSnap.exists()) {
+        return docSnap.data().urls || [];
+    }
+    return [];
 }
 
 // About Us Page Actions
 export async function getAboutUsContent(): Promise<AboutUsContent> {
-  return seedData<AboutUsContent>('aboutUs', defaultAboutUsContent);
+  return seedDocument<AboutUsContent>('pages/aboutUs', defaultAboutUsContent);
 }
 
 const aboutUsSchema = z.object({
@@ -177,7 +195,7 @@ export async function updateAboutUsContentAction(prevState: any, formData: FormD
   }
 
   try {
-    await update(ref(db, 'aboutUs'), validatedFields.data);
+    await setDoc(doc(db, 'pages/aboutUs'), validatedFields.data, { merge: true });
     revalidatePath('/about');
     revalidatePath('/admin/dashboard/about');
     return { message: 'About Us content updated successfully!', errors: {} };
@@ -201,7 +219,7 @@ export async function updateAboutUsImageAction(prevState: any, formData: FormDat
 
     try {
         const imageUrl = await saveFileAndGetURL(validatedFields.data.historyImage, 'about');
-        await set(ref(db, 'aboutUs/historyImage'), imageUrl);
+        await setDoc(doc(db, 'pages/aboutUs'), { historyImage: imageUrl }, { merge: true });
 
         revalidatePath('/about');
         revalidatePath('/admin/dashboard/about');
@@ -214,7 +232,7 @@ export async function updateAboutUsImageAction(prevState: any, formData: FormDat
 
 // Academics Page Actions
 export async function getAcademicsContent(): Promise<Course[]> {
-  return seedData<Course[]>('academics', defaultAcademicsContent);
+  return seedCollection<Course>('academics', defaultAcademicsContent);
 }
 
 const addDepartmentSchema = z.object({
@@ -244,9 +262,7 @@ export async function addDepartmentAction(prevState: any, formData: FormData) {
             faculty: [],
         };
         
-        const currentData = await getAcademicsContent();
-        const index = currentData.length;
-        await set(ref(db, `academics/${index}`), newDepartment);
+        await setDoc(doc(db, 'academics', id), newDepartment);
         
         revalidatePath('/academics');
         revalidatePath('/admin/dashboard/academics');
@@ -258,9 +274,7 @@ export async function addDepartmentAction(prevState: any, formData: FormData) {
 }
 
 export async function deleteDepartmentAction(deptId: string) {
-    const currentData = await getAcademicsContent();
-    const updatedData = currentData.filter(d => d.id !== deptId);
-    await set(ref(db, 'academics'), updatedData);
+    await deleteDoc(doc(db, 'academics', deptId));
     revalidatePath('/academics');
     revalidatePath('/admin/dashboard/academics');
 }
@@ -283,15 +297,16 @@ export async function saveStaffAction(prevState: any, formData: FormData) {
     if (!validatedFields.success) { return; }
 
     const { deptId, name, title, originalName } = validatedFields.data;
-    const allCourses = await getAcademicsContent();
     
-    const courseIndex = allCourses.findIndex(c => c.id === deptId);
-    if(courseIndex === -1) return;
+    const deptRef = doc(db, 'academics', deptId);
+    const deptSnap = await getDoc(deptRef);
 
-    let faculty = allCourses[courseIndex].faculty || [];
+    if(!deptSnap.exists()) return;
+
+    let faculty = deptSnap.data().faculty || [];
 
     if (originalName) { // Editing
-        const staffIndex = faculty.findIndex(s => s.name === originalName);
+        const staffIndex = faculty.findIndex((s: Faculty) => s.name === originalName);
         if(staffIndex !== -1) {
             faculty[staffIndex] = { ...faculty[staffIndex], name, title };
         }
@@ -299,34 +314,27 @@ export async function saveStaffAction(prevState: any, formData: FormData) {
         faculty.push({ name, title, avatar: "https://placehold.co/100x100.png", avatarHint: "person portrait" });
     }
     
-    await set(ref(db, `academics/${courseIndex}/faculty`), faculty);
+    await setDoc(deptRef, { faculty }, { merge: true });
     revalidatePath('/academics');
     revalidatePath('/admin/dashboard/academics');
 }
 
 export async function deleteStaffAction(deptId: string, staffName: string) {
-    const allCourses = await getAcademicsContent();
-    const courseIndex = allCourses.findIndex(c => c.id === deptId);
-    if (courseIndex === -1) return;
+    const deptRef = doc(db, 'academics', deptId);
+    const deptSnap = await getDoc(deptRef);
+    if (!deptSnap.exists()) return;
 
-    let faculty = allCourses[courseIndex].faculty || [];
-    const updatedFaculty = faculty.filter(staff => staff.name !== staffName);
+    let faculty = deptSnap.data().faculty || [];
+    const updatedFaculty = faculty.filter((staff: Faculty) => staff.name !== staffName);
     
-    await set(ref(db, `academics/${courseIndex}/faculty`), updatedFaculty);
+    await setDoc(deptRef, { faculty: updatedFaculty }, { merge: true });
     revalidatePath('/academics');
     revalidatePath('/admin/dashboard/academics');
 }
 
 // News & Events Actions
 export async function getEvents(): Promise<Event[]> {
-    const snapshot = await get(ref(db, 'events'));
-    const eventsData = snapshot.val();
-    if (eventsData) {
-        return Object.values(eventsData);
-    }
-    const defaultEventsData = defaultEvents.reduce((acc, event) => ({ ...acc, [event.id]: event }), {});
-    await set(ref(db, 'events'), defaultEventsData);
-    return defaultEvents;
+    return seedCollection<Event>('events', defaultEvents);
 }
 
 
@@ -353,10 +361,9 @@ export async function addEventAction(prevState: any, formData: FormData) {
       otherImages: formData.getAll('otherImages').filter((f: FormDataEntryValue): f is File => f instanceof File && f.size > 0),
   };
   
-  // Handle case where image is not present (from upcoming events popup)
   let finalData = {...rawData};
   if (!rawData.image || (rawData.image instanceof File && rawData.image.size === 0)) {
-    delete finalData.image; // Remove it so Zod doesn't try to validate a file
+    delete finalData.image; 
   }
 
   const validatedFields = eventSchema.safeParse(finalData);
@@ -384,7 +391,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
       otherImages: otherImagePaths,
     };
 
-    await set(ref(db, `events/${id}`), newEvent);
+    await setDoc(doc(db, 'events', String(id)), newEvent);
     revalidatePath('/news');
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
@@ -415,11 +422,12 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     const { id, title, date, description, image, otherImages } = validatedFields.data;
 
     try {
-        const snapshot = await get(ref(db, `events/${id}`));
+        const eventRef = doc(db, 'events', String(id));
+        const snapshot = await getDoc(eventRef);
         if (!snapshot.exists()) {
             return { message: 'Event not found.', errors: {} };
         }
-        const eventToUpdate = snapshot.val();
+        const eventToUpdate = snapshot.data() as Event;
         
         let imagePath = eventToUpdate.image;
         if (image && image.size > 0) {
@@ -433,7 +441,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
         }
 
         const updatedEventData = { ...eventToUpdate, title, date, description, image: imagePath, otherImages: otherImagePaths };
-        await set(ref(db, `events/${id}`), updatedEventData);
+        await setDoc(eventRef, updatedEventData);
         
         revalidatePath('/news');
         revalidatePath('/news/upcoming');
@@ -447,7 +455,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 }
 
 export async function deleteEventAction(eventId: number) {
-    await remove(ref(db, `events/${eventId}`));
+    await deleteDoc(doc(db, 'events', String(eventId)));
     revalidatePath('/news');
     revalidatePath('/news/upcoming');
     revalidatePath('/admin/dashboard/news');
@@ -456,17 +464,7 @@ export async function deleteEventAction(eventId: number) {
 
 // Achievements Actions
 export async function getAchievements(): Promise<Achievement[]> {
-    const snapshot = await seedData<Record<string, Achievement>>('achievements', defaultAchievements.reduce((acc, a) => ({...acc, [a.id]: a}), {}));
-    const achievements = snapshot ? Object.values(snapshot) : [];
-    // Ensure every achievement has an ID from its key
-    if (snapshot) {
-      Object.keys(snapshot).forEach(key => {
-        if (achievements.find(a => a.id === key)) {
-          achievements.find(a => a.id === key)!.id = key;
-        }
-      });
-    }
-    return achievements;
+    return seedCollection<Achievement>('achievements', defaultAchievements);
 }
 
 
@@ -508,7 +506,7 @@ export async function addAchievementAction(prevState: any, formData: FormData) {
       ...achievementData,
       image: imageUrl,
     };
-    await set(ref(db, `achievements/${id}`), newAchievement);
+    await setDoc(doc(db, 'achievements', id), newAchievement);
     revalidatePath('/achievements');
     revalidatePath('/admin/dashboard/achievements');
     return { message: 'Achievement added successfully!', errors: {} };
@@ -535,11 +533,12 @@ export async function updateAchievementAction(prevState: any, formData: FormData
   const { id, image, ...achievementData } = validatedFields.data;
 
   try {
-    const snapshot = await get(ref(db, `achievements/${id}`));
+    const achievementRef = doc(db, 'achievements', id);
+    const snapshot = await getDoc(achievementRef);
     if (!snapshot.exists()) {
       return { message: 'Achievement not found.', errors: {} };
     }
-    const currentAchievement = snapshot.val();
+    const currentAchievement = snapshot.data() as Achievement;
     let imageUrl = currentAchievement.image;
 
     if (image && image.size > 0) {
@@ -547,7 +546,7 @@ export async function updateAchievementAction(prevState: any, formData: FormData
     }
     
     const updatedAchievement = { ...currentAchievement, ...achievementData, image: imageUrl };
-    await set(ref(db, `achievements/${id}`), updatedAchievement);
+    await setDoc(achievementRef, updatedAchievement);
     
     revalidatePath('/achievements');
     revalidatePath('/admin/dashboard/achievements');
@@ -558,7 +557,7 @@ export async function updateAchievementAction(prevState: any, formData: FormData
 }
 
 export async function deleteAchievementAction(achievementId: string) {
-    await remove(ref(db, `achievements/${achievementId}`));
+    await deleteDoc(doc(db, 'achievements', achievementId));
     revalidatePath('/achievements');
     revalidatePath('/admin/dashboard/achievements');
 }
@@ -566,7 +565,7 @@ export async function deleteAchievementAction(achievementId: string) {
 
 // Contact Page Actions
 export async function getContactInfo(): Promise<ContactInfo> {
-  return seedData<ContactInfo>('contactInfo', defaultContactInfo);
+  return seedDocument<ContactInfo>('pages/contact', defaultContactInfo);
 }
 
 const contactInfoSchema = z.object({
@@ -592,7 +591,7 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
   }
 
   try {
-    await set(ref(db, 'contactInfo'), validatedFields.data);
+    await setDoc(doc(db, 'pages/contact'), validatedFields.data);
     revalidatePath('/contact');
     revalidatePath('/admin/dashboard/contact');
     return { message: 'Contact information updated successfully!', errors: {} };
@@ -609,13 +608,8 @@ const themeSchema = z.object({
 });
 
 export async function getThemeConfig() {
-    const snapshot = await get(ref(db, 'themeConfig'));
-    if (snapshot.exists()) {
-        return snapshot.val();
-    }
     const defaultConfig = { colorTheme: 'theme-default', backgroundTheme: 'bg-theme-default' };
-    await set(ref(db, 'themeConfig'), defaultConfig);
-    return defaultConfig;
+    return seedDocument('config/theme', defaultConfig);
 }
 
 export async function updateThemeAction(prevState: any, formData: FormData) {
@@ -632,7 +626,7 @@ export async function updateThemeAction(prevState: any, formData: FormData) {
   }
 
   try {
-    await set(ref(db, 'themeConfig'), validatedFields.data);
+    await setDoc(doc(db, 'config/theme'), validatedFields.data);
     revalidatePath('/', 'layout');
     return { message: 'Theme updated successfully!' };
   } catch (error) {
@@ -650,8 +644,11 @@ const brochureUploadSchema = z.object({
 });
 
 export async function getBrochureUrl(): Promise<string | null> {
-    const snapshot = await get(ref(db, 'admissions/brochureUrl'));
-    return snapshot.exists() ? snapshot.val() : null;
+    const docSnap = await getDoc(doc(db, 'pages/admissions'));
+    if (docSnap.exists()) {
+        return docSnap.data().brochureUrl || null;
+    }
+    return null;
 }
 
 export async function uploadBrochureAction(prevState: any, formData: FormData) {
@@ -668,7 +665,7 @@ export async function uploadBrochureAction(prevState: any, formData: FormData) {
 
     try {
         const url = await saveFileAndGetURL(validatedFields.data.brochure, 'brochures');
-        await set(ref(db, 'admissions/brochureUrl'), url);
+        await setDoc(doc(db, 'pages/admissions'), { brochureUrl: url });
 
         revalidatePath('/admissions');
         revalidatePath('/admin/dashboard/admissions');
@@ -685,8 +682,7 @@ const addResourceSchema = z.object({
 });
 
 export async function getResources(): Promise<Resource[]> {
-    const snapshot = await seedData<Record<string, Resource>>('resources', defaultResources.reduce((acc, r) => ({...acc, [r.id]: r}), {}));
-    return snapshot ? Object.values(snapshot) : [];
+    return seedCollection<Resource>('resources', defaultResources);
 }
 
 export async function addResourceAction(prevState: any, formData: FormData) {
@@ -708,7 +704,7 @@ export async function addResourceAction(prevState: any, formData: FormData) {
             name: validatedFields.data.name,
         };
         
-        await set(ref(db, `resources/${id}`), newResource);
+        await setDoc(doc(db, 'resources', id), newResource);
         
         revalidatePath('/admin/dashboard/resources');
         revalidatePath('/principal/dashboard/resources');
@@ -722,7 +718,7 @@ export async function addResourceAction(prevState: any, formData: FormData) {
 
 export async function deleteResourceAction(resourceId: string) {
     try {
-        await remove(ref(db, `resources/${resourceId}`));
+        await deleteDoc(doc(db, 'resources', resourceId));
         revalidatePath('/admin/dashboard/resources');
         revalidatePath('/principal/dashboard/resources');
         revalidatePath('/teachers/dashboard/resources');
@@ -735,12 +731,12 @@ export async function deleteResourceAction(resourceId: string) {
 
 // Role Configuration Actions
 export async function getManagerConfig(): Promise<ManagerConfig> {
-    return seedData<ManagerConfig>('configuration/manager', defaultManagerConfig);
+    return seedDocument<ManagerConfig>('configuration/manager', defaultManagerConfig);
 }
 
 export async function updateManagerConfigAction(newConfig: ManagerConfig) {
     try {
-        await set(ref(db, 'configuration/manager'), newConfig);
+        await setDoc(doc(db, 'configuration/manager'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Manager configuration updated successfully.' };
     } catch (error) {
@@ -749,12 +745,12 @@ export async function updateManagerConfigAction(newConfig: ManagerConfig) {
 }
 
 export async function getPrincipalConfig(): Promise<PrincipalConfig> {
-    return seedData<PrincipalConfig>('configuration/principal', defaultPrincipalConfig);
+    return seedDocument<PrincipalConfig>('configuration/principal', defaultPrincipalConfig);
 }
 
 export async function updatePrincipalConfigAction(newConfig: PrincipalConfig) {
     try {
-        await set(ref(db, 'configuration/principal'), newConfig);
+        await setDoc(doc(db, 'configuration/principal'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Principal configuration updated successfully.' };
     } catch (error) {
@@ -763,12 +759,12 @@ export async function updatePrincipalConfigAction(newConfig: PrincipalConfig) {
 }
 
 export async function getAccountantConfig(): Promise<AccountantConfig> {
-    return seedData<AccountantConfig>('configuration/accountant', defaultAccountantConfig);
+    return seedDocument<AccountantConfig>('configuration/accountant', defaultAccountantConfig);
 }
 
 export async function updateAccountantConfigAction(newConfig: AccountantConfig) {
     try {
-        await set(ref(db, 'configuration/accountant'), newConfig);
+        await setDoc(doc(db, 'configuration/accountant'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Accountant configuration updated successfully.' };
     } catch (error) {
@@ -777,12 +773,12 @@ export async function updateAccountantConfigAction(newConfig: AccountantConfig) 
 }
 
 export async function getTeacherConfig(): Promise<TeacherConfig> {
-    return seedData<TeacherConfig>('configuration/teacher', defaultTeacherConfig);
+    return seedDocument<TeacherConfig>('configuration/teacher', defaultTeacherConfig);
 }
 
 export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
     try {
-        await set(ref(db, 'configuration/teacher'), newConfig);
+        await setDoc(doc(db, 'configuration/teacher'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Teacher configuration updated successfully.' };
     } catch (error) {
@@ -791,12 +787,12 @@ export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
 }
 
 export async function getLibrarianConfig(): Promise<LibrarianConfig> {
-    return seedData<LibrarianConfig>('configuration/librarian', defaultLibrarianConfig);
+    return seedDocument<LibrarianConfig>('configuration/librarian', defaultLibrarianConfig);
 }
 
 export async function updateLibrarianConfigAction(newConfig: LibrarianConfig) {
     try {
-        await set(ref(db, 'configuration/librarian'), newConfig);
+        await setDoc(doc(db, 'configuration/librarian'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Librarian configuration updated successfully.' };
     } catch (error) {
@@ -805,12 +801,12 @@ export async function updateLibrarianConfigAction(newConfig: LibrarianConfig) {
 }
 
 export async function getStudentConfig(): Promise<StudentConfig> {
-    return seedData<StudentConfig>('configuration/student', defaultStudentConfig);
+    return seedDocument<StudentConfig>('configuration/student', defaultStudentConfig);
 }
 
 export async function updateStudentConfigAction(newConfig: StudentConfig) {
     try {
-        await set(ref(db, 'configuration/student'), newConfig);
+        await setDoc(doc(db, 'configuration/student'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Student configuration updated successfully.' };
     } catch (error) {
@@ -821,12 +817,12 @@ export async function updateStudentConfigAction(newConfig: StudentConfig) {
 
 // Menu Configuration Actions
 export async function getMenuConfig(): Promise<MenuConfig> {
-    return seedData<MenuConfig>('configuration/menu', defaultMenuConfig);
+    return seedDocument<MenuConfig>('configuration/menu', defaultMenuConfig);
 }
 
 export async function updateMenuConfigAction(newConfig: MenuConfig) {
     try {
-        await set(ref(db, 'configuration/menu'), newConfig);
+        await setDoc(doc(db, 'configuration/menu'), newConfig);
         revalidatePath('/', 'layout'); // Revalidate all pages that might use the nav
         return { success: true, message: 'Menu configuration updated successfully.' };
     } catch (error) {
@@ -843,8 +839,12 @@ const metadataSchema = z.object({
 });
 
 export async function getMetadataForPage(pageKey: string): Promise<PageMetadata | null> {
-    const allMetadata = await seedData<Record<string, PageMetadata>>('metadata', defaultMetadata);
-    return allMetadata[pageKey] || null;
+    const docSnap = await getDoc(doc(db, `metadata/${pageKey}`));
+    if(docSnap.exists()){
+        return docSnap.data() as PageMetadata;
+    }
+    await setDoc(doc(db, `metadata/${pageKey}`), defaultMetadata[pageKey] || { title: '', description: '' });
+    return defaultMetadata[pageKey] || null;
 }
 
 export async function updateMetadataAction(prevState: any, formData: FormData) {
@@ -864,7 +864,7 @@ export async function updateMetadataAction(prevState: any, formData: FormData) {
     const { pageKey, metaTitle, metaDescription } = validatedFields.data;
 
     try {
-        await set(ref(db, `metadata/${pageKey}`), {
+        await setDoc(doc(db, `metadata/${pageKey}`), {
             title: metaTitle,
             description: metaDescription,
         });
@@ -878,13 +878,17 @@ export async function updateMetadataAction(prevState: any, formData: FormData) {
 // Remarks/Homework Actions
 export async function getTodaysRemarks(): Promise<Remark[]> {
     const today = new Date().toISOString().split('T')[0];
-    const remarksRef = ref(db, `remarks/${today}`);
-    const snapshot = await get(remarksRef);
-    if(snapshot.exists()) {
-        const data = snapshot.val();
-        return Object.values(data);
+    const remarksRef = collection(db, `remarks/${today}/entries`);
+    const snapshot = await getDocs(remarksRef);
+    if(!snapshot.empty) {
+        return snapshot.docs.map(doc => doc.data() as Remark);
     }
     return [];
 }
 
-    
+export async function saveRemarkAction(remark: Remark) {
+    const { date, teacherId, class: className } = remark;
+    const remarkId = `${teacherId}-${className}-${Date.now()}`.replace(/[^a-zA-Z0-9-]/g, '');
+    const remarkDocRef = doc(db, `remarks/${date}/entries/${remarkId}`);
+    await setDoc(remarkDocRef, remark);
+}
