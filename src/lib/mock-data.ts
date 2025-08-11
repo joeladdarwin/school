@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig, PageMetadata } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -273,6 +273,15 @@ export const defaultTeacherConfig: TeacherConfig = {
         budgetRequest: { enabled: true, label: "Budget Request", description: "Request budget for new items." },
         resources: { enabled: true, label: "Resources", description: "Book shared school resources." },
         onDutyRequest: { enabled: true, label: "On-Duty Request", description: "Request on-duty leave for students." }
+    }
+};
+
+export const defaultLibrarianConfig: LibrarianConfig = {
+    enabled: true,
+    features: {
+        manageBooks: { enabled: true, label: "Manage Books", description: "Add, update, or remove books from the library catalog." },
+        manageMembers: { enabled: true, label: "Manage Members", description: "Manage student and staff library memberships." },
+        reports: { enabled: true, label: "Reports", description: "View reports on book circulation and library usage." },
     }
 };
 

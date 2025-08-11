@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig } from '@/lib/actions';
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig } from '@/lib/actions';
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -70,6 +70,14 @@ export default function StaffLoginPage() {
             router.push('/accountant/dashboard');
         } else {
             setLoginError("Accountant role has been disabled by the administrator.");
+        }
+    } else if (data.username === "librarian" && data.password === "teacher") {
+        const librarianConfig = await getLibrarianConfig();
+        if (librarianConfig.enabled) {
+            setLoginError(null);
+            router.push('/librarian/dashboard');
+        } else {
+            setLoginError("Librarian role has been disabled by the administrator.");
         }
     }
     else {

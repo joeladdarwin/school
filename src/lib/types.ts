@@ -347,6 +347,15 @@ export type TeacherConfig = {
     }
 }
 
+export type LibrarianConfig = {
+    enabled: boolean;
+    features: {
+        manageBooks: Feature;
+        manageMembers: Feature;
+        reports: Feature;
+    }
+}
+
 export type MenuItemConfig = {
     enabled: boolean;
     label: string;

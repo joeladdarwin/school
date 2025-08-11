@@ -2,16 +2,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig } from "@/lib/types";
+import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction } from "@/lib/actions";
+import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction, updateLibrarianConfigAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig;
+type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig | LibrarianConfig;
 
 function RoleConfigCard({
     title,
@@ -94,16 +94,19 @@ export function RoleConfigClient({
     initialPrincipalConfig,
     initialAccountantConfig,
     initialTeacherConfig,
+    initialLibrarianConfig,
 }: {
     initialManagerConfig: ManagerConfig;
     initialPrincipalConfig: PrincipalConfig;
     initialAccountantConfig: AccountantConfig;
     initialTeacherConfig: TeacherConfig;
+    initialLibrarianConfig: LibrarianConfig;
 }) {
     const [managerConfig, setManagerConfig] = useState(initialManagerConfig);
     const [principalConfig, setPrincipalConfig] = useState(initialPrincipalConfig);
     const [accountantConfig, setAccountantConfig] = useState(initialAccountantConfig);
     const [teacherConfig, setTeacherConfig] = useState(initialTeacherConfig);
+    const [librarianConfig, setLibrarianConfig] = useState(initialLibrarianConfig);
 
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
@@ -115,6 +118,7 @@ export function RoleConfigClient({
             if (roleName === 'Principal') configToSave = principalConfig;
             if (roleName === 'Accountant') configToSave = accountantConfig;
             if (roleName === 'Teacher') configToSave = teacherConfig;
+            if (roleName === 'Librarian') configToSave = librarianConfig;
             
             const result = await updateAction(configToSave);
             if (result.success) {
@@ -175,6 +179,19 @@ export function RoleConfigClient({
                         config={teacherConfig}
                         onConfigChange={(newConfig) => setTeacherConfig(newConfig as TeacherConfig)}
                         onSave={createSaveHandler(updateTeacherConfigAction, 'Teacher')}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="librarian-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Librarian Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Librarian Role Configuration"
+                        description="Enable the Librarian role and toggle access to specific features."
+                        config={librarianConfig}
+                        onConfigChange={(newConfig) => setLibrarianConfig(newConfig as LibrarianConfig)}
+                        onSave={createSaveHandler(updateLibrarianConfigAction, 'Librarian')}
                         isPending={isPending}
                     />
                  </AccordionContent>

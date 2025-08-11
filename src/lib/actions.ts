@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, MenuConfig, PageMetadata } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
 
 // Helper function to seed data if a path doesn't exist
 async function seedData<T>(path: string, defaultData: T): Promise<T> {
@@ -789,6 +789,21 @@ export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
         return { success: false, message: 'Failed to update configuration.' };
     }
 }
+
+export async function getLibrarianConfig(): Promise<LibrarianConfig> {
+    return seedData<LibrarianConfig>('configuration/librarian', defaultLibrarianConfig);
+}
+
+export async function updateLibrarianConfigAction(newConfig: LibrarianConfig) {
+    try {
+        await set(ref(db, 'configuration/librarian'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Librarian configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
 
 // Menu Configuration Actions
 export async function getMenuConfig(): Promise<MenuConfig> {
