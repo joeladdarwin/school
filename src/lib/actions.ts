@@ -11,10 +11,10 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass } from './types';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses } from './mock-data';
 
 // Helper function to seed a single document if it doesn't exist
 async function seedDocument<T>(collectionPath: string, docId: string, defaultData: T): Promise<T> {
@@ -891,4 +891,60 @@ export async function saveRemarkAction(remark: Remark) {
     const remarkId = `${teacherId}-${className}-${Date.now()}`.replace(/[^a-zA-Z0-9-]/g, '');
     const remarkDocRef = doc(db, 'remarks', date, 'entries', remarkId);
     await setDoc(remarkDocRef, remark);
+}
+
+// Staff Directory Actions
+export async function getStaffDirectory(): Promise<StaffMember[]> {
+    return seedCollection<StaffMember>('teachers', mockStaffDirectory);
+}
+
+const staffMemberSchema = z.object({
+    loginId: z.string().min(1, "Login ID is required"),
+    firstName: z.string().min(1, "First name is required"),
+    middleName: z.string().optional(),
+    lastName: z.string().min(1, "Last name is required"),
+    dateOfBirth: z.string().min(1, "Date of birth is required"),
+    gender: z.enum(['Male', 'Female', 'Other']),
+    maritalStatus: z.enum(['Single', 'Married', 'Other']),
+    role: z.string().min(1, "Role is required"),
+    educationalQualification: z.string().min(1, "Qualification is required"),
+    contactNumber: z.string().min(1, "Contact number is required"),
+    alternateContactNumber: z.string().optional(),
+    department: z.string().min(1, "Department is required"),
+    experienceInYears: z.coerce.number().min(0, "Experience must be a positive number"),
+    emergencyContactName: z.string().min(1, "Emergency contact name is required"),
+    emergencyContactNumber: z.string().min(1, "Emergency contact number is required"),
+});
+
+export async function addStaffMemberAction(prevState: any, formData: FormData) {
+    const validatedFields = staffMemberSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed. Please check the form fields.",
+        };
+    }
+
+    try {
+        const id = `staff-${Date.now()}`;
+        const newStaffMember: StaffMember = {
+            id,
+            ...validatedFields.data,
+            avatar: 'https://placehold.co/100x100.png',
+        };
+
+        await setDoc(doc(db, 'teachers', id), newStaffMember);
+
+        revalidatePath('/manager/dashboard/manage-teachers');
+        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null, newTeacherCredentials: { loginId: newStaffMember.loginId, password: 'password123' } };
+    } catch (error) {
+        console.error("Failed to add staff member:", error);
+        return { message: "An error occurred while adding the staff member.", errors: null };
+    }
+}
+
+// Teacher Class Actions
+export async function getTeacherClasses(): Promise<TeacherClass[]> {
+    return seedCollection<TeacherClass>('teacherClasses', mockTeacherClasses);
 }

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -14,8 +14,9 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { mockStaffDirectory, mockTeacherClasses, mockBooks, mockBookIssuances } from '@/lib/mock-data';
-import type { Student, StaffMember, Book, BookIssuance } from '@/lib/types';
+import { getStaffDirectory, getTeacherClasses } from '@/lib/actions';
+import { mockBooks, mockBookIssuances } from '@/lib/mock-data';
+import type { Student, StaffMember, Book, BookIssuance, TeacherClass } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlusCircle, Undo2, AlertTriangle } from 'lucide-react';
 import {
@@ -55,22 +56,29 @@ export default function TrackMembersPage() {
     const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
     const [selectedBookId, setSelectedBookId] = useState<string | undefined>();
 
-    const allMembers: Member[] = useMemo(() => {
-        const students = mockTeacherClasses.flatMap(c => 
-            c.students.map(s => ({
+    const [allMembers, setAllMembers] = useState<Member[]>([]);
+    
+    useEffect(() => {
+        const fetchMembers = async () => {
+            const teacherClasses = await getTeacherClasses();
+            const staffDirectory = await getStaffDirectory();
+            const students = teacherClasses.flatMap(c => 
+                c.students.map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    type: 'Student' as 'Student',
+                    details: c.name
+                }))
+            );
+            const staff = staffDirectory.map(s => ({
                 id: s.id,
-                name: s.name,
-                type: 'Student' as 'Student',
-                details: c.name
-            }))
-        );
-        const staff = mockStaffDirectory.map(s => ({
-            id: s.id,
-            name: `${s.firstName} ${s.lastName}`,
-            type: 'Staff' as 'Staff',
-            details: `${s.role}, ${s.department}`
-        }));
-        return [...students, ...staff].sort((a, b) => a.name.localeCompare(b.name));
+                name: `${s.firstName} ${s.lastName}`,
+                type: 'Staff' as 'Staff',
+                details: `${s.role}, ${s.department}`
+            }));
+            setAllMembers([...students, ...staff].sort((a, b) => a.name.localeCompare(b.name)));
+        };
+        fetchMembers();
     }, []);
 
     const selectedMember = useMemo(() => {

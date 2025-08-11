@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from '@/components/ui/input';
 import {
@@ -13,22 +13,29 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { mockStaffDirectory, mockTeacherClasses } from '@/lib/mock-data';
-import type { Student, StaffMember } from '@/lib/types';
+import { getTeacherClasses, getStaffDirectory } from '@/lib/actions';
+import type { Student, StaffMember, TeacherClass } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
 export default function ManageMembersPage() {
     const [searchTerm, setSearchTerm] = useState('');
+    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>([]);
+    const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
+    
+    useEffect(() => {
+        getTeacherClasses().then(setTeacherClasses);
+        getStaffDirectory().then(setStaffDirectory);
+    }, []);
 
     const allStudents = useMemo(() => {
-        return mockTeacherClasses.flatMap(c => 
+        return teacherClasses.flatMap(c => 
             c.students.map(s => ({
                 ...s,
                 className: c.name
             }))
         ).sort((a,b) => a.name.localeCompare(b.name));
-    }, []);
+    }, [teacherClasses]);
 
     const filteredStudents = useMemo(() => {
         return allStudents.filter(s => 
@@ -38,12 +45,12 @@ export default function ManageMembersPage() {
     }, [allStudents, searchTerm]);
     
     const filteredStaff = useMemo(() => {
-        return mockStaffDirectory.filter(s => 
+        return staffDirectory.filter(s => 
             `${s.firstName} ${s.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
             s.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
             s.role.toLowerCase().includes(searchTerm.toLowerCase())
         );
-    }, [mockStaffDirectory, searchTerm]);
+    }, [staffDirectory, searchTerm]);
 
     return (
         <div className="space-y-8">
