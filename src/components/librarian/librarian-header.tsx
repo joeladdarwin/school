@@ -46,9 +46,9 @@ export function LibrarianHeader() {
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
             <ThemeToggle />
             <Button asChild variant="outline">
-                <Link href="/librarian/dashboard/track-members">
+                <Link href="/librarian/dashboard/manage-members">
                     <Users className="mr-2 h-4 w-4" />
-                    Track Members
+                    Manage Members
                 </Link>
             </Button>
             <Button variant="ghost" onClick={handleLogout}>

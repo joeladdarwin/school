@@ -351,6 +351,7 @@ export type LibrarianConfig = {
     enabled: boolean;
     features: {
         manageBooks: Feature;
+        manageMembers: Feature;
         trackMembers: Feature;
         reports: Feature;
     }

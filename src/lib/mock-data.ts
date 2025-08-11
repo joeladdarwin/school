@@ -280,6 +280,7 @@ export const defaultLibrarianConfig: LibrarianConfig = {
     enabled: true,
     features: {
         manageBooks: { enabled: true, label: "Manage Books", description: "Add, update, or remove books from the library catalog." },
+        manageMembers: { enabled: true, label: "Manage Members", description: "View student and staff member information." },
         trackMembers: { enabled: true, label: "Track Members", description: "Track book issuances and returns for members." },
         reports: { enabled: true, label: "Reports", description: "View reports on book circulation and library usage." },
     }
