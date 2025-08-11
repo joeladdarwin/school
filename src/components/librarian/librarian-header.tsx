@@ -51,7 +51,7 @@ export function LibrarianHeader() {
                 </Link>
             </Button>
              <Button asChild variant="outline">
-                <a href="mailto:support@stlassalle.edu?subject=Website Issue Report">
+                <a href="mailto:joeladdarwin@gmail.com?subject=Website Issue Report">
                     <Bug className="mr-2 h-4 w-4" />
                     Report Issue
                 </a>

@@ -44,7 +44,7 @@ export function ManagerHeader() {
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
             <Button asChild variant="outline">
-                <a href="mailto:support@stlassalle.edu?subject=Website Issue Report">
+                <a href="mailto:joeladdarwin@gmail.com?subject=Website Issue Report">
                     <Bug className="mr-2 h-4 w-4" />
                     Report Issue
                 </a>
