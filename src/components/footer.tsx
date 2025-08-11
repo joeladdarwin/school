@@ -56,12 +56,14 @@ export function Footer() {
         >
             Staff Login
         </Link>
-         <Link
-            href="/student/login"
-            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-            Student Login
-        </Link>
+         {menuConfig?.student?.enabled && (
+          <Link
+              href="/student/login"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+              Student Login
+          </Link>
+        )}
         </nav>
       </div>
     </footer>

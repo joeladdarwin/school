@@ -297,6 +297,7 @@ export const defaultMenuConfig: MenuConfig = {
     newsAndEvents: { enabled: true, label: 'News & Events', description: 'Lists recent and upcoming events.' },
     contact: { enabled: true, label: 'Contact', description: 'Displays school contact information.' },
     faq: { enabled: true, label: 'FAQ', description: 'Frequently Asked Questions page.' },
+    student: { enabled: true, label: 'Student Login', description: 'Controls the visibility of the student login link.' },
 };
 
 export const defaultMetadata: Record<string, PageMetadata> = {

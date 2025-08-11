@@ -383,6 +383,7 @@ export type MenuConfig = {
     newsAndEvents: MenuItemConfig;
     contact: MenuItemConfig;
     faq: MenuItemConfig;
+    student: MenuItemConfig;
 };
 
 // SEO Types
