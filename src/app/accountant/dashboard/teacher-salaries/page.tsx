@@ -48,6 +48,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { getSchoolName } from '@/lib/actions';
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
@@ -126,6 +127,12 @@ export default function TeacherSalariesPage() {
     const [isPayCycleModalOpen, setIsPayCycleModalOpen] = useState(false);
     const [payCycleOption, setPayCycleOption] = useState<PayCycleOption>('last_working_day');
     const [payCycleDate, setPayCycleDate] = useState<number>(1);
+    const [schoolName, setSchoolName] = useState("St. Lassalle School");
+
+    useEffect(() => {
+        getSchoolName().then(setSchoolName);
+    }, []);
+
 
      useEffect(() => {
         setStaffSalaries(generateSalaryDataForMonth(currentMonth));
@@ -191,7 +198,7 @@ export default function TeacherSalariesPage() {
 
         doc.setFontSize(22);
         doc.setFont('helvetica', 'bold');
-        doc.text("St. Lassalle School", 105, 20, { align: 'center' });
+        doc.text(schoolName, 105, 20, { align: 'center' });
         doc.setFontSize(16);
         doc.setFont('helvetica', 'normal');
         doc.text(`Payslip for ${format(currentMonth, 'MMMM yyyy')}`, 105, 30, { align: 'center' });
@@ -590,3 +597,4 @@ export default function TeacherSalariesPage() {
         </div>
     );
 }
+
