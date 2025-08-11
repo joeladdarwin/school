@@ -54,7 +54,13 @@ export function Footer() {
             href="/teachers/login"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-            Teacher Login
+            Staff Login
+        </Link>
+         <Link
+            href="/student/login"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+            Student Login
         </Link>
         </nav>
       </div>
