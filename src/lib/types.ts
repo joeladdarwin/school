@@ -368,6 +368,15 @@ export type LibrarianConfig = {
     }
 }
 
+export type StudentConfig = {
+    enabled: boolean;
+    features: {
+        personal: Feature;
+        todaysHomework: Feature;
+        applyLeave: Feature;
+    }
+}
+
 export type MenuItemConfig = {
     enabled: boolean;
     label: string;

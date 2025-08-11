@@ -1,5 +1,5 @@
 
-import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig } from "@/lib/actions";
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, getStudentConfig } from "@/lib/actions";
 import { RoleConfigClient } from "@/components/admin/role-config-client";
 
 export default async function AdminConfigurationPage() {
@@ -8,6 +8,7 @@ export default async function AdminConfigurationPage() {
     const accountantConfig = await getAccountantConfig();
     const teacherConfig = await getTeacherConfig();
     const librarianConfig = await getLibrarianConfig();
+    const studentConfig = await getStudentConfig();
 
     return (
         <div className="space-y-8">
@@ -24,6 +25,7 @@ export default async function AdminConfigurationPage() {
                 initialAccountantConfig={accountantConfig}
                 initialTeacherConfig={teacherConfig}
                 initialLibrarianConfig={librarianConfig}
+                initialStudentConfig={studentConfig}
             />
         </div>
     );
