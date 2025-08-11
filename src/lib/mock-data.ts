@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 import { set, ref } from 'firebase/database';
 import { db } from './firebase';
@@ -285,6 +285,15 @@ export const defaultLibrarianConfig: LibrarianConfig = {
         manageBooks: { enabled: true, label: "Manage Books", description: "Add, update, or remove books from the library catalog." },
         manageMembers: { enabled: true, label: "Manage Members", description: "View student and staff member information." },
         trackMembers: { enabled: true, label: "Track Members", description: "Track book issuances and returns for members." },
+    }
+};
+
+export const defaultStudentConfig: StudentConfig = {
+    enabled: true,
+    features: {
+        personal: { enabled: true, label: "Personal", description: "View personal details." },
+        todaysHomework: { enabled: true, label: "Today's Homework", description: "View homework for the day." },
+        applyLeave: { enabled: true, label: "Apply Leave", description: "Apply for leave." },
     }
 };
 
