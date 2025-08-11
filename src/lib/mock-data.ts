@@ -324,6 +324,8 @@ const createStudent = (id: string, name: string, rollNumber: number): Student =>
         address: `${rollNumber} Main St, City`,
         alternateContactNumber: `987654320${rollNumber}`,
         bloodGroup: 'O+',
+        caste: 'Some Caste',
+        community: 'BC',
         hasSibling: 'no',
         siblingName: '',
         siblingClass: '',

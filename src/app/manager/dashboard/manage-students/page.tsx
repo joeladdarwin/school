@@ -30,6 +30,8 @@ import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const communityCategories = ["OC", "BC", "MBC", "SC", "ST"];
+
 
 type ClassAndSectionsMap = { [key: string]: string[] };
 
@@ -54,6 +56,8 @@ export default function ManageStudentsPage() {
         address: '',
         alternateContactNumber: '',
         bloodGroup: '',
+        caste: '',
+        community: '',
         hasSibling: 'no',
         siblingName: '',
         siblingClass: '',
@@ -72,8 +76,8 @@ export default function ManageStudentsPage() {
         setFormData({
             firstName: '', middleName: '', lastName: '', fatherGuardianName: '',
             dateOfBirth: '', contactNumber: '', contactName: '', address: '',
-            alternateContactNumber: '', bloodGroup: '', hasSibling: 'no',
-            siblingName: '', siblingClass: '', siblingSection: '',
+            alternateContactNumber: '', bloodGroup: '', caste: '', community: '',
+            hasSibling: 'no', siblingName: '', siblingClass: '', siblingSection: '',
         });
         setTargetClassId(undefined);
         setNewStudentRoll('');
@@ -98,6 +102,8 @@ export default function ManageStudentsPage() {
             address: student.address,
             alternateContactNumber: student.alternateContactNumber,
             bloodGroup: student.bloodGroup,
+            caste: student.caste,
+            community: student.community,
             hasSibling: student.hasSibling,
             siblingName: student.siblingName,
             siblingClass: student.siblingClass,
@@ -327,6 +333,27 @@ export default function ManageStudentsPage() {
                             <div className="space-y-2">
                                 <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
                                 <Input id="alternateContactNumber" type="tel" value={formData.alternateContactNumber} onChange={handleFormInputChange} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="caste">Caste</Label>
+                                <Input id="caste" value={formData.caste} onChange={handleFormInputChange} />
+                            </div>
+                        </div>
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="community">Community</Label>
+                                <Select value={formData.community} onValueChange={(value) => handleSelectChange('community', value)}>
+                                    <SelectTrigger id="community">
+                                        <SelectValue placeholder="Select Community" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {communityCategories.map((cat) => (
+                                            <SelectItem key={cat} value={cat}>
+                                                {cat}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="bloodGroup">Blood Group</Label>

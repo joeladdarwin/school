@@ -109,6 +109,8 @@ export type Student = {
   address: string;
   alternateContactNumber: string;
   bloodGroup: string;
+  caste: string;
+  community: string;
   hasSibling: 'yes' | 'no';
   siblingName: string;
   siblingClass: string;

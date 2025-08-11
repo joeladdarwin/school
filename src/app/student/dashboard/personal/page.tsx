@@ -7,7 +7,7 @@ import type { Student } from '@/lib/types';
 import { mockTeacherClasses } from '@/lib/mock-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
-import { User, Heart, Phone, Home, Shield } from 'lucide-react';
+import { User, Heart, Phone, Home, Shield, Users } from 'lucide-react';
 
 function DetailRow({ label, value }: { label: string; value: string | undefined }) {
     return (
@@ -89,6 +89,8 @@ export default function PersonalDetailsPage() {
                         <dl className="space-y-2">
                              <DetailRow label="Date of Birth" value={format(new Date(personalDetails.dateOfBirth), 'PPP')} />
                              <DetailRow label="Blood Group" value={personalDetails.bloodGroup} />
+                             <DetailRow label="Caste" value={personalDetails.caste} />
+                             <DetailRow label="Community" value={personalDetails.community} />
                              <DetailRow label="Father/Guardian" value={personalDetails.fatherGuardianName} />
                         </dl>
                     </CardContent>
@@ -134,6 +136,22 @@ export default function PersonalDetailsPage() {
                            </dl>
                         </CardContent>
                     </Card>
+                    {student.hasSibling === 'yes' && (
+                         <Card>
+                            <CardHeader>
+                                <div className="flex items-center gap-3">
+                                    <Users className="h-6 w-6 text-primary" />
+                                    <CardTitle>Sibling Information</CardTitle>
+                                </div>
+                            </CardHeader>
+                            <CardContent>
+                                <dl className="space-y-2 text-sm">
+                                <DetailRow label="Sibling Name" value={student.siblingName} />
+                                <DetailRow label="Sibling Class" value={`${student.siblingClass}, ${student.siblingSection}`} />
+                            </dl>
+                            </CardContent>
+                        </Card>
+                    )}
                  </div>
             </div>
         </div>
