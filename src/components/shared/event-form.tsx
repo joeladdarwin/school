@@ -3,7 +3,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { addEventAction, updateEventAction } from "@/lib/actions";
 
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { Terminal, Sparkles } from "lucide-react";
 import type { Event } from "@/lib/types";
 import Image from "next/image";
+import { generateEventDescription } from "@/ai/flows/generate-event-description";
 
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
   const { pending } = useFormStatus();
@@ -40,6 +41,18 @@ export function EventForm({
   });
 
   const formRef = useRef<HTMLFormElement>(null);
+  const [title, setTitle] = useState(eventToEdit?.title || '');
+  const [description, setDescription] = useState(eventToEdit?.description || '');
+  const [isGenerating, startGeneratingTransition] = useTransition();
+
+  const handleGenerateDescription = () => {
+    startGeneratingTransition(async () => {
+      const result = await generateEventDescription({ eventTitle: title });
+      if (result?.eventDescription) {
+        setDescription(result.eventDescription);
+      }
+    });
+  };
 
   useEffect(() => {
     if (state.message && !state.errors) {
@@ -55,7 +68,13 @@ export function EventForm({
       {eventToEdit && <input type="hidden" name="id" value={eventToEdit.id} />}
       <div className="space-y-2">
         <Label htmlFor="title">Event Title</Label>
-        <Input id="title" name="title" defaultValue={eventToEdit?.title} maxLength={100} />
+        <Input 
+          id="title" 
+          name="title" 
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={100} 
+        />
         <p className="text-xs text-muted-foreground text-right">Max 100 characters</p>
         {state?.errors?.title && (
           <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>
@@ -71,8 +90,27 @@ export function EventForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Event Description</Label>
-        <Textarea id="description" name="description" rows={5} defaultValue={eventToEdit?.description} maxLength={500} />
+        <div className="flex justify-between items-center">
+            <Label htmlFor="description">Event Description</Label>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleGenerateDescription}
+                disabled={isGenerating || !title}
+            >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isGenerating ? 'Generating...' : 'Generate with AI'}
+            </Button>
+        </div>
+        <Textarea 
+            id="description" 
+            name="description" 
+            rows={5} 
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={500} 
+        />
         <p className="text-xs text-muted-foreground text-right">Max 500 characters</p>
         {state?.errors?.description && (
           <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>
