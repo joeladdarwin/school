@@ -21,6 +21,16 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { PlusCircle } from 'lucide-react';
 
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
@@ -28,6 +38,7 @@ export default function BudgetRequestPage() {
     const [requests, setRequests] = useState<BudgetRequest[]>(mockBudgetRequests);
     const { toast } = useToast();
     const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar"); // Mocked for now
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Form state
     const [itemName, setItemName] = useState('');
@@ -67,12 +78,13 @@ export default function BudgetRequestPage() {
           description: `Your request for "${itemName}" has been sent for approval.`,
         });
 
-        // Reset form
+        // Reset form and close modal
         setItemName('');
         setQuantity('');
         setEstimatedCost('');
         setReason('');
         setDueDate('');
+        setIsModalOpen(false);
     };
 
     const myRequests = useMemo(() => {
@@ -82,57 +94,26 @@ export default function BudgetRequestPage() {
     }, [requests, teacherName]);
 
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">Budget Requests</h1>
-                <p className="mt-1 text-muted-foreground">
-                    Request budget for new items and view the status of your existing requests.
-                </p>
-            </div>
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <div className="space-y-8">
+                <div>
+                    <h1 className="text-2xl font-bold font-headline">Budget Requests</h1>
+                    <p className="mt-1 text-muted-foreground">
+                        Request budget for new items and view the status of your existing requests.
+                    </p>
+                </div>
 
-            <div className="grid lg:grid-cols-3 gap-8 items-start">
-                <Card className="lg:col-span-1">
-                    <CardHeader>
-                        <CardTitle>Create New Request</CardTitle>
-                        <CardDescription>
-                            Fill out the form to request a budget for an item.
-                        </CardDescription>
-                    </CardHeader>
-                    <form onSubmit={handleSubmit}>
-                        <CardContent className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="itemName">Item Name</Label>
-                                <Input id="itemName" placeholder="e.g., New Projector" value={itemName} onChange={(e) => setItemName(e.target.value)} />
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                               <div className="space-y-2">
-                                    <Label htmlFor="quantity">Quantity</Label>
-                                    <Input id="quantity" type="number" placeholder="e.g., 1" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="estimatedCost">Estimated Cost (INR)</Label>
-                                    <Input id="estimatedCost" type="number" placeholder="e.g., 25000" value={estimatedCost} onChange={(e) => setEstimatedCost(Number(e.target.value))} />
-                                </div>
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="dueDate">Due Date</Label>
-                                <Input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="reason">Reason for Request</Label>
-                                <Textarea id="reason" rows={4} placeholder="Justify the need for this item..." value={reason} onChange={(e) => setReason(e.target.value)} />
-                            </div>
-                        </CardContent>
-                        <CardFooter>
-                            <Button type="submit" className="w-full">Submit Request</Button>
-                        </CardFooter>
-                    </form>
-                </Card>
-
-                <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle>My Request History</CardTitle>
-                        <CardDescription>A list of all your submitted budget requests.</CardDescription>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle>My Request History</CardTitle>
+                            <CardDescription>A list of all your submitted budget requests.</CardDescription>
+                        </div>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Create New Request
+                            </Button>
+                        </DialogTrigger>
                     </CardHeader>
                     <CardContent>
                         <div className="overflow-x-auto max-h-[500px]">
@@ -177,6 +158,44 @@ export default function BudgetRequestPage() {
                     </CardContent>
                 </Card>
             </div>
-        </div>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Create New Budget Request</DialogTitle>
+                    <DialogDescription>
+                        Fill out the form to request a budget for an item. This will be sent for approval.
+                    </DialogDescription>
+                </DialogHeader>
+                 <form onSubmit={handleSubmit}>
+                    <CardContent className="space-y-4 pt-4 px-0">
+                        <div className="space-y-2">
+                            <Label htmlFor="itemName">Item Name</Label>
+                            <Input id="itemName" placeholder="e.g., New Projector" value={itemName} onChange={(e) => setItemName(e.target.value)} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="space-y-2">
+                                <Label htmlFor="quantity">Quantity</Label>
+                                <Input id="quantity" type="number" placeholder="e.g., 1" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="estimatedCost">Estimated Cost (INR)</Label>
+                                <Input id="estimatedCost" type="number" placeholder="e.g., 25000" value={estimatedCost} onChange={(e) => setEstimatedCost(Number(e.target.value))} />
+                            </div>
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="dueDate">Due Date</Label>
+                            <Input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="reason">Reason for Request</Label>
+                            <Textarea id="reason" rows={4} placeholder="Justify the need for this item..." value={reason} onChange={(e) => setReason(e.target.value)} />
+                        </div>
+                    </CardContent>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+                        <Button type="submit">Submit Request</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
