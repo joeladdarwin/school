@@ -16,7 +16,6 @@ const allLibrarianNavLinks = [
   {href: '/librarian/dashboard/manage-books', label: 'Manage Books', icon: Book, featureKey: 'manageBooks'},
   {href: '/librarian/dashboard/manage-members', label: 'Manage Members', icon: Users, featureKey: 'manageMembers'},
   {href: '/librarian/dashboard/track-members', label: 'Track Members', icon: BarChart, featureKey: 'trackMembers'},
-  {href: '/librarian/dashboard/reports', label: 'Reports', icon: BarChart, featureKey: 'reports'},
 ];
 
 

@@ -353,7 +353,6 @@ export type LibrarianConfig = {
         manageBooks: Feature;
         manageMembers: Feature;
         trackMembers: Feature;
-        reports: Feature;
     }
 }
 
