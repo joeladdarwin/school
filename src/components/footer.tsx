@@ -21,6 +21,7 @@ export function Footer() {
         if (key === "aboutus") return menuConfig.aboutUs?.enabled ?? true;
         if (key === "newsandevents") return menuConfig.newsAndEvents?.enabled ?? true;
         if (key === 'faq') return menuConfig.faq?.enabled;
+        if (key === 'student') return menuConfig.student?.enabled;
         return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
       })
     : [];
@@ -70,5 +71,3 @@ export function Footer() {
     </footer>
   );
 }
-
-    
