@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -720,3 +720,11 @@ export function getMasterTimetable(): MasterTimetable {
     }
     return masterTimetable;
 }
+
+export const mockBooks: Book[] = [
+    { id: 'book-1', title: 'To Kill a Mockingbird', author: 'Harper Lee', isbn: '978-0-06-112008-4', quantity: 5, available: 3 },
+    { id: 'book-2', title: '1984', author: 'George Orwell', isbn: '978-0-452-28423-4', quantity: 3, available: 3 },
+    { id: 'book-3', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '978-0-7432-7356-5', quantity: 7, available: 6 },
+    { id: 'book-4', title: 'The Catcher in the Rye', author: 'J.D. Salinger', isbn: '978-0-316-76948-0', quantity: 4, available: 2 },
+    { id: 'book-5', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '978-0-141-43951-8', quantity: 6, available: 6 },
+];

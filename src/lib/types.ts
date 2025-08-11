@@ -378,3 +378,13 @@ export type PageMetadata = {
     title: string;
     description: string;
 };
+
+// Librarian Types
+export type Book = {
+  id: string;
+  title: string;
+  author: string;
+  isbn: string;
+  quantity: number;
+  available: number;
+};
