@@ -351,7 +351,7 @@ export type LibrarianConfig = {
     enabled: boolean;
     features: {
         manageBooks: Feature;
-        manageMembers: Feature;
+        trackMembers: Feature;
         reports: Feature;
     }
 }
@@ -387,4 +387,13 @@ export type Book = {
   isbn: string;
   quantity: number;
   available: number;
+};
+
+export type BookIssuance = {
+  id: string;
+  bookId: string;
+  memberId: string; // Can be Student ID or Staff ID
+  issuedDate: string;
+  dueDate: string;
+  returnedDate?: string;
 };

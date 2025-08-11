@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 const allLibrarianNavLinks = [
   {href: '/librarian/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true, featureKey: 'dashboard' },
   {href: '/librarian/dashboard/manage-books', label: 'Manage Books', icon: Book, featureKey: 'manageBooks'},
-  {href: '/librarian/dashboard/manage-members', label: 'Manage Members', icon: Users, featureKey: 'manageMembers'},
+  {href: '/librarian/dashboard/track-members', label: 'Track Members', icon: Users, featureKey: 'trackMembers'},
   {href: '/librarian/dashboard/reports', label: 'Reports', icon: BarChart, featureKey: 'reports'},
 ];
 

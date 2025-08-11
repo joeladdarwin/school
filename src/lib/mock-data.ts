@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -280,7 +280,7 @@ export const defaultLibrarianConfig: LibrarianConfig = {
     enabled: true,
     features: {
         manageBooks: { enabled: true, label: "Manage Books", description: "Add, update, or remove books from the library catalog." },
-        manageMembers: { enabled: true, label: "Manage Members", description: "Manage student and staff library memberships." },
+        trackMembers: { enabled: true, label: "Track Members", description: "Track book issuances and returns for members." },
         reports: { enabled: true, label: "Reports", description: "View reports on book circulation and library usage." },
     }
 };
@@ -727,4 +727,10 @@ export const mockBooks: Book[] = [
     { id: 'book-3', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '978-0-7432-7356-5', quantity: 7, available: 6 },
     { id: 'book-4', title: 'The Catcher in the Rye', author: 'J.D. Salinger', isbn: '978-0-316-76948-0', quantity: 4, available: 2 },
     { id: 'book-5', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '978-0-141-43951-8', quantity: 6, available: 6 },
+];
+
+export const mockBookIssuances: BookIssuance[] = [
+    { id: 'issue-1', bookId: 'book-1', memberId: 'stud-1', issuedDate: '2024-07-15T10:00:00Z', dueDate: '2024-07-29T10:00:00Z' },
+    { id: 'issue-2', bookId: 'book-4', memberId: 'stud-1', issuedDate: '2024-07-10T11:00:00Z', dueDate: '2024-07-24T11:00:00Z', returnedDate: '2024-07-20T14:00:00Z' },
+    { id: 'issue-3', bookId: 'book-5', memberId: 'staff-2', issuedDate: '2024-07-20T15:00:00Z', dueDate: '2024-08-03T15:00:00Z' },
 ];
