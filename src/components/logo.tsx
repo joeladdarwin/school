@@ -7,7 +7,7 @@ import { getSchoolName } from '@/lib/actions';
 import { useEffect, useState } from 'react';
 
 export function Logo() {
-  const [schoolName, setSchoolName] = useState('St. Lassalle');
+  const [schoolName, setSchoolName] = useState('St. Lassalle Thoothukudi');
 
   useEffect(() => {
     getSchoolName().then(setSchoolName);
