@@ -317,20 +317,28 @@ export default function TeacherDashboardPage() {
                             />
                         ))}
                     </div>
-                    <DialogFooter className="sm:justify-between pt-4">
+                    <DialogFooter className="grid grid-cols-3 sm:flex sm:flex-row sm:justify-between pt-4 gap-2">
                         <Button
                             variant="outline"
                             onClick={() => setTourStep(prev => prev - 1)}
                             disabled={tourStep === 0}
+                            className="col-start-1"
                         >
                            <ChevronLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
+                         <Button
+                            variant="ghost"
+                            onClick={() => setIsTourOpen(false)}
+                            className="col-start-2"
+                        >
+                           Skip Tour
+                        </Button>
                         {tourStep < tourSteps.length - 1 ? (
-                            <Button onClick={() => setTourStep(prev => prev + 1)}>
+                            <Button onClick={() => setTourStep(prev => prev + 1)} className="col-start-3">
                                 Next <ChevronRight className="ml-2 h-4 w-4" />
                             </Button>
                         ) : (
-                            <Button onClick={() => setIsTourOpen(false)}>
+                            <Button onClick={() => setIsTourOpen(false)} className="col-start-3">
                                 Finish
                             </Button>
                         )}
