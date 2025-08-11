@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { mockStaffDirectory, mockTeacherClasses, mockBooks, mockBookIssuances } from '@/lib/mock-data';
 import type { Student, StaffMember, Book, BookIssuance } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlusCircle, Undo2 } from 'lucide-react';
+import { PlusCircle, Undo2, AlertTriangle } from 'lucide-react';
 import {
     Select,
     SelectContent,
@@ -36,7 +36,7 @@ import {
   DialogTrigger
 } from "@/components/ui/dialog";
 import { useToast } from '@/hooks/use-toast';
-import { format, parseISO, addDays } from 'date-fns';
+import { format, parseISO, addDays, isPast, differenceInDays } from 'date-fns';
 
 type Member = {
     id: string;
@@ -94,6 +94,26 @@ export default function TrackMembersPage() {
         return books.filter(b => b.available > 0);
     }, [books]);
 
+    const overdueDefaulters = useMemo(() => {
+        const today = new Date();
+        return issuances
+            .filter(i => !i.returnedDate && isPast(parseISO(i.dueDate)))
+            .map(i => {
+                const member = allMembers.find(m => m.id === i.memberId);
+                const book = books.find(b => b.id === i.bookId);
+                if (!member || !book) return null;
+                return {
+                    issuanceId: i.id,
+                    memberName: member.name,
+                    bookTitle: book.title,
+                    dueDate: i.dueDate,
+                    daysOverdue: differenceInDays(today, parseISO(i.dueDate)),
+                };
+            })
+            .filter(Boolean)
+            .sort((a, b) => (b?.daysOverdue ?? 0) - (a?.daysOverdue ?? 0));
+    }, [issuances, allMembers, books]);
+
     const handleIssueBook = () => {
         if (!selectedBookId || !selectedMemberId) {
             toast({ title: 'Error', description: 'Please select a book to issue.', variant: 'destructive' });
@@ -132,16 +152,55 @@ export default function TrackMembersPage() {
             <div>
                 <h1 className="text-2xl font-bold font-headline">Track Member Activity</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Search for a member to view their borrowing history, issue new books, or process returns.
+                    Search for a member to view their borrowing history, or see the list of overdue books.
                 </p>
             </div>
             
+             <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        <CardTitle>Overdue Book Defaulters</CardTitle>
+                    </div>
+                    <CardDescription>A list of all members who have not returned books by the due date.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto max-h-96">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Member Name</TableHead>
+                                    <TableHead>Book Title</TableHead>
+                                    <TableHead>Due Date</TableHead>
+                                    <TableHead className="text-right">Overdue By</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                             <TableBody>
+                                {overdueDefaulters.map(defaulter => (
+                                    defaulter && (
+                                        <TableRow key={defaulter.issuanceId} className="bg-destructive/10">
+                                            <TableCell className="font-medium">{defaulter.memberName}</TableCell>
+                                            <TableCell>{defaulter.bookTitle}</TableCell>
+                                            <TableCell>{format(parseISO(defaulter.dueDate), 'PPP')}</TableCell>
+                                            <TableCell className="text-right">
+                                                <Badge variant="destructive">{defaulter.daysOverdue} day(s)</Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    )
+                                ))}
+                                {overdueDefaulters.length === 0 && <TableRow><TableCell colSpan={4} className="h-24 text-center">No overdue books.</TableCell></TableRow>}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div>
-                            <CardTitle>Select a Member</CardTitle>
-                            <CardDescription>Choose a student or staff member to track.</CardDescription>
+                            <CardTitle>Member-Specific Tracking</CardTitle>
+                            <CardDescription>Choose a student or staff member to track their specific activity.</CardDescription>
                         </div>
                         <Select value={selectedMemberId} onValueChange={setSelectedMemberId}>
                             <SelectTrigger className="w-full md:w-[350px]">
