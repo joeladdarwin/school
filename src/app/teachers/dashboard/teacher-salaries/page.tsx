@@ -13,7 +13,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { mockStaffDirectory, mockSalaryChangeRequests } from "@/lib/mock-data";
+import { mockSalaryChangeRequests } from "@/lib/mock-data";
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { addMonths, format, subMonths } from 'date-fns';
@@ -48,14 +48,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { getSchoolName } from '@/lib/actions';
+import { getSchoolName, getStaffDirectory } from '@/lib/actions';
 
 
 type SalaryStatus = 'Paid' | 'Pending' | 'Processing';
 type StaffSalary = StaffMember & { salary: number; status: SalaryStatus; paidOn?: string; presentDays: number; };
 
 // This function now generates data for a specific month
-const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
+const generateSalaryDataForMonth = (month: Date, staffDirectory: StaffMember[]): StaffSalary[] => {
     const getWorkingDaysInMonth = (date: Date) => {
         const year = date.getFullYear();
         const monthIndex = date.getMonth();
@@ -77,7 +77,7 @@ const generateSalaryDataForMonth = (month: Date): StaffSalary[] => {
     const isPastMonth = month.getFullYear() < today.getFullYear() || (month.getFullYear() === today.getFullYear() && month.getMonth() < today.getMonth());
 
 
-    return mockStaffDirectory.map(staff => {
+    return staffDirectory.map(staff => {
         const seed = parseInt(staff.id.replace(/\D/g, '')) + month.getMonth() + month.getFullYear();
         
         let status: SalaryStatus = 'Pending';
@@ -112,6 +112,7 @@ export default function TeacherSalariesPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [departmentFilter, setDepartmentFilter] = useState('All');
     const [workingDays, setWorkingDays] = useState(0);
+    const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
 
     // State for salary change requests
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -125,32 +126,35 @@ export default function TeacherSalariesPage() {
 
     useEffect(() => {
         getSchoolName().then(setSchoolName);
+        getStaffDirectory().then(setStaffDirectory);
     }, []);
 
      useEffect(() => {
-        setStaffSalaries(generateSalaryDataForMonth(currentMonth));
-        setSelectedIds(new Set()); // Clear selection on month change
-        
-        const getWorkingDaysInMonth = (date: Date) => {
-            const year = date.getFullYear();
-            const month = date.getMonth();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            let count = 0;
-            for (let day = 1; day <= daysInMonth; day++) {
-                const currentDate = new Date(year, month, day);
-                const dayOfWeek = currentDate.getDay(); // 0 = Sunday, 6 = Saturday
-                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-                    count++;
+        if (staffDirectory.length > 0) {
+            setStaffSalaries(generateSalaryDataForMonth(currentMonth, staffDirectory));
+            setSelectedIds(new Set()); // Clear selection on month change
+            
+            const getWorkingDaysInMonth = (date: Date) => {
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                let count = 0;
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const currentDate = new Date(year, month, day);
+                    const dayOfWeek = currentDate.getDay(); // 0 = Sunday, 6 = Saturday
+                    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                        count++;
+                    }
                 }
-            }
-            return count;
-        };
+                return count;
+            };
 
-        setWorkingDays(getWorkingDaysInMonth(currentMonth));
+            setWorkingDays(getWorkingDaysInMonth(currentMonth));
+        }
 
-    }, [currentMonth]);
+    }, [currentMonth, staffDirectory]);
     
-    const uniqueDepartments = useMemo(() => ['All', ...new Set(mockStaffDirectory.map(s => s.department))], []);
+    const uniqueDepartments = useMemo(() => ['All', ...new Set(staffDirectory.map(s => s.department))], [staffDirectory]);
     
     const filteredStaff = useMemo(() => {
         return staffSalaries.filter(staff => {
@@ -535,5 +539,7 @@ export default function TeacherSalariesPage() {
         </div>
     );
 }
+
+    
 
     

@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Calendar } from "@/components/ui/calendar";
-import { mockStaffDirectory } from "@/lib/mock-data";
+import { getStaffDirectory } from "@/lib/actions";
 import { addDays, differenceInDays, format } from "date-fns";
 import type { StaffMember } from "@/lib/types";
 import type { DateRange } from "react-day-picker";
@@ -38,16 +38,21 @@ const initialDateRange: DateRange = {
 export default function PrincipalTeachersAttendancePage() {
     const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
     const [teacherAttendanceData, setTeacherAttendanceData] = useState<TeacherAttendanceSummary[]>([]);
+    const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
+    
+    useEffect(() => {
+        getStaffDirectory().then(setStaffDirectory);
+    }, []);
 
     useEffect(() => {
-        if (!dateRange?.from || !dateRange?.to) {
+        if (!dateRange?.from || !dateRange?.to || staffDirectory.length === 0) {
             setTeacherAttendanceData([]);
             return;
         };
 
         const totalDays = differenceInDays(dateRange.to, dateRange.from) + 1;
         
-        const generatedData = mockStaffDirectory.map(teacher => {
+        const generatedData = staffDirectory.map(teacher => {
             let presentCount = 0;
             // This is mock data generation for the range
             for (let i = 0; i < totalDays; i++) {
@@ -63,7 +68,7 @@ export default function PrincipalTeachersAttendancePage() {
             };
         });
         setTeacherAttendanceData(generatedData);
-    }, [dateRange]);
+    }, [dateRange, staffDirectory]);
 
 
     const chartConfig = {
@@ -154,7 +159,7 @@ export default function PrincipalTeachersAttendancePage() {
                                     <TableBody>
                                         {teacherAttendanceData.map((teacher) => (
                                             <TableRow key={teacher.id}>
-                                                <TableCell className="font-medium">{teacher.name}</TableCell>
+                                                <TableCell className="font-medium">{teacher.firstName} {teacher.lastName}</TableCell>
                                                 <TableCell>{teacher.department}</TableCell>
                                                 <TableCell>
                                                     <Badge variant="secondary">{teacher.presentDays}</Badge>
@@ -182,3 +187,5 @@ export default function PrincipalTeachersAttendancePage() {
         </div>
     );
 }
+
+    

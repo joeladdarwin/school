@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import { mockTeacherClasses, mockStaffDirectory } from "@/lib/mock-data";
+import { mockTeacherClasses } from "@/lib/mock-data";
 import type { TeacherClass, StaffMember } from "@/lib/types";
 import {
   Accordion,
@@ -40,6 +40,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { getStaffDirectory } from '@/lib/actions';
 
 
 export default function ManageClassPage() {
@@ -49,6 +50,11 @@ export default function ManageClassPage() {
     const [newSection, setNewSection] = useState("");
     const [newClassTeacherId, setNewClassTeacherId] = useState<string | undefined>();
     const { toast } = useToast();
+    const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
+
+    useEffect(() => {
+        getStaffDirectory().then(setStaffDirectory);
+    }, []);
 
     const groupedClasses = useMemo(() => {
         const groups: { [key: string]: { name: string; sections: { id: string; name: string; classTeacher: string | undefined }[] } } = {};
@@ -75,11 +81,11 @@ export default function ManageClassPage() {
 
     const availableTeachers = useMemo(() => {
         const assignedTeacherNames = new Set(classes.map(c => c.classTeacher).filter(Boolean));
-        return mockStaffDirectory.filter(teacher => {
+        return staffDirectory.filter(teacher => {
             const fullName = `${teacher.firstName} ${teacher.lastName}`;
             return !assignedTeacherNames.has(fullName);
         });
-    }, [classes]);
+    }, [classes, staffDirectory]);
 
     const handleAddClass = () => {
         if(!newStandard || !newSection) {
@@ -92,7 +98,7 @@ export default function ManageClassPage() {
         }
 
         const newClassName = `${newStandard}, ${newSection}`;
-        const teacher = mockStaffDirectory.find(s => s.id === newClassTeacherId);
+        const teacher = staffDirectory.find(s => s.id === newClassTeacherId);
         const teacherName = teacher ? `${teacher.firstName} ${teacher.lastName}` : undefined;
         
         const newClass: TeacherClass = {
@@ -231,3 +237,5 @@ export default function ManageClassPage() {
         </div>
     );
 }
+
+    

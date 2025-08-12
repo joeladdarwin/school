@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Download } from 'lucide-react';
 import type { StaffMember } from '@/lib/types';
-import { mockStaffDirectory } from '@/lib/mock-data';
+import { getStaffDirectory } from '@/lib/actions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format, subMonths } from 'date-fns';
 import jsPDF from 'jspdf';
@@ -72,13 +73,16 @@ export default function PersonalDetailsPage() {
 
     useEffect(() => {
         const teacherUsername = localStorage.getItem('teacherUsername');
-        if (teacherUsername) {
-            const currentTeacher = mockStaffDirectory.find(t => t.loginId === teacherUsername) || mockStaffDirectory[0];
-            setTeacher(currentTeacher);
-        } else {
-             setTeacher(mockStaffDirectory[0]);
+        const fetchTeacher = async () => {
+            const staff = await getStaffDirectory();
+            let currentTeacher: StaffMember | undefined;
+            if (teacherUsername) {
+                currentTeacher = staff.find(t => t.loginId === teacherUsername);
+            }
+            setTeacher(currentTeacher || staff[0] || null);
+            setLoading(false);
         }
-        setLoading(false);
+        fetchTeacher();
     }, []);
 
     useEffect(() => {
@@ -219,3 +223,5 @@ export default function PersonalDetailsPage() {
         </div>
     );
 }
+
+    
