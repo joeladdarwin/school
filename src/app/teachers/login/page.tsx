@@ -32,23 +32,15 @@ export default function StaffLoginPage() {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    // In a real app, you would have a more secure password check.
-    // For this demo, we'll check against the generated user and a static password.
-    if (data.password !== "password" && data.password !== "teacher") {
-        setLoginError("Invalid username or password.");
-        return;
-    }
-
+    setLoginError(null);
     const staffDirectory = await getStaffDirectory();
     const user = staffDirectory.find(staff => staff.loginId === data.username);
 
-    if (!user) {
+    if (!user || user.password !== data.password) {
         setLoginError("Invalid username or password.");
         return;
     }
-
-    setLoginError(null);
-
+    
     // Store username for dashboard personalization
     if (typeof window !== 'undefined') {
         localStorage.setItem('teacherUsername', user.loginId);

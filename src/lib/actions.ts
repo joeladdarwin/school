@@ -926,27 +926,27 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         };
     }
     
-    const { loginId: providedLoginId, ...data } = validatedFields.data;
-    let loginId = providedLoginId;
+    let { loginId, ...data } = validatedFields.data;
 
     try {
-        // Auto-generate loginId if not provided or it's an empty string
         if (!loginId || loginId.trim() === '') {
             loginId = `${data.firstName.toLowerCase()}.${data.lastName.toLowerCase()}`.replace(/\s+/g, '');
         }
         
         const id = `staff-${Date.now()}`;
+        const password = 'password';
         const newStaffMember: StaffMember = {
             id,
             loginId,
             ...data,
+            password,
             avatar: 'https://placehold.co/100x100.png',
         };
 
         await setDoc(doc(db, 'teachers', id), newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-teachers');
-        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null, newTeacherCredentials: { loginId: newStaffMember.loginId, password: 'password123' } };
+        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null, newTeacherCredentials: { loginId: newStaffMember.loginId, password: newStaffMember.password } };
     } catch (error) {
         console.error("Failed to add staff member:", error);
         return { message: "An error occurred while adding the staff member.", errors: null };
