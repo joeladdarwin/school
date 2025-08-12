@@ -50,6 +50,21 @@ function SubmitButton() {
     )
 }
 
+const schoolRoles = [
+    "Principal",
+    "Manager",
+    "Accountant",
+    "Teacher",
+    "Librarian",
+    "Lab Assistant",
+    "Office Staff",
+    "Sports Coach",
+    "Counselor",
+    "IT Administrator",
+    "Support Staff"
+];
+
+
 export default function ManageTeachersPage() {
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -211,7 +226,14 @@ export default function ManageTeachersPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="role">Role</Label>
-                                    <Input id="role" name="role" placeholder="e.g., Teacher, Lab Assistant" />
+                                    <Select name="role">
+                                        <SelectTrigger id="role"><SelectValue placeholder="Select a role" /></SelectTrigger>
+                                        <SelectContent>
+                                            {schoolRoles.map(role => (
+                                                <SelectItem key={role} value={role}>{role}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="department">Department</Label>
