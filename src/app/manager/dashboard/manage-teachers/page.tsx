@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useActionState } from 'react';
+import { useState, useEffect } from 'react';
+import { useActionState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -70,6 +71,7 @@ export default function ManageTeachersPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { toast } = useToast();
     const [newTeacherCredentials, setNewTeacherCredentials] = useState<{ loginId: string; password: string } | null>(null);
+    const [loginId, setLoginId] = useState('');
 
     // Fetch initial staff data
     useEffect(() => {
@@ -89,6 +91,7 @@ export default function ManageTeachersPage() {
             } else {
                 toast({ title: 'Success!', description: formState.message });
                 setIsModalOpen(false);
+                setLoginId('');
                 getStaffDirectory().then(setStaff); // Re-fetch staff
                 if (formState.newTeacherCredentials) {
                     setNewTeacherCredentials(formState.newTeacherCredentials);
@@ -194,7 +197,13 @@ export default function ManageTeachersPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="loginId">Login ID</Label>
-                                    <Input id="loginId" name="loginId" placeholder="Auto-generates, can be edited"/>
+                                    <Input 
+                                        id="loginId" 
+                                        name="loginId" 
+                                        placeholder="Auto-generates, can be edited"
+                                        value={loginId}
+                                        onChange={(e) => setLoginId(e.target.value)}
+                                    />
                                 </div>
                             </div>
                             
@@ -311,7 +320,3 @@ export default function ManageTeachersPage() {
         </div>
     );
 }
-
-    
-
-    
