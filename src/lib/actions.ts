@@ -929,8 +929,8 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     let { loginId, ...data } = validatedFields.data;
 
     try {
-        // Auto-generate loginId if not provided or empty
-        if (!loginId) {
+        // Auto-generate loginId if not provided or it's an empty string
+        if (!loginId || loginId.trim() === '') {
             loginId = `${data.firstName.toLowerCase()}.${data.lastName.toLowerCase()}`.replace(/\s+/g, '');
         }
         
