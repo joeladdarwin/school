@@ -71,6 +71,10 @@ export default function ManageTeachersPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { toast } = useToast();
     const [newTeacherCredentials, setNewTeacherCredentials] = useState<{ loginId: string; password: string } | null>(null);
+    
+    // State for controlled components in the form
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
     const [loginId, setLoginId] = useState('');
 
     // Fetch initial staff data
@@ -91,6 +95,9 @@ export default function ManageTeachersPage() {
             } else {
                 toast({ title: 'Success!', description: formState.message });
                 setIsModalOpen(false);
+                // Reset form state after successful submission
+                setFirstName('');
+                setLastName('');
                 setLoginId('');
                 getStaffDirectory().then(setStaff); // Re-fetch staff
                 if (formState.newTeacherCredentials) {
@@ -99,6 +106,19 @@ export default function ManageTeachersPage() {
             }
         }
     }, [formState, toast]);
+    
+    const handleGenerateLoginId = () => {
+        if (!firstName || !lastName) {
+            toast({
+                title: "Cannot Generate ID",
+                description: "Please enter a first name and last name first.",
+                variant: "destructive",
+            });
+            return;
+        }
+        const generatedId = `${firstName.toLowerCase().replace(/\s+/g, '')}.${lastName.toLowerCase().replace(/\s+/g, '')}`;
+        setLoginId(generatedId);
+    };
 
     const handleCopyToClipboard = () => {
         if (newTeacherCredentials) {
@@ -178,7 +198,12 @@ export default function ManageTeachersPage() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" />
+                                    <Input 
+                                        id="firstName" 
+                                        name="firstName" 
+                                        value={firstName}
+                                        onChange={(e) => setFirstName(e.target.value)}
+                                    />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="middleName">Middle Name</Label>
@@ -186,7 +211,12 @@ export default function ManageTeachersPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" />
+                                    <Input 
+                                        id="lastName" 
+                                        name="lastName" 
+                                        value={lastName}
+                                        onChange={(e) => setLastName(e.target.value)}
+                                    />
                                 </div>
                             </div>
                             
@@ -196,7 +226,17 @@ export default function ManageTeachersPage() {
                                     <Input id="dateOfBirth" name="dateOfBirth" type="date" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="loginId">Login ID</Label>
+                                     <div className="flex items-center justify-between">
+                                        <Label htmlFor="loginId">Login ID</Label>
+                                        <Button 
+                                            type="button" 
+                                            variant="link" 
+                                            className="h-auto p-0 text-xs" 
+                                            onClick={handleGenerateLoginId}
+                                        >
+                                            Generate Login Id
+                                        </Button>
+                                    </div>
                                     <Input 
                                         id="loginId" 
                                         name="loginId" 
