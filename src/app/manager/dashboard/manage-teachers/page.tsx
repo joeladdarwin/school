@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useActionState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,7 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 
 
 function SubmitButton() {
@@ -45,7 +45,7 @@ function SubmitButton() {
     return (
         <Button type="submit" disabled={pending}>
             <PlusCircle className="mr-2 h-4 w-4" /> 
-            {pending ? 'Adding Teacher...' : 'Add Teacher'}
+            {pending ? 'Adding Staff...' : 'Add Staff'}
         </Button>
     )
 }
@@ -61,7 +61,7 @@ export default function ManageTeachersPage() {
         getStaffDirectory().then(setStaff);
     }, []);
 
-    const [formState, formAction] = useFormState(addStaffMemberAction, {
+    const [formState, formAction] = useActionState(addStaffMemberAction, {
         message: null,
         errors: null,
         newTeacherCredentials: null
@@ -105,7 +105,7 @@ export default function ManageTeachersPage() {
                         </div>
                         <DialogTrigger asChild>
                             <Button>
-                                <PlusCircle className="mr-2 h-4 w-4" /> Add New Teacher
+                                <PlusCircle className="mr-2 h-4 w-4" /> Add New Staff
                             </Button>
                         </DialogTrigger>
                     </CardHeader>
@@ -152,7 +152,7 @@ export default function ManageTeachersPage() {
 
                  <DialogContent className="max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>Add New Teacher</DialogTitle>
+                        <DialogTitle>Add New Staff</DialogTitle>
                         <DialogDescription>Enter the details for the new staff member.</DialogDescription>
                     </DialogHeader>
                     <form action={formAction}>
@@ -263,9 +263,9 @@ export default function ManageTeachersPage() {
              <Dialog open={!!newTeacherCredentials} onOpenChange={() => setNewTeacherCredentials(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>New Teacher Profile Created!</DialogTitle>
+                        <DialogTitle>New Staff Profile Created!</DialogTitle>
                         <DialogDescription>
-                            The following credentials have been generated for the new teacher.
+                            The following credentials have been generated for the new staff member.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="py-4 space-y-4">
@@ -289,5 +289,7 @@ export default function ManageTeachersPage() {
         </div>
     );
 }
+
+    
 
     
