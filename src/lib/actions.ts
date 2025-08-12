@@ -899,7 +899,7 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
 }
 
 const staffMemberSchema = z.object({
-    loginId: z.string().min(1, "Login ID is required"),
+    loginId: z.string().optional(),
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
     lastName: z.string().min(1, "Last name is required"),
@@ -925,12 +925,20 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
             message: "Validation failed. Please check the form fields.",
         };
     }
+    
+    let { loginId, ...data } = validatedFields.data;
 
     try {
+        // Auto-generate loginId if not provided
+        if (!loginId) {
+            loginId = `${data.firstName.toLowerCase()}.${data.lastName.toLowerCase()}`;
+        }
+        
         const id = `staff-${Date.now()}`;
         const newStaffMember: StaffMember = {
             id,
-            ...validatedFields.data,
+            loginId,
+            ...data,
             avatar: 'https://placehold.co/100x100.png',
         };
 
@@ -948,5 +956,3 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
 export async function getTeacherClasses(): Promise<TeacherClass[]> {
     return seedCollection<TeacherClass>('teacherClasses', mockTeacherClasses);
 }
-
-    
