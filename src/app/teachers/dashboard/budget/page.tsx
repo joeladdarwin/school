@@ -171,24 +171,29 @@ export default function BudgetRequestPage() {
                         <div className="space-y-2">
                             <Label htmlFor="itemName">Item Name</Label>
                             <Input id="itemName" name="itemName" placeholder="e.g., New Projector" />
+                            {addRequestState.errors?.itemName && <p className="text-destructive text-sm mt-1">{addRequestState.errors.itemName.join(', ')}</p>}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                            <div className="space-y-2">
                                 <Label htmlFor="quantity">Quantity</Label>
                                 <Input id="quantity" name="quantity" type="number" placeholder="e.g., 1" />
+                                {addRequestState.errors?.quantity && <p className="text-destructive text-sm mt-1">{addRequestState.errors.quantity.join(', ')}</p>}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="estimatedCost">Estimated Cost (INR)</Label>
                                 <Input id="estimatedCost" name="estimatedCost" type="number" placeholder="e.g., 25000" />
+                                {addRequestState.errors?.estimatedCost && <p className="text-destructive text-sm mt-1">{addRequestState.errors.estimatedCost.join(', ')}</p>}
                             </div>
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="dueDate">Due Date</Label>
                             <Input id="dueDate" name="dueDate" type="date" />
+                            {addRequestState.errors?.dueDate && <p className="text-destructive text-sm mt-1">{addRequestState.errors.dueDate.join(', ')}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="reason">Reason for Request</Label>
                             <Textarea id="reason" name="reason" rows={4} placeholder="Justify the need for this item..." />
+                            {addRequestState.errors?.reason && <p className="text-destructive text-sm mt-1">{addRequestState.errors.reason.join(', ')}</p>}
                         </div>
                     </div>
                     <DialogFooter>
