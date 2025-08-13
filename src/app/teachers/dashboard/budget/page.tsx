@@ -8,8 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { getBudgetRequests, addBudgetRequestAction } from '@/lib/actions';
-import type { BudgetRequest } from '@/lib/types';
+import { getBudgetRequests, addBudgetRequestAction, getStaffDirectory } from '@/lib/actions';
+import type { BudgetRequest, StaffMember } from '@/lib/types';
 import {
   Table,
   TableHeader,
@@ -48,13 +48,23 @@ function SubmitButton() {
 export default function BudgetRequestPage() {
     const [requests, setRequests] = useState<BudgetRequest[]>([]);
     const { toast } = useToast();
-    const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar"); // Mocked for now
+    const [loggedInTeacher, setLoggedInTeacher] = useState<StaffMember | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     
     const [addRequestState, formAction] = useActionState(addBudgetRequestAction, { message: null, errors: {} });
 
     useEffect(() => {
         getBudgetRequests().then(setRequests);
+        
+        const fetchTeacher = async () => {
+            const teacherUsername = localStorage.getItem('teacherUsername');
+            if (teacherUsername) {
+                const staffDirectory = await getStaffDirectory();
+                const teacher = staffDirectory.find(t => t.loginId === teacherUsername);
+                setLoggedInTeacher(teacher || null);
+            }
+        };
+        fetchTeacher();
     }, []);
 
     useEffect(() => {
@@ -74,10 +84,11 @@ export default function BudgetRequestPage() {
 
 
     const myRequests = useMemo(() => {
+        if (!loggedInTeacher) return [];
         return requests
-            .filter(req => req.teacherName === teacherName)
+            .filter(req => req.teacherId === loggedInTeacher.id)
             .sort((a, b) => parseISO(b.date).getTime() - parseISO(a.date).getTime());
-    }, [requests, teacherName]);
+    }, [requests, loggedInTeacher]);
 
     return (
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
@@ -96,7 +107,7 @@ export default function BudgetRequestPage() {
                             <CardDescription>A list of all your submitted budget requests.</CardDescription>
                         </div>
                         <DialogTrigger asChild>
-                            <Button>
+                            <Button disabled={!loggedInTeacher}>
                                 <PlusCircle className="mr-2 h-4 w-4" /> Create New Request
                             </Button>
                         </DialogTrigger>
@@ -153,8 +164,8 @@ export default function BudgetRequestPage() {
                 </DialogHeader>
                  <form action={formAction}>
                     {/* Hidden fields */}
-                    <input type="hidden" name="teacherName" value={teacherName} />
-                    <input type="hidden" name="teacherId" value="teacher-101" />
+                    <input type="hidden" name="teacherName" value={`${loggedInTeacher?.firstName} ${loggedInTeacher?.lastName}`} />
+                    <input type="hidden" name="teacherId" value={loggedInTeacher?.id || ''} />
 
                     <div className="py-4 space-y-4">
                         <div className="space-y-2">
