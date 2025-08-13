@@ -930,10 +930,11 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { email, password, ...data } = validatedFields.data;
-    await initializeAdminApp();
-    const adminAuth = getAdminAuth();
-
+    
     try {
+        initializeAdminApp();
+        const adminAuth = getAdminAuth();
+
         const userRecord = await adminAuth.createUser({
             email,
             password,
@@ -948,12 +949,15 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
 
         await setDoc(doc(db, 'teachers', userRecord.uid), newStaffMember);
 
-        revalidatePath('/manager/dashboard/manage-teachers');
+        revalidatePath('/manager/dashboard/manage-staff');
+        revalidatePath('/admin/dashboard/manage-manager');
         return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null };
     } catch (error: any) {
         let errorMessage = "An error occurred while adding the staff member.";
         if (error.code === 'auth/email-already-exists') {
             errorMessage = 'This email is already in use by another staff member.';
+        } else if (error.message.includes('FIREBASE_CONFIG_VAR')) {
+             errorMessage = error.message;
         }
         console.error("Failed to add staff member:", error);
         return { message: errorMessage, errors: null };
