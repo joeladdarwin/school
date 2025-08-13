@@ -953,14 +953,14 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         revalidatePath('/admin/dashboard/manage-manager');
         return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null };
     } catch (error: any) {
-        let errorMessage = "An error occurred while adding the staff member.";
-        if (error.code === 'auth/email-already-exists') {
-            errorMessage = 'This email is already in use by another staff member.';
-        } else if (error.message.includes('FIREBASE_CONFIG_VAR')) {
-             errorMessage = error.message;
-        }
         console.error("Failed to add staff member:", error);
-        return { message: errorMessage, errors: null };
+        
+        // Pass the specific error message back to the client
+        if (error.code === 'auth/email-already-exists') {
+            return { message: 'This email is already in use by another staff member.', errors: null };
+        }
+        
+        return { message: error.message || "An unexpected error occurred.", errors: null };
     }
 }
 
