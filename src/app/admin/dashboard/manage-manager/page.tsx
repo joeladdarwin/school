@@ -70,9 +70,12 @@ export default function ManageManagerPage() {
 
     useEffect(() => {
         if(formState.message) {
-            if(formState.errors || (formState.message && formState.message.toLowerCase().includes('error'))) {
+            if(formState.errors && Object.keys(formState.errors).length > 0) {
+                toast({ title: 'Validation Failed', description: formState.message, variant: 'destructive' });
+            } else if (formState.message.toLowerCase().includes('error')) {
                 toast({ title: 'Error', description: formState.message, variant: 'destructive' });
-            } else {
+            }
+            else {
                 toast({ title: 'Success!', description: formState.message });
                 setIsModalOpen(false);
                 fetchManagers();
@@ -152,21 +155,31 @@ export default function ManageManagerPage() {
                                 <div className="space-y-2">
                                     <Label htmlFor="firstName">First Name</Label>
                                     <Input id="firstName" name="firstName" required />
+                                     {formState?.errors?.firstName && <p className="text-sm text-destructive">{formState.errors.firstName.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="lastName">Last Name</Label>
                                     <Input id="lastName" name="lastName" required />
+                                    {formState?.errors?.lastName && <p className="text-sm text-destructive">{formState.errors.lastName.join(', ')}</p>}
                                 </div>
+                            </div>
+                            
+                            <div className="space-y-2">
+                                <Label htmlFor="loginId">Login ID</Label>
+                                <Input id="loginId" name="loginId" type="text" placeholder="A unique ID for login" required />
+                                {formState?.errors?.loginId && <p className="text-sm text-destructive">{formState.errors.loginId.join(', ')}</p>}
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="email">Email</Label>
-                                    <Input id="email" name="email" type="email" placeholder="Used for login" required />
+                                    <Input id="email" name="email" type="email" placeholder="Used for notifications" required />
+                                    {formState?.errors?.email && <p className="text-sm text-destructive">{formState.errors.email.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="password">Password</Label>
                                     <Input id="password" name="password" type="password" placeholder="Min. 6 characters" required/>
+                                    {formState?.errors?.password && <p className="text-sm text-destructive">{formState.errors.password.join(', ')}</p>}
                                 </div>
                             </div>
                             
@@ -174,10 +187,12 @@ export default function ManageManagerPage() {
                                  <div className="space-y-2">
                                     <Label htmlFor="dateOfBirth">Date of Birth</Label>
                                     <Input id="dateOfBirth" name="dateOfBirth" type="date" required/>
+                                    {formState?.errors?.dateOfBirth && <p className="text-sm text-destructive">{formState.errors.dateOfBirth.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="contactNumber">Contact Number</Label>
                                     <Input id="contactNumber" name="contactNumber" type="tel" required/>
+                                    {formState?.errors?.contactNumber && <p className="text-sm text-destructive">{formState.errors.contactNumber.join(', ')}</p>}
                                 </div>
                             </div>
 
@@ -192,6 +207,7 @@ export default function ManageManagerPage() {
                                             <SelectItem value="Other">Other</SelectItem>
                                         </SelectContent>
                                     </Select>
+                                     {formState?.errors?.gender && <p className="text-sm text-destructive">{formState.errors.gender.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="maritalStatus">Marital Status</Label>
@@ -203,16 +219,19 @@ export default function ManageManagerPage() {
                                             <SelectItem value="Other">Other</SelectItem>
                                         </SelectContent>
                                     </Select>
+                                    {formState?.errors?.maritalStatus && <p className="text-sm text-destructive">{formState.errors.maritalStatus.join(', ')}</p>}
                                 </div>
                             </div>
                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                <div className="space-y-2">
                                     <Label htmlFor="educationalQualification">Educational Qualification</Label>
-                                    <Input id="educationalQualification" name="educationalQualification" defaultValue="N/A" required/>
+                                    <Input id="educationalQualification" name="educationalQualification" required/>
+                                    {formState?.errors?.educationalQualification && <p className="text-sm text-destructive">{formState.errors.educationalQualification.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="experienceInYears">Experience (in years)</Label>
                                     <Input id="experienceInYears" name="experienceInYears" type="number" defaultValue="0" required/>
+                                    {formState?.errors?.experienceInYears && <p className="text-sm text-destructive">{formState.errors.experienceInYears.join(', ')}</p>}
                                 </div>
                             </div>
 
@@ -222,10 +241,12 @@ export default function ManageManagerPage() {
                                     <div className="space-y-2">
                                         <Label htmlFor="emergencyContactName">Contact Name</Label>
                                         <Input id="emergencyContactName" name="emergencyContactName" required/>
+                                        {formState?.errors?.emergencyContactName && <p className="text-sm text-destructive">{formState.errors.emergencyContactName.join(', ')}</p>}
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="emergencyContactNumber">Contact Number</Label>
                                         <Input id="emergencyContactNumber" name="emergencyContactNumber" type="tel" required/>
+                                        {formState?.errors?.emergencyContactNumber && <p className="text-sm text-destructive">{formState.errors.emergencyContactNumber.join(', ')}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -242,4 +263,3 @@ export default function ManageManagerPage() {
         </div>
     );
 }
-
