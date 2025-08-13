@@ -9,21 +9,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, getStaffDirectory } from '@/lib/actions';
+import { auth, db } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import type { StaffMember } from '@/lib/types';
+
 
 const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
+  email: z.string().email("Please enter a valid email address."),
   password: z.string().min(1, "Password is required"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function StaffLoginPage() {
-  const { t } = useTranslation();
   const [loginError, setLoginError] = useState<string | null>(null);
   const router = useRouter();
 
@@ -33,51 +36,67 @@ export default function StaffLoginPage() {
 
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
-    const staffDirectory = await getStaffDirectory();
-    const user = staffDirectory.find(staff => staff.loginId === data.username);
+    
+    try {
+        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+        const user = userCredential.user;
 
-    // For demonstration, password is not securely checked. 
-    // In a real app, this would involve hashing and comparing with a hashed password from the DB.
-    if (!user || data.password !== 'password') {
-        setLoginError("Invalid username or password.");
-        return;
-    }
-    
-    // Store username for dashboard personalization
-    if (typeof window !== 'undefined') {
-        localStorage.setItem('teacherUsername', user.loginId);
-    }
-    
-    switch (user.role) {
-        case 'Manager':
-            const managerConfig = await getManagerConfig();
-            if (managerConfig.enabled) router.push('/manager/dashboard');
-            else setLoginError("Manager role has been disabled by the administrator.");
-            break;
-        case 'Principal':
-            const principalConfig = await getPrincipalConfig();
-            if (principalConfig.enabled) router.push('/principal/dashboard');
-            else setLoginError("Principal role has been disabled by the administrator.");
-            break;
-        case 'Accountant':
-            const accountantConfig = await getAccountantConfig();
-            if (accountantConfig.enabled) router.push('/accountant/dashboard');
-            else setLoginError("Accountant role has been disabled by the administrator.");
-            break;
-        case 'Librarian':
-            const librarianConfig = await getLibrarianConfig();
-            if (librarianConfig.enabled) router.push('/librarian/dashboard');
-            else setLoginError("Librarian role has been disabled by the administrator.");
-            break;
-        case 'Teacher':
-             const teacherConfig = await getTeacherConfig();
-            if (teacherConfig.enabled) router.push('/teachers/dashboard');
-            else setLoginError("Teacher role has been disabled by the administrator.");
-            break;
-        default:
-            // For any other roles that might be added but don't have a dashboard
-            setLoginError(`The role "${user.role}" does not have an accessible dashboard.`);
-            break;
+        // Fetch user profile from Firestore to get their role
+        const userDocRef = doc(db, "teachers", user.uid);
+        const userDocSnap = await getDoc(userDocRef);
+
+        if (!userDocSnap.exists()) {
+            setLoginError("No staff profile found for this user.");
+            await auth.signOut();
+            return;
+        }
+        
+        const staffProfile = userDocSnap.data() as StaffMember;
+        
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('teacherUsername', staffProfile.firstName); // Using name for display
+        }
+
+        // Redirect based on role and config
+        switch (staffProfile.role) {
+            case 'Manager':
+                const managerConfig = await getManagerConfig();
+                if (managerConfig.enabled) router.push('/manager/dashboard');
+                else setLoginError("Manager role has been disabled by the administrator.");
+                break;
+            case 'Principal':
+                const principalConfig = await getPrincipalConfig();
+                if (principalConfig.enabled) router.push('/principal/dashboard');
+                else setLoginError("Principal role has been disabled by the administrator.");
+                break;
+            case 'Accountant':
+                const accountantConfig = await getAccountantConfig();
+                if (accountantConfig.enabled) router.push('/accountant/dashboard');
+                else setLoginError("Accountant role has been disabled by the administrator.");
+                break;
+            case 'Librarian':
+                const librarianConfig = await getLibrarianConfig();
+                if (librarianConfig.enabled) router.push('/librarian/dashboard');
+                else setLoginError("Librarian role has been disabled by the administrator.");
+                break;
+            case 'Teacher':
+                const teacherConfig = await getTeacherConfig();
+                if (teacherConfig.enabled) router.push('/teachers/dashboard');
+                else setLoginError("Teacher role has been disabled by the administrator.");
+                break;
+            default:
+                setLoginError(`The role "${staffProfile.role}" does not have an accessible dashboard.`);
+                await auth.signOut(); // Log out if no valid dashboard
+                break;
+        }
+
+    } catch (error: any) {
+        console.error("Firebase Auth Error:", error);
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+            setLoginError("Invalid email or password.");
+        } else {
+            setLoginError("An unexpected error occurred. Please try again.");
+        }
     }
   };
 
@@ -91,20 +110,21 @@ export default function StaffLoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="email">Email</Label>
               <Input 
-                id="username" 
-                placeholder="e.g., joelad.m or principal" 
-                {...register("username")}
+                id="email" 
+                type="email"
+                placeholder="e.g., staff@example.com" 
+                {...register("email")}
               />
-              {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
+              {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <Input 
                 id="password" 
                 type="password" 
-                placeholder="password"
+                placeholder="••••••••"
                 {...register("password")}
               />
               {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}

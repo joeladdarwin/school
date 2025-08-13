@@ -197,7 +197,7 @@ export type LeaveApplication = {
 
 export type StaffMember = {
     id: string;
-    loginId: string;
+    email: string;
     firstName: string;
     middleName?: string;
     lastName: string;

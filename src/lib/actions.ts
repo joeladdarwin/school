@@ -11,6 +11,8 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
+import { initializeAdminApp } from './firebaseAdmin';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass } from './types';
 
 // Default data for seeding
@@ -899,7 +901,8 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
 }
 
 const staffMemberSchema = z.object({
-    loginId: z.string().optional(),
+    email: z.string().email('Please enter a valid email.'),
+    password: z.string().min(6, 'Password must be at least 6 characters.'),
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
     lastName: z.string().min(1, "Last name is required"),
@@ -926,31 +929,37 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         };
     }
     
-    let { loginId, ...data } = validatedFields.data;
+    const { email, password, ...data } = validatedFields.data;
+    await initializeAdminApp();
+    const adminAuth = getAdminAuth();
 
     try {
-        if (!loginId || loginId.trim() === '') {
-            loginId = `${data.firstName.toLowerCase()}.${data.lastName.toLowerCase()}`.replace(/\s+/g, '');
-        }
-        
-        const id = `staff-${Date.now()}`;
-        const password = Math.random().toString(36).slice(-8); // Generate a random password
-        const newStaffMember: StaffMember = {
-            id,
-            loginId,
+        const userRecord = await adminAuth.createUser({
+            email,
+            password,
+            displayName: `${data.firstName} ${data.lastName}`,
+        });
+
+        const newStaffMember: Omit<StaffMember, 'id'> = {
+            email,
             ...data,
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        await setDoc(doc(db, 'teachers', id), newStaffMember);
+        await setDoc(doc(db, 'teachers', userRecord.uid), newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-teachers');
-        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null, newTeacherCredentials: { loginId: newStaffMember.loginId, password: password } };
-    } catch (error) {
+        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null };
+    } catch (error: any) {
+        let errorMessage = "An error occurred while adding the staff member.";
+        if (error.code === 'auth/email-already-exists') {
+            errorMessage = 'This email is already in use by another staff member.';
+        }
         console.error("Failed to add staff member:", error);
-        return { message: "An error occurred while adding the staff member.", errors: null };
+        return { message: errorMessage, errors: null };
     }
 }
+
 
 // Teacher Class Actions
 export async function getTeacherClasses(): Promise<TeacherClass[]> {
