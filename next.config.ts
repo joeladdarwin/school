@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
       }
     ],
   },
+  webpack: (config, { isServer }) => {
+    // This is to fix a build error with bcrypt
+    config.externals.push('@mapbox/node-pre-gyp');
+    return config;
+  },
 };
 
 export default nextConfig;
