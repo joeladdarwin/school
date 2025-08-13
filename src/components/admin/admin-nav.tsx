@@ -12,7 +12,6 @@ import type { MenuConfig } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 
 const allAdminNavLinks = [
-  {href: '/admin/dashboard', label: 'Dashboard', icon: Home, exact: true, menuKey: 'home'},
   {href: '/admin/dashboard/home', label: 'Home Page', icon: Home, menuKey: 'home'},
   {href: '/admin/dashboard/about', label: 'About Us', icon: Info, menuKey: 'aboutUs'},
   {href: '/admin/dashboard/academics', label: 'Academics', icon: BookOpen, menuKey: 'academics'},
@@ -59,7 +58,7 @@ export function AdminNav() {
   
   const enabledLinks = allAdminNavLinks.filter(link => {
       // Always show dashboard, configuration, and settings
-      if (['Dashboard', 'Configuration', 'Site Settings'].includes(link.label)) return true;
+      if (['Configuration', 'Site Settings'].includes(link.label)) return true;
       const key = link.menuKey as keyof MenuConfig;
       return menuConfig[key]?.enabled;
   });
@@ -72,14 +71,7 @@ export function AdminNav() {
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">
             {enabledLinks.map(link => {
-                const isActive = link.exact
-                ? pathname === link.href
-                : pathname.startsWith(link.href) && !link.exact;
-                
-                const isDashboard = link.href === '/admin/dashboard';
-                const dashboardActive = isDashboard && pathname === '/admin/dashboard';
-
-                const active = dashboardActive || (!isDashboard && isActive);
+                const isActive = pathname.startsWith(link.href);
 
                 return (
                 <li key={link.href}>
@@ -87,7 +79,7 @@ export function AdminNav() {
                         href={link.href}
                         className={cn(
                             "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                            active 
+                            isActive 
                                 ? "bg-primary text-primary-foreground"
                                 : "text-muted-foreground hover:bg-muted"
                         )}
