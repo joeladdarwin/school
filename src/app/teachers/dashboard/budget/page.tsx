@@ -1,14 +1,14 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useActionState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { mockBudgetRequests } from '@/lib/mock-data';
+import { getBudgetRequests, addBudgetRequestAction } from '@/lib/actions';
 import type { BudgetRequest } from '@/lib/types';
 import {
   Table,
@@ -29,63 +29,49 @@ import {
   DialogDescription,
   DialogFooter,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog";
 import { PlusCircle } from 'lucide-react';
+import { useFormStatus } from 'react-dom';
 
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" disabled={pending}>
+             {pending ? 'Submitting...' : 'Submit Request'}
+        </Button>
+    )
+}
+
 export default function BudgetRequestPage() {
-    const [requests, setRequests] = useState<BudgetRequest[]>(mockBudgetRequests);
+    const [requests, setRequests] = useState<BudgetRequest[]>([]);
     const { toast } = useToast();
     const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar"); // Mocked for now
     const [isModalOpen, setIsModalOpen] = useState(false);
+    
+    const [addRequestState, formAction] = useActionState(addBudgetRequestAction, { message: null, errors: {} });
 
-    // Form state
-    const [itemName, setItemName] = useState('');
-    const [quantity, setQuantity] = useState<number | string>('');
-    const [estimatedCost, setEstimatedCost] = useState<number | string>('');
-    const [reason, setReason] = useState('');
-    const [dueDate, setDueDate] = useState('');
+    useEffect(() => {
+        getBudgetRequests().then(setRequests);
+    }, []);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!itemName || !quantity || !estimatedCost || !reason || !dueDate) {
-            toast({
-                title: "Incomplete Form",
-                description: "Please fill out all fields, including the due date.",
-                variant: "destructive",
-            });
-            return;
+    useEffect(() => {
+        if(addRequestState.message) {
+            if(addRequestState.errors && Object.keys(addRequestState.errors).length > 0) {
+                 toast({ title: 'Validation Failed', description: addRequestState.message, variant: 'destructive' });
+            } else if (addRequestState.message.toLowerCase().includes('failed')) {
+                 toast({ title: 'Error', description: addRequestState.message, variant: 'destructive' });
+            }
+            else {
+                toast({ title: 'Success!', description: addRequestState.message });
+                setIsModalOpen(false);
+                getBudgetRequests().then(setRequests);
+            }
         }
+    }, [addRequestState, toast]);
 
-        const newRequest: BudgetRequest = {
-            id: `req-${Date.now()}`,
-            teacherId: 'teacher-101', // Mocked
-            teacherName: teacherName,
-            itemName,
-            quantity: Number(quantity),
-            estimatedCost: Number(estimatedCost),
-            reason,
-            status: 'Pending',
-            date: new Date().toISOString(),
-            dueDate,
-        };
-
-        setRequests(prev => [newRequest, ...prev]);
-
-        toast({
-          title: "Request Submitted!",
-          description: `Your request for "${itemName}" has been sent for approval.`,
-        });
-
-        // Reset form and close modal
-        setItemName('');
-        setQuantity('');
-        setEstimatedCost('');
-        setReason('');
-        setDueDate('');
-        setIsModalOpen(false);
-    };
 
     const myRequests = useMemo(() => {
         return requests
@@ -165,34 +151,40 @@ export default function BudgetRequestPage() {
                         Fill out the form to request a budget for an item. This will be sent for approval.
                     </DialogDescription>
                 </DialogHeader>
-                 <form onSubmit={handleSubmit}>
-                    <CardContent className="space-y-4 pt-4 px-0">
+                 <form action={formAction}>
+                    {/* Hidden fields */}
+                    <input type="hidden" name="teacherName" value={teacherName} />
+                    <input type="hidden" name="teacherId" value="teacher-101" />
+
+                    <div className="py-4 space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="itemName">Item Name</Label>
-                            <Input id="itemName" placeholder="e.g., New Projector" value={itemName} onChange={(e) => setItemName(e.target.value)} />
+                            <Input id="itemName" name="itemName" placeholder="e.g., New Projector" />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                            <div className="space-y-2">
                                 <Label htmlFor="quantity">Quantity</Label>
-                                <Input id="quantity" type="number" placeholder="e.g., 1" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />
+                                <Input id="quantity" name="quantity" type="number" placeholder="e.g., 1" />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="estimatedCost">Estimated Cost (INR)</Label>
-                                <Input id="estimatedCost" type="number" placeholder="e.g., 25000" value={estimatedCost} onChange={(e) => setEstimatedCost(Number(e.target.value))} />
+                                <Input id="estimatedCost" name="estimatedCost" type="number" placeholder="e.g., 25000" />
                             </div>
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="dueDate">Due Date</Label>
-                            <Input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                            <Input id="dueDate" name="dueDate" type="date" />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="reason">Reason for Request</Label>
-                            <Textarea id="reason" rows={4} placeholder="Justify the need for this item..." value={reason} onChange={(e) => setReason(e.target.value)} />
+                            <Textarea id="reason" name="reason" rows={4} placeholder="Justify the need for this item..." />
                         </div>
-                    </CardContent>
+                    </div>
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                        <Button type="submit">Submit Request</Button>
+                        <DialogClose asChild>
+                            <Button variant="outline" type="button">Cancel</Button>
+                        </DialogClose>
+                        <SubmitButton />
                     </DialogFooter>
                 </form>
             </DialogContent>

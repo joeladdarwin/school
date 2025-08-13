@@ -11,11 +11,11 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests } from './mock-data';
 
 // Helper function to seed a single document if it doesn't exist
 async function seedDocument<T>(collectionPath: string, docId: string, defaultData: T): Promise<T> {
@@ -1009,4 +1009,57 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
 // Teacher Class Actions
 export async function getTeacherClasses(): Promise<TeacherClass[]> {
     return seedCollection<TeacherClass>('teacherClasses', mockTeacherClasses);
+}
+
+// Budget Request Actions
+export async function getBudgetRequests(): Promise<BudgetRequest[]> {
+    return seedCollection<BudgetRequest>('budgetrequest', mockBudgetRequests);
+}
+
+const budgetRequestSchema = z.object({
+  teacherName: z.string().min(1, 'Teacher name is required'),
+  teacherId: z.string().min(1, 'Teacher ID is required'),
+  itemName: z.string().min(3, 'Item name must be at least 3 characters'),
+  quantity: z.coerce.number().min(1, 'Quantity must be at least 1'),
+  estimatedCost: z.coerce.number().min(1, 'Estimated cost is required'),
+  reason: z.string().min(10, 'Reason must be at least 10 characters'),
+  dueDate: z.string().min(1, 'Due date is required'),
+});
+
+export async function addBudgetRequestAction(prevState: any, formData: FormData) {
+  const validatedFields = budgetRequestSchema.safeParse({
+    teacherName: formData.get('teacherName'),
+    teacherId: formData.get('teacherId'),
+    itemName: formData.get('itemName'),
+    quantity: formData.get('quantity'),
+    estimatedCost: formData.get('estimatedCost'),
+    reason: formData.get('reason'),
+    dueDate: formData.get('dueDate'),
+  });
+  
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Validation failed. Please check the form.',
+    };
+  }
+
+  try {
+    const id = `req-${Date.now()}`;
+    const newRequest: BudgetRequest = {
+      id,
+      ...validatedFields.data,
+      status: 'Pending',
+      date: new Date().toISOString(),
+    };
+
+    await setDoc(doc(db, 'budgetrequest', id), newRequest);
+    
+    revalidatePath('/teachers/dashboard/budget');
+    revalidatePath('/principal/dashboard/budget-approvals');
+    return { message: 'Budget request submitted successfully!', errors: {} };
+  } catch (error) {
+    console.error('Failed to add budget request:', error);
+    return { message: 'Failed to submit budget request.', errors: {} };
+  }
 }
