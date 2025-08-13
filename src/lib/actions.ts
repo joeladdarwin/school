@@ -14,6 +14,7 @@ import {
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { initializeAdminApp } from './firebaseAdmin';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass } from './types';
+import * as bcrypt from 'bcrypt';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses } from './mock-data';
@@ -901,7 +902,7 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
 }
 
 const staffMemberSchema = z.object({
-    email: z.string().email('Please enter a valid email.'),
+    loginId: z.string().min(1, "Login ID is required"),
     password: z.string().min(6, 'Password must be at least 6 characters.'),
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
@@ -929,37 +930,43 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         };
     }
     
-    const { email, password, ...data } = validatedFields.data;
+    const { loginId, password, role, ...data } = validatedFields.data;
     
     try {
-        initializeAdminApp();
-        const adminAuth = getAdminAuth();
+        // Handle Manager role specifically
+        if (role === 'Manager') {
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-        const userRecord = await adminAuth.createUser({
-            email,
-            password,
-            displayName: `${data.firstName} ${data.lastName}`,
-        });
-
-        const newStaffMember: Omit<StaffMember, 'id'> = {
-            email,
+            const managerAdminDocRef = doc(db, 'administrator', loginId);
+            const managerAdminDoc = await getDoc(managerAdminDocRef);
+            if (managerAdminDoc.exists()) {
+                return { message: "This Login ID is already taken. Please choose another.", errors: null };
+            }
+            await setDoc(managerAdminDocRef, {
+                loginId,
+                password: hashedPassword,
+                role: 'Manager'
+            });
+        }
+        
+        // Create staff profile in teachers collection
+        const id = `staff-${Date.now()}`;
+        const newStaffMember: StaffMember = {
+            id,
+            loginId,
+            role,
             ...data,
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        await setDoc(doc(db, 'teachers', userRecord.uid), newStaffMember);
+        await setDoc(doc(db, 'teachers', id), newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
         return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null };
     } catch (error: any) {
         console.error("Failed to add staff member:", error);
-        
-        // Pass the specific error message back to the client
-        if (error.code === 'auth/email-already-exists') {
-            return { message: 'This email is already in use by another staff member.', errors: null };
-        }
-        
         return { message: error.message || "An unexpected error occurred.", errors: null };
     }
 }

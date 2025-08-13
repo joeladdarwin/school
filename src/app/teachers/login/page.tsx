@@ -13,14 +13,13 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig } from '@/lib/actions';
-import { auth, db } from '@/lib/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import type { StaffMember } from '@/lib/types';
+import { db } from '@/lib/firebase';
+import * as bcrypt from 'bcrypt';
 
 
 const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email address."),
+  username: z.string().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -36,67 +35,77 @@ export default function StaffLoginPage() {
 
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
-    
     try {
-        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-        const user = userCredential.user;
+        const adminDocRef = doc(db, 'administrator', data.username);
+        const adminDoc = await getDoc(adminDocRef);
 
-        // Fetch user profile from Firestore to get their role
-        const userDocRef = doc(db, "teachers", user.uid);
-        const userDocSnap = await getDoc(userDocRef);
-
-        if (!userDocSnap.exists()) {
-            setLoginError("No staff profile found for this user.");
-            await auth.signOut();
+        if (adminDoc.exists()) {
+            const adminData = adminDoc.data();
+            const passwordMatch = await bcrypt.compare(data.password, adminData.password);
+            
+            if (passwordMatch) {
+                if (adminData.role === 'Manager') {
+                    const managerConfig = await getManagerConfig();
+                    if (managerConfig.enabled) {
+                        setLoginError(null);
+                        router.push('/manager/dashboard');
+                    } else {
+                        setLoginError("Manager role has been disabled by the administrator.");
+                    }
+                } else {
+                    setLoginError("Invalid role found for administrator.");
+                }
+            } else {
+                setLoginError("Invalid username or password.");
+            }
             return;
         }
-        
-        const staffProfile = userDocSnap.data() as StaffMember;
-        
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('teacherUsername', staffProfile.firstName); // Using name for display
-        }
 
-        // Redirect based on role and config
-        switch (staffProfile.role) {
-            case 'Manager':
-                const managerConfig = await getManagerConfig();
-                if (managerConfig.enabled) router.push('/manager/dashboard');
-                else setLoginError("Manager role has been disabled by the administrator.");
-                break;
-            case 'Principal':
-                const principalConfig = await getPrincipalConfig();
-                if (principalConfig.enabled) router.push('/principal/dashboard');
-                else setLoginError("Principal role has been disabled by the administrator.");
-                break;
-            case 'Accountant':
-                const accountantConfig = await getAccountantConfig();
-                if (accountantConfig.enabled) router.push('/accountant/dashboard');
-                else setLoginError("Accountant role has been disabled by the administrator.");
-                break;
-            case 'Librarian':
-                const librarianConfig = await getLibrarianConfig();
-                if (librarianConfig.enabled) router.push('/librarian/dashboard');
-                else setLoginError("Librarian role has been disabled by the administrator.");
-                break;
-            case 'Teacher':
-                const teacherConfig = await getTeacherConfig();
-                if (teacherConfig.enabled) router.push('/teachers/dashboard');
-                else setLoginError("Teacher role has been disabled by the administrator.");
-                break;
-            default:
-                setLoginError(`The role "${staffProfile.role}" does not have an accessible dashboard.`);
-                await auth.signOut(); // Log out if no valid dashboard
-                break;
-        }
+        // Fallback for other hardcoded roles for demonstration
+        const isTeacherLogin = /^Teacher([1-9]|10)$/.test(data.username);
 
-    } catch (error: any) {
-        console.error("Firebase Auth Error:", error);
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            setLoginError("Invalid email or password. Please check your credentials and try again.");
-        } else {
-            setLoginError("An unexpected error occurred during login. Please try again later.");
+        if (data.username === "principal" && data.password === "teacher") {
+            const principalConfig = await getPrincipalConfig();
+            if (principalConfig.enabled) {
+                setLoginError(null);
+                router.push('/principal/dashboard');
+            } else {
+                 setLoginError("Principal role has been disabled by the administrator.");
+            }
+        } else if (isTeacherLogin && data.password === "password") {
+            const teacherConfig = await getTeacherConfig();
+            if(teacherConfig.enabled) {
+                setLoginError(null);
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('teacherUsername', data.username);
+                }
+                router.push('/teachers/dashboard');
+            } else {
+                setLoginError("Teacher role has been disabled by the administrator.");
+            }
+        } else if (data.username === "accountant" && data.password === "teacher") {
+            const accountantConfig = await getAccountantConfig();
+            if (accountantConfig.enabled) {
+                setLoginError(null);
+                router.push('/accountant/dashboard');
+            } else {
+                setLoginError("Accountant role has been disabled by the administrator.");
+            }
+        } else if (data.username === "librarian" && data.password === "teacher") {
+            const librarianConfig = await getLibrarianConfig();
+            if (librarianConfig.enabled) {
+                setLoginError(null);
+                router.push('/librarian/dashboard');
+            } else {
+                setLoginError("Librarian role has been disabled by the administrator.");
+            }
         }
+        else {
+            setLoginError("Invalid username or password.");
+        }
+    } catch(e) {
+        console.error(e);
+        setLoginError("An error occurred during login.");
     }
   };
 
@@ -110,14 +119,13 @@ export default function StaffLoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Username</Label>
               <Input 
-                id="email" 
-                type="email"
-                placeholder="e.g., staff@example.com" 
-                {...register("email")}
+                id="username" 
+                placeholder="e.g., Teacher1 or principal" 
+                {...register("username")}
               />
-              {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+              {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
