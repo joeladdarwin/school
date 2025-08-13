@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 const allManagerNavLinks = [
   { href: '/manager/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true, featureKey: 'dashboard' },
-  { href: '/manager/dashboard/manage-teachers', label: 'Manage Teachers', icon: Users, featureKey: 'manageTeachers' },
+  { href: '/manager/dashboard/manage-staff', label: 'Manage Staff', icon: Users, featureKey: 'manageTeachers' },
   { href: '/manager/dashboard/manage-class', label: 'Manage Class', icon: Library, featureKey: 'manageClass' },
   { href: '/manager/dashboard/manage-students', label: 'Manage Students', icon: UserPlus, featureKey: 'manageStudents' },
   { href: '/manager/dashboard/manage-timetable', label: 'Manage Timetable', icon: CalendarDays, featureKey: 'manageTimetable' },
