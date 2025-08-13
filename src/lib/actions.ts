@@ -907,6 +907,7 @@ const staffMemberSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
     lastName: z.string().min(1, "Last name is required"),
+    email: z.string().email("Please enter a valid email."),
     dateOfBirth: z.string().min(1, "Date of birth is required"),
     gender: z.enum(['Male', 'Female', 'Other']),
     maritalStatus: z.enum(['Single', 'Married', 'Other']),
@@ -933,7 +934,6 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     const { loginId, password, role, ...data } = validatedFields.data;
     
     try {
-        // Handle Manager role specifically
         if (role === 'Manager') {
             const saltRounds = 10;
             const hashedPassword = await bcrypt.hash(password, saltRounds);
@@ -950,7 +950,6 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
             });
         }
         
-        // Create staff profile in teachers collection
         const id = `staff-${Date.now()}`;
         const newStaffMember: StaffMember = {
             id,
@@ -968,6 +967,44 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     } catch (error: any) {
         console.error("Failed to add staff member:", error);
         return { message: error.message || "An unexpected error occurred.", errors: null };
+    }
+}
+
+const resetPasswordSchema = z.object({
+  username: z.string().min(1, 'Username is required.'),
+  newPassword: z.string().min(6, 'Password must be at least 6 characters.'),
+  confirmPassword: z.string(),
+}).refine(data => data.newPassword === data.confirmPassword, {
+  message: "Passwords do not match.",
+  path: ['confirmPassword'],
+});
+
+export async function resetStaffPasswordAction(prevState: any, formData: FormData) {
+    const validatedFields = resetPasswordSchema.safeParse(Object.fromEntries(formData.entries()));
+    
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    const { username, newPassword } = validatedFields.data;
+
+    try {
+        const adminDocRef = doc(db, 'administrator', username);
+        const adminDoc = await getDoc(adminDocRef);
+
+        if (!adminDoc.exists()) {
+            return { message: "No manager account found with this username.", errors: { username: ["User not found."] } };
+        }
+
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+
+        await setDoc(adminDocRef, { password: hashedPassword }, { merge: true });
+
+        return { message: "Password has been reset successfully. You can now close this window and log in." };
+    } catch (error) {
+        console.error("Password reset error:", error);
+        return { message: "An unexpected error occurred during password reset.", errors: null };
     }
 }
 
