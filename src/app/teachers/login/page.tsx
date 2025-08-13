@@ -19,6 +19,7 @@ import * as bcrypt from 'bcryptjs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
+import { Logo } from '@/components/logo';
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
