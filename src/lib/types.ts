@@ -131,6 +131,8 @@ export type TeacherClass = {
   totalUnits?: number;
   units: Unit[];
   classTeacher?: string;
+  teacherId?: string;
+  teacherName?: string;
 };
 
 export type Remark = {

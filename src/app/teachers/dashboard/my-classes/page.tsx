@@ -1,9 +1,8 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useTransition, useEffect, useActionState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { mockTeacherClasses } from "@/lib/mock-data";
 import type { TeacherClass, Unit } from "@/lib/types";
 import {
   Accordion,
@@ -43,9 +42,40 @@ import {
 } from "@/components/ui/tooltip"
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { 
+    addClassSubjectAction,
+    getClassSubjects,
+    updateClassSubjectAction,
+    deleteClassSubjectAction,
+    updateSyllabusAction,
+    getLoggedInTeacher
+} from "@/lib/actions";
 
 export default function MyClassesPage() {
-    const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
+    const [classes, setClasses] = useState<TeacherClass[]>([]);
+    const [teacher, setTeacher] = useState<{ id: string, name: string } | null>(null);
+    const [isPending, startTransition] = useTransition();
+    const { toast } = useToast();
+
+    const refreshClasses = () => {
+        if(teacher?.id) {
+            startTransition(async () => {
+                const fetchedClasses = await getClassSubjects(teacher.id);
+                setClasses(fetchedClasses);
+            });
+        }
+    };
+
+    useEffect(() => {
+        getLoggedInTeacher().then(t => {
+            if(t) setTeacher({id: t.id, name: `${t.firstName} ${t.lastName}`});
+        });
+    }, []);
+
+    useEffect(() => {
+       refreshClasses();
+    }, [teacher]);
     
     // Edit Unit State
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,14 +91,12 @@ export default function MyClassesPage() {
     
     // Add Class State
     const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
-    const [newClassName, setNewClassName] = useState("");
-    const [newClassSubject, setNewClassSubject] = useState("");
+    const [addClassState, addClassFormAction] = useActionState(addClassSubjectAction, { message: null, errors: {} });
     
     // Edit Class State
     const [isEditClassModalOpen, setIsEditClassModalOpen] = useState(false);
     const [editingClass, setEditingClass] = useState<TeacherClass | null>(null);
-    const [editingClassName, setEditingClassName] = useState("");
-    const [editingClassSubject, setEditingClassSubject] = useState("");
+    const [editClassState, editClassFormAction] = useActionState(updateClassSubjectAction, { message: null, errors: {} });
 
     // Delete Unit State
     const [isDeleteUnitModalOpen, setIsDeleteUnitModalOpen] = useState(false);
@@ -78,13 +106,37 @@ export default function MyClassesPage() {
     const [isDeleteClassModalOpen, setIsDeleteClassModalOpen] = useState(false);
     const [deletingClass, setDeletingClass] = useState<TeacherClass | null>(null);
 
+    useEffect(() => {
+        if (addClassState.message) {
+            if (addClassState.errors && Object.keys(addClassState.errors).length > 0) {
+                toast({ title: 'Error', description: addClassState.message, variant: 'destructive' });
+            } else {
+                toast({ title: 'Success', description: addClassState.message });
+                setIsAddClassModalOpen(false);
+                refreshClasses();
+            }
+        }
+    }, [addClassState]);
+    
+    useEffect(() => {
+        if (editClassState.message) {
+            if (editClassState.errors && Object.keys(editClassState.errors).length > 0) {
+                toast({ title: 'Error', description: editClassState.message, variant: 'destructive' });
+            } else {
+                toast({ title: 'Success', description: editClassState.message });
+                setIsEditClassModalOpen(false);
+                refreshClasses();
+            }
+        }
+    }, [editClassState]);
+
 
     const handleOpenModal = (classId: string, unit: Unit, unitIndex: number) => {
         setEditingUnit({ classId, unit, unitIndex });
         setEditingUnitName(unit.name);
         setSelectedDateRange({
-            from: new Date(unit.plannedStartDate + 'T00:00:00Z'),
-            to: new Date(unit.plannedEndDate + 'T00:00:00Z'),
+            from: new Date(unit.plannedStartDate.replace(/-/g, '/')),
+            to: new Date(unit.plannedEndDate.replace(/-/g, '/')),
         });
         setIsModalOpen(true);
     };
@@ -92,26 +144,21 @@ export default function MyClassesPage() {
     const handleSaveChanges = () => {
         if (!editingUnit || !selectedDateRange?.from || !selectedDateRange?.to || !editingUnitName) return;
 
-        setClasses(prevClasses => 
-            prevClasses.map(c => {
-                if (c.id === editingUnit.classId) {
-                    const updatedUnits = [...c.units];
-                    updatedUnits[editingUnit.unitIndex] = {
-                        name: editingUnitName,
-                        plannedStartDate: format(selectedDateRange.from!, 'yyyy-MM-dd'),
-                        plannedEndDate: format(selectedDateRange.to!, 'yyyy-MM-dd')
-                    };
-                    return { ...c, units: updatedUnits };
-                }
-                return c;
-            })
-        );
-        setIsModalOpen(false);
-        setEditingUnit(null);
+        startTransition(async () => {
+             const updatedUnits = classes.find(c => c.id === editingUnit.classId)!.units.map((u, i) => 
+                i === editingUnit.unitIndex ? { name: editingUnitName, plannedStartDate: format(selectedDateRange.from!, 'yyyy-MM-dd'), plannedEndDate: format(selectedDateRange.to!, 'yyyy-MM-dd') } : u
+            );
+            await updateSyllabusAction(editingUnit.classId, updatedUnits);
+            refreshClasses();
+            setIsModalOpen(false);
+            setEditingUnit(null);
+        });
     };
 
     const handleOpenAddModal = (classId: string) => {
         setAddingToClassId(classId);
+        setNewUnitName("");
+        setNewUnitDateRange(undefined);
         setIsAddModalOpen(true);
     };
 
@@ -123,42 +170,19 @@ export default function MyClassesPage() {
             plannedStartDate: format(newUnitDateRange.from, 'yyyy-MM-dd'),
             plannedEndDate: format(newUnitDateRange.to, 'yyyy-MM-dd'),
         };
-
-        setClasses(prevClasses =>
-            prevClasses.map(c => {
-                if (c.id === addingToClassId) {
-                    const updatedClass = {
-                        ...c,
-                        units: [...c.units, newUnit],
-                    };
-                    updatedClass.totalUnits = updatedClass.units.length;
-                    return updatedClass;
-                }
-                return c;
-            })
-        );
-
-        setIsAddModalOpen(false);
-        setNewUnitName("");
-        setNewUnitDateRange(undefined);
+        
+        startTransition(async () => {
+            const currentClass = classes.find(c => c.id === addingToClassId);
+            const updatedUnits = [...(currentClass?.units || []), newUnit];
+            await updateSyllabusAction(addingToClassId, updatedUnits);
+            refreshClasses();
+            setIsAddModalOpen(false);
+        });
     };
     
-    const handleAddClass = () => {
-        if (!newClassName || !newClassSubject) return;
-
-        const newClass: TeacherClass = {
-            id: `class-${Date.now()}`,
-            name: newClassName,
-            subject: newClassSubject,
-            students: [],
-            units: [],
-            totalUnits: 0,
-        };
-
-        setClasses(prevClasses => [...prevClasses, newClass]);
-        setIsAddClassModalOpen(false);
-        setNewClassName("");
-        setNewClassSubject("");
+    const handleOpenEditClassModal = (teacherClass: TeacherClass) => {
+        setEditingClass(teacherClass);
+        setIsEditClassModalOpen(true);
     };
 
     const handleOpenDeleteUnitModal = (classId: string, unitIndex: number, unitName: string) => {
@@ -168,42 +192,19 @@ export default function MyClassesPage() {
 
     const handleConfirmDeleteUnit = () => {
         if (!deletingUnit) return;
-
-        setClasses(prevClasses =>
-            prevClasses.map(c => {
-                if (c.id === deletingUnit.classId) {
-                    const updatedUnits = c.units.filter((_, index) => index !== deletingUnit.unitIndex);
-                    return { ...c, units: updatedUnits, totalUnits: updatedUnits.length };
-                }
-                return c;
-            })
-        );
-
-        setIsDeleteUnitModalOpen(false);
-        setDeletingUnit(null);
-    };
-    
-    const handleOpenEditClassModal = (teacherClass: TeacherClass) => {
-        setEditingClass(teacherClass);
-        setEditingClassName(teacherClass.name);
-        setEditingClassSubject(teacherClass.subject);
-        setIsEditClassModalOpen(true);
+        
+        startTransition(async () => {
+            const currentClass = classes.find(c => c.id === deletingUnit.classId);
+            if(currentClass) {
+                const updatedUnits = currentClass.units.filter((_, index) => index !== deletingUnit.unitIndex);
+                await updateSyllabusAction(deletingUnit.classId, updatedUnits);
+                refreshClasses();
+            }
+            setIsDeleteUnitModalOpen(false);
+            setDeletingUnit(null);
+        });
     };
 
-    const handleSaveClassChanges = () => {
-        if (!editingClass || !editingClassName || !editingClassSubject) return;
-
-        setClasses(prevClasses =>
-            prevClasses.map(c =>
-                c.id === editingClass.id
-                    ? { ...c, name: editingClassName, subject: editingClassSubject }
-                    : c
-            )
-        );
-        setIsEditClassModalOpen(false);
-        setEditingClass(null);
-    };
-    
     const handleOpenDeleteClassModal = (teacherClass: TeacherClass) => {
         setDeletingClass(teacherClass);
         setIsDeleteClassModalOpen(true);
@@ -211,18 +212,25 @@ export default function MyClassesPage() {
 
     const handleConfirmDeleteClass = () => {
         if (!deletingClass) return;
-        setClasses(prevClasses => prevClasses.filter(c => c.id !== deletingClass.id));
-        setIsDeleteClassModalOpen(false);
-        setDeletingClass(null);
+        startTransition(async () => {
+            await deleteClassSubjectAction(deletingClass.id);
+            refreshClasses();
+            setIsDeleteClassModalOpen(false);
+            setDeletingClass(null);
+        });
     };
 
     const handleCopyClass = (classToCopy: TeacherClass) => {
-        const newClass: TeacherClass = {
-            ...JSON.parse(JSON.stringify(classToCopy)), // Deep copy
-            id: `class-${Date.now()}`,
-            name: `${classToCopy.name} (Copy)`,
-        };
-        setClasses(prevClasses => [...prevClasses, newClass]);
+        if (!teacher) return;
+        const formData = new FormData();
+        formData.append('name', `${classToCopy.name} (Copy)`);
+        formData.append('subject', classToCopy.subject);
+        formData.append('teacherId', teacher.id);
+        formData.append('teacherName', teacher.name);
+        
+        startTransition(() => {
+            addClassFormAction(formData);
+        })
     };
 
     return (
@@ -246,10 +254,10 @@ export default function MyClassesPage() {
                     <AccordionTrigger className="flex-grow text-lg font-semibold hover:no-underline pr-4">
                        <div className="flex-grow text-left">
                            <span>{teacherClass.name} - {teacherClass.subject}</span>
-                           {teacherClass.totalUnits > 0 && (
+                           {teacherClass.units && teacherClass.units.length > 0 && (
                                <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md w-fit mt-2">
                                    <BookOpen className="h-4 w-4" />
-                                   {teacherClass.totalUnits} Total Units
+                                   {teacherClass.units.length} Total Units
                                </span>
                            )}
                        </div>
@@ -294,10 +302,10 @@ export default function MyClassesPage() {
                         <CardContent className="pt-6">
                            <div className="space-y-4">
                                 <TooltipProvider>
-                                {teacherClass.units.map((unit, index) => {
+                                {teacherClass.units && teacherClass.units.map((unit, index) => {
                                     const unitStartDate = startOfDay(new Date(unit.plannedStartDate.replace(/-/g, '/')));
                                     const today = startOfDay(new Date());
-                                    const isEditable = unitStartDate >= today;
+                                    const isEditable = true; // Always editable now
 
                                     return (
                                         <div key={index} className="p-4 bg-muted/50 rounded-md">
@@ -398,7 +406,7 @@ export default function MyClassesPage() {
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button onClick={handleSaveChanges}>Save Changes</Button>
+                        <Button onClick={handleSaveChanges} disabled={isPending}>{isPending ? "Saving..." : "Save Changes"}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -432,7 +440,7 @@ export default function MyClassesPage() {
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button onClick={handleAddUnit}>Add Unit</Button>
+                        <Button onClick={handleAddUnit} disabled={isPending}>{isPending ? "Adding..." : "Add Unit"}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -445,22 +453,26 @@ export default function MyClassesPage() {
                            Enter the details for the new class you are teaching.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4 space-y-4">
+                    <form action={addClassFormAction} className="py-4 space-y-4">
+                        <input type="hidden" name="teacherId" value={teacher?.id || ''} />
+                        <input type="hidden" name="teacherName" value={teacher?.name || ''} />
                         <div className="space-y-2">
                            <Label htmlFor="class-name">Class Name</Label>
-                           <Input id="class-name" placeholder="e.g., Std 9, C Section" value={newClassName} onChange={(e) => setNewClassName(e.target.value)} />
+                           <Input id="class-name" name="name" placeholder="e.g., Std 9, C Section" />
+                           {addClassState?.errors?.name && <p className="text-sm text-destructive">{addClassState.errors.name.join(', ')}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="class-subject">Subject</Label>
-                            <Input id="class-subject" placeholder="e.g., History" value={newClassSubject} onChange={(e) => setNewClassSubject(e.target.value)} />
+                            <Input id="class-subject" name="subject" placeholder="e.g., History" />
+                            {addClassState?.errors?.subject && <p className="text-sm text-destructive">{addClassState.errors.subject.join(', ')}</p>}
                         </div>
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleAddClass}>Add Class</Button>
-                    </DialogFooter>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline" type="button">Cancel</Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={isPending}>{isPending ? "Adding..." : "Add Class"}</Button>
+                        </DialogFooter>
+                    </form>
                 </DialogContent>
             </Dialog>
 
@@ -469,22 +481,25 @@ export default function MyClassesPage() {
                     <DialogHeader>
                         <DialogTitle>Edit Class Details</DialogTitle>
                     </DialogHeader>
-                    <div className="py-4 space-y-4">
+                     <form action={editClassFormAction} className="py-4 space-y-4">
+                        <input type="hidden" name="id" value={editingClass?.id || ''} />
                         <div className="space-y-2">
                            <Label htmlFor="edit-class-name">Class Name</Label>
-                           <Input id="edit-class-name" value={editingClassName} onChange={(e) => setEditingClassName(e.target.value)} />
+                           <Input id="edit-class-name" name="name" defaultValue={editingClass?.name} />
+                           {editClassState?.errors?.name && <p className="text-sm text-destructive">{editClassState.errors.name.join(', ')}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="edit-class-subject">Subject</Label>
-                            <Input id="edit-class-subject" value={editingClassSubject} onChange={(e) => setEditingClassSubject(e.target.value)} />
+                            <Input id="edit-class-subject" name="subject" defaultValue={editingClass?.subject} />
+                             {editClassState?.errors?.subject && <p className="text-sm text-destructive">{editClassState.errors.subject.join(', ')}</p>}
                         </div>
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleSaveClassChanges}>Save Changes</Button>
-                    </DialogFooter>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline" type="button">Cancel</Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save Changes"}</Button>
+                        </DialogFooter>
+                    </form>
                 </DialogContent>
             </Dialog>
 
@@ -498,8 +513,8 @@ export default function MyClassesPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirmDeleteUnit} className="bg-destructive hover:bg-destructive/90">
-                            Delete
+                        <AlertDialogAction onClick={handleConfirmDeleteUnit} className="bg-destructive hover:bg-destructive/90" disabled={isPending}>
+                            {isPending ? "Deleting..." : "Delete"}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -515,8 +530,8 @@ export default function MyClassesPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirmDeleteClass} className="bg-destructive hover:bg-destructive/90">
-                            Delete
+                        <AlertDialogAction onClick={handleConfirmDeleteClass} className="bg-destructive hover:bg-destructive/90" disabled={isPending}>
+                            {isPending ? "Deleting..." : "Delete"}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

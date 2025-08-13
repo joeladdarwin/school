@@ -4,7 +4,7 @@
 import {z} from 'zod';
 import {revalidatePath} from 'next/cache';
 import { db, storage } from './firebase';
-import { doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch, query, where } from 'firebase/firestore';
 import { 
     ref as storageRef, 
     uploadBytes, 
@@ -16,6 +16,7 @@ import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests } from './mock-data';
+import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
 async function seedDocument<T>(collectionPath: string, docId: string, defaultData: T): Promise<T> {
@@ -899,6 +900,22 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
     return seedCollection<StaffMember>('teachers', mockStaffDirectory);
 }
 
+export async function getLoggedInTeacher(): Promise<StaffMember | null> {
+    const h = headers();
+    const loginId = h.get('x-user-login-id'); // This needs to be set in middleware
+    
+    // In a real scenario, you'd get the username from a secure session (e.g., JWT).
+    // For this prototype, we'll simulate it. This part needs a proper auth setup to work.
+    const simulatedLoginId = 'ramesh.kumar'; // Replace with dynamic logic when auth is added
+
+    const q = query(collection(db, "teachers"), where("loginId", "==", simulatedLoginId));
+    const querySnapshot = await getDocs(q);
+    if (!querySnapshot.empty) {
+        return querySnapshot.docs[0].data() as StaffMember;
+    }
+    return null;
+}
+
 const staffMemberSchema = z.object({
     loginId: z.string().min(1, "Login ID is required"),
     password: z.string().min(6, 'Password must be at least 6 characters.'),
@@ -1007,9 +1024,86 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
 
 
 // Teacher Class Actions
-export async function getTeacherClasses(): Promise<TeacherClass[]> {
-    return seedCollection<TeacherClass>('teacherClasses', mockTeacherClasses);
+const classSubjectSchema = z.object({
+  name: z.string().min(3, "Class name must be at least 3 characters."),
+  subject: z.string().min(3, "Subject must be at least 3 characters."),
+  teacherId: z.string().min(1),
+  teacherName: z.string().min(1),
+});
+
+const updateClassSubjectSchema = classSubjectSchema.extend({
+  id: z.string().min(1),
+});
+
+export async function getClassSubjects(teacherId: string): Promise<TeacherClass[]> {
+    const q = query(collection(db, "classSubjects"), where("teacherId", "==", teacherId));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => doc.data() as TeacherClass);
 }
+
+export async function addClassSubjectAction(prevState: any, formData: FormData) {
+    const validatedFields = classSubjectSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    try {
+        const id = `class-${Date.now()}`;
+        const newClass: TeacherClass = {
+            id,
+            name: validatedFields.data.name,
+            subject: validatedFields.data.subject,
+            teacherId: validatedFields.data.teacherId,
+            teacherName: validatedFields.data.teacherName,
+            students: [],
+            units: [],
+        };
+        await setDoc(doc(db, "classSubjects", id), newClass);
+        revalidatePath('/teachers/dashboard/my-classes');
+        return { message: `Class '${newClass.name}' added successfully.`, errors: {} };
+    } catch (error) {
+        console.error("Error adding class subject:", error);
+        return { message: "Failed to add class.", errors: {} };
+    }
+}
+
+export async function updateClassSubjectAction(prevState: any, formData: FormData) {
+    const validatedFields = updateClassSubjectSchema.safeParse(Object.fromEntries(formData.entries()));
+    
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    try {
+        const { id, ...dataToUpdate } = validatedFields.data;
+        await setDoc(doc(db, "classSubjects", id), dataToUpdate, { merge: true });
+        revalidatePath('/teachers/dashboard/my-classes');
+        return { message: `Class '${dataToUpdate.name}' updated successfully.`, errors: {} };
+    } catch (error) {
+        console.error("Error updating class subject:", error);
+        return { message: "Failed to update class.", errors: {} };
+    }
+}
+
+export async function deleteClassSubjectAction(id: string) {
+    try {
+        await deleteDoc(doc(db, "classSubjects", id));
+        revalidatePath('/teachers/dashboard/my-classes');
+    } catch (error) {
+        console.error("Error deleting class subject:", error);
+    }
+}
+
+export async function updateSyllabusAction(classId: string, units: Unit[]) {
+    try {
+        await setDoc(doc(db, "classSubjects", classId), { units, totalUnits: units.length }, { merge: true });
+        revalidatePath('/teachers/dashboard/my-classes');
+    } catch (error) {
+        console.error("Error updating syllabus:", error);
+    }
+}
+
 
 // Budget Request Actions
 export async function getBudgetRequests(): Promise<BudgetRequest[]> {
