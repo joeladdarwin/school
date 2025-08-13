@@ -14,7 +14,7 @@ import {
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { initializeAdminApp } from './firebaseAdmin';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass } from './types';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
 import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses } from './mock-data';
