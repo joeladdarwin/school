@@ -14,6 +14,13 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle } from 'lucide-react';
@@ -63,7 +70,7 @@ export default function ManageManagerPage() {
 
     useEffect(() => {
         if(formState.message) {
-            if(formState.errors || formState.message.includes('error') || formState.message.includes('Failed')) {
+            if(formState.errors || (formState.message && formState.message.toLowerCase().includes('error'))) {
                 toast({ title: 'Error', description: formState.message, variant: 'destructive' });
             } else {
                 toast({ title: 'Success!', description: formState.message });
@@ -130,7 +137,7 @@ export default function ManageManagerPage() {
                     </CardContent>
                 </Card>
 
-                 <DialogContent>
+                 <DialogContent className="max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Add New Manager</DialogTitle>
                         <DialogDescription>Enter the details for the new manager.</DialogDescription>
@@ -139,54 +146,86 @@ export default function ManageManagerPage() {
                         {/* Hidden fields for default values */}
                         <input type="hidden" name="role" value="Manager" />
                         <input type="hidden" name="department" value="Administration" />
-                        <input type="hidden" name="educationalQualification" value="N/A" />
-                        <input type="hidden" name="experienceInYears" value="0" />
-                        <input type="hidden" name="gender" value="Other" />
-                        <input type="hidden" name="maritalStatus" value="Other" />
                         
                         <div className="py-4 space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" />
+                                    <Input id="firstName" name="firstName" required />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" />
+                                    <Input id="lastName" name="lastName" required />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="email">Email</Label>
-                                    <Input id="email" name="email" type="email" placeholder="Used for login" />
+                                    <Input id="email" name="email" type="email" placeholder="Used for login" required />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="password">Password</Label>
-                                    <Input id="password" name="password" type="password" placeholder="Min. 6 characters"/>
+                                    <Input id="password" name="password" type="password" placeholder="Min. 6 characters" required/>
                                 </div>
                             </div>
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                  <div className="space-y-2">
                                     <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" />
+                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" required/>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="contactNumber">Contact Number</Label>
-                                    <Input id="contactNumber" name="contactNumber" type="tel" />
+                                    <Input id="contactNumber" name="contactNumber" type="tel" required/>
                                 </div>
                             </div>
+
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="gender">Gender</Label>
+                                    <Select name="gender" required>
+                                        <SelectTrigger id="gender"><SelectValue placeholder="Select Gender" /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Male">Male</SelectItem>
+                                            <SelectItem value="Female">Female</SelectItem>
+                                            <SelectItem value="Other">Other</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="maritalStatus">Marital Status</Label>
+                                    <Select name="maritalStatus" required>
+                                        <SelectTrigger id="maritalStatus"><SelectValue placeholder="Select Status" /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Single">Single</SelectItem>
+                                            <SelectItem value="Married">Married</SelectItem>
+                                            <SelectItem value="Other">Other</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                               <div className="space-y-2">
+                                    <Label htmlFor="educationalQualification">Educational Qualification</Label>
+                                    <Input id="educationalQualification" name="educationalQualification" defaultValue="N/A" required/>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="experienceInYears">Experience (in years)</Label>
+                                    <Input id="experienceInYears" name="experienceInYears" type="number" defaultValue="0" required/>
+                                </div>
+                            </div>
+
                              <div className="border-t pt-4 mt-4">
                                 <p className="text-sm font-semibold mb-2">Emergency Contact</p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="emergencyContactName">Contact Name</Label>
-                                        <Input id="emergencyContactName" name="emergencyContactName" />
+                                        <Input id="emergencyContactName" name="emergencyContactName" required/>
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="emergencyContactNumber">Contact Number</Label>
-                                        <Input id="emergencyContactNumber" name="emergencyContactNumber" type="tel" />
+                                        <Input id="emergencyContactNumber" name="emergencyContactNumber" type="tel" required/>
                                     </div>
                                 </div>
                             </div>
@@ -203,3 +242,4 @@ export default function ManageManagerPage() {
         </div>
     );
 }
+
