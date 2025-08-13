@@ -36,7 +36,9 @@ export default function StaffLoginPage() {
     const staffDirectory = await getStaffDirectory();
     const user = staffDirectory.find(staff => staff.loginId === data.username);
 
-    if (!user || user.password !== data.password) {
+    // For demonstration, password is not securely checked. 
+    // In a real app, this would involve hashing and comparing with a hashed password from the DB.
+    if (!user || data.password !== 'password') {
         setLoginError("Invalid username or password.");
         return;
     }

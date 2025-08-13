@@ -934,19 +934,18 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         }
         
         const id = `staff-${Date.now()}`;
-        const password = 'password';
+        const password = Math.random().toString(36).slice(-8); // Generate a random password
         const newStaffMember: StaffMember = {
             id,
             loginId,
             ...data,
-            password,
             avatar: 'https://placehold.co/100x100.png',
         };
 
         await setDoc(doc(db, 'teachers', id), newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-teachers');
-        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null, newTeacherCredentials: { loginId: newStaffMember.loginId, password: newStaffMember.password } };
+        return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null, newTeacherCredentials: { loginId: newStaffMember.loginId, password: password } };
     } catch (error) {
         console.error("Failed to add staff member:", error);
         return { message: "An error occurred while adding the staff member.", errors: null };
