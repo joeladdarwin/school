@@ -11,8 +11,6 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import { getAuth as getAdminAuth } from 'firebase-admin/auth';
-import { initializeAdminApp } from './firebaseAdmin';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass } from './types';
 import * as bcrypt from 'bcryptjs';
 
@@ -934,21 +932,20 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     const { loginId, password, role, ...data } = validatedFields.data;
     
     try {
-        if (role === 'Manager') {
-            const saltRounds = 10;
-            const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-            const managerAdminDocRef = doc(db, 'administrator', loginId);
-            const managerAdminDoc = await getDoc(managerAdminDocRef);
-            if (managerAdminDoc.exists()) {
-                return { message: "This Login ID is already taken. Please choose another.", errors: null };
-            }
-            await setDoc(managerAdminDocRef, {
-                loginId,
-                password: hashedPassword,
-                role: 'Manager'
-            });
+        const staffAuthDocRef = doc(db, 'staff', loginId);
+        const staffAuthDoc = await getDoc(staffAuthDocRef);
+        if (staffAuthDoc.exists()) {
+            return { message: "This Login ID is already taken. Please choose another.", errors: null };
         }
+
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+        
+        await setDoc(staffAuthDocRef, {
+            loginId,
+            password: hashedPassword,
+            role: role
+        });
         
         const id = `staff-${Date.now()}`;
         const newStaffMember: StaffMember = {
@@ -989,17 +986,17 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     const { username, newPassword } = validatedFields.data;
 
     try {
-        const adminDocRef = doc(db, 'administrator', username);
-        const adminDoc = await getDoc(adminDocRef);
+        const staffDocRef = doc(db, 'staff', username);
+        const staffDoc = await getDoc(staffDocRef);
 
-        if (!adminDoc.exists()) {
-            return { message: "No manager account found with this username.", errors: { username: ["User not found."] } };
+        if (!staffDoc.exists()) {
+            return { message: "No staff account found with this username.", errors: { username: ["User not found."] } };
         }
 
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
 
-        await setDoc(adminDocRef, { password: hashedPassword }, { merge: true });
+        await setDoc(staffDocRef, { password: hashedPassword }, { merge: true });
 
         return { message: "Password has been reset successfully. You can now close this window and log in." };
     } catch (error) {

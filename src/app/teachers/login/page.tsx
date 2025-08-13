@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import { useForm, useFormState } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -52,10 +52,8 @@ function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean, onOpenCha
     useEffect(() => {
         if (state.message && !state.errors) {
             formRef.current?.reset();
-            // We could automatically close the dialog on success, or let the user do it.
-            // onOpenChange(false); 
         }
-    }, [state, onOpenChange]);
+    }, [state]);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,7 +61,7 @@ function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean, onOpenCha
                 <DialogHeader>
                     <DialogTitle>Reset Password</DialogTitle>
                     <DialogDescription>
-                        Enter your username and a new password. This only works for Manager accounts.
+                        Enter your username and a new password.
                     </DialogDescription>
                 </DialogHeader>
                 <form ref={formRef} action={formAction} className="space-y-4 py-4">
@@ -114,71 +112,56 @@ export default function StaffLoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     try {
-        const adminDocRef = doc(db, 'administrator', data.username);
-        const adminDoc = await getDoc(adminDocRef);
+        const staffDocRef = doc(db, 'staff', data.username);
+        const staffDoc = await getDoc(staffDocRef);
 
-        if (adminDoc.exists()) {
-            const adminData = adminDoc.data();
-            const passwordMatch = await bcrypt.compare(data.password, adminData.password);
+        if (staffDoc.exists()) {
+            const staffData = staffDoc.data();
+            const passwordMatch = await bcrypt.compare(data.password, staffData.password);
             
             if (passwordMatch) {
-                if (adminData.role === 'Manager') {
-                    const managerConfig = await getManagerConfig();
-                    if (managerConfig.enabled) {
-                        setLoginError(null);
-                        router.push('/manager/dashboard');
-                    } else {
-                        setLoginError("Manager role has been disabled by the administrator.");
-                    }
+                const role = staffData.role;
+                let config;
+                let dashboardPath = '';
+
+                switch (role) {
+                    case 'Manager':
+                        config = await getManagerConfig();
+                        dashboardPath = '/manager/dashboard';
+                        break;
+                    case 'Principal':
+                        config = await getPrincipalConfig();
+                        dashboardPath = '/principal/dashboard';
+                        break;
+                    case 'Accountant':
+                        config = await getAccountantConfig();
+                        dashboardPath = '/accountant/dashboard';
+                        break;
+                    case 'Teacher':
+                        config = await getTeacherConfig();
+                        dashboardPath = '/teachers/dashboard';
+                        if (typeof window !== 'undefined') {
+                            localStorage.setItem('teacherUsername', data.username);
+                        }
+                        break;
+                    case 'Librarian':
+                        config = await getLibrarianConfig();
+                        dashboardPath = '/librarian/dashboard';
+                        break;
+                    default:
+                        setLoginError(`Role "${role}" is not configured for login.`);
+                        return;
+                }
+
+                if (config && config.enabled) {
+                    router.push(dashboardPath);
                 } else {
-                    setLoginError("Invalid role found for administrator.");
+                    setLoginError(`The ${role} role has been disabled by the administrator.`);
                 }
             } else {
                 setLoginError("Invalid username or password.");
             }
-            return;
-        }
-
-        // Fallback for other hardcoded roles for demonstration
-        const isTeacherLogin = /^Teacher([1-9]|10)$/.test(data.username);
-
-        if (data.username === "principal" && data.password === "teacher") {
-            const principalConfig = await getPrincipalConfig();
-            if (principalConfig.enabled) {
-                setLoginError(null);
-                router.push('/principal/dashboard');
-            } else {
-                 setLoginError("Principal role has been disabled by the administrator.");
-            }
-        } else if (isTeacherLogin && data.password === "password") {
-            const teacherConfig = await getTeacherConfig();
-            if(teacherConfig.enabled) {
-                setLoginError(null);
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('teacherUsername', data.username);
-                }
-                router.push('/teachers/dashboard');
-            } else {
-                setLoginError("Teacher role has been disabled by the administrator.");
-            }
-        } else if (data.username === "accountant" && data.password === "teacher") {
-            const accountantConfig = await getAccountantConfig();
-            if (accountantConfig.enabled) {
-                setLoginError(null);
-                router.push('/accountant/dashboard');
-            } else {
-                setLoginError("Accountant role has been disabled by the administrator.");
-            }
-        } else if (data.username === "librarian" && data.password === "teacher") {
-            const librarianConfig = await getLibrarianConfig();
-            if (librarianConfig.enabled) {
-                setLoginError(null);
-                router.push('/librarian/dashboard');
-            } else {
-                setLoginError("Librarian role has been disabled by the administrator.");
-            }
-        }
-        else {
+        } else {
             setLoginError("Invalid username or password.");
         }
     } catch(e) {
