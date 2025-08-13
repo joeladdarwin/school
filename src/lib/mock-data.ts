@@ -305,6 +305,7 @@ export const defaultMenuConfig: MenuConfig = {
     contact: { enabled: true, label: 'Contact', description: 'Displays school contact information.' },
     faq: { enabled: true, label: 'FAQ', description: 'Frequently Asked Questions page.' },
     student: { enabled: true, label: 'Student Login', description: 'Controls the visibility of the student login link.' },
+    manageStaff: { enabled: true, label: 'Manage Staff', description: 'Manage all staff members.' },
 };
 
 export const defaultMetadata: Record<string, PageMetadata> = {
@@ -472,6 +473,7 @@ export const mockStaffDirectory: StaffMember[] = [
     {
         id: 'staff-1',
         loginId: 'evelyn.reed',
+        email: 'evelyn.reed@example.com',
         firstName: 'Evelyn',
         lastName: 'Reed',
         dateOfBirth: '1975-03-10',
@@ -489,6 +491,7 @@ export const mockStaffDirectory: StaffMember[] = [
     {
         id: 'staff-2',
         loginId: 'ramesh.kumar',
+        email: 'ramesh.kumar@example.com',
         firstName: 'Ramesh',
         lastName: 'Kumar',
         dateOfBirth: '1980-05-22',
@@ -506,6 +509,7 @@ export const mockStaffDirectory: StaffMember[] = [
     {
         id: 'staff-3',
         loginId: 'priya.sharma',
+        email: 'priya.sharma@example.com',
         firstName: 'Priya',
         lastName: 'Sharma',
         dateOfBirth: '1984-09-15',

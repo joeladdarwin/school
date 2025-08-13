@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '../logo';
 import { getMenuConfig } from '@/lib/actions';
@@ -21,6 +21,7 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/resources', label: 'Resources', icon: Library, menuKey: 'resources'},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
+  {href: '/admin/dashboard/manage-staff', label: 'Manage Staff', icon: Users, menuKey: 'manageStaff'},
   {href: '/admin/dashboard/configuration', label: 'Configuration', icon: Settings, menuKey: 'configuration'},
   {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
 ];
@@ -58,7 +59,7 @@ export function AdminNav() {
   
   const enabledLinks = allAdminNavLinks.filter(link => {
       // Always show dashboard, configuration, and settings
-      if (['Configuration', 'Site Settings'].includes(link.label)) return true;
+      if (['Configuration', 'Site Settings', 'Manage Staff'].includes(link.label)) return true;
       const key = link.menuKey as keyof MenuConfig;
       return menuConfig[key]?.enabled;
   });

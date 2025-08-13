@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState } from 'react';
+import { useState, useEffect, useActionState, ChangeEvent } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -65,11 +65,16 @@ const schoolRoles = [
 ];
 
 
-export default function ManageTeachersPage() {
+export default function ManageStaffPage() {
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { toast } = useToast();
     
+    // State for controlled components in the form
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [loginId, setLoginId] = useState('');
+
     // Fetch initial staff data
     useEffect(() => {
         getStaffDirectory().then(setStaff);
@@ -79,6 +84,20 @@ export default function ManageTeachersPage() {
         message: null,
         errors: null,
     });
+    
+    const handleGenerateLoginId = () => {
+        if(firstName && lastName) {
+            const generatedId = `${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`;
+            setLoginId(generatedId);
+        } else {
+            toast({
+                title: "Cannot Generate ID",
+                description: "Please enter a first and last name to generate a Login ID.",
+                variant: "destructive"
+            });
+        }
+    };
+
 
     useEffect(() => {
         if(formState.message) {
@@ -87,6 +106,10 @@ export default function ManageTeachersPage() {
             } else {
                 toast({ title: 'Success!', description: formState.message });
                 setIsModalOpen(false);
+                // Reset form fields
+                setFirstName('');
+                setLastName('');
+                setLoginId('');
                 getStaffDirectory().then(setStaff);
             }
         }
@@ -158,7 +181,7 @@ export default function ManageTeachersPage() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" />
+                                    <Input id="firstName" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="middleName">Middle Name</Label>
@@ -166,10 +189,20 @@ export default function ManageTeachersPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" />
+                                    <Input id="lastName" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} />
                                 </div>
                             </div>
                             
+                             <div className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="loginId">Login ID</Label>
+                                     <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGenerateLoginId}>
+                                        Generate
+                                    </Button>
+                                </div>
+                                <Input id="loginId" name="loginId" value={loginId} onChange={(e) => setLoginId(e.target.value)} />
+                            </div>
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="email">Email</Label>
