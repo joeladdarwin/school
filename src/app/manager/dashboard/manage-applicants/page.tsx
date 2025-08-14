@@ -126,7 +126,9 @@ export default function ManageApplicantsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Manage Applicants</CardTitle>
-                    <CardDescription>Review and manage all student applications.</CardDescription>
+                    <CardDescription>
+                        There are currently {applicants.length} applications to review.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="overflow-x-auto">
