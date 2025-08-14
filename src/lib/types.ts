@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -125,12 +126,14 @@ export type Unit = {
 
 export type TeacherClass = {
   id: string;
-  name: string; // e.g., "Std 10, A Section"
-  subject: string;
+  name: string; // e.g., "Std 10"
+  section?: string; // e.g. "A Section"
+  subject?: string;
   students: Student[];
   totalUnits?: number;
-  units: Unit[];
-  classTeacher?: string;
+  units?: Unit[];
+  classTeacherId?: string;
+  classTeacherName?: string;
   teacherId?: string;
   teacherName?: string;
 };

@@ -953,7 +953,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { loginId, password, role, ...data } = validatedFields.data;
-    const authCollectionName = 'staff';
+    const authCollectionName = role === 'Manager' ? 'administrator' : 'staff';
     
     try {
         const staffAuthDocRef = doc(db, authCollectionName, loginId);
@@ -1017,7 +1017,8 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 
         // Update password only if a new one is provided
         if (password) {
-            const authDocRef = doc(db, 'staff', dataToUpdate.loginId);
+            const authCollectionName = dataToUpdate.role === 'Manager' ? 'administrator' : 'staff';
+            const authDocRef = doc(db, authCollectionName, dataToUpdate.loginId);
             const saltRounds = 10;
             const hashedPassword = await bcrypt.hash(password, saltRounds);
             await setDoc(authDocRef, { password: hashedPassword }, { merge: true });
@@ -1041,7 +1042,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
             return { success: false, message: 'Staff member not found.' };
         }
 
-        const staffData = staffDoc.data();
+        const staffData = staffDoc.data() as StaffMember;
 
         // Move to oldstaff collection
         await setDoc(doc(db, 'oldstaff', staffId), staffData);
@@ -1050,7 +1051,8 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         await deleteDoc(staffDocRef);
 
         // Delete from auth collection
-        const authDocRef = doc(db, 'staff', loginId);
+        const authCollectionName = staffData.role === 'Manager' ? 'administrator' : 'staff';
+        const authDocRef = doc(db, authCollectionName, loginId);
         await deleteDoc(authDocRef);
 
         revalidatePath('/manager/dashboard/manage-staff');
@@ -1248,4 +1250,113 @@ export async function addBudgetRequestAction(prevState: any, formData: FormData)
     console.error('Failed to add budget request:', error);
     return { message: 'Failed to submit budget request.', errors: {} };
   }
+}
+
+// Classroom Actions
+export async function getClasses(): Promise<TeacherClass[]> {
+    const snapshot = await getDocs(collection(db, "Classroom"));
+    if (snapshot.empty) {
+        return [];
+    }
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as TeacherClass));
+}
+
+
+const classSchema = z.object({
+  name: z.string().min(3, "Standard name is required."),
+  section: z.string().min(1, "Section is required."),
+  classTeacherId: z.string().optional(),
+});
+
+const updateClassSchema = classSchema.extend({
+    id: z.string().min(1, "ID is required"),
+});
+
+export async function addClassAction(prevState: any, formData: FormData) {
+    const rawData = {
+        name: formData.get('name'),
+        section: formData.get('section'),
+        classTeacherId: formData.get('classTeacherId'),
+    };
+    const validatedFields = classSchema.safeParse(rawData);
+
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    try {
+        const id = `class-${Date.now()}`;
+        let teacherName: string | undefined = undefined;
+
+        if (validatedFields.data.classTeacherId && validatedFields.data.classTeacherId !== 'none') {
+            const allStaff = await getStaffDirectory();
+            const teacher = allStaff.find(s => s.id === validatedFields.data.classTeacherId);
+            if (teacher) {
+                teacherName = `${teacher.firstName} ${teacher.lastName}`;
+            }
+        }
+
+        const newClass: Omit<TeacherClass, 'id'> = {
+            name: validatedFields.data.name,
+            section: validatedFields.data.section,
+            classTeacherId: validatedFields.data.classTeacherId,
+            classTeacherName: teacherName,
+            students: [],
+        };
+        await setDoc(doc(db, "Classroom", id), newClass);
+        revalidatePath('/manager/dashboard/manage-class');
+        return { message: `Class ${newClass.name} - ${newClass.section} added successfully.`, errors: {} };
+    } catch (error) {
+        console.error("Error adding class:", error);
+        return { message: "Failed to add class.", errors: {} };
+    }
+}
+
+
+export async function updateClassAction(prevState: any, formData: FormData) {
+    const rawData = {
+        id: formData.get('id'),
+        name: formData.get('name'),
+        section: formData.get('section'),
+        classTeacherId: formData.get('classTeacherId'),
+    };
+    const validatedFields = updateClassSchema.safeParse(rawData);
+
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    try {
+        const { id, ...dataToUpdate } = validatedFields.data;
+        let teacherName: string | undefined = undefined;
+
+        if (dataToUpdate.classTeacherId && dataToUpdate.classTeacherId !== 'none') {
+            const allStaff = await getStaffDirectory();
+            const teacher = allStaff.find(s => s.id === dataToUpdate.classTeacherId);
+            if (teacher) {
+                teacherName = `${teacher.firstName} ${teacher.lastName}`;
+            }
+        }
+        
+        const finalData = {
+            ...dataToUpdate,
+            classTeacherName: teacherName
+        }
+
+        await setDoc(doc(db, "Classroom", id), finalData, { merge: true });
+        revalidatePath('/manager/dashboard/manage-class');
+        return { message: `Class ${dataToUpdate.name} - ${dataToUpdate.section} updated successfully.`, errors: {} };
+    } catch (error) {
+        console.error("Error updating class:", error);
+        return { message: "Failed to update class.", errors: {} };
+    }
+}
+
+export async function deleteClassAction(id: string) {
+    try {
+        await deleteDoc(doc(db, "Classroom", id));
+        revalidatePath('/manager/dashboard/manage-class');
+    } catch (error) {
+        console.error("Error deleting class:", error);
+    }
 }

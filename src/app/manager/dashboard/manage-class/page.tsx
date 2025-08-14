@@ -1,11 +1,10 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useActionState, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import { mockTeacherClasses } from "@/lib/mock-data";
 import type { TeacherClass, StaffMember } from "@/lib/types";
 import {
   Accordion,
@@ -30,6 +29,16 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -40,90 +49,126 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { getStaffDirectory } from '@/lib/actions';
+import { getStaffDirectory, getClasses, addClassAction, updateClassAction, deleteClassAction } from '@/lib/actions';
+import { useFormStatus } from 'react-dom';
 
+
+function SubmitButton({ isEditing }: { isEditing: boolean }) {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" disabled={pending}>
+            {isEditing ? (pending ? 'Saving...' : 'Save Changes') : (pending ? 'Saving...' : 'Save Class')}
+        </Button>
+    )
+}
 
 export default function ManageClassPage() {
-    const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
-    const [isAddClassModalOpen, setIsAddClassModalOpen] = useState(false);
-    const [newStandard, setNewStandard] = useState("");
-    const [newSection, setNewSection] = useState("");
-    const [newClassTeacherId, setNewClassTeacherId] = useState<string | undefined>();
+    const [classes, setClasses] = useState<TeacherClass[]>([]);
+    const [staff, setStaff] = useState<StaffMember[]>([]);
+    const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
-    const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
+
+    // Modal States
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingClass, setEditingClass] = useState<TeacherClass | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [classToDelete, setClassToDelete] = useState<TeacherClass | null>(null);
+    
+    // Action states for forms
+    const [addActionState, addFormAction] = useActionState(addClassAction, { message: null, errors: {} });
+    const [editActionState, editFormAction] = useActionState(updateClassAction, { message: null, errors: {} });
+
+    const fetchAllData = () => {
+        startTransition(async () => {
+            const [fetchedClasses, fetchedStaff] = await Promise.all([
+                getClasses(),
+                getStaffDirectory(),
+            ]);
+            setClasses(fetchedClasses);
+            setStaff(fetchedStaff);
+        });
+    };
 
     useEffect(() => {
-        getStaffDirectory().then(setStaffDirectory);
+        fetchAllData();
     }, []);
+    
+    useEffect(() => {
+        if(addActionState.message) {
+            if(addActionState.errors && Object.keys(addActionState.errors).length > 0) {
+                 toast({ title: 'Error', description: addActionState.message, variant: 'destructive' });
+            } else {
+                toast({ title: 'Success', description: addActionState.message });
+                setIsModalOpen(false);
+                fetchAllData();
+            }
+        }
+    }, [addActionState, toast]);
+
+    useEffect(() => {
+        if(editActionState.message) {
+            if(editActionState.errors && Object.keys(editActionState.errors).length > 0) {
+                 toast({ title: 'Error', description: editActionState.message, variant: 'destructive' });
+            } else {
+                toast({ title: 'Success', description: editActionState.message });
+                setIsModalOpen(false);
+                setEditingClass(null);
+                fetchAllData();
+            }
+        }
+    }, [editActionState, toast]);
+
 
     const groupedClasses = useMemo(() => {
-        const groups: { [key: string]: { name: string; sections: { id: string; name: string; classTeacher: string | undefined }[] } } = {};
-
+        const groups: { [key: string]: TeacherClass[] } = {};
         classes.forEach(cls => {
-            const parts = cls.name.split(', ');
-            const standard = parts[0]; // e.g., "Std 10"
-            const sectionName = parts.length > 1 ? parts[1] : 'No Section'; // e.g., "A Section"
-
-            if (!groups[standard]) {
-                groups[standard] = { name: standard, sections: [] };
+            if (!groups[cls.name]) {
+                groups[cls.name] = [];
             }
-            // Sort sections alphabetically
-            groups[standard].sections.push({ id: cls.id, name: sectionName, classTeacher: cls.classTeacher });
-            groups[standard].sections.sort((a, b) => a.name.localeCompare(b.name));
+            groups[cls.name].push(cls);
+            groups[cls.name].sort((a, b) => (a.section || '').localeCompare(b.section || ''));
         });
 
-        return Object.values(groups).sort((a,b) => {
-            const numA = parseInt(a.name.replace('Std ', ''), 10);
-            const numB = parseInt(b.name.replace('Std ', ''), 10);
+        return Object.entries(groups).sort((a,b) => {
+            const numA = parseInt(a[0].replace('Std ', ''), 10);
+            const numB = parseInt(b[0].replace('Std ', ''), 10);
             return numA - numB;
         });
     }, [classes]);
 
     const availableTeachers = useMemo(() => {
-        const assignedTeacherNames = new Set(classes.map(c => c.classTeacher).filter(Boolean));
-        return staffDirectory.filter(teacher => {
-            const fullName = `${teacher.firstName} ${teacher.lastName}`;
-            return !assignedTeacherNames.has(fullName);
+        const assignedTeacherIds = new Set(classes.map(c => c.classTeacherId).filter(Boolean));
+        return staff.filter(teacher => {
+            return !assignedTeacherIds.has(teacher.id) || (editingClass && teacher.id === editingClass.classTeacherId);
         });
-    }, [classes, staffDirectory]);
-
-    const handleAddClass = () => {
-        if(!newStandard || !newSection) {
-             toast({
-                title: "Error",
-                description: "Please fill all fields to add a new class.",
-                variant: "destructive",
-            });
-            return;
-        }
-
-        const newClassName = `${newStandard}, ${newSection}`;
-        const teacher = staffDirectory.find(s => s.id === newClassTeacherId);
-        const teacherName = teacher ? `${teacher.firstName} ${teacher.lastName}` : undefined;
-        
-        const newClass: TeacherClass = {
-            id: `class-${Date.now()}`,
-            name: newClassName,
-            subject: "Not Assigned", // A class itself doesn't have one subject
-            students: [],
-            units: [],
-            totalUnits: 0,
-            classTeacher: teacherName
-        };
-
-        setClasses(prev => [...prev, newClass]);
-        toast({
-            title: "Class Added",
-            description: `Successfully added ${newClassName}.`,
-        });
-
-        // Reset and close
-        setNewStandard("");
-        setNewSection("");
-        setNewClassTeacherId(undefined);
-        setIsAddClassModalOpen(false);
+    }, [classes, staff, editingClass]);
+    
+    const openAddModal = () => {
+        setEditingClass(null);
+        setIsModalOpen(true);
+    }
+    
+    const openEditModal = (cls: TeacherClass) => {
+        setEditingClass(cls);
+        setIsModalOpen(true);
     }
 
+    const openDeleteModal = (cls: TeacherClass) => {
+        setClassToDelete(cls);
+        setIsDeleteModalOpen(true);
+    }
+    
+    const handleConfirmDelete = () => {
+        if (!classToDelete) return;
+
+        startTransition(async () => {
+            await deleteClassAction(classToDelete.id);
+            toast({ title: 'Success', description: `Class ${classToDelete.name}, ${classToDelete.section} deleted.` });
+            fetchAllData();
+            setIsDeleteModalOpen(false);
+            setClassToDelete(null);
+        });
+    }
 
     return (
         <div className="space-y-8">
@@ -134,7 +179,7 @@ export default function ManageClassPage() {
                         Create new classes, manage sections, and assign teachers.
                     </p>
                 </div>
-                 <Button onClick={() => setIsAddClassModalOpen(true)}>
+                 <Button onClick={openAddModal}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Add New Class
                 </Button>
             </div>
@@ -149,10 +194,10 @@ export default function ManageClassPage() {
                 <CardContent>
                     {groupedClasses.length > 0 ? (
                         <Accordion type="multiple" className="w-full space-y-4">
-                            {groupedClasses.map((group) => (
-                                <AccordionItem key={group.name} value={group.name} className="border rounded-lg">
+                            {groupedClasses.map(([standard, sections]) => (
+                                <AccordionItem key={standard} value={standard} className="border rounded-lg">
                                     <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                                        {group.name}
+                                        {standard}
                                     </AccordionTrigger>
                                     <AccordionContent className="p-6 pt-0">
                                         <Table>
@@ -164,15 +209,15 @@ export default function ManageClassPage() {
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
-                                                {group.sections.map(section => (
+                                                {sections.map(section => (
                                                     <TableRow key={section.id}>
-                                                        <TableCell className="font-medium">{section.name}</TableCell>
-                                                        <TableCell>{section.classTeacher || 'Not Assigned'}</TableCell>
+                                                        <TableCell className="font-medium">{section.section}</TableCell>
+                                                        <TableCell>{section.classTeacherName || 'Not Assigned'}</TableCell>
                                                         <TableCell className="text-right">
-                                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditModal(section)}>
                                                                 <Edit className="h-4 w-4"/>
                                                             </Button>
-                                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => openDeleteModal(section)}>
                                                                 <Trash2 className="h-4 w-4"/>
                                                             </Button>
                                                         </TableCell>
@@ -193,49 +238,70 @@ export default function ManageClassPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isAddClassModalOpen} onOpenChange={setIsAddClassModalOpen}>
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Add New Class</DialogTitle>
+                        <DialogTitle>{editingClass ? 'Edit Class' : 'Add New Class'}</DialogTitle>
                         <DialogDescription>
-                           Enter the details for the new class.
+                           Enter the details for the class.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4 space-y-4">
-                        <div className="space-y-2">
-                           <Label htmlFor="standard-name">Standard Name</Label>
-                           <Input id="standard-name" placeholder="e.g., Std 9" value={newStandard} onChange={(e) => setNewStandard(e.target.value)} />
+                    <form action={editingClass ? editFormAction : addFormAction}>
+                        {editingClass && <input type="hidden" name="id" value={editingClass.id} />}
+                        <div className="py-4 space-y-4">
+                            <div className="space-y-2">
+                               <Label htmlFor="standard-name">Standard Name</Label>
+                               <Input id="standard-name" name="name" placeholder="e.g., Std 9" defaultValue={editingClass?.name} />
+                               {(addActionState?.errors?.name || editActionState?.errors?.name) && <p className="text-sm text-destructive">Standard name is required.</p>}
+                            </div>
+                            <div className="space-y-2">
+                               <Label htmlFor="section-name">Section Name</Label>
+                               <Input id="section-name" name="section" placeholder="e.g., C" defaultValue={editingClass?.section} />
+                               {(addActionState?.errors?.section || editActionState?.errors?.section) && <p className="text-sm text-destructive">Section is required.</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="class-teacher">Class Teacher</Label>
+                                <Select name="classTeacherId" defaultValue={editingClass?.classTeacherId}>
+                                    <SelectTrigger id="class-teacher">
+                                        <SelectValue placeholder="Select a teacher (optional)" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="none">None</SelectItem>
+                                        {availableTeachers.map((teacher) => (
+                                            <SelectItem key={teacher.id} value={teacher.id}>
+                                                {teacher.firstName} {teacher.lastName}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                        <div className="space-y-2">
-                           <Label htmlFor="section-name">Section Name</Label>
-                           <Input id="section-name" placeholder="e.g., C Section" value={newSection} onChange={(e) => setNewSection(e.target.value)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="class-teacher">Class Teacher</Label>
-                            <Select value={newClassTeacherId} onValueChange={setNewClassTeacherId}>
-                                <SelectTrigger id="class-teacher">
-                                    <SelectValue placeholder="Select a teacher" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {availableTeachers.map((teacher) => (
-                                        <SelectItem key={teacher.id} value={teacher.id}>
-                                            {teacher.firstName} {teacher.lastName}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleAddClass}>Save Class</Button>
-                    </DialogFooter>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline" type="button">Cancel</Button>
+                            </DialogClose>
+                            <SubmitButton isEditing={!!editingClass} />
+                        </DialogFooter>
+                    </form>
                 </DialogContent>
             </Dialog>
+
+            <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This will permanently delete the class <span className="font-semibold">{classToDelete?.name}, Section {classToDelete?.section}</span>. This action cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90" disabled={isPending}>
+                             {isPending ? "Deleting..." : "Delete"}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
-
-    
