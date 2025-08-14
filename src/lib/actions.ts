@@ -948,9 +948,10 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { loginId, password, role, ...data } = validatedFields.data;
+    const collectionName = role === 'Manager' ? 'administrator' : 'staff';
     
     try {
-        const staffAuthDocRef = doc(db, 'staff', loginId);
+        const staffAuthDocRef = doc(db, collectionName, loginId);
         const staffAuthDoc = await getDoc(staffAuthDocRef);
         if (staffAuthDoc.exists()) {
             return { message: "This Login ID is already taken. Please choose another.", errors: null };
@@ -1004,17 +1005,27 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     const { username, newPassword } = validatedFields.data;
 
     try {
-        const staffDocRef = doc(db, 'staff', username);
-        const staffDoc = await getDoc(staffDocRef);
+        let userDocRef;
+        let userDoc;
 
-        if (!staffDoc.exists()) {
+        // Check in 'staff' collection first
+        userDocRef = doc(db, 'staff', username);
+        userDoc = await getDoc(userDocRef);
+
+        // If not found, check in 'administrator' collection
+        if (!userDoc.exists()) {
+            userDocRef = doc(db, 'administrator', username);
+            userDoc = await getDoc(userDocRef);
+        }
+
+        if (!userDoc.exists()) {
             return { message: "No staff account found with this username.", errors: { username: ["User not found."] } };
         }
 
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
 
-        await setDoc(staffDocRef, { password: hashedPassword }, { merge: true });
+        await setDoc(userDocRef, { password: hashedPassword }, { merge: true });
 
         return { message: "Password has been reset successfully. You can now close this window and log in." };
     } catch (error) {
@@ -1108,6 +1119,10 @@ export async function updateSyllabusAction(classId: string, units: Unit[]) {
 
 // Budget Request Actions
 export async function getBudgetRequests(): Promise<BudgetRequest[]> {
+    const querySnapshot = await getDocs(collection(db, 'budgetrequest'));
+    if (!querySnapshot.empty) {
+        return querySnapshot.docs.map(doc => doc.data() as BudgetRequest);
+    }
     return seedCollection<BudgetRequest>('budgetrequest', mockBudgetRequests);
 }
 
