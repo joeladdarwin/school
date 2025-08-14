@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useActionState, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -21,162 +21,86 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, Edit } from 'lucide-react';
-import { getClasses } from "@/lib/actions";
+import { getClasses, addStudentAction } from "@/lib/actions";
 import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { useFormStatus } from 'react-dom';
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const communityCategories = ["OC", "BC", "MBC", "SC", "ST"];
+
+function SubmitButton({ isEditing }: { isEditing: boolean }) {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" disabled={pending}>
+            {isEditing ? (pending ? 'Saving...' : 'Save Changes') : (pending ? 'Enrolling...' : 'Enroll Student')}
+        </Button>
+    )
+}
 
 
 type ClassAndSectionsMap = { [key: string]: string[] };
 
 export default function ManageStudentsPage() {
     const [classes, setClasses] = useState<TeacherClass[]>([]);
+    const [isPending, startTransition] = useTransition();
+    const { toast } = useToast();
     
     // Form state for student list
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
-    const { toast } = useToast();
-
+    
     // State for the new/edit student popup form
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
-    const [formData, setFormData] = useState({
-        firstName: '',
-        middleName: '',
-        lastName: '',
-        fatherGuardianName: '',
-        dateOfBirth: '',
-        contactNumber: '',
-        contactName: '',
-        address: '',
-        alternateContactNumber: '',
-        bloodGroup: '',
-        caste: '',
-        community: '',
-        hasSibling: 'no',
-        siblingName: '',
-        siblingClass: '',
-        siblingSection: '',
-    });
-    const [targetClassId, setTargetClassId] = useState<string | undefined>();
-    const [newStudentRoll, setNewStudentRoll] = useState('');
+    const [addStudentState, addStudentFormAction] = useActionState(addStudentAction, { message: null, errors: {} });
+    
+    const [hasSibling, setHasSibling] = useState('no');
+
+
+    const fetchClasses = () => {
+        startTransition(async () => {
+            const fetchedClasses = await getClasses();
+            setClasses(fetchedClasses);
+        });
+    }
 
     useEffect(() => {
-        getClasses().then(setClasses);
+        fetchClasses();
     }, []);
+    
+     useEffect(() => {
+        if (addStudentState.message) {
+            if (addStudentState.errors && Object.keys(addStudentState.errors).length > 0) {
+                toast({ title: 'Error', description: addStudentState.message, variant: 'destructive' });
+            } else {
+                toast({ title: 'Success', description: addStudentState.message });
+                setIsModalOpen(false);
+                fetchClasses();
+            }
+        }
+    }, [addStudentState, toast]);
+
     
     const selectedClassStudents = useMemo(() => {
         const selClass = classes.find(c => c.id === selectedClassId);
         return selClass ? selClass.students.sort((a, b) => a.rollNumber - b.rollNumber) : [];
     }, [selectedClassId, classes]);
 
-    const resetForm = () => {
-        setFormData({
-            firstName: '', middleName: '', lastName: '', fatherGuardianName: '',
-            dateOfBirth: '', contactNumber: '', contactName: '', address: '',
-            alternateContactNumber: '', bloodGroup: '', caste: '', community: '',
-            hasSibling: 'no', siblingName: '', siblingClass: '', siblingSection: '',
-        });
-        setTargetClassId(undefined);
-        setNewStudentRoll('');
-        setEditingStudent(null);
-    }
     
     const openAddModal = () => {
-        resetForm();
+        setEditingStudent(null);
+        setHasSibling('no');
         setIsModalOpen(true);
     };
 
     const openEditModal = (student: Student) => {
         setEditingStudent(student);
-        setFormData({
-            firstName: student.firstName,
-            middleName: student.middleName,
-            lastName: student.lastName,
-            fatherGuardianName: student.fatherGuardianName,
-            dateOfBirth: student.dateOfBirth,
-            contactNumber: student.contactNumber,
-            contactName: student.contactName,
-            address: student.address,
-            alternateContactNumber: student.alternateContactNumber,
-            bloodGroup: student.bloodGroup,
-            caste: student.caste,
-            community: student.community,
-            hasSibling: student.hasSibling,
-            siblingName: student.siblingName,
-            siblingClass: student.siblingClass,
-            siblingSection: student.siblingSection,
-        });
-        setTargetClassId(selectedClassId);
-        setNewStudentRoll(String(student.rollNumber));
+        setHasSibling(student.hasSibling || 'no');
         setIsModalOpen(true);
-    };
-    
-
-    const handleFormInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { id, value } = e.target;
-        setFormData(prev => ({ ...prev, [id]: value }));
-    };
-
-    const handleSelectChange = (id: string, value: string) => {
-        setFormData(prev => ({ ...prev, [id]: value }));
-    };
-
-    const handleSiblingClassChange = (value: string) => {
-        setFormData(prev => ({ ...prev, siblingClass: value, siblingSection: '' })); // Reset section on class change
-    };
-
-    const handleSaveStudent = () => {
-        if (!targetClassId || !formData.firstName || !newStudentRoll) {
-            toast({
-                title: 'Error',
-                description: 'Please select a class and fill all required student details.',
-                variant: 'destructive',
-            });
-            return;
-        }
-
-        const studentData = {
-            id: editingStudent ? editingStudent.id : `stud-${Date.now()}`,
-            name: [formData.firstName, formData.middleName, formData.lastName].filter(Boolean).join(' '),
-            rollNumber: parseInt(newStudentRoll, 10),
-            ...formData,
-        };
-        
-        setClasses(prevClasses => {
-            let classesWithStudentRemoved: TeacherClass[] = prevClasses;
-            // If editing, first remove the student from all classes
-            if (editingStudent) {
-                classesWithStudentRemoved = prevClasses.map(c => ({
-                    ...c,
-                    students: c.students.filter(s => s.id !== editingStudent.id)
-                }));
-            }
-             // Now, add the student (new or updated) to the target class
-            return classesWithStudentRemoved.map(c => {
-                if (c.id === targetClassId) {
-                    return {
-                        ...c,
-                        students: [...c.students, studentData]
-                    };
-                }
-                return c;
-            });
-        });
-        
-        toast({
-            title: editingStudent ? 'Student Updated' : 'Student Added',
-            description: `${studentData.name} has been successfully ${editingStudent ? 'updated' : 'added'}.`,
-        });
-
-        // Reset form and close modal
-        setIsModalOpen(false);
-        resetForm();
     };
     
     const { siblingClasses, siblingSectionsMap } = useMemo(() => {
@@ -199,10 +123,6 @@ export default function ManageStudentsPage() {
             siblingSectionsMap: classMap,
         };
     }, [classes]);
-
-    const availableSiblingSections = useMemo(() => {
-        return siblingSectionsMap[formData.siblingClass] || [];
-    }, [formData.siblingClass, siblingSectionsMap]);
 
     return (
         <div className="space-y-8">
@@ -264,7 +184,7 @@ export default function ManageStudentsPage() {
                                     ) : (
                                         <TableRow>
                                             <TableCell colSpan={4} className="h-24 text-center">
-                                                {selectedClassId ? 'No students in this class.' : 'Select a class to see students.'}
+                                                {selectedClassId ? (isPending ? 'Loading...' : 'No students in this class.') : 'Select a class to see students.'}
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -278,158 +198,153 @@ export default function ManageStudentsPage() {
                     <DialogHeader>
                         <DialogTitle>{editingStudent ? 'Edit Student Details' : 'Enroll New Student'}</DialogTitle>
                     </DialogHeader>
-                    <div className="py-4 space-y-4">
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="targetClassId">Assign to Class</Label>
-                                <Select value={targetClassId} onValueChange={setTargetClassId}>
-                                    <SelectTrigger id="targetClassId">
-                                        <SelectValue placeholder="Select a class" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {classes.map(c => (
-                                            <SelectItem key={c.id} value={c.id}>{c.name}, {c.section} Section</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="studentRoll">Assign Roll Number</Label>
-                                <Input id="studentRoll" type="number" placeholder="e.g., 45" value={newStudentRoll} onChange={(e) => setNewStudentRoll(e.target.value)} />
-                            </div>
-                        </div>
-                        <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="firstName">First Name</Label>
-                                <Input id="firstName" value={formData.firstName} onChange={handleFormInputChange} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="middleName">Middle Name</Label>
-                                <Input id="middleName" value={formData.middleName} onChange={handleFormInputChange} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="lastName">Last Name</Label>
-                                <Input id="lastName" value={formData.lastName} onChange={handleFormInputChange} />
-                            </div>
-                        </div>
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="fatherGuardianName">Father/Guardian Name</Label>
-                                <Input id="fatherGuardianName" value={formData.fatherGuardianName} onChange={handleFormInputChange} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                                <Input id="dateOfBirth" type="date" value={formData.dateOfBirth} onChange={handleFormInputChange} />
-                            </div>
-                        </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="address">Address</Label>
-                            <Textarea id="address" value={formData.address} onChange={handleFormInputChange} />
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="contactName">Emergency Contact Name</Label>
-                                <Input id="contactName" value={formData.contactName} onChange={handleFormInputChange} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="contactNumber">Emergency Contact Number</Label>
-                                <Input id="contactNumber" type="tel" value={formData.contactNumber} onChange={handleFormInputChange} />
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
-                                <Input id="alternateContactNumber" type="tel" value={formData.alternateContactNumber} onChange={handleFormInputChange} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="caste">Caste</Label>
-                                <Input id="caste" value={formData.caste} onChange={handleFormInputChange} />
-                            </div>
-                        </div>
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="community">Community</Label>
-                                <Select value={formData.community} onValueChange={(value) => handleSelectChange('community', value)}>
-                                    <SelectTrigger id="community">
-                                        <SelectValue placeholder="Select Community" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {communityCategories.map((cat) => (
-                                            <SelectItem key={cat} value={cat}>
-                                                {cat}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="bloodGroup">Blood Group</Label>
-                                <Select value={formData.bloodGroup} onValueChange={(value) => handleSelectChange('bloodGroup', value)}>
-                                    <SelectTrigger id="bloodGroup">
-                                        <SelectValue placeholder="Select Blood Group" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {bloodGroups.map((group) => (
-                                            <SelectItem key={group} value={group}>
-                                                {group}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-                        <div className="space-y-2 border-t pt-4">
-                            <Label>Any Siblings in Our School?</Label>
-                            <RadioGroup value={formData.hasSibling} onValueChange={(value) => handleSelectChange('hasSibling', value)} className="flex gap-4">
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="yes" id="hasSibling-yes" />
-                                    <Label htmlFor="hasSibling-yes">Yes</Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="no" id="hasSibling-no" />
-                                    <Label htmlFor="hasSibling-no">No</Label>
-                                </div>
-                            </RadioGroup>
-                        </div>
-                        {formData.hasSibling === 'yes' && (
-                            <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2 md:col-span-3">
-                                    <Label htmlFor="siblingName">Sibling's Name</Label>
-                                    <Input id="siblingName" value={formData.siblingName} onChange={handleFormInputChange} />
-                                </div>
+                    <form action={addStudentFormAction}>
+                        <div className="py-4 space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="siblingClass">Class</Label>
-                                    <Select value={formData.siblingClass} onValueChange={handleSiblingClassChange}>
-                                        <SelectTrigger id="siblingClass">
-                                            <SelectValue placeholder="Select Class" />
+                                    <Label htmlFor="classId">Assign to Class</Label>
+                                    <Select name="classId" defaultValue={editingStudent ? selectedClassId : undefined}>
+                                        <SelectTrigger id="classId">
+                                            <SelectValue placeholder="Select a class" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {siblingClasses.map(cls => (
-                                                <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                            {classes.map(c => (
+                                                <SelectItem key={c.id} value={c.id}>{c.name}, {c.section} Section</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    {addStudentState?.errors?.classId && <p className="text-sm text-destructive">{addStudentState.errors.classId.join(', ')}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="rollNumber">Assign Roll Number</Label>
+                                    <Input id="rollNumber" name="rollNumber" type="number" placeholder="e.g., 45" defaultValue={editingStudent?.rollNumber} />
+                                    {addStudentState?.errors?.rollNumber && <p className="text-sm text-destructive">{addStudentState.errors.rollNumber.join(', ')}</p>}
+                                </div>
+                            </div>
+                            <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="firstName">First Name</Label>
+                                    <Input id="firstName" name="firstName" defaultValue={editingStudent?.firstName} />
+                                    {addStudentState?.errors?.firstName && <p className="text-sm text-destructive">{addStudentState.errors.firstName.join(', ')}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="middleName">Middle Name</Label>
+                                    <Input id="middleName" name="middleName" defaultValue={editingStudent?.middleName} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="lastName">Last Name</Label>
+                                    <Input id="lastName" name="lastName" defaultValue={editingStudent?.lastName} />
+                                     {addStudentState?.errors?.lastName && <p className="text-sm text-destructive">{addStudentState.errors.lastName.join(', ')}</p>}
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="fatherGuardianName">Father/Guardian Name</Label>
+                                    <Input id="fatherGuardianName" name="fatherGuardianName" defaultValue={editingStudent?.fatherGuardianName} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={editingStudent?.dateOfBirth} />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="address">Address</Label>
+                                <Textarea id="address" name="address" defaultValue={editingStudent?.address} />
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="contactName">Emergency Contact Name</Label>
+                                    <Input id="contactName" name="contactName" defaultValue={editingStudent?.contactName} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="contactNumber">Emergency Contact Number</Label>
+                                    <Input id="contactNumber" name="contactNumber" type="tel" defaultValue={editingStudent?.contactNumber} />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
+                                    <Input id="alternateContactNumber" name="alternateContactNumber" type="tel" defaultValue={editingStudent?.alternateContactNumber} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="caste">Caste</Label>
+                                    <Input id="caste" name="caste" defaultValue={editingStudent?.caste} />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="community">Community</Label>
+                                    <Select name="community" defaultValue={editingStudent?.community}>
+                                        <SelectTrigger id="community">
+                                            <SelectValue placeholder="Select Community" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {communityCategories.map((cat) => (
+                                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="siblingSection">Section</Label>
-                                    <Select value={formData.siblingSection} onValueChange={(value) => handleSelectChange('siblingSection', value)} disabled={!formData.siblingClass}>
-                                        <SelectTrigger id="siblingSection">
-                                            <SelectValue placeholder="Select Section" />
+                                    <Label htmlFor="bloodGroup">Blood Group</Label>
+                                    <Select name="bloodGroup" defaultValue={editingStudent?.bloodGroup}>
+                                        <SelectTrigger id="bloodGroup">
+                                            <SelectValue placeholder="Select Blood Group" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {availableSiblingSections.map(section => (
-                                                <SelectItem key={section} value={section}>{section}</SelectItem>
+                                            {bloodGroups.map((group) => (
+                                                <SelectItem key={group} value={group}>{group}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
                             </div>
-                        )}
-                    </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                        <Button onClick={handleSaveStudent}>{editingStudent ? 'Save Changes' : 'Enroll Student'}</Button>
-                    </DialogFooter>
+                            <div className="space-y-2 border-t pt-4">
+                                <Label>Any Siblings in Our School?</Label>
+                                <RadioGroup name="hasSibling" value={hasSibling} onValueChange={setHasSibling} className="flex gap-4">
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="yes" id="hasSibling-yes" />
+                                        <Label htmlFor="hasSibling-yes">Yes</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="no" id="hasSibling-no" />
+                                        <Label htmlFor="hasSibling-no">No</Label>
+                                    </div>
+                                </RadioGroup>
+                            </div>
+                            {hasSibling === 'yes' && (
+                                <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="space-y-2 md:col-span-3">
+                                        <Label htmlFor="siblingName">Sibling's Name</Label>
+                                        <Input id="siblingName" name="siblingName" defaultValue={editingStudent?.siblingName} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="siblingClass">Class</Label>
+                                        <Select name="siblingClass" defaultValue={editingStudent?.siblingClass}>
+                                            <SelectTrigger id="siblingClass">
+                                                <SelectValue placeholder="Select Class" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {siblingClasses.map(cls => (
+                                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="siblingSection">Section</Label>
+                                        <Input id="siblingSection" name="siblingSection" defaultValue={editingStudent?.siblingSection}/>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        <DialogFooter>
+                             <DialogClose asChild>
+                                <Button variant="outline" type="button">Cancel</Button>
+                            </DialogClose>
+                            <SubmitButton isEditing={!!editingStudent} />
+                        </DialogFooter>
+                    </form>
                  </DialogContent>
             </Dialog>
         </div>

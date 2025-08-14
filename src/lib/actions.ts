@@ -5,14 +5,14 @@
 import {z} from 'zod';
 import {revalidatePath} from 'next/cache';
 import { db, storage } from './firebase';
-import { doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch, query, where, updateDoc, arrayUnion } from 'firebase/firestore';
 import { 
     ref as storageRef, 
     uploadBytes, 
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
@@ -953,7 +953,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { loginId, password, role, ...data } = validatedFields.data;
-    const authCollectionName = role === 'Manager' ? 'administrator' : 'staff';
+    const authCollectionName = 'staff';
     
     try {
         const staffAuthDocRef = doc(db, authCollectionName, loginId);
@@ -1017,7 +1017,7 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 
         // Update password only if a new one is provided
         if (password) {
-            const authCollectionName = dataToUpdate.role === 'Manager' ? 'administrator' : 'staff';
+            const authCollectionName = 'staff';
             const authDocRef = doc(db, authCollectionName, dataToUpdate.loginId);
             const saltRounds = 10;
             const hashedPassword = await bcrypt.hash(password, saltRounds);
@@ -1051,7 +1051,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         await deleteDoc(staffDocRef);
 
         // Delete from auth collection
-        const authCollectionName = staffData.role === 'Manager' ? 'administrator' : 'staff';
+        const authCollectionName = 'staff';
         const authDocRef = doc(db, authCollectionName, loginId);
         await deleteDoc(authDocRef);
 
@@ -1097,7 +1097,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         }
 
         if (!userDoc.exists()) {
-            return { message: "No staff account found with this username.", errors: { username: ["User not found."] } };
+            return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
 
         const saltRounds = 10;
@@ -1359,4 +1359,68 @@ export async function deleteClassAction(id: string) {
     } catch (error) {
         console.error("Error deleting class:", error);
     }
+}
+
+// Student Actions
+const studentSchema = z.object({
+  classId: z.string().min(1, 'Class is required.'),
+  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
+  firstName: z.string().min(1, 'First name is required.'),
+  lastName: z.string().min(1, 'Last name is required.'),
+  middleName: z.string().optional(),
+  fatherGuardianName: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  contactNumber: z.string().optional(),
+  contactName: z.string().optional(),
+  address: z.string().optional(),
+  alternateContactNumber: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  caste: z.string().optional(),
+  community: z.string().optional(),
+  hasSibling: z.enum(['yes', 'no']),
+  siblingName: z.string().optional(),
+  siblingClass: z.string().optional(),
+  siblingSection: z.string().optional(),
+});
+
+export async function addStudentAction(prevState: any, formData: FormData) {
+  const validatedFields = studentSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Validation failed. Please check the form.',
+    };
+  }
+
+  const { classId, ...studentData } = validatedFields.data;
+  const studentId = `stud-${Date.now()}`;
+  const studentFullName = [studentData.firstName, studentData.middleName, studentData.lastName].filter(Boolean).join(' ');
+
+  try {
+    const newStudent: Student = {
+      id: studentId,
+      name: studentFullName,
+      ...studentData,
+    };
+
+    // Save student to the main students collection
+    await setDoc(doc(db, 'students', studentId), newStudent);
+
+    // Add a reference to the student in the classroom's student list
+    const classRef = doc(db, 'Classroom', classId);
+    await updateDoc(classRef, {
+      students: arrayUnion({
+        id: studentId,
+        name: studentFullName,
+        rollNumber: studentData.rollNumber,
+      }),
+    });
+
+    revalidatePath('/manager/dashboard/manage-students');
+    return { message: `Student ${studentFullName} enrolled successfully.`, errors: {} };
+  } catch (error) {
+    console.error('Failed to enroll student:', error);
+    return { message: 'An error occurred while enrolling the student.', errors: {} };
+  }
 }
