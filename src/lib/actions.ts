@@ -948,10 +948,10 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { loginId, password, role, ...data } = validatedFields.data;
-    const collectionName = role === 'Manager' ? 'administrator' : 'staff';
+    const authCollectionName = 'staff';
     
     try {
-        const staffAuthDocRef = doc(db, collectionName, loginId);
+        const staffAuthDocRef = doc(db, authCollectionName, loginId);
         const staffAuthDoc = await getDoc(staffAuthDocRef);
         if (staffAuthDoc.exists()) {
             return { message: "This Login ID is already taken. Please choose another.", errors: null };
@@ -1006,11 +1006,10 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
 
     try {
         let userDocRef;
-        let userDoc;
-
+        
         // Check in 'staff' collection first
         userDocRef = doc(db, 'staff', username);
-        userDoc = await getDoc(userDocRef);
+        let userDoc = await getDoc(userDocRef);
 
         // If not found, check in 'administrator' collection
         if (!userDoc.exists()) {
