@@ -1,7 +1,10 @@
 
 'use client';
 
-import { useState, useActionState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useForm, FormProvider, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -21,29 +24,59 @@ import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import type { TeacherClass } from '@/lib/types';
 import { ArrowRight, Edit, IndianRupee } from 'lucide-react';
-import { z } from 'zod';
 import { format } from 'date-fns';
 import Image from 'next/image';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 const applicantSchema = z.object({
+  applyingForClass: z.string().min(1, 'Applying for Class is required.'),
   firstName: z.string().min(1, 'First name is required.'),
+  middleName: z.string().optional(),
   lastName: z.string().min(1, 'Last name is required.'),
-  applyingForClass: z.string().min(1, 'Applying for Class is required'),
-  // Add all other fields with validations if needed
+  dateOfBirth: z.string().min(1, 'Date of Birth is required.'),
+  bloodGroup: z.string().min(1, 'Blood Group is required.'),
+  caste: z.string().min(1, 'Caste is required.'),
+  community: z.string().min(1, 'Community is required.'),
+  fatherGuardianName: z.string().min(1, "Father's name is required."),
+  motherName: z.string().min(1, "Mother's name is required."),
+  fatherOccupation: z.string().min(1, "Father's occupation is required."),
+  motherOccupation: z.string().min(1, "Mother's occupation is required."),
+  fatherSalary: z.coerce.number().min(0, "Salary must be a positive number.").optional(),
+  motherSalary: z.coerce.number().min(0, "Salary must be a positive number.").optional(),
+  fatherEducationalQualification: z.string().min(1, "Father's qualification is required."),
+  motherEducationalQualification: z.string().min(1, "Mother's qualification is required."),
+  address: z.string().min(10, "Address must be at least 10 characters long."),
+  contactName: z.string().min(1, 'Emergency contact name is required.'),
+  contactNumber: z.string().min(10, 'A valid 10-digit phone number is required.').max(10, 'A valid 10-digit phone number is required.'),
+  alternateContactNumber: z.string().optional(),
+  hasSibling: z.enum(['yes', 'no']),
+  siblingName: z.string().optional(),
+  siblingClass: z.string().optional(),
+  siblingSection: z.string().optional(),
+}).refine(data => data.hasSibling === 'no' || (data.siblingName && data.siblingClass && data.siblingSection), {
+    message: "Sibling details are required when 'Yes' is selected.",
+    path: ["siblingName"],
 });
 
+type ApplicantFormData = z.infer<typeof applicantSchema>;
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const communityCategories = ["OC", "BC", "MBC", "SC", "ST"];
 
 export default function OnlineApplicationPage() {
     const { toast } = useToast();
-    const [state, formAction] = useActionState(addApplicantAction, { message: null, errors: {} });
-    
+    const [state, setState] = useState<{ message: string | null, referenceId?: string | null, errors?: any }>({ message: null });
     const [step, setStep] = useState('form');
-    const [applicantData, setApplicantData] = useState<FormData | null>(null);
-    const [hasSibling, setHasSibling] = useState('no');
+    const [applicantData, setApplicantData] = useState<ApplicantFormData | null>(null);
     const [allClasses, setAllClasses] = useState<string[]>([]);
+
+    const formMethods = useForm<ApplicantFormData>({
+        resolver: zodResolver(applicantSchema),
+        mode: 'onBlur',
+        defaultValues: {
+            hasSibling: 'no',
+        },
+    });
 
     useEffect(() => {
         getClasses().then(classes => {
@@ -51,32 +84,9 @@ export default function OnlineApplicationPage() {
             setAllClasses(uniqueStandards);
         });
     }, []);
-
-    useEffect(() => {
-        if (state.message) {
-            if (state.errors && Object.keys(state.errors).length > 0) {
-                toast({ title: 'Error', description: state.message, variant: 'destructive' });
-            } else {
-                setStep('submitted');
-            }
-        }
-    }, [state, toast]);
     
-    const handleSaveAndPreview = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        
-        const validatedFields = applicantSchema.safeParse(Object.fromEntries(formData.entries()));
-        if (!validatedFields.success) {
-            toast({
-              title: "Validation Failed",
-              description: "Please fill out all required fields before proceeding.",
-              variant: "destructive",
-            });
-            return;
-        }
-
-        setApplicantData(formData);
+    const handleSaveAndPreview = (data: ApplicantFormData) => {
+        setApplicantData(data);
         setStep('preview');
     };
 
@@ -84,9 +94,22 @@ export default function OnlineApplicationPage() {
         setStep('payment');
     };
     
-    const handleMakePayment = () => {
+    const handleMakePayment = async () => {
         if (applicantData) {
-            formAction(applicantData);
+            const formData = new FormData();
+            Object.entries(applicantData).forEach(([key, value]) => {
+                if (value !== undefined && value !== null) {
+                    formData.append(key, String(value));
+                }
+            });
+
+            const result = await addApplicantAction(state, formData);
+            setState(result);
+            if (!result.errors) {
+                 setStep('submitted');
+            } else {
+                 toast({ title: 'Error', description: result.message, variant: 'destructive' });
+            }
         }
     }
     
@@ -152,7 +175,7 @@ export default function OnlineApplicationPage() {
     }
 
     if (step === 'preview' && applicantData) {
-        const DetailRow = ({ label, value }: { label: string, value: string | undefined | null }) => (
+        const DetailRow = ({ label, value }: { label: string, value: string | number | undefined | null }) => (
             <div className="flex flex-col sm:flex-row justify-between py-2 border-b">
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd className="font-medium text-right">{value || 'N/A'}</dd>
@@ -169,47 +192,47 @@ export default function OnlineApplicationPage() {
                     <CardContent className="space-y-6 text-sm">
                         <div className="space-y-2">
                             <h3 className="font-semibold text-lg">Academic Details</h3>
-                            <dl><DetailRow label="Applying for Class" value={applicantData.get('applyingForClass')?.toString()} /></dl>
+                            <dl><DetailRow label="Applying for Class" value={applicantData.applyingForClass} /></dl>
                         </div>
                         <div className="space-y-2">
                              <h3 className="font-semibold text-lg">Student Details</h3>
                              <dl>
-                                <DetailRow label="Full Name" value={[applicantData.get('firstName'), applicantData.get('middleName'), applicantData.get('lastName')].filter(Boolean).join(' ')} />
-                                <DetailRow label="Date of Birth" value={applicantData.get('dateOfBirth') ? format(new Date(applicantData.get('dateOfBirth') as string), 'PPP') : 'N/A'} />
-                                <DetailRow label="Blood Group" value={applicantData.get('bloodGroup')?.toString()} />
-                                <DetailRow label="Caste" value={applicantData.get('caste')?.toString()} />
-                                <DetailRow label="Community" value={applicantData.get('community')?.toString()} />
+                                <DetailRow label="Full Name" value={[applicantData.firstName, applicantData.middleName, applicantData.lastName].filter(Boolean).join(' ')} />
+                                <DetailRow label="Date of Birth" value={applicantData.dateOfBirth ? format(new Date(applicantData.dateOfBirth), 'PPP') : 'N/A'} />
+                                <DetailRow label="Blood Group" value={applicantData.bloodGroup} />
+                                <DetailRow label="Caste" value={applicantData.caste} />
+                                <DetailRow label="Community" value={applicantData.community} />
                              </dl>
                         </div>
                          <div className="space-y-2">
                              <h3 className="font-semibold text-lg">Parent/Guardian Details</h3>
                              <dl>
-                                <DetailRow label="Father's Name" value={applicantData.get('fatherGuardianName')?.toString()} />
-                                <DetailRow label="Mother's Name" value={applicantData.get('motherName')?.toString()} />
-                                <DetailRow label="Father's Occupation" value={applicantData.get('fatherOccupation')?.toString()} />
-                                <DetailRow label="Mother's Occupation" value={applicantData.get('motherOccupation')?.toString()} />
-                                <DetailRow label="Father's Annual Salary" value={applicantData.get('fatherSalary') ? `₹ ${applicantData.get('fatherSalary')}` : ''} />
-                                <DetailRow label="Mother's Annual Salary" value={applicantData.get('motherSalary') ? `₹ ${applicantData.get('motherSalary')}` : ''} />
-                                <DetailRow label="Father's Qualification" value={applicantData.get('fatherEducationalQualification')?.toString()} />
-                                <DetailRow label="Mother's Qualification" value={applicantData.get('motherEducationalQualification')?.toString()} />
+                                <DetailRow label="Father's Name" value={applicantData.fatherGuardianName} />
+                                <DetailRow label="Mother's Name" value={applicantData.motherName} />
+                                <DetailRow label="Father's Occupation" value={applicantData.fatherOccupation} />
+                                <DetailRow label="Mother's Occupation" value={applicantData.motherOccupation} />
+                                <DetailRow label="Father's Annual Salary" value={applicantData.fatherSalary ? `₹ ${applicantData.fatherSalary}` : ''} />
+                                <DetailRow label="Mother's Annual Salary" value={applicantData.motherSalary ? `₹ ${applicantData.motherSalary}` : ''} />
+                                <DetailRow label="Father's Qualification" value={applicantData.fatherEducationalQualification} />
+                                <DetailRow label="Mother's Qualification" value={applicantData.motherEducationalQualification} />
                              </dl>
                         </div>
                         <div className="space-y-2">
                             <h3 className="font-semibold text-lg">Contact & Address</h3>
                             <dl>
-                                <DetailRow label="Address" value={applicantData.get('address')?.toString()} />
-                                <DetailRow label="Emergency Contact Name" value={applicantData.get('contactName')?.toString()} />
-                                <DetailRow label="Emergency Contact Number" value={applicantData.get('contactNumber')?.toString()} />
-                                <DetailRow label="Alternate Contact Number" value={applicantData.get('alternateContactNumber')?.toString()} />
+                                <DetailRow label="Address" value={applicantData.address} />
+                                <DetailRow label="Emergency Contact Name" value={applicantData.contactName} />
+                                <DetailRow label="Emergency Contact Number" value={applicantData.contactNumber} />
+                                <DetailRow label="Alternate Contact Number" value={applicantData.alternateContactNumber} />
                             </dl>
                         </div>
-                        {applicantData.get('hasSibling') === 'yes' && (
+                        {applicantData.hasSibling === 'yes' && (
                              <div className="space-y-2">
                                 <h3 className="font-semibold text-lg">Sibling Information</h3>
                                 <dl>
-                                    <DetailRow label="Sibling's Name" value={applicantData.get('siblingName')?.toString()} />
-                                    <DetailRow label="Sibling's Class" value={applicantData.get('siblingClass')?.toString()} />
-                                    <DetailRow label="Sibling's Section" value={applicantData.get('siblingSection')?.toString()} />
+                                    <DetailRow label="Sibling's Name" value={applicantData.siblingName} />
+                                    <DetailRow label="Sibling's Class" value={applicantData.siblingClass} />
+                                    <DetailRow label="Sibling's Section" value={applicantData.siblingSection} />
                                 </dl>
                             </div>
                         )}
@@ -231,153 +254,102 @@ export default function OnlineApplicationPage() {
                     <CardDescription>Please fill out the details below to apply for admission.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form onSubmit={handleSaveAndPreview} className="space-y-8">
+                    <FormProvider {...formMethods}>
+                    <form onSubmit={formMethods.handleSubmit(handleSaveAndPreview)} className="space-y-8">
                         <div className="border-b pb-6">
                              <h3 className="text-lg font-medium mb-4">Academic Details</h3>
-                             <div className="space-y-2">
-                                <Label htmlFor="applyingForClass">Applying for Class</Label>
-                                <Select name="applyingForClass" defaultValue={applicantData?.get('applyingForClass')?.toString()}>
-                                    <SelectTrigger id="applyingForClass">
-                                        <SelectValue placeholder="Select a class" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {allClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                             </div>
+                             <FormField
+                                control={formMethods.control}
+                                name="applyingForClass"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Applying for Class</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                        <SelectTrigger><SelectValue placeholder="Select a class" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>{allClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                             />
                         </div>
 
                         <div className="border-b pb-6">
                             <h3 className="text-lg font-medium mb-4">Student Details</h3>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" defaultValue={applicantData?.get('firstName')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="middleName">Middle Name</Label>
-                                    <Input id="middleName" name="middleName" defaultValue={applicantData?.get('middleName')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" defaultValue={applicantData?.get('lastName')?.toString()} />
-                                </div>
+                                <FormField control={formMethods.control} name="firstName" render={({ field }) => (<FormItem><FormLabel>First Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="middleName" render={({ field }) => (<FormItem><FormLabel>Middle Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="lastName" render={({ field }) => (<FormItem><FormLabel>Last Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={applicantData?.get('dateOfBirth')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="bloodGroup">Blood Group</Label>
-                                    <Select name="bloodGroup" defaultValue={applicantData?.get('bloodGroup')?.toString()}>
-                                        <SelectTrigger id="bloodGroup"><SelectValue placeholder="Select Blood Group" /></SelectTrigger>
-                                        <SelectContent>{bloodGroups.map((group) => (<SelectItem key={group} value={group}>{group}</SelectItem>))}</SelectContent>
-                                    </Select>
-                                </div>
+                                <FormField control={formMethods.control} name="dateOfBirth" render={({ field }) => (<FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="bloodGroup" render={({ field }) => (<FormItem><FormLabel>Blood Group</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Blood Group" /></SelectTrigger></FormControl><SelectContent>{bloodGroups.map((group) => (<SelectItem key={group} value={group}>{group}</SelectItem>))}</SelectContent></Select><FormMessage /></FormItem>)} />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="caste">Caste</Label>
-                                    <Input id="caste" name="caste" defaultValue={applicantData?.get('caste')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="community">Community</Label>
-                                    <Select name="community" defaultValue={applicantData?.get('community')?.toString()}>
-                                        <SelectTrigger id="community"><SelectValue placeholder="Select Community" /></SelectTrigger>
-                                        <SelectContent>{communityCategories.map((cat) => (<SelectItem key={cat} value={cat}>{cat}</SelectItem>))}</SelectContent>
-                                    </Select>
-                                </div>
+                               <FormField control={formMethods.control} name="caste" render={({ field }) => (<FormItem><FormLabel>Caste</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                               <FormField control={formMethods.control} name="community" render={({ field }) => (<FormItem><FormLabel>Community</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Community" /></SelectTrigger></FormControl><SelectContent>{communityCategories.map((cat) => (<SelectItem key={cat} value={cat}>{cat}</SelectItem>))}</SelectContent></Select><FormMessage /></FormItem>)} />
                             </div>
                         </div>
 
                         <div className="border-b pb-6">
                             <h3 className="text-lg font-medium mb-4">Parent/Guardian Details</h3>
                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="fatherGuardianName">Father's Name</Label>
-                                    <Input id="fatherGuardianName" name="fatherGuardianName" defaultValue={applicantData?.get('fatherGuardianName')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="motherName">Mother's Name</Label>
-                                    <Input id="motherName" name="motherName" defaultValue={applicantData?.get('motherName')?.toString()} />
-                                </div>
+                                <FormField control={formMethods.control} name="fatherGuardianName" render={({ field }) => (<FormItem><FormLabel>Father's Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="motherName" render={({ field }) => (<FormItem><FormLabel>Mother's Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="fatherOccupation">Father's Occupation</Label>
-                                    <Input id="fatherOccupation" name="fatherOccupation" defaultValue={applicantData?.get('fatherOccupation')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="motherOccupation">Mother's Occupation</Label>
-                                    <Input id="motherOccupation" name="motherOccupation" defaultValue={applicantData?.get('motherOccupation')?.toString()} />
-                                </div>
+                                <FormField control={formMethods.control} name="fatherOccupation" render={({ field }) => (<FormItem><FormLabel>Father's Occupation</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="motherOccupation" render={({ field }) => (<FormItem><FormLabel>Mother's Occupation</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="fatherSalary">Father's Annual Salary</Label>
-                                    <Input id="fatherSalary" name="fatherSalary" type="number" defaultValue={applicantData?.get('fatherSalary')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="motherSalary">Mother's Annual Salary</Label>
-                                    <Input id="motherSalary" name="motherSalary" type="number" defaultValue={applicantData?.get('motherSalary')?.toString()} />
-                                </div>
+                                <FormField control={formMethods.control} name="fatherSalary" render={({ field }) => (<FormItem><FormLabel>Father's Annual Salary</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="motherSalary" render={({ field }) => (<FormItem><FormLabel>Mother's Annual Salary</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="fatherEducationalQualification">Father's Qualification</Label>
-                                    <Input id="fatherEducationalQualification" name="fatherEducationalQualification" defaultValue={applicantData?.get('fatherEducationalQualification')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="motherEducationalQualification">Mother's Qualification</Label>
-                                    <Input id="motherEducationalQualification" name="motherEducationalQualification" defaultValue={applicantData?.get('motherEducationalQualification')?.toString()} />
-                                </div>
+                                <FormField control={formMethods.control} name="fatherEducationalQualification" render={({ field }) => (<FormItem><FormLabel>Father's Qualification</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="motherEducationalQualification" render={({ field }) => (<FormItem><FormLabel>Mother's Qualification</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                         </div>
 
                         <div className="border-b pb-6">
                             <h3 className="text-lg font-medium mb-4">Contact & Address</h3>
-                            <div className="space-y-2">
-                                <Label htmlFor="address">Address</Label>
-                                <Textarea id="address" name="address" defaultValue={applicantData?.get('address')?.toString()} />
-                            </div>
+                             <FormField control={formMethods.control} name="address" render={({ field }) => (<FormItem><FormLabel>Address</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactName">Emergency Contact Name</Label>
-                                    <Input id="contactName" name="contactName" defaultValue={applicantData?.get('contactName')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactNumber">Emergency Contact Number</Label>
-                                    <Input id="contactNumber" name="contactNumber" type="tel" defaultValue={applicantData?.get('contactNumber')?.toString()} />
-                                </div>
+                                <FormField control={formMethods.control} name="contactName" render={({ field }) => (<FormItem><FormLabel>Emergency Contact Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="contactNumber" render={({ field }) => (<FormItem><FormLabel>Emergency Contact Number</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
-                            <div className="space-y-2 mt-4">
-                                <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
-                                <Input id="alternateContactNumber" name="alternateContactNumber" type="tel" defaultValue={applicantData?.get('alternateContactNumber')?.toString()} />
-                            </div>
+                            <div className="mt-4"><FormField control={formMethods.control} name="alternateContactNumber" render={({ field }) => (<FormItem><FormLabel>Alternate Contact Number</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>)} /></div>
                         </div>
                         
-                        <div className="space-y-2 pt-4">
-                            <Label>Any Siblings in Our School?</Label>
-                            <RadioGroup name="hasSibling" value={applicantData?.get('hasSibling')?.toString() || hasSibling} onValueChange={setHasSibling} className="flex gap-4">
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="hasSibling-yes" /><Label htmlFor="hasSibling-yes">Yes</Label></div>
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="hasSibling-no" /><Label htmlFor="hasSibling-no">No</Label></div>
-                            </RadioGroup>
-                        </div>
-                        {(applicantData?.get('hasSibling')?.toString() || hasSibling) === 'yes' && (
+                        <FormField
+                            control={formMethods.control}
+                            name="hasSibling"
+                            render={({ field }) => (
+                                <FormItem className="space-y-3">
+                                <FormLabel>Any Siblings in Our School?</FormLabel>
+                                <FormControl>
+                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl><RadioGroupItem value="yes" /></FormControl>
+                                            <FormLabel className="font-normal">Yes</FormLabel>
+                                        </FormItem>
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl><RadioGroupItem value="no" /></FormControl>
+                                            <FormLabel className="font-normal">No</FormLabel>
+                                        </FormItem>
+                                    </RadioGroup>
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        {formMethods.watch('hasSibling') === 'yes' && (
                             <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2 md:col-span-3">
-                                    <Label htmlFor="siblingName">Sibling's Name</Label>
-                                    <Input id="siblingName" name="siblingName" defaultValue={applicantData?.get('siblingName')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="siblingClass">Class</Label>
-                                    <Input id="siblingClass" name="siblingClass" defaultValue={applicantData?.get('siblingClass')?.toString()} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="siblingSection">Section</Label>
-                                    <Input id="siblingSection" name="siblingSection" defaultValue={applicantData?.get('siblingSection')?.toString()} />
-                                </div>
+                               <div className="md:col-span-3"><FormField control={formMethods.control} name="siblingName" render={({ field }) => (<FormItem><FormLabel>Sibling's Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} /></div>
+                                <FormField control={formMethods.control} name="siblingClass" render={({ field }) => (<FormItem><FormLabel>Class</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={formMethods.control} name="siblingSection" render={({ field }) => (<FormItem><FormLabel>Section</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                         )}
                         <CardFooter className="p-0 pt-6">
@@ -386,6 +358,7 @@ export default function OnlineApplicationPage() {
                             </Button>
                         </CardFooter>
                     </form>
+                    </FormProvider>
                 </CardContent>
             </Card>
         </div>
