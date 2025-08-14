@@ -104,6 +104,13 @@ export type Student = {
   middleName: string;
   lastName: string;
   fatherGuardianName: string;
+  motherName: string;
+  fatherOccupation: string;
+  motherOccupation: string;
+  fatherSalary: number;
+  motherSalary: number;
+  fatherEducationalQualification: string;
+  motherEducationalQualification: string;
   dateOfBirth: string;
   contactNumber: string;
   contactName: string;

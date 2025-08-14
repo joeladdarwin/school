@@ -200,106 +200,156 @@ export default function ManageStudentsPage() {
                     </DialogHeader>
                     <form action={addStudentFormAction}>
                         <div className="py-4 space-y-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="classId">Assign to Class</Label>
-                                    <Select name="classId" defaultValue={editingStudent ? selectedClassId : undefined}>
-                                        <SelectTrigger id="classId">
-                                            <SelectValue placeholder="Select a class" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {classes.map(c => (
-                                                <SelectItem key={c.id} value={c.id}>{c.name}, {c.section} Section</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    {addStudentState?.errors?.classId && <p className="text-sm text-destructive">{addStudentState.errors.classId.join(', ')}</p>}
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="rollNumber">Assign Roll Number</Label>
-                                    <Input id="rollNumber" name="rollNumber" type="number" placeholder="e.g., 45" defaultValue={editingStudent?.rollNumber} />
-                                    {addStudentState?.errors?.rollNumber && <p className="text-sm text-destructive">{addStudentState.errors.rollNumber.join(', ')}</p>}
-                                </div>
-                            </div>
-                            <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" defaultValue={editingStudent?.firstName} />
-                                    {addStudentState?.errors?.firstName && <p className="text-sm text-destructive">{addStudentState.errors.firstName.join(', ')}</p>}
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="middleName">Middle Name</Label>
-                                    <Input id="middleName" name="middleName" defaultValue={editingStudent?.middleName} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" defaultValue={editingStudent?.lastName} />
-                                     {addStudentState?.errors?.lastName && <p className="text-sm text-destructive">{addStudentState.errors.lastName.join(', ')}</p>}
+                            <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Class Information</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="classId">Assign to Class</Label>
+                                        <Select name="classId" defaultValue={editingStudent ? selectedClassId : undefined}>
+                                            <SelectTrigger id="classId">
+                                                <SelectValue placeholder="Select a class" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {classes.map(c => (
+                                                    <SelectItem key={c.id} value={c.id}>{c.name}, {c.section} Section</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {addStudentState?.errors?.classId && <p className="text-sm text-destructive">{addStudentState.errors.classId.join(', ')}</p>}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="rollNumber">Assign Roll Number</Label>
+                                        <Input id="rollNumber" name="rollNumber" type="number" placeholder="e.g., 45" defaultValue={editingStudent?.rollNumber} />
+                                        {addStudentState?.errors?.rollNumber && <p className="text-sm text-destructive">{addStudentState.errors.rollNumber.join(', ')}</p>}
+                                    </div>
                                 </div>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="fatherGuardianName">Father/Guardian Name</Label>
-                                    <Input id="fatherGuardianName" name="fatherGuardianName" defaultValue={editingStudent?.fatherGuardianName} />
+                            
+                            <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Student Details</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="firstName">First Name</Label>
+                                        <Input id="firstName" name="firstName" defaultValue={editingStudent?.firstName} />
+                                        {addStudentState?.errors?.firstName && <p className="text-sm text-destructive">{addStudentState.errors.firstName.join(', ')}</p>}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="middleName">Middle Name</Label>
+                                        <Input id="middleName" name="middleName" defaultValue={editingStudent?.middleName} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="lastName">Last Name</Label>
+                                        <Input id="lastName" name="lastName" defaultValue={editingStudent?.lastName} />
+                                        {addStudentState?.errors?.lastName && <p className="text-sm text-destructive">{addStudentState.errors.lastName.join(', ')}</p>}
+                                    </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={editingStudent?.dateOfBirth} />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                                        <Input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={editingStudent?.dateOfBirth} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="bloodGroup">Blood Group</Label>
+                                        <Select name="bloodGroup" defaultValue={editingStudent?.bloodGroup}>
+                                            <SelectTrigger id="bloodGroup">
+                                                <SelectValue placeholder="Select Blood Group" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {bloodGroups.map((group) => (
+                                                    <SelectItem key={group} value={group}>{group}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                     <div className="space-y-2">
+                                        <Label htmlFor="caste">Caste</Label>
+                                        <Input id="caste" name="caste" defaultValue={editingStudent?.caste} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="community">Community</Label>
+                                        <Select name="community" defaultValue={editingStudent?.community}>
+                                            <SelectTrigger id="community">
+                                                <SelectValue placeholder="Select Community" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {communityCategories.map((cat) => (
+                                                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="address">Address</Label>
-                                <Textarea id="address" name="address" defaultValue={editingStudent?.address} />
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactName">Emergency Contact Name</Label>
-                                    <Input id="contactName" name="contactName" defaultValue={editingStudent?.contactName} />
+                            
+                            <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Parent/Guardian Details</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="fatherGuardianName">Father's Name</Label>
+                                        <Input id="fatherGuardianName" name="fatherGuardianName" defaultValue={editingStudent?.fatherGuardianName} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="motherName">Mother's Name</Label>
+                                        <Input id="motherName" name="motherName" defaultValue={editingStudent?.motherName} />
+                                    </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactNumber">Emergency Contact Number</Label>
-                                    <Input id="contactNumber" name="contactNumber" type="tel" defaultValue={editingStudent?.contactNumber} />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="fatherOccupation">Father's Occupation</Label>
+                                        <Input id="fatherOccupation" name="fatherOccupation" defaultValue={editingStudent?.fatherOccupation} />
+                                    </div>
+                                     <div className="space-y-2">
+                                        <Label htmlFor="motherOccupation">Mother's Occupation</Label>
+                                        <Input id="motherOccupation" name="motherOccupation" defaultValue={editingStudent?.motherOccupation} />
+                                    </div>
+                                </div>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="fatherSalary">Father's Annual Salary</Label>
+                                        <Input id="fatherSalary" name="fatherSalary" type="number" defaultValue={editingStudent?.fatherSalary} />
+                                    </div>
+                                     <div className="space-y-2">
+                                        <Label htmlFor="motherSalary">Mother's Annual Salary</Label>
+                                        <Input id="motherSalary" name="motherSalary" type="number" defaultValue={editingStudent?.motherSalary} />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="fatherEducationalQualification">Father's Qualification</Label>
+                                        <Input id="fatherEducationalQualification" name="fatherEducationalQualification" defaultValue={editingStudent?.fatherEducationalQualification} />
+                                    </div>
+                                     <div className="space-y-2">
+                                        <Label htmlFor="motherEducationalQualification">Mother's Qualification</Label>
+                                        <Input id="motherEducationalQualification" name="motherEducationalQualification" defaultValue={editingStudent?.motherEducationalQualification} />
+                                    </div>
                                 </div>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                             <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Contact & Address</h3>
                                 <div className="space-y-2">
+                                    <Label htmlFor="address">Address</Label>
+                                    <Textarea id="address" name="address" defaultValue={editingStudent?.address} />
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="contactName">Emergency Contact Name</Label>
+                                        <Input id="contactName" name="contactName" defaultValue={editingStudent?.contactName} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="contactNumber">Emergency Contact Number</Label>
+                                        <Input id="contactNumber" name="contactNumber" type="tel" defaultValue={editingStudent?.contactNumber} />
+                                    </div>
+                                </div>
+                                <div className="space-y-2 mt-4">
                                     <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
                                     <Input id="alternateContactNumber" name="alternateContactNumber" type="tel" defaultValue={editingStudent?.alternateContactNumber} />
                                 </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="caste">Caste</Label>
-                                    <Input id="caste" name="caste" defaultValue={editingStudent?.caste} />
-                                </div>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="community">Community</Label>
-                                    <Select name="community" defaultValue={editingStudent?.community}>
-                                        <SelectTrigger id="community">
-                                            <SelectValue placeholder="Select Community" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {communityCategories.map((cat) => (
-                                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="bloodGroup">Blood Group</Label>
-                                    <Select name="bloodGroup" defaultValue={editingStudent?.bloodGroup}>
-                                        <SelectTrigger id="bloodGroup">
-                                            <SelectValue placeholder="Select Blood Group" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {bloodGroups.map((group) => (
-                                                <SelectItem key={group} value={group}>{group}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-                            <div className="space-y-2 border-t pt-4">
+                           
+                            <div className="space-y-2 pt-4">
                                 <Label>Any Siblings in Our School?</Label>
                                 <RadioGroup name="hasSibling" value={hasSibling} onValueChange={setHasSibling} className="flex gap-4">
                                     <div className="flex items-center space-x-2">
