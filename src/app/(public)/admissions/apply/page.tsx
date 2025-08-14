@@ -23,6 +23,7 @@ import type { TeacherClass } from '@/lib/types';
 import { ArrowRight, Edit, IndianRupee } from 'lucide-react';
 import { z } from 'zod';
 import { format } from 'date-fns';
+import Image from 'next/image';
 
 const applicantSchema = z.object({
   firstName: z.string().min(1, 'First name is required.'),
@@ -115,21 +116,35 @@ export default function OnlineApplicationPage() {
     if (step === 'payment') {
         return (
             <div className="container py-12 md:py-24 flex items-center justify-center">
-                <Card className="w-full max-w-2xl text-center">
+                <Card className="w-full max-w-md text-center">
                      <CardHeader>
                         <CardTitle className="text-3xl font-bold font-headline">Final Step: Application Fee</CardTitle>
                         <CardDescription>
-                            Please complete the payment to finalize your application.
+                            Scan the QR code with any UPI app to pay the application fee.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="flex items-center justify-center p-6 border rounded-lg bg-muted/50">
-                            <p className="text-lg font-medium">Application Fee:</p>
-                            <p className="text-3xl font-bold ml-4 flex items-center"><IndianRupee className="h-6 w-6 mr-1" /> 500</p>
+                        <div className="p-4 border rounded-lg bg-muted/50 flex flex-col items-center gap-4">
+                            <div className="relative w-48 h-48">
+                                <Image 
+                                    src="https://placehold.co/300x300.png"
+                                    alt="UPI QR Code"
+                                    data-ai-hint="QR code"
+                                    fill
+                                    className="object-contain"
+                                />
+                            </div>
+                            <div className="text-center">
+                                <p className="text-lg font-medium">Application Fee:</p>
+                                <p className="text-3xl font-bold flex items-center justify-center"><IndianRupee className="h-6 w-6 mr-1" /> 500</p>
+                            </div>
                         </div>
                          <Button onClick={handleMakePayment} size="lg" className="w-full">
-                            Make Payment
+                            Confirm Payment & Submit Application
                         </Button>
+                         <p className="text-xs text-muted-foreground">
+                            After payment, click the button above to finalize your application.
+                        </p>
                     </CardContent>
                 </Card>
             </div>
