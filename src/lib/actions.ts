@@ -919,7 +919,7 @@ export async function getLoggedInTeacher(): Promise<StaffMember | null> {
 
 const staffMemberSchema = z.object({
     loginId: z.string().min(1, "Login ID is required"),
-    password: z.string().min(6, 'Password must be at least 6 characters.'),
+    password: z.string().min(6, 'Password must be at least 6 characters.').optional().or(z.literal('')),
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
     lastName: z.string().min(1, "Last name is required"),
@@ -936,6 +936,11 @@ const staffMemberSchema = z.object({
     emergencyContactName: z.string().min(1, "Emergency contact name is required"),
     emergencyContactNumber: z.string().min(1, "Emergency contact number is required"),
 });
+
+const updateStaffMemberSchema = staffMemberSchema.extend({
+    id: z.string().min(1, "ID is required"),
+});
+
 
 export async function addStaffMemberAction(prevState: any, formData: FormData) {
     const validatedFields = staffMemberSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -955,6 +960,10 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         const staffAuthDoc = await getDoc(staffAuthDocRef);
         if (staffAuthDoc.exists()) {
             return { message: "This Login ID is already taken. Please choose another.", errors: null };
+        }
+
+        if (!password) {
+             return { message: "Password is required for new staff members.", errors: { password: ["Password is required"] } };
         }
 
         const saltRounds = 10;
@@ -985,6 +994,74 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         return { message: error.message || "An unexpected error occurred.", errors: null };
     }
 }
+
+export async function updateStaffMemberAction(prevState: any, formData: FormData) {
+    const validatedFields = updateStaffMemberSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed. Please check the form fields.",
+        };
+    }
+    const { id, password, ...dataToUpdate } = validatedFields.data;
+
+    try {
+        const staffDocRef = doc(db, 'teachers', id);
+        const staffDoc = await getDoc(staffDocRef);
+        if (!staffDoc.exists()) {
+            return { message: "Staff member not found.", errors: null };
+        }
+
+        await setDoc(staffDocRef, dataToUpdate, { merge: true });
+
+        // Update password only if a new one is provided
+        if (password) {
+            const authDocRef = doc(db, 'staff', dataToUpdate.loginId);
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(password, saltRounds);
+            await setDoc(authDocRef, { password: hashedPassword }, { merge: true });
+        }
+        
+        revalidatePath('/manager/dashboard/manage-staff');
+        return { message: `Successfully updated ${dataToUpdate.firstName} ${dataToUpdate.lastName}.`, errors: null };
+
+    } catch (error: any) {
+         console.error("Failed to update staff member:", error);
+        return { message: error.message || "An unexpected error occurred.", errors: null };
+    }
+}
+
+export async function deleteStaffMemberAction(staffId: string, loginId: string) {
+    try {
+        const staffDocRef = doc(db, 'teachers', staffId);
+        const staffDoc = await getDoc(staffDocRef);
+
+        if (!staffDoc.exists()) {
+            return { success: false, message: 'Staff member not found.' };
+        }
+
+        const staffData = staffDoc.data();
+
+        // Move to oldstaff collection
+        await setDoc(doc(db, 'oldstaff', staffId), staffData);
+
+        // Delete from original teachers collection
+        await deleteDoc(staffDocRef);
+
+        // Delete from auth collection
+        const authDocRef = doc(db, 'staff', loginId);
+        await deleteDoc(authDocRef);
+
+        revalidatePath('/manager/dashboard/manage-staff');
+        return { success: true, message: 'Staff member archived successfully.' };
+
+    } catch (error) {
+        console.error('Failed to delete staff member:', error);
+        return { success: false, message: 'Failed to delete staff member.' };
+    }
+}
+
 
 const resetPasswordSchema = z.object({
   username: z.string().min(1, 'Username is required.'),
