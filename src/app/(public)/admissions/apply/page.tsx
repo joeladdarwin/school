@@ -86,6 +86,8 @@ export default function OnlineApplicationPage() {
             motherName: '',
             fatherOccupation: '',
             motherOccupation: '',
+            fatherSalary: undefined,
+            motherSalary: undefined,
             fatherEducationalQualification: '',
             motherEducationalQualification: '',
             address: '',
@@ -385,5 +387,3 @@ export default function OnlineApplicationPage() {
         </div>
     )
 }
-
-    
