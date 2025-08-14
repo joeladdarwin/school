@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Megaphone } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction } from '@/lib/actions';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import * as bcrypt from 'bcryptjs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
@@ -109,55 +109,64 @@ export default function StaffLoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
+  const handleLoginSuccess = async (staffData: DocumentData) => {
+    const role = staffData.role;
+    let config;
+    let dashboardPath = '';
+
+    switch (role) {
+        case 'Manager':
+            config = await getManagerConfig();
+            dashboardPath = '/manager/dashboard';
+            break;
+        case 'Principal':
+            config = await getPrincipalConfig();
+            dashboardPath = '/principal/dashboard';
+            break;
+        case 'Accountant':
+            config = await getAccountantConfig();
+            dashboardPath = '/accountant/dashboard';
+            break;
+        case 'Teacher':
+            config = await getTeacherConfig();
+            dashboardPath = '/teachers/dashboard';
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('teacherUsername', staffData.loginId);
+            }
+            break;
+        case 'Librarian':
+            config = await getLibrarianConfig();
+            dashboardPath = '/librarian/dashboard';
+            break;
+        default:
+            setLoginError(`Role "${role}" is not configured for login.`);
+            return;
+    }
+
+    if (config && config.enabled) {
+        router.push(dashboardPath);
+    } else {
+        setLoginError(`The ${role} role has been disabled by the administrator.`);
+    }
+  }
+
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     try {
-        const staffDocRef = doc(db, 'staff', data.username);
-        const staffDoc = await getDoc(staffDocRef);
+        let userDocRef = doc(db, 'staff', data.username);
+        let userDoc = await getDoc(userDocRef);
 
-        if (staffDoc.exists()) {
-            const staffData = staffDoc.data();
+        if (!userDoc.exists()) {
+             userDocRef = doc(db, 'administrator', data.username);
+             userDoc = await getDoc(userDocRef);
+        }
+
+        if (userDoc.exists()) {
+            const staffData = userDoc.data();
             const passwordMatch = await bcrypt.compare(data.password, staffData.password);
             
             if (passwordMatch) {
-                const role = staffData.role;
-                let config;
-                let dashboardPath = '';
-
-                switch (role) {
-                    case 'Manager':
-                        config = await getManagerConfig();
-                        dashboardPath = '/manager/dashboard';
-                        break;
-                    case 'Principal':
-                        config = await getPrincipalConfig();
-                        dashboardPath = '/principal/dashboard';
-                        break;
-                    case 'Accountant':
-                        config = await getAccountantConfig();
-                        dashboardPath = '/accountant/dashboard';
-                        break;
-                    case 'Teacher':
-                        config = await getTeacherConfig();
-                        dashboardPath = '/teachers/dashboard';
-                        if (typeof window !== 'undefined') {
-                            localStorage.setItem('teacherUsername', data.username);
-                        }
-                        break;
-                    case 'Librarian':
-                        config = await getLibrarianConfig();
-                        dashboardPath = '/librarian/dashboard';
-                        break;
-                    default:
-                        setLoginError(`Role "${role}" is not configured for login.`);
-                        return;
-                }
-
-                if (config && config.enabled) {
-                    router.push(dashboardPath);
-                } else {
-                    setLoginError(`The ${role} role has been disabled by the administrator.`);
-                }
+                await handleLoginSuccess(staffData);
             } else {
                 setLoginError("Invalid username or password.");
             }
