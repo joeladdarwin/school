@@ -47,6 +47,12 @@ function ApplicantDetails({ applicant }: { applicant: Applicant }) {
             </DialogHeader>
             <div className="space-y-6 py-4">
                 <Card>
+                    <CardHeader><CardTitle>Academic Information</CardTitle></CardHeader>
+                    <CardContent className="text-sm space-y-1">
+                         <p><strong>Applying for Class:</strong> {applicant.applyingForClass}</p>
+                    </CardContent>
+                </Card>
+                <Card>
                     <CardHeader><CardTitle>Personal Information</CardTitle></CardHeader>
                     <CardContent className="text-sm space-y-1">
                         <p><strong>Date of Birth:</strong> {applicant.dateOfBirth}</p>
@@ -128,6 +134,7 @@ export default function ManageApplicantsPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Applicant Name</TableHead>
+                                    <TableHead>Applying For</TableHead>
                                     <TableHead>Applied On</TableHead>
                                     <TableHead>Contact</TableHead>
                                     <TableHead>Status</TableHead>
@@ -137,11 +144,12 @@ export default function ManageApplicantsPage() {
                             <TableBody>
                                 {isPending ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center">Loading applicants...</TableCell>
+                                        <TableCell colSpan={6} className="h-24 text-center">Loading applicants...</TableCell>
                                     </TableRow>
                                 ) : applicants.map((applicant) => (
                                     <TableRow key={applicant.id}>
                                         <TableCell className="font-medium">{applicant.name}</TableCell>
+                                        <TableCell>{applicant.applyingForClass}</TableCell>
                                         <TableCell>{format(new Date(applicant.applicationDate), 'PPP')}</TableCell>
                                         <TableCell>{applicant.contactNumber}</TableCell>
                                         <TableCell>
@@ -189,7 +197,7 @@ export default function ManageApplicantsPage() {
                                 ))}
                                 {!isPending && applicants.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center">No applicants found.</TableCell>
+                                        <TableCell colSpan={6} className="h-24 text-center">No applicants found.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>

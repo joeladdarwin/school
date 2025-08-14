@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useActionState } from 'react';
+import { useState, useActionState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from '@/components/ui/textarea';
-import { addApplicantAction } from "@/lib/actions";
+import { addApplicantAction, getClasses } from "@/lib/actions";
 import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
-import { useEffect } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import Link from 'next/link';
+import type { TeacherClass } from '@/lib/types';
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const communityCategories = ["OC", "BC", "MBC", "SC", "ST"];
@@ -40,6 +40,14 @@ export default function OnlineApplicationPage() {
     const [state, formAction] = useActionState(addApplicantAction, { message: null, errors: {} });
     const [hasSibling, setHasSibling] = useState('no');
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [allClasses, setAllClasses] = useState<string[]>([]);
+
+    useEffect(() => {
+        getClasses().then(classes => {
+            const uniqueStandards = [...new Set(classes.map(c => c.name.split(',')[0].trim()))];
+            setAllClasses(uniqueStandards);
+        });
+    }, []);
 
     useEffect(() => {
         if (state.message) {
@@ -83,6 +91,22 @@ export default function OnlineApplicationPage() {
                 </CardHeader>
                 <CardContent>
                     <form action={formAction} className="space-y-8">
+                        <div className="border-b pb-6">
+                             <h3 className="text-lg font-medium mb-4">Academic Details</h3>
+                             <div className="space-y-2">
+                                <Label htmlFor="applyingForClass">Applying for Class</Label>
+                                <Select name="applyingForClass">
+                                    <SelectTrigger id="applyingForClass">
+                                        <SelectValue placeholder="Select a class" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {allClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                                {state?.errors?.applyingForClass && <p className="text-sm text-destructive">{state.errors.applyingForClass.join(', ')}</p>}
+                             </div>
+                        </div>
+
                         <div className="border-b pb-6">
                             <h3 className="text-lg font-medium mb-4">Student Details</h3>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

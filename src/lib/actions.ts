@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -952,8 +951,8 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         };
     }
     
-    const { loginId, password, role, ...data } = validatedFields.data;
-    const authCollectionName = role === 'Manager' ? 'administrator' : 'staff';
+    const { loginId, password, ...data } = validatedFields.data;
+    const authCollectionName = 'staff';
     
     try {
         const staffAuthDocRef = doc(db, authCollectionName, loginId);
@@ -972,14 +971,13 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         await setDoc(staffAuthDocRef, {
             loginId,
             password: hashedPassword,
-            role: role
+            role: data.role
         });
         
         const id = `staff-${Date.now()}`;
         const newStaffMember: StaffMember = {
             id,
             loginId,
-            role,
             ...data,
             avatar: 'https://placehold.co/100x100.png',
         };
@@ -1085,25 +1083,32 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
 
     try {
         let userDocRef;
+        let foundIn = '';
         
         // Check in 'staff' collection first
         userDocRef = doc(db, 'staff', username);
         let userDoc = await getDoc(userDocRef);
 
-        // If not found, check in 'administrator' collection
-        if (!userDoc.exists()) {
+        if (userDoc.exists()) {
+            foundIn = 'staff';
+        } else {
+            // If not found, check in 'administrator' collection
             userDocRef = doc(db, 'administrator', username);
             userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+                foundIn = 'administrator';
+            }
         }
 
-        if (!userDoc.exists()) {
+        if (!foundIn) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
-
+        
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
-
-        await setDoc(userDocRef, { password: hashedPassword }, { merge: true });
+        
+        const finalDocRef = doc(db, foundIn, username);
+        await setDoc(finalDocRef, { password: hashedPassword }, { merge: true });
 
         return { message: "Password has been reset successfully. You can now close this window and log in." };
     } catch (error) {
@@ -1386,12 +1391,7 @@ const studentSchema = z.object({
   siblingName: z.string().optional(),
   siblingClass: z.string().optional(),
   siblingSection: z.string().optional(),
-});
-
-
-const studentEnrollmentSchema = studentSchema.extend({
-  classId: z.string().min(1, 'Class is required.'),
-  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
+  applyingForClass: z.string().optional(),
 });
 
 
@@ -1490,3 +1490,8 @@ export async function updateApplicantStatusAction(applicantId: string, status: '
         return { success: false, message: 'Failed to update applicant status.' };
     }
 }
+
+const studentEnrollmentSchema = studentSchema.extend({
+  classId: z.string().min(1, 'Class is required.'),
+  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
+});

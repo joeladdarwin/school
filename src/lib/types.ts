@@ -123,6 +123,7 @@ export type Student = {
   siblingName?: string;
   siblingClass?: string;
   siblingSection?: string;
+  applyingForClass?: string;
 };
 
 export type Applicant = Omit<Student, 'id' | 'name' | 'rollNumber'> & {
