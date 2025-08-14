@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1015,7 +1016,7 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 
         // Update password only if a new one is provided
         if (password) {
-            const authCollectionName = dataToUpdate.role === 'Manager' ? 'administrator' : 'staff';
+            const authCollectionName = 'staff';
             const authDocRef = doc(db, authCollectionName, dataToUpdate.loginId);
             const saltRounds = 10;
             const hashedPassword = await bcrypt.hash(password, saltRounds);
@@ -1049,7 +1050,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         await deleteDoc(staffDocRef);
 
         // Delete from auth collection
-        const authCollectionName = staffData.role === 'Manager' ? 'administrator' : 'staff';
+        const authCollectionName = 'staff';
         const authDocRef = doc(db, authCollectionName, loginId);
         await deleteDoc(authDocRef);
 
@@ -1457,6 +1458,7 @@ export async function addApplicantAction(prevState: any, formData: FormData) {
       name: applicantFullName,
       ...applicantData,
       status: 'Received',
+      paymentStatus: 'Paid',
       applicationDate: new Date().toISOString(),
     };
 

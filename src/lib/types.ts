@@ -131,6 +131,7 @@ export type Applicant = Omit<Student, 'id' | 'name' | 'rollNumber'> & {
   name: string;
   status: 'Received' | 'In Progress' | 'Accepted' | 'Rejected';
   applicationDate: string;
+  paymentStatus: 'Paid' | 'Pending';
 };
 
 
