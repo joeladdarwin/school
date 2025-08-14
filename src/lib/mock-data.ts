@@ -1,4 +1,5 @@
 
+
 import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
@@ -326,7 +327,6 @@ const createStudent = (id: string, name: string, rollNumber: number): Student =>
         name,
         rollNumber,
         firstName: firstName || '',
-        middleName: '',
         lastName: lastName || '',
         fatherGuardianName: `${lastName}'s Father`,
         dateOfBirth: '2008-01-01',
@@ -366,7 +366,7 @@ export const mockTeacherClasses: TeacherClass[] = [
     name: 'Std 10, A Section',
     subject: 'English',
     totalUnits: 12,
-    students: studentsClass10A,
+    students: studentsClass10A.map(s => ({ id: s.id, name: s.name, rollNumber: s.rollNumber })),
     units: [
         { name: "Prose: Two Gentlemen of Verona", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-20" },
         { name: "Poem: The Castle", plannedStartDate: "2025-06-21", plannedEndDate: "2025-06-28" },
@@ -378,7 +378,7 @@ export const mockTeacherClasses: TeacherClass[] = [
     name: 'Std 11, B Section',
     subject: 'Physics',
     totalUnits: 10,
-    students: studentsClass11B,
+    students: studentsClass11B.map(s => ({ id: s.id, name: s.name, rollNumber: s.rollNumber })),
     units: [
         { name: "Unit 1: Nature of Physical World and Measurement", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-25" },
         { name: "Unit 2: Kinematics", plannedStartDate: "2025-06-26", plannedEndDate: "2025-07-10" },
@@ -391,7 +391,7 @@ export const mockTeacherClasses: TeacherClass[] = [
 export const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
 export const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];
 
-const generateGrades = (students: Student[], examName: string, subject: string) => {
+const generateGrades = (students: {id: string, name: string, rollNumber: number}[], examName: string, subject: string) => {
     return students.map(student => {
         // Create a deterministic seed from student, exam, and subject details
         const seed = student.rollNumber + examName.length + subject.length;
@@ -415,7 +415,7 @@ const generateGrades = (students: Student[], examName: string, subject: string) 
     });
 };
 
-const generateSubjectGrades = (classId: string, subject: string, students: Student[]): ClassGrades => ({
+const generateSubjectGrades = (classId: string, subject: string, students: {id: string, name: string, rollNumber: number}[]) => ({
     classId,
     subject,
     results: exams.map(examName => ({

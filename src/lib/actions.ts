@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -12,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
@@ -953,7 +952,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { loginId, password, role, ...data } = validatedFields.data;
-    const authCollectionName = 'staff';
+    const authCollectionName = role === 'Manager' ? 'administrator' : 'staff';
     
     try {
         const staffAuthDocRef = doc(db, authCollectionName, loginId);
@@ -1017,7 +1016,7 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 
         // Update password only if a new one is provided
         if (password) {
-            const authCollectionName = 'staff';
+            const authCollectionName = dataToUpdate.role === 'Manager' ? 'administrator' : 'staff';
             const authDocRef = doc(db, authCollectionName, dataToUpdate.loginId);
             const saltRounds = 10;
             const hashedPassword = await bcrypt.hash(password, saltRounds);
@@ -1051,7 +1050,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         await deleteDoc(staffDocRef);
 
         // Delete from auth collection
-        const authCollectionName = 'staff';
+        const authCollectionName = staffData.role === 'Manager' ? 'administrator' : 'staff';
         const authDocRef = doc(db, authCollectionName, loginId);
         await deleteDoc(authDocRef);
 
@@ -1363,8 +1362,6 @@ export async function deleteClassAction(id: string) {
 
 // Student Actions
 const studentSchema = z.object({
-  classId: z.string().min(1, 'Class is required.'),
-  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
   firstName: z.string().min(1, 'First name is required.'),
   lastName: z.string().min(1, 'Last name is required.'),
   middleName: z.string().optional(),
@@ -1390,8 +1387,15 @@ const studentSchema = z.object({
   siblingSection: z.string().optional(),
 });
 
+
+const studentEnrollmentSchema = studentSchema.extend({
+  classId: z.string().min(1, 'Class is required.'),
+  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
+});
+
+
 export async function addStudentAction(prevState: any, formData: FormData) {
-  const validatedFields = studentSchema.safeParse(Object.fromEntries(formData.entries()));
+  const validatedFields = studentEnrollmentSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
@@ -1429,5 +1433,38 @@ export async function addStudentAction(prevState: any, formData: FormData) {
   } catch (error) {
     console.error('Failed to enroll student:', error);
     return { message: 'An error occurred while enrolling the student.', errors: {} };
+  }
+}
+
+export async function addApplicantAction(prevState: any, formData: FormData) {
+  const validatedFields = studentSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Validation failed. Please check the form.',
+    };
+  }
+
+  const applicantData = validatedFields.data;
+  const applicantId = `appl-${Date.now()}`;
+  const applicantFullName = [applicantData.firstName, applicantData.middleName, applicantData.lastName].filter(Boolean).join(' ');
+
+  try {
+    const newApplicant: Applicant = {
+      id: applicantId,
+      name: applicantFullName,
+      ...applicantData,
+      status: 'Received',
+      applicationDate: new Date().toISOString(),
+    };
+
+    await setDoc(doc(db, 'Applicant', applicantId), newApplicant);
+
+    revalidatePath('/admissions/apply');
+    return { message: 'Application submitted successfully!', errors: {}, referenceId: applicantId };
+  } catch (error) {
+    console.error('Failed to submit application:', error);
+    return { message: 'An error occurred while submitting the application.', errors: {} };
   }
 }

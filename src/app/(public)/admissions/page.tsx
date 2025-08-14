@@ -80,8 +80,10 @@ export default function AdmissionsPage() {
                 {t('readyToApplyText')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="bg-accent hover:bg-accent/90">
-                    {t('applyOnlineButton')} <ArrowRight className="ml-2 h-5 w-5" />
+                <Button size="lg" className="bg-accent hover:bg-accent/90" asChild>
+                    <Link href="/admissions/apply">
+                        {t('applyOnlineButton')} <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild disabled={!brochureUrl}>
                   <Link href={brochureUrl || '#'} target="_blank" download>

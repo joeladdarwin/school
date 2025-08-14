@@ -101,29 +101,37 @@ export type Student = {
   name: string;
   rollNumber: number;
   firstName: string;
-  middleName: string;
+  middleName?: string;
   lastName: string;
-  fatherGuardianName: string;
-  motherName: string;
-  fatherOccupation: string;
-  motherOccupation: string;
-  fatherSalary: number;
-  motherSalary: number;
-  fatherEducationalQualification: string;
-  motherEducationalQualification: string;
-  dateOfBirth: string;
-  contactNumber: string;
-  contactName: string;
-  address: string;
-  alternateContactNumber: string;
-  bloodGroup: string;
-  caste: string;
-  community: string;
-  hasSibling: 'yes' | 'no';
-  siblingName: string;
-  siblingClass: string;
-  siblingSection: string;
+  fatherGuardianName?: string;
+  motherName?: string;
+  fatherOccupation?: string;
+  motherOccupation?: string;
+  fatherSalary?: number;
+  motherSalary?: number;
+  fatherEducationalQualification?: string;
+  motherEducationalQualification?: string;
+  dateOfBirth?: string;
+  contactNumber?: string;
+  contactName?: string;
+  address?: string;
+  alternateContactNumber?: string;
+  bloodGroup?: string;
+  caste?: string;
+  community?: string;
+  hasSibling?: 'yes' | 'no';
+  siblingName?: string;
+  siblingClass?: string;
+  siblingSection?: string;
 };
+
+export type Applicant = Omit<Student, 'id' | 'name' | 'rollNumber'> & {
+  id: string;
+  name: string;
+  status: 'Received' | 'In Progress' | 'Accepted' | 'Rejected';
+  applicationDate: string;
+};
+
 
 export type Unit = {
   name: string;
@@ -136,7 +144,11 @@ export type TeacherClass = {
   name: string; // e.g., "Std 10"
   section?: string; // e.g. "A Section"
   subject?: string;
-  students: Student[];
+  students: {
+    id: string;
+    name: string;
+    rollNumber: number;
+  }[];
   totalUnits?: number;
   units?: Unit[];
   classTeacherId?: string;
