@@ -86,8 +86,8 @@ export default function OnlineApplicationPage() {
             motherName: '',
             fatherOccupation: '',
             motherOccupation: '',
-            fatherSalary: undefined,
-            motherSalary: undefined,
+            fatherSalary: 0,
+            motherSalary: 0,
             fatherEducationalQualification: '',
             motherEducationalQualification: '',
             address: '',
@@ -173,7 +173,7 @@ export default function OnlineApplicationPage() {
                         <div className="p-4 border rounded-lg bg-muted/50 flex flex-col items-center gap-4">
                             <div className="relative w-48 h-48">
                                 <Image 
-                                    src="https://placehold.co/300x300.png"
+                                    src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=school@upi&pn=School%20Fee&am=500`}
                                     alt="UPI QR Code"
                                     data-ai-hint="QR code"
                                     fill
