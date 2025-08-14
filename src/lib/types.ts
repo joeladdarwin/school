@@ -334,6 +334,7 @@ export type ManagerConfig = {
         manageStudents: Feature;
         manageTimetable: Feature;
         configureTimetable: Feature;
+        manageApplicants: Feature;
     }
 }
 

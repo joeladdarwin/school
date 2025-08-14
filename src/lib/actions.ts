@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1467,4 +1468,25 @@ export async function addApplicantAction(prevState: any, formData: FormData) {
     console.error('Failed to submit application:', error);
     return { message: 'An error occurred while submitting the application.', errors: {} };
   }
+}
+
+// Applicant Actions
+export async function getApplicants(): Promise<Applicant[]> {
+    const snapshot = await getDocs(collection(db, "Applicant"));
+    if (snapshot.empty) {
+        return [];
+    }
+    return snapshot.docs.map(doc => doc.data() as Applicant).sort((a,b) => new Date(b.applicationDate).getTime() - new Date(a.applicationDate).getTime());
+}
+
+export async function updateApplicantStatusAction(applicantId: string, status: 'Accepted' | 'Rejected' | 'In Progress') {
+    try {
+        const applicantRef = doc(db, 'Applicant', applicantId);
+        await updateDoc(applicantRef, { status });
+        revalidatePath('/manager/dashboard/manage-applicants');
+        return { success: true, message: `Applicant status updated to "${status}".` };
+    } catch (error) {
+        console.error('Failed to update applicant status:', error);
+        return { success: false, message: 'Failed to update applicant status.' };
+    }
 }

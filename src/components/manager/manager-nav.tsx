@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, UserPlus, Library, CalendarDays, Settings } from 'lucide-react';
+import { LayoutDashboard, Users, UserPlus, Library, CalendarDays, Settings, FileCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/logo';
 import type { ManagerConfig } from '@/lib/types';
@@ -16,6 +16,7 @@ const allManagerNavLinks = [
   { href: '/manager/dashboard/manage-staff', label: 'Manage Staff', icon: Users, featureKey: 'manageTeachers' },
   { href: '/manager/dashboard/manage-class', label: 'Manage Class', icon: Library, featureKey: 'manageClass' },
   { href: '/manager/dashboard/manage-students', label: 'Manage Students', icon: UserPlus, featureKey: 'manageStudents' },
+  { href: '/manager/dashboard/manage-applicants', label: 'Manage Applicants', icon: FileCheck, featureKey: 'manageApplicants' },
   { href: '/manager/dashboard/manage-timetable', label: 'Manage Timetable', icon: CalendarDays, featureKey: 'manageTimetable' },
   { href: '/manager/dashboard/configure-timetable', label: 'Configure Timetable', icon: Settings, featureKey: 'configureTimetable' },
 ];

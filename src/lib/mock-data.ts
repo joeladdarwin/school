@@ -228,7 +228,8 @@ export const defaultManagerConfig: ManagerConfig = {
         manageClass: { enabled: true, label: "Manage Class", description: "Create classes and assign teachers." },
         manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students into classes." },
         manageTimetable: { enabled: true, label: "Manage Timetable", description: "View the master timetable for all classes." },
-        configureTimetable: { enabled: true, label: "Configure Timetable", description: "Set school hours and period durations." }
+        configureTimetable: { enabled: true, label: "Configure Timetable", description: "Set school hours and period durations." },
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Review and manage student applications." }
     }
 };
 
