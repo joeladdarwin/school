@@ -74,7 +74,28 @@ export default function OnlineApplicationPage() {
         resolver: zodResolver(applicantSchema),
         mode: 'onBlur',
         defaultValues: {
+            applyingForClass: '',
+            firstName: '',
+            middleName: '',
+            lastName: '',
+            dateOfBirth: '',
+            bloodGroup: '',
+            caste: '',
+            community: '',
+            fatherGuardianName: '',
+            motherName: '',
+            fatherOccupation: '',
+            motherOccupation: '',
+            fatherEducationalQualification: '',
+            motherEducationalQualification: '',
+            address: '',
+            contactName: '',
+            contactNumber: '',
+            alternateContactNumber: '',
             hasSibling: 'no',
+            siblingName: '',
+            siblingClass: '',
+            siblingSection: '',
         },
     });
 
@@ -163,7 +184,7 @@ export default function OnlineApplicationPage() {
                             </div>
                         </div>
                          <Button onClick={handleMakePayment} size="lg" className="w-full">
-                            Confirm Payment & Submit Application
+                            Confirm Payment &amp; Submit Application
                         </Button>
                          <p className="text-xs text-muted-foreground">
                             After payment, click the button above to finalize your application.
@@ -218,7 +239,7 @@ export default function OnlineApplicationPage() {
                              </dl>
                         </div>
                         <div className="space-y-2">
-                            <h3 className="font-semibold text-lg">Contact & Address</h3>
+                            <h3 className="font-semibold text-lg">Contact &amp; Address</h3>
                             <dl>
                                 <DetailRow label="Address" value={applicantData.address} />
                                 <DetailRow label="Emergency Contact Name" value={applicantData.contactName} />
@@ -239,7 +260,7 @@ export default function OnlineApplicationPage() {
                     </CardContent>
                     <CardFooter className="flex justify-end gap-4">
                         <Button variant="outline" onClick={() => setStep('form')}><Edit className="mr-2 h-4 w-4" /> Edit Application</Button>
-                        <Button onClick={handleConfirmAndPay}><ArrowRight className="mr-2 h-4 w-4" /> Confirm & Proceed to Pay</Button>
+                        <Button onClick={handleConfirmAndPay}><ArrowRight className="mr-2 h-4 w-4" /> Confirm &amp; Proceed to Pay</Button>
                     </CardFooter>
                 </Card>
             </div>
@@ -314,7 +335,7 @@ export default function OnlineApplicationPage() {
                         </div>
 
                         <div className="border-b pb-6">
-                            <h3 className="text-lg font-medium mb-4">Contact & Address</h3>
+                            <h3 className="text-lg font-medium mb-4">Contact &amp; Address</h3>
                              <FormField control={formMethods.control} name="address" render={({ field }) => (<FormItem><FormLabel>Address</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                                 <FormField control={formMethods.control} name="contactName" render={({ field }) => (<FormItem><FormLabel>Emergency Contact Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
@@ -364,3 +385,5 @@ export default function OnlineApplicationPage() {
         </div>
     )
 }
+
+    
