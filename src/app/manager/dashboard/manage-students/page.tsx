@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -25,7 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, Edit } from 'lucide-react';
-import { mockTeacherClasses } from "@/lib/mock-data";
+import { getClasses } from "@/lib/actions";
 import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -36,7 +36,7 @@ const communityCategories = ["OC", "BC", "MBC", "SC", "ST"];
 type ClassAndSectionsMap = { [key: string]: string[] };
 
 export default function ManageStudentsPage() {
-    const [classes, setClasses] = useState<TeacherClass[]>(mockTeacherClasses);
+    const [classes, setClasses] = useState<TeacherClass[]>([]);
     
     // Form state for student list
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
@@ -66,6 +66,9 @@ export default function ManageStudentsPage() {
     const [targetClassId, setTargetClassId] = useState<string | undefined>();
     const [newStudentRoll, setNewStudentRoll] = useState('');
 
+    useEffect(() => {
+        getClasses().then(setClasses);
+    }, []);
     
     const selectedClassStudents = useMemo(() => {
         const selClass = classes.find(c => c.id === selectedClassId);
@@ -145,24 +148,26 @@ export default function ManageStudentsPage() {
             ...formData,
         };
         
-        setClasses(prevClasses => 
-            prevClasses.map(c => {
+        setClasses(prevClasses => {
+            let classesWithStudentRemoved: TeacherClass[] = prevClasses;
+            // If editing, first remove the student from all classes
+            if (editingStudent) {
+                classesWithStudentRemoved = prevClasses.map(c => ({
+                    ...c,
+                    students: c.students.filter(s => s.id !== editingStudent.id)
+                }));
+            }
+             // Now, add the student (new or updated) to the target class
+            return classesWithStudentRemoved.map(c => {
                 if (c.id === targetClassId) {
-                    let updatedStudents;
-                    if (editingStudent) {
-                        updatedStudents = c.students.map(s => s.id === editingStudent.id ? studentData : s);
-                    } else {
-                        updatedStudents = [...c.students, studentData];
-                    }
-                    return { ...c, students: updatedStudents };
-                }
-                if (editingStudent && c.id !== targetClassId) {
-                    // Remove student from old class if class was changed during edit
-                    return { ...c, students: c.students.filter(s => s.id !== editingStudent.id) };
+                    return {
+                        ...c,
+                        students: [...c.students, studentData]
+                    };
                 }
                 return c;
-            })
-        );
+            });
+        });
         
         toast({
             title: editingStudent ? 'Student Updated' : 'Student Added',
@@ -175,26 +180,28 @@ export default function ManageStudentsPage() {
     };
     
     const { siblingClasses, siblingSectionsMap } = useMemo(() => {
-        const classMap: ClassAndSectionsMap = {};
-        mockTeacherClasses.forEach(cls => {
-            const parts = cls.name.split(', ');
-            const standard = parts[0]; // "Std 10"
-            const section = parts[1]; // "A Section"
-            if (!classMap[standard]) {
-                classMap[standard] = [];
+        const classMap: { [standard: string]: string[] } = {};
+        classes.forEach(cls => {
+            if (!cls.section) return;
+            const standardName = cls.name;
+            if (!classMap[standardName]) {
+                classMap[standardName] = [];
             }
-            if (section) {
-                classMap[standard].push(section);
+            if (!classMap[standardName].includes(cls.section)) {
+                classMap[standardName].push(cls.section);
             }
         });
+
+        Object.keys(classMap).forEach(std => classMap[std].sort());
+        
         return {
-            siblingClasses: Object.keys(classMap).sort(),
+            siblingClasses: Object.keys(classMap).sort((a,b) => (parseInt(a.replace(/\D/g, '')) || 0) - (parseInt(b.replace(/\D/g, '')) || 0)),
             siblingSectionsMap: classMap,
         };
-    }, []);
+    }, [classes]);
 
     const availableSiblingSections = useMemo(() => {
-        return formData.siblingClass ? siblingSectionsMap[formData.siblingClass] || [] : [];
+        return siblingSectionsMap[formData.siblingClass] || [];
     }, [formData.siblingClass, siblingSectionsMap]);
 
     return (
@@ -225,7 +232,7 @@ export default function ManageStudentsPage() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     {classes.map(c => (
-                                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                        <SelectItem key={c.id} value={c.id}>{c.name}, {c.section} Section</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -281,7 +288,7 @@ export default function ManageStudentsPage() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         {classes.map(c => (
-                                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                            <SelectItem key={c.id} value={c.id}>{c.name}, {c.section} Section</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
