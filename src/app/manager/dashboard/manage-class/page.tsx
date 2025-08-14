@@ -122,16 +122,17 @@ export default function ManageClassPage() {
     const groupedClasses = useMemo(() => {
         const groups: { [key: string]: TeacherClass[] } = {};
         classes.forEach(cls => {
-            if (!groups[cls.name]) {
-                groups[cls.name] = [];
+            const standardName = cls.name.split(',')[0].trim();
+            if (!groups[standardName]) {
+                groups[standardName] = [];
             }
-            groups[cls.name].push(cls);
-            groups[cls.name].sort((a, b) => (a.section || '').localeCompare(b.section || ''));
+            groups[standardName].push(cls);
+            groups[standardName].sort((a, b) => (a.section || '').localeCompare(b.section || ''));
         });
 
         return Object.entries(groups).sort((a,b) => {
-            const numA = parseInt(a[0].replace('Std ', ''), 10);
-            const numB = parseInt(b[0].replace('Std ', ''), 10);
+            const numA = parseInt(a[0].replace('Std ', ''), 10) || 0;
+            const numB = parseInt(b[0].replace('Std ', ''), 10) || 0;
             return numA - numB;
         });
     }, [classes]);
@@ -139,7 +140,13 @@ export default function ManageClassPage() {
     const availableTeachers = useMemo(() => {
         const assignedTeacherIds = new Set(classes.map(c => c.classTeacherId).filter(Boolean));
         return staff.filter(teacher => {
-            return !assignedTeacherIds.has(teacher.id) || (editingClass && teacher.id === editingClass.classTeacherId);
+            const isAssignableRole = teacher.role === 'Teacher' || teacher.role === 'Principal';
+            if (!isAssignableRole) return false;
+
+            const isAlreadyAssigned = assignedTeacherIds.has(teacher.id);
+            const isCurrentlyEditingThisTeacher = editingClass && teacher.id === editingClass.classTeacherId;
+
+            return !isAlreadyAssigned || isCurrentlyEditingThisTeacher;
         });
     }, [classes, staff, editingClass]);
     
@@ -163,7 +170,7 @@ export default function ManageClassPage() {
 
         startTransition(async () => {
             await deleteClassAction(classToDelete.id);
-            toast({ title: 'Success', description: `Class ${classToDelete.name}, ${classToDelete.section} deleted.` });
+            toast({ title: 'Success', description: `Class ${classToDelete.name}, Section ${classToDelete.section} deleted.` });
             fetchAllData();
             setIsDeleteModalOpen(false);
             setClassToDelete(null);
