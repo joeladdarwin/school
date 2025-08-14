@@ -22,6 +22,7 @@ import Link from 'next/link';
 import type { TeacherClass } from '@/lib/types';
 import { ArrowRight, Edit, IndianRupee } from 'lucide-react';
 import { z } from 'zod';
+import { format } from 'date-fns';
 
 const applicantSchema = z.object({
   firstName: z.string().min(1, 'First name is required.'),
@@ -136,6 +137,13 @@ export default function OnlineApplicationPage() {
     }
 
     if (step === 'preview' && applicantData) {
+        const DetailRow = ({ label, value }: { label: string, value: string | undefined | null }) => (
+            <div className="flex flex-col sm:flex-row justify-between py-2 border-b">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-medium text-right">{value || 'N/A'}</dd>
+            </div>
+        );
+
         return (
              <div className="container py-12 md:py-24">
                 <Card className="max-w-4xl mx-auto">
@@ -143,13 +151,53 @@ export default function OnlineApplicationPage() {
                         <CardTitle className="text-3xl font-bold font-headline">Preview Your Application</CardTitle>
                         <CardDescription>Please review all the information below carefully before confirming.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4 text-sm">
-                        <div className="border-b pb-2"><strong>Applying for Class:</strong> {applicantData.get('applyingForClass')?.toString()}</div>
-                        <div className="border-b pb-2"><strong>Full Name:</strong> {[applicantData.get('firstName'), applicantData.get('middleName'), applicantData.get('lastName')].filter(Boolean).join(' ')}</div>
-                        <div className="border-b pb-2"><strong>Date of Birth:</strong> {applicantData.get('dateOfBirth')?.toString()}</div>
-                        <div className="border-b pb-2"><strong>Father's Name:</strong> {applicantData.get('fatherGuardianName')?.toString()}</div>
-                        <div className="border-b pb-2"><strong>Emergency Contact:</strong> {applicantData.get('contactNumber')?.toString()}</div>
-                        <p className="text-xs text-muted-foreground">More details have been saved and will be visible to the admission staff.</p>
+                    <CardContent className="space-y-6 text-sm">
+                        <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">Academic Details</h3>
+                            <dl><DetailRow label="Applying for Class" value={applicantData.get('applyingForClass')?.toString()} /></dl>
+                        </div>
+                        <div className="space-y-2">
+                             <h3 className="font-semibold text-lg">Student Details</h3>
+                             <dl>
+                                <DetailRow label="Full Name" value={[applicantData.get('firstName'), applicantData.get('middleName'), applicantData.get('lastName')].filter(Boolean).join(' ')} />
+                                <DetailRow label="Date of Birth" value={applicantData.get('dateOfBirth') ? format(new Date(applicantData.get('dateOfBirth') as string), 'PPP') : 'N/A'} />
+                                <DetailRow label="Blood Group" value={applicantData.get('bloodGroup')?.toString()} />
+                                <DetailRow label="Caste" value={applicantData.get('caste')?.toString()} />
+                                <DetailRow label="Community" value={applicantData.get('community')?.toString()} />
+                             </dl>
+                        </div>
+                         <div className="space-y-2">
+                             <h3 className="font-semibold text-lg">Parent/Guardian Details</h3>
+                             <dl>
+                                <DetailRow label="Father's Name" value={applicantData.get('fatherGuardianName')?.toString()} />
+                                <DetailRow label="Mother's Name" value={applicantData.get('motherName')?.toString()} />
+                                <DetailRow label="Father's Occupation" value={applicantData.get('fatherOccupation')?.toString()} />
+                                <DetailRow label="Mother's Occupation" value={applicantData.get('motherOccupation')?.toString()} />
+                                <DetailRow label="Father's Annual Salary" value={applicantData.get('fatherSalary') ? `₹ ${applicantData.get('fatherSalary')}` : ''} />
+                                <DetailRow label="Mother's Annual Salary" value={applicantData.get('motherSalary') ? `₹ ${applicantData.get('motherSalary')}` : ''} />
+                                <DetailRow label="Father's Qualification" value={applicantData.get('fatherEducationalQualification')?.toString()} />
+                                <DetailRow label="Mother's Qualification" value={applicantData.get('motherEducationalQualification')?.toString()} />
+                             </dl>
+                        </div>
+                        <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">Contact & Address</h3>
+                            <dl>
+                                <DetailRow label="Address" value={applicantData.get('address')?.toString()} />
+                                <DetailRow label="Emergency Contact Name" value={applicantData.get('contactName')?.toString()} />
+                                <DetailRow label="Emergency Contact Number" value={applicantData.get('contactNumber')?.toString()} />
+                                <DetailRow label="Alternate Contact Number" value={applicantData.get('alternateContactNumber')?.toString()} />
+                            </dl>
+                        </div>
+                        {applicantData.get('hasSibling') === 'yes' && (
+                             <div className="space-y-2">
+                                <h3 className="font-semibold text-lg">Sibling Information</h3>
+                                <dl>
+                                    <DetailRow label="Sibling's Name" value={applicantData.get('siblingName')?.toString()} />
+                                    <DetailRow label="Sibling's Class" value={applicantData.get('siblingClass')?.toString()} />
+                                    <DetailRow label="Sibling's Section" value={applicantData.get('siblingSection')?.toString()} />
+                                </dl>
+                            </div>
+                        )}
                     </CardContent>
                     <CardFooter className="flex justify-end gap-4">
                         <Button variant="outline" onClick={() => setStep('form')}><Edit className="mr-2 h-4 w-4" /> Edit Application</Button>
