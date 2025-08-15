@@ -361,6 +361,17 @@ const studentsClass11B: Student[] = [
   createStudent('stud-9', 'Kabir Joshi', 4),
 ];
 
+const studentsClass6C: Student[] = [
+    createStudent('stud-10', 'Student C1', 1),
+    createStudent('stud-11', 'Student C2', 2),
+];
+
+const studentsClass6D: Student[] = [
+    createStudent('stud-12', 'Student D1', 1),
+    createStudent('stud-13', 'Student D2', 2),
+];
+
+
 export const mockTeacherClasses: TeacherClass[] = [
   {
     id: 'class-10a',
@@ -384,6 +395,26 @@ export const mockTeacherClasses: TeacherClass[] = [
         { name: "Unit 1: Nature of Physical World and Measurement", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-25" },
         { name: "Unit 2: Kinematics", plannedStartDate: "2025-06-26", plannedEndDate: "2025-07-10" },
         { name: "Unit 3: Laws of Motion", plannedStartDate: "2025-07-11", plannedEndDate: "2025-07-25" },
+    ]
+  },
+  {
+    id: 'class-6c',
+    name: 'Std 6, C Section',
+    subject: 'Science',
+    totalUnits: 8,
+    students: studentsClass6C.map(s => ({ id: s.id, name: s.name, rollNumber: s.rollNumber })),
+    units: [
+        { name: "Unit 1: Food: Where Does It Come From?", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-20" },
+    ]
+  },
+  {
+    id: 'class-6d',
+    name: 'Std 6, D Section',
+    subject: 'Social Science',
+    totalUnits: 9,
+    students: studentsClass6D.map(s => ({ id: s.id, name: s.name, rollNumber: s.rollNumber })),
+    units: [
+        { name: "Unit 1: What, Where, How and When?", plannedStartDate: "2025-06-10", plannedEndDate: "2025-06-20" },
     ]
   },
 ];
