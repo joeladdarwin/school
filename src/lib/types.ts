@@ -129,9 +129,10 @@ export type Student = {
 export type Applicant = Omit<Student, 'id' | 'name' | 'rollNumber'> & {
   id: string;
   name: string;
-  status: 'Received' | 'In Progress' | 'Accepted' | 'Rejected';
+  status: 'Received' | 'ApprovedByPrincipal' | 'FeePaid' | 'Rejected' | 'Enrolled';
   applicationDate: string;
   paymentStatus: 'Paid' | 'Pending';
+  statusUpdateDate?: string;
 };
 
 
