@@ -25,7 +25,7 @@ function NavSkeleton() {
     return (
         <div className="p-4 flex-grow">
             <ul className="space-y-1">
-                {Array.from({ length: 6 }).map((_, i) => (
+                {Array.from({ length: allManagerNavLinks.length }).map((_, i) => (
                     <li key={i}>
                         <Skeleton className="h-10 w-full" />
                     </li>
