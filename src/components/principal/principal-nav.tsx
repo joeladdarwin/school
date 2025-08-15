@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library, ShoppingBag, UserPlus, Coins} from 'lucide-react';
+import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library, ShoppingBag, UserPlus, Coins, FileCheck} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 import type { PrincipalConfig } from '@/lib/types';
@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 const allPrincipalNavLinks = [
   {href: '/principal/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true, featureKey: 'dashboard'},
   {href: '/principal/dashboard/announcements', label: 'Announcements', icon: Megaphone, featureKey: 'announcements'},
+  {href: '/principal/dashboard/manage-applicants', label: 'Manage Applicants', icon: FileCheck, featureKey: 'manageApplicants'},
   {href: '/principal/dashboard/leaves', label: 'Leave Approvals', icon: ClipboardCheck, featureKey: 'leaveApprovals'},
   {href: '/principal/dashboard/on-duty-approvals', label: 'On-Duty Approvals', icon: UserPlus, featureKey: 'onDutyApprovals'},
   {href: '/principal/dashboard/staff', label: 'Staff Directory', icon: Users, featureKey: 'staffDirectory'},

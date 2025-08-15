@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, Wallet, Receipt, ShoppingCart, BookText, UserX} from 'lucide-react';
+import {LayoutDashboard, Wallet, Receipt, ShoppingCart, BookText, UserX, FileCheck} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 import type { AccountantConfig } from '@/lib/types';
@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 const allAccountantNavLinks = [
   {href: '/accountant/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true, featureKey: 'dashboard' },
   {href: '/accountant/dashboard/collect-fees', label: 'Collect Fees', icon: Wallet, featureKey: 'collectFees'},
+  {href: '/accountant/dashboard/manage-applicants', label: 'Manage Applicants', icon: FileCheck, featureKey: 'manageApplicants'},
   {href: '/accountant/dashboard/teacher-salaries', label: 'Teacher Salaries', icon: Receipt, featureKey: 'teacherSalaries'},
   {href: '/accountant/dashboard/school-expenses', label: 'School Expenses', icon: ShoppingCart, featureKey: 'schoolExpenses'},
   {href: '/accountant/dashboard/financial-reports', label: 'Financial Reports', icon: BookText, featureKey: 'financialReports'},
