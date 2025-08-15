@@ -357,6 +357,7 @@ export type PrincipalConfig = {
         budgetApprovals: Feature;
         salaryApprovals: Feature;
         resources: Feature;
+        manageApplicants: Feature;
     }
 }
 
@@ -368,6 +369,7 @@ export type AccountantConfig = {
         schoolExpenses: Feature;
         financialReports: Feature;
         feeDefaulters: Feature;
+        manageApplicants: Feature;
     }
 }
 

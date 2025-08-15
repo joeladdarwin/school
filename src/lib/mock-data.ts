@@ -248,7 +248,8 @@ export const defaultPrincipalConfig: PrincipalConfig = {
         financials: { enabled: true, label: "Financials", description: "Get a high-level overview of school finances." },
         budgetApprovals: { enabled: true, label: "Budget Approvals", description: "Approve or reject budget requests." },
         salaryApprovals: { enabled: true, label: "Salary Approvals", description: "Approve or reject salary adjustment requests." },
-        resources: { enabled: true, label: "Resources", description: "Manage bookings for shared school resources." }
+        resources: { enabled: true, label: "Resources", description: "Manage bookings for shared school resources." },
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Review and manage student applications." }
     }
 };
 
@@ -259,7 +260,8 @@ export const defaultAccountantConfig: AccountantConfig = {
         teacherSalaries: { enabled: true, label: "Teacher Salaries", description: "Process monthly salaries for staff." },
         schoolExpenses: { enabled: true, label: "School Expenses", description: "Log and track all operational expenses." },
         financialReports: { enabled: true, label: "Financial Reports", description: "Generate financial summaries." },
-        feeDefaulters: { enabled: true, label: "Fee Defaulters", description: "Track students with overdue payments." }
+        feeDefaulters: { enabled: true, label: "Fee Defaulters", description: "Track students with overdue payments." },
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Review and manage student applications." }
     }
 };
 
