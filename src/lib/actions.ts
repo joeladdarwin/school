@@ -1481,11 +1481,25 @@ export async function getApplicants(): Promise<Applicant[]> {
     return snapshot.docs.map(doc => doc.data() as Applicant).sort((a,b) => new Date(b.applicationDate).getTime() - new Date(a.applicationDate).getTime());
 }
 
-export async function updateApplicantStatusAction(applicantId: string, status: 'Accepted' | 'Rejected' | 'In Progress') {
+export async function updateApplicantStatusAction(applicantId: string, status: 'ApprovedByPrincipal' | 'Rejected' | 'FeePaid') {
     try {
         const applicantRef = doc(db, 'Applicant', applicantId);
-        await updateDoc(applicantRef, { status });
-        revalidatePath('/manager/dashboard/manage-applicants');
+        const updateData = {
+            status,
+            statusUpdateDate: new Date().toISOString(),
+        };
+
+        // TODO: Email logic would go here.
+        // if (status === 'Rejected') {
+        //     // Send rejection email
+        // } else if (status === 'ApprovedByPrincipal') {
+        //     // Send fee payment request email
+        // }
+
+        await updateDoc(applicantRef, updateData);
+        
+        revalidatePath('/principal/dashboard/manage-applicants');
+        revalidatePath('/accountant/dashboard/manage-applicants');
         return { success: true, message: `Applicant status updated to "${status}".` };
     } catch (error) {
         console.error('Failed to update applicant status:', error);
@@ -1497,3 +1511,96 @@ const studentEnrollmentSchema = studentSchema.extend({
   classId: z.string().min(1, 'Class is required.'),
   rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
 });
+
+export async function moveApplicantToStudentAction(prevState: any, formData: FormData) {
+    const validatedFields = z.object({
+        applicantId: z.string().min(1),
+        classId: z.string().min(1, 'Classroom is required.'),
+    }).safeParse({
+        applicantId: formData.get('applicantId'),
+        classId: formData.get('classId'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Validation failed. Please select a classroom.',
+        };
+    }
+
+    const { applicantId, classId } = validatedFields.data;
+
+    const applicantRef = doc(db, 'Applicant', applicantId);
+    const applicantSnap = await getDoc(applicantRef);
+
+    if (!applicantSnap.exists()) {
+        return { message: 'Applicant not found.', errors: null };
+    }
+
+    const applicantData = applicantSnap.data() as Applicant;
+
+    try {
+        const classRef = doc(db, 'Classroom', classId);
+        const classSnap = await getDoc(classRef);
+        if (!classSnap.exists()) {
+            return { message: 'Selected classroom not found.', errors: null };
+        }
+
+        const classData = classSnap.data() as TeacherClass;
+        const newRollNumber = (classData.students?.length || 0) + 1;
+        const studentId = `stud-${Date.now()}`;
+
+        const newStudent: Student = {
+            id: studentId,
+            rollNumber: newRollNumber,
+            name: applicantData.name,
+            firstName: applicantData.firstName,
+            lastName: applicantData.lastName,
+            middleName: applicantData.middleName,
+            fatherGuardianName: applicantData.fatherGuardianName,
+            motherName: applicantData.motherName,
+            fatherOccupation: applicantData.fatherOccupation,
+            motherOccupation: applicantData.motherOccupation,
+            fatherSalary: applicantData.fatherSalary,
+            motherSalary: applicantData.motherSalary,
+            fatherEducationalQualification: applicantData.fatherEducationalQualification,
+            motherEducationalQualification: applicantData.motherEducationalQualification,
+            dateOfBirth: applicantData.dateOfBirth,
+            contactNumber: applicantData.contactNumber,
+            contactName: applicantData.contactName,
+            address: applicantData.address,
+            alternateContactNumber: applicantData.alternateContactNumber,
+            bloodGroup: applicantData.bloodGroup,
+            caste: applicantData.caste,
+            community: applicantData.community,
+            hasSibling: applicantData.hasSibling,
+            siblingName: applicantData.siblingName,
+            siblingClass: applicantData.siblingClass,
+            siblingSection: applicantData.siblingSection,
+            applyingForClass: applicantData.applyingForClass,
+        };
+
+        // Add to Classroom students array
+        await updateDoc(classRef, {
+            students: arrayUnion({
+                id: studentId,
+                name: newStudent.name,
+                rollNumber: newStudent.rollNumber,
+            }),
+        });
+        
+        // Update applicant status to Enrolled
+        await updateDoc(applicantRef, {
+            status: 'Enrolled',
+            statusUpdateDate: new Date().toISOString(),
+        });
+        
+        revalidatePath('/manager/dashboard/manage-applicants');
+        revalidatePath('/manager/dashboard/manage-students');
+        return { message: `Successfully enrolled ${newStudent.name}.`, errors: null };
+
+    } catch (error) {
+        console.error("Failed to enroll student:", error);
+        return { message: 'An error occurred during enrollment.', errors: null };
+    }
+}
