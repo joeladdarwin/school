@@ -1393,8 +1393,15 @@ const studentSchema = z.object({
   siblingClass: z.string().optional(),
   siblingSection: z.string().optional(),
   applyingForClass: z.string().optional(),
+  loginId: z.string().optional(),
+  password: z.string().optional(),
 });
 
+
+const studentEnrollmentSchema = studentSchema.extend({
+  classId: z.string().min(1, 'Class is required.'),
+  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
+});
 
 export async function addStudentAction(prevState: any, formData: FormData) {
   const validatedFields = studentEnrollmentSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -1406,28 +1413,45 @@ export async function addStudentAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { classId, ...studentData } = validatedFields.data;
+  const { classId, loginId, password, ...studentData } = validatedFields.data;
   const studentId = `stud-${Date.now()}`;
   const studentFullName = [studentData.firstName, studentData.middleName, studentData.lastName].filter(Boolean).join(' ');
 
   try {
+    // If login is enabled and credentials are provided, create an auth document
+    if(loginId && password) {
+        const studentAuthDocRef = doc(db, 'student_auth', loginId);
+        const studentAuthDoc = await getDoc(studentAuthDocRef);
+        if (studentAuthDoc.exists()) {
+            return { message: "This Login ID is already taken.", errors: { loginId: ["This ID is already in use."] } };
+        }
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+        await setDoc(studentAuthDocRef, {
+            loginId,
+            password: hashedPassword,
+            studentId: studentId,
+        });
+
+        // TODO: Email sending logic placeholder
+        // sendEmail(parentEmail, `Credentials for ${studentFullName}`, `UserID: ${loginId}, Password Hint: Your birthdate in ddmmyyyy format.`);
+    }
+
     const newStudent: Student = {
       id: studentId,
       name: studentFullName,
       ...studentData,
+      loginId: loginId || undefined,
     };
 
     // Save student to the main students collection
-    await setDoc(doc(db, 'students', studentId), newStudent);
+    // This collection is not currently used but would be good for a central student record system
+    // await setDoc(doc(db, 'students', studentId), newStudent);
 
-    // Add a reference to the student in the classroom's student list
+    // Add student reference to the classroom's student list
     const classRef = doc(db, 'Classroom', classId);
     await updateDoc(classRef, {
-      students: arrayUnion({
-        id: studentId,
-        name: studentFullName,
-        rollNumber: studentData.rollNumber,
-      }),
+      students: arrayUnion(newStudent),
     });
 
     revalidatePath('/manager/dashboard/manage-students');
@@ -1506,11 +1530,6 @@ export async function updateApplicantStatusAction(applicantId: string, status: '
         return { success: false, message: 'Failed to update applicant status.' };
     }
 }
-
-const studentEnrollmentSchema = studentSchema.extend({
-  classId: z.string().min(1, 'Class is required.'),
-  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
-});
 
 export async function moveApplicantToStudentAction(prevState: any, formData: FormData) {
     const validatedFields = z.object({

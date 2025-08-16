@@ -100,6 +100,7 @@ export type Student = {
   id: string;
   name: string;
   rollNumber: number;
+  loginId?: string;
   firstName: string;
   middleName?: string;
   lastName: string;
@@ -225,6 +226,7 @@ export type LeaveApplication = {
 export type StaffMember = {
     id: string;
     loginId: string;
+    email: string;
     firstName: string;
     middleName?: string;
     lastName: string;
