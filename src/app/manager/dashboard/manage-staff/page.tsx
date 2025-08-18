@@ -247,7 +247,7 @@ export default function ManageStaffPage() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" defaultValue={editingStaff?.firstName} onChange={(e) => setFirstName(e.target.value)} />
+                                    <Input id="firstName" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="middleName">Middle Name</Label>
@@ -255,7 +255,7 @@ export default function ManageStaffPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" defaultValue={editingStaff?.lastName} onChange={(e) => setLastName(e.target.value)} />
+                                    <Input id="lastName" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} />
                                 </div>
                             </div>
                             
@@ -268,7 +268,7 @@ export default function ManageStaffPage() {
                                         </Button>
                                     )}
                                 </div>
-                                <Input id="loginId" name="loginId" defaultValue={editingStaff?.loginId} readOnly={!!editingStaff} onChange={(e) => setLoginId(e.target.value)} />
+                                <Input id="loginId" name="loginId" value={loginId} readOnly={!!editingStaff} onChange={(e) => setLoginId(e.target.value)} />
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
