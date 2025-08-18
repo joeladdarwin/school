@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -335,6 +334,7 @@ export type ManagerConfig = {
     enabled: boolean;
     features: {
         manageTeachers: Feature;
+        manageDepartment: Feature;
         manageClass: Feature;
         manageStudents: Feature;
         manageTimetable: Feature;

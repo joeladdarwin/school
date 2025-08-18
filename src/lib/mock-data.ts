@@ -1,5 +1,4 @@
 
-
 import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
@@ -224,7 +223,8 @@ export const defaultResources: Resource[] = [
 export const defaultManagerConfig: ManagerConfig = {
     enabled: true,
     features: {
-        manageTeachers: { enabled: true, label: "Manage Teachers", description: "Add or remove teachers from the directory." },
+        manageTeachers: { enabled: true, label: "Manage Staff", description: "Add or remove staff from the directory." },
+        manageDepartment: { enabled: true, label: "Manage Department", description: "View list of departments." },
         manageClass: { enabled: true, label: "Manage Class", description: "Create classes and assign teachers." },
         manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students into classes." },
         manageTimetable: { enabled: true, label: "Manage Timetable", description: "View the master timetable for all classes." },
