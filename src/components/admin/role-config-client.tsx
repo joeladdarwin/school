@@ -3,7 +3,7 @@
 
 import { useState, useTransition } from "react";
 import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig } from "@/lib/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -60,9 +60,9 @@ function RoleConfigCard({
                     />
                 </div>
             </CardHeader>
-            {config.enabled && (
-                <CardContent className="space-y-6 transition-opacity duration-300">
-                    <div className="space-y-4">
+            <CardContent className="space-y-6">
+                 {config.enabled && (
+                    <div className="space-y-4 transition-opacity duration-300">
                         <h3 className="text-md font-medium text-muted-foreground">Feature Permissions</h3>
                         {Object.entries(config.features).map(([key, feature]) => (
                             <div key={key} className="flex items-center justify-between rounded-lg border p-4">
@@ -80,11 +80,13 @@ function RoleConfigCard({
                             </div>
                         ))}
                     </div>
-                    <Button onClick={onSave} disabled={isPending}>
-                        {isPending ? `Saving ${title}...` : `Save ${title} Configuration`}
-                    </Button>
-                </CardContent>
-            )}
+                )}
+            </CardContent>
+             <CardFooter>
+                <Button onClick={onSave} disabled={isPending}>
+                    {isPending ? `Saving ${title}...` : `Save ${title} Configuration`}
+                </Button>
+            </CardFooter>
         </Card>
     );
 }
