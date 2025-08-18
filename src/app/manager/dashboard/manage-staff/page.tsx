@@ -274,37 +274,7 @@ export default function ManageStaffPage() {
                                     <Input id="lastName" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} />
                                 </div>
                             </div>
-                            
-                            <div className="space-y-2">
-                                <div className="flex items-center justify-between">
-                                    <Label htmlFor="loginId">Login ID</Label>
-                                    {!editingStaff && (
-                                        <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGenerateLoginId}>
-                                            Generate
-                                        </Button>
-                                    )}
-                                </div>
-                                <Input id="loginId" name="loginId" value={loginId} readOnly={!!editingStaff} onChange={(e) => setLoginId(e.target.value)} />
-                            </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="email">Email</Label>
-                                    <Input id="email" name="email" type="email" placeholder="Used for notifications" defaultValue={editingStaff?.email}/>
-                                </div>
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                        <Label htmlFor="password">Password</Label>
-                                        {!editingStaff && (
-                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGeneratePassword}>
-                                                Generate
-                                            </Button>
-                                        )}
-                                    </div>
-                                    <Input id="password" name="password" type="password" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} value={password} onChange={(e) => setPassword(e.target.value)} />
-                                </div>
-                            </div>
-                            
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="dateOfBirth">Date of Birth</Label>
@@ -373,6 +343,38 @@ export default function ManageStaffPage() {
                             <div className="space-y-2">
                                 <Label htmlFor="experienceInYears">Experience (in years)</Label>
                                 <Input id="experienceInYears" name="experienceInYears" type="number" defaultValue={editingStaff?.experienceInYears}/>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="email">Email</Label>
+                                <Input id="email" name="email" type="email" placeholder="Used for notifications" defaultValue={editingStaff?.email}/>
+                            </div>
+                            
+                            <div className="border-t pt-4 mt-4 space-y-4">
+                                <p className="text-sm font-semibold mb-2">Login Credentials</p>
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="loginId">Login ID</Label>
+                                        {!editingStaff && (
+                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGenerateLoginId}>
+                                                Generate
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <Input id="loginId" name="loginId" value={loginId} readOnly={!!editingStaff} onChange={(e) => setLoginId(e.target.value)} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="password">Password</Label>
+                                        {!editingStaff && (
+                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGeneratePassword}>
+                                                Generate
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <Input id="password" name="password" type="password" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} value={password} onChange={(e) => setPassword(e.target.value)} />
+                                </div>
                             </div>
 
                             <div className="border-t pt-4 mt-4">
