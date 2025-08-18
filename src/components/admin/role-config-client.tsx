@@ -114,16 +114,8 @@ export function RoleConfigClient({
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
 
-    const createSaveHandler = (updateAction: (config: any) => Promise<any>, roleName: string) => () => {
+    const createSaveHandler = (updateAction: (config: any) => Promise<any>, configToSave: Config) => () => {
         startTransition(async () => {
-            let configToSave;
-            if (roleName === 'Manager') configToSave = managerConfig;
-            if (roleName === 'Principal') configToSave = principalConfig;
-            if (roleName === 'Accountant') configToSave = accountantConfig;
-            if (roleName === 'Teacher') configToSave = teacherConfig;
-            if (roleName === 'Librarian') configToSave = librarianConfig;
-            if (roleName === 'Student') configToSave = studentConfig;
-            
             const result = await updateAction(configToSave);
             if (result.success) {
                 toast({ title: "Success", description: result.message });
@@ -143,7 +135,7 @@ export function RoleConfigClient({
                         description="Enable the Manager role and toggle access to specific features."
                         config={managerConfig}
                         onConfigChange={(newConfig) => setManagerConfig(newConfig as ManagerConfig)}
-                        onSave={createSaveHandler(updateManagerConfigAction, 'Manager')}
+                        onSave={createSaveHandler(updateManagerConfigAction, managerConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
@@ -156,7 +148,7 @@ export function RoleConfigClient({
                         description="Enable the Principal role and toggle access to specific features."
                         config={principalConfig}
                         onConfigChange={(newConfig) => setPrincipalConfig(newConfig as PrincipalConfig)}
-                        onSave={createSaveHandler(updatePrincipalConfigAction, 'Principal')}
+                        onSave={createSaveHandler(updatePrincipalConfigAction, principalConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
@@ -169,7 +161,7 @@ export function RoleConfigClient({
                         description="Enable the Accountant role and toggle access to specific features."
                         config={accountantConfig}
                         onConfigChange={(newConfig) => setAccountantConfig(newConfig as AccountantConfig)}
-                        onSave={createSaveHandler(updateAccountantConfigAction, 'Accountant')}
+                        onSave={createSaveHandler(updateAccountantConfigAction, accountantConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
@@ -182,7 +174,7 @@ export function RoleConfigClient({
                         description="Enable the Teacher role and toggle access to specific features."
                         config={teacherConfig}
                         onConfigChange={(newConfig) => setTeacherConfig(newConfig as TeacherConfig)}
-                        onSave={createSaveHandler(updateTeacherConfigAction, 'Teacher')}
+                        onSave={createSaveHandler(updateTeacherConfigAction, teacherConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
@@ -195,7 +187,7 @@ export function RoleConfigClient({
                         description="Enable the Librarian role and toggle access to specific features."
                         config={librarianConfig}
                         onConfigChange={(newConfig) => setLibrarianConfig(newConfig as LibrarianConfig)}
-                        onSave={createSaveHandler(updateLibrarianConfigAction, 'Librarian')}
+                        onSave={createSaveHandler(updateLibrarianConfigAction, librarianConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
@@ -208,7 +200,7 @@ export function RoleConfigClient({
                         description="Enable the Student role and toggle access to specific features."
                         config={studentConfig}
                         onConfigChange={(newConfig) => setStudentConfig(newConfig as StudentConfig)}
-                        onSave={createSaveHandler(updateStudentConfigAction, 'Student')}
+                        onSave={createSaveHandler(updateStudentConfigAction, studentConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
