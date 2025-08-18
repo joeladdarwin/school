@@ -373,7 +373,7 @@ export default function ManageStaffPage() {
                                             </Button>
                                         )}
                                     </div>
-                                    <Input id="password" name="password" type="password" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} value={password} onChange={(e) => setPassword(e.target.value)} />
+                                    <Input id="password" name="password" type="text" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} value={password} onChange={(e) => setPassword(e.target.value)} />
                                 </div>
                             </div>
 
