@@ -5,14 +5,16 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { navLinks as staticNavLinks } from "@/lib/mock-data";
 import { useState, useEffect } from "react";
-import { getMenuConfig } from "@/lib/actions";
-import type { MenuConfig } from "@/lib/types";
+import { getMenuConfig, getStudentConfig } from "@/lib/actions";
+import type { MenuConfig, StudentConfig } from "@/lib/types";
 
 export function Footer() {
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
+  const [studentConfig, setStudentConfig] = useState<StudentConfig | null>(null);
 
   useEffect(() => {
     getMenuConfig().then(setMenuConfig);
+    getStudentConfig().then(setStudentConfig);
   }, []);
 
   const navLinks = menuConfig 
@@ -57,7 +59,7 @@ export function Footer() {
         >
             Staff Login
         </Link>
-         {menuConfig?.student?.enabled && (
+         {studentConfig?.enabled && (
           <Link
               href="/student/login"
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
