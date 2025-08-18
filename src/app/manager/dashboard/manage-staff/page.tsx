@@ -48,6 +48,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useFormStatus } from 'react-dom';
+import { format } from 'date-fns';
 
 
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
@@ -87,6 +88,9 @@ export default function ManageStaffPage() {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [loginId, setLoginId] = useState('');
+    const [password, setPassword] = useState('');
+    const [dateOfBirth, setDateOfBirth] = useState('');
+
 
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     const [staffToDelete, setStaffToDelete] = useState<StaffMember | null>(null);
@@ -121,11 +125,21 @@ export default function ManageStaffPage() {
         }
     };
 
+    const handleGeneratePassword = () => {
+        if (!dateOfBirth) {
+            toast({ title: "Date of birth required", description: "Please enter a date of birth to generate a password.", variant: "destructive" });
+            return;
+        }
+        setPassword(format(new Date(dateOfBirth), 'ddMMyyyy'));
+    }
+
     const handleOpenAddModal = () => {
         setEditingStaff(null);
         setFirstName('');
         setLastName('');
         setLoginId('');
+        setPassword('');
+        setDateOfBirth('');
         setIsModalOpen(true);
     };
     
@@ -134,6 +148,8 @@ export default function ManageStaffPage() {
         setFirstName(staffMember.firstName);
         setLastName(staffMember.lastName);
         setLoginId(staffMember.loginId);
+        setDateOfBirth(staffMember.dateOfBirth);
+        setPassword('');
         setIsModalOpen(true);
     };
 
@@ -277,17 +293,24 @@ export default function ManageStaffPage() {
                                     <Input id="email" name="email" type="email" placeholder="Used for login" defaultValue={editingStaff?.email}/>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="password">Password</Label>
-                                    <Input id="password" name="password" type="password" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"}/>
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="password">Password</Label>
+                                        {!editingStaff && (
+                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGeneratePassword}>
+                                                Generate
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <Input id="password" name="password" type="password" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} value={password} onChange={(e) => setPassword(e.target.value)} />
                                 </div>
                             </div>
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={editingStaff?.dateOfBirth}/>
+                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} />
                                 </div>
-                                <div className="space-y-2">
+                                 <div className="space-y-2">
                                     <Label htmlFor="gender">Gender</Label>
                                     <Select name="gender" defaultValue={editingStaff?.gender}>
                                         <SelectTrigger id="gender"><SelectValue placeholder="Select Gender" /></SelectTrigger>
