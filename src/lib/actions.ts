@@ -12,11 +12,11 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -831,6 +831,75 @@ export async function updateLabAssistantConfigAction(newConfig: LabAssistantConf
     }
 }
 
+export async function getOfficeStaffConfig(): Promise<OfficeStaffConfig> {
+    return seedDocument<OfficeStaffConfig>('configuration', 'officeStaff', defaultOfficeStaffConfig);
+}
+
+export async function updateOfficeStaffConfigAction(newConfig: OfficeStaffConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'officeStaff'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Office Staff configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getSportsCoachConfig(): Promise<SportsCoachConfig> {
+    return seedDocument<SportsCoachConfig>('configuration', 'sportsCoach', defaultSportsCoachConfig);
+}
+
+export async function updateSportsCoachConfigAction(newConfig: SportsCoachConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'sportsCoach'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Sports Coach configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getCounselorConfig(): Promise<CounselorConfig> {
+    return seedDocument<CounselorConfig>('configuration', 'counselor', defaultCounselorConfig);
+}
+
+export async function updateCounselorConfigAction(newConfig: CounselorConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'counselor'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Counselor configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getItAdminConfig(): Promise<ItAdminConfig> {
+    return seedDocument<ItAdminConfig>('configuration', 'itAdmin', defaultItAdminConfig);
+}
+
+export async function updateItAdminConfigAction(newConfig: ItAdminConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'itAdmin'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'IT Administrator configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getSupportStaffConfig(): Promise<SupportStaffConfig> {
+    return seedDocument<SupportStaffConfig>('configuration', 'supportStaff', defaultSupportStaffConfig);
+}
+
+export async function updateSupportStaffConfigAction(newConfig: SupportStaffConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'supportStaff'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Support Staff configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
 
 // Menu Configuration Actions
 export async function getMenuConfig(): Promise<MenuConfig> {

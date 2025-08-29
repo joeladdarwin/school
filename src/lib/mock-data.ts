@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -321,6 +321,66 @@ export const defaultLabAssistantConfig: LabAssistantConfig = {
         studentActivity: { enabled: true, label: "Student Activity", description: "Track student attendance and activity in labs." },
         maintenance: { enabled: true, label: "Maintenance", description: "Submit maintenance requests for equipment." },
         documentation: { enabled: true, label: "Documentation", description: "Log experiments and maintain records." },
+    }
+};
+
+export const defaultOfficeStaffConfig: OfficeStaffConfig = {
+    enabled: true,
+    features: {
+        studentRecords: { enabled: true, label: "Student Records", description: "Access and manage student records." },
+        feeCollection: { enabled: true, label: "Fee Collection", description: "Assist with fee payment and tracking." },
+        documentGeneration: { enabled: true, label: "Documents", description: "Generate official school documents." },
+        staffAttendance: { enabled: true, label: "Staff Attendance", description: "Manage staff attendance logs." },
+        communication: { enabled: true, label: "Communication", description: "Handle internal and external communications." },
+        eventScheduling: { enabled: true, label: "Scheduling", description: "Coordinate and schedule school events." },
+    }
+};
+
+export const defaultSportsCoachConfig: SportsCoachConfig = {
+    enabled: true,
+    features: {
+        fitnessTracking: { enabled: true, label: "Fitness Tracking", description: "Monitor student fitness levels." },
+        teamManagement: { enabled: true, label: "Team Management", description: "Manage sports teams and rosters." },
+        practiceSchedules: { enabled: true, label: "Schedules", description: "Set and view practice schedules." },
+        equipmentInventory: { enabled: true, label: "Inventory", description: "Track sports equipment." },
+        eventPlanning: { enabled: true, label: "Events", description: "Plan and log sports events and results." },
+        injuryReports: { enabled: true, label: "Injury Reports", description: "Report and track student injuries." },
+    }
+};
+
+export const defaultCounselorConfig: CounselorConfig = {
+    enabled: true,
+    features: {
+        counselingRecords: { enabled: true, label: "Records", description: "Maintain confidential student records." },
+        appointmentScheduling: { enabled: true, label: "Appointments", description: "Schedule student appointments." },
+        progressNotes: { enabled: true, label: "Progress Notes", description: "Keep notes on student progress." },
+        resourceLibrary: { enabled: true, label: "Resources", description: "Manage a library of resources." },
+        referralManagement: { enabled: true, label: "Referrals", description: "Manage referrals to external professionals." },
+        feedback: { enabled: true, label: "Feedback", description: "Collect feedback on counseling sessions." },
+    }
+};
+
+export const defaultItAdminConfig: ItAdminConfig = {
+    enabled: true,
+    features: {
+        deviceInventory: { enabled: true, label: "Device Inventory", description: "Track all IT devices." },
+        networkStatus: { enabled: true, label: "Network Status", description: "Monitor network health and alerts." },
+        userManagement: { enabled: true, label: "User Management", description: "Manage user accounts and permissions." },
+        ticketingSystem: { enabled: true, label: "Ticketing", description: "Handle IT support tickets." },
+        backupLogs: { enabled: true, label: "Backup Logs", description: "View logs of system backups." },
+        security: { enabled: true, label: "Security", description: "Manage security settings and access." },
+    }
+};
+
+export const defaultSupportStaffConfig: SupportStaffConfig = {
+    enabled: true,
+    features: {
+        taskAssignments: { enabled: true, label: "Tasks", description: "View and manage assigned tasks." },
+        maintenanceTracking: { enabled: true, label: "Maintenance", description: "Track maintenance requests." },
+        cleaningLogs: { enabled: true, label: "Cleaning Logs", description: "Log cleaning and sanitation activities." },
+        transportCoordination: { enabled: true, label: "Transport", description: "Coordinate transport logistics." },
+        shiftManagement: { enabled: true, label: "Shifts", description: "Manage work shifts." },
+        emergencyProtocols: { enabled: true, label: "Emergency", description: "Access emergency protocols." },
     }
 };
 
