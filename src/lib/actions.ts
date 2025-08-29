@@ -1711,7 +1711,7 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
 
 // Lab Inventory Actions
 export async function getLabInventory(): Promise<InventoryItem[]> {
-    return seedCollection<InventoryItem>('inventory', defaultLabInventory);
+    return seedCollection<InventoryItem>('labInventory', defaultLabInventory);
 }
 
 const inventoryItemSchema = z.object({
@@ -1744,7 +1744,7 @@ export async function addLabInventoryItemAction(prevState: any, formData: FormDa
         ...validatedFields.data,
         addedOn: new Date().toISOString() 
     };
-    await setDoc(doc(db, 'inventory', id), newItem);
+    await setDoc(doc(db, 'labInventory', id), newItem);
     revalidatePath('/lab-assistant/dashboard/inventory');
     return { message: `Item "${newItem.name}" added successfully!`, errors: null };
   } catch (error) {
@@ -1764,7 +1764,7 @@ export async function updateLabInventoryItemAction(prevState: any, formData: For
 
   try {
     const { id, ...dataToUpdate } = validatedFields.data;
-    await setDoc(doc(db, 'inventory', id), dataToUpdate, { merge: true });
+    await setDoc(doc(db, 'labInventory', id), dataToUpdate, { merge: true });
     revalidatePath('/lab-assistant/dashboard/inventory');
     return { message: `Item "${dataToUpdate.name}" updated successfully!`, errors: null };
   } catch (error) {
@@ -1774,7 +1774,7 @@ export async function updateLabInventoryItemAction(prevState: any, formData: For
 
 export async function deleteLabInventoryItemAction(itemId: string) {
     try {
-        await deleteDoc(doc(db, 'inventory', itemId));
+        await deleteDoc(doc(db, 'labInventory', itemId));
         revalidatePath('/lab-assistant/dashboard/inventory');
         return { success: true, message: 'Item deleted successfully.' };
     } catch (error) {
