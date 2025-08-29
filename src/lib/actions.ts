@@ -12,11 +12,11 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -1706,5 +1706,73 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
     } catch (error) {
         console.error("Failed to enroll student:", error);
         return { message: 'An error occurred during enrollment.', errors: null };
+    }
+}
+
+// Lab Inventory Actions
+export async function getLabInventory(): Promise<InventoryItem[]> {
+    return seedCollection<InventoryItem>('labInventory', defaultLabInventory);
+}
+
+const inventoryItemSchema = z.object({
+  name: z.string().min(1, 'Item name is required'),
+  category: z.string().min(1, 'Category is required'),
+  quantity: z.coerce.number().min(0, 'Quantity cannot be negative'),
+  location: z.string().min(1, 'Location is required'),
+  status: z.string().min(1, 'Status is required'),
+});
+
+const updateInventoryItemSchema = inventoryItemSchema.extend({
+  id: z.string(),
+});
+
+export async function addLabInventoryItemAction(prevState: any, formData: FormData) {
+  const validatedFields = inventoryItemSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Validation failed. Please check the form.",
+    };
+  }
+
+  try {
+    const id = `item-${Date.now()}`;
+    const newItem: InventoryItem = { id, ...validatedFields.data };
+    await setDoc(doc(db, 'labInventory', id), newItem);
+    revalidatePath('/lab-assistant/dashboard/inventory');
+    return { message: `Item "${newItem.name}" added successfully!`, errors: null };
+  } catch (error) {
+    return { message: 'Failed to add item to inventory.', errors: null };
+  }
+}
+
+export async function updateLabInventoryItemAction(prevState: any, formData: FormData) {
+  const validatedFields = updateInventoryItemSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Validation failed. Please check the form.",
+    };
+  }
+
+  try {
+    const { id, ...dataToUpdate } = validatedFields.data;
+    await setDoc(doc(db, 'labInventory', id), dataToUpdate, { merge: true });
+    revalidatePath('/lab-assistant/dashboard/inventory');
+    return { message: `Item "${dataToUpdate.name}" updated successfully!`, errors: null };
+  } catch (error) {
+    return { message: 'Failed to update item.', errors: null };
+  }
+}
+
+export async function deleteLabInventoryItemAction(itemId: string) {
+    try {
+        await deleteDoc(doc(db, 'labInventory', itemId));
+        revalidatePath('/lab-assistant/dashboard/inventory');
+        return { success: true, message: 'Item deleted successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to delete item.' };
     }
 }

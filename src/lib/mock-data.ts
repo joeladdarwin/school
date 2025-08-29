@@ -1,5 +1,6 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig } from "./types";
+
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -407,6 +408,12 @@ export const defaultMetadata: Record<string, PageMetadata> = {
     "upcoming-events": { title: "Upcoming Events Calendar", description: "Plan ahead with our calendar of events and holidays." },
     contact: { title: "Contact Us", description: "Get in touch with our team. We're here to help." },
 };
+
+export const defaultLabInventory: InventoryItem[] = [
+    { id: 'item-1', name: 'Microscope', category: 'Equipment', quantity: 15, location: 'Cabinet A1', status: 'Available' },
+    { id: 'item-2', name: 'Beakers (500ml)', category: 'Glassware', quantity: 50, location: 'Shelf B2', status: 'Available' },
+    { id: 'item-3', name: 'Hydrochloric Acid (1L)', category: 'Chemical', quantity: 5, location: 'Chemical Storage', status: 'Available' },
+];
 
 const createStudent = (id: string, name: string, rollNumber: number): Student => {
     const [firstName, lastName] = name.split(' ');

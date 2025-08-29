@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -524,4 +525,14 @@ export type BookIssuance = {
   issuedDate: string;
   dueDate: string;
   returnedDate?: string;
+};
+
+// Lab Assistant Types
+export type InventoryItem = {
+    id: string;
+    name: string;
+    category: 'Equipment' | 'Chemical' | 'Consumable' | 'Glassware' | 'Other' | string;
+    quantity: number;
+    location: string;
+    status: 'Available' | 'In Use' | 'Needs Repair' | 'Low Stock' | 'Out of Stock' | string;
 };
