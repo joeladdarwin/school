@@ -148,6 +148,14 @@ export default function ManageManagerPage() {
         });
     };
 
+    const handleGenerateLoginId = () => {
+        if (!firstName || !lastName) {
+            toast({ title: "Name required", description: "Please enter a first and last name to generate a Login ID.", variant: "destructive" });
+            return;
+        }
+        setLoginId(`${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`);
+    }
+
     const handleGeneratePassword = () => {
         if (!dateOfBirth) {
             toast({ title: "Date of birth required", description: "Please enter a date of birth to generate a password.", variant: "destructive" });
@@ -236,12 +244,12 @@ export default function ManageManagerPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" defaultValue={editingStaff?.firstName} required />
+                                    <Input id="firstName" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
                                      {formState?.errors?.firstName && <p className="text-sm text-destructive">{formState.errors.firstName.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" defaultValue={editingStaff?.lastName} required />
+                                    <Input id="lastName" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
                                     {formState?.errors?.lastName && <p className="text-sm text-destructive">{formState.errors.lastName.join(', ')}</p>}
                                 </div>
                             </div>
@@ -268,8 +276,15 @@ export default function ManageManagerPage() {
                             <div className="border-t pt-4 space-y-4">
                                 <p className="text-sm font-medium">Login Credentials</p>
                                 <div className="space-y-2">
-                                    <Label htmlFor="loginId">Login ID</Label>
-                                    <Input id="loginId" name="loginId" type="text" placeholder="A unique ID for login" defaultValue={editingStaff?.loginId} readOnly={!!editingStaff} required />
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="loginId">Login ID</Label>
+                                        {!editingStaff && (
+                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGenerateLoginId}>
+                                                Generate
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <Input id="loginId" name="loginId" type="text" placeholder="A unique ID for login" value={loginId} onChange={(e) => setLoginId(e.target.value)} readOnly={!!editingStaff} required />
                                     {formState?.errors?.loginId && <p className="text-sm text-destructive">{formState.errors.loginId.join(', ')}</p>}
                                 </div>
                                 <div className="space-y-2">
