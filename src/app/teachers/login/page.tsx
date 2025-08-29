@@ -20,8 +20,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Logo } from '@/components/logo';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const loginSchema = z.object({
+  role: z.string().min(1, "Role is required"),
   username: z.string().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
 });
@@ -34,7 +36,9 @@ const mockAnnouncements = [
     "Submit your science fair projects by the end of this week.",
     "Parent-teacher meetings are scheduled for next Saturday.",
     "Library will remain closed for maintenance this Friday."
-]
+];
+
+const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teacher", "Librarian"];
 
 function ResetPasswordSubmitButton() {
     const { pending } = useFormStatus();
@@ -105,12 +109,11 @@ export default function StaffLoginPage() {
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
 
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
+  const { register, handleSubmit, formState: { errors, isSubmitting }, control } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
-  const handleLoginSuccess = async (staffData: DocumentData) => {
-    const role = staffData.role;
+  const handleLoginSuccess = async (role: string, staffData: DocumentData) => {
     let config;
     let dashboardPath = '';
 
@@ -140,7 +143,6 @@ export default function StaffLoginPage() {
             break;
         case 'Administrator':
              dashboardPath = '/admin/dashboard';
-             // Admin doesn't have a separate config object, we just let them through
              router.push(dashboardPath);
              return;
         default:
@@ -158,30 +160,23 @@ export default function StaffLoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     try {
-        let userDocRef;
-        let userDoc;
-        let userData;
-
-        // Check in 'staff' collection first
-        userDocRef = doc(db, 'staff', data.username);
-        userDoc = await getDoc(userDocRef);
+        const collectionName = data.role === 'Administrator' ? 'administrator' : 'staff';
+        const userDocRef = doc(db, collectionName, data.username);
+        const userDoc = await getDoc(userDocRef);
         
         if (userDoc.exists()) {
-            userData = userDoc.data();
-        } else {
-             // If not found, check in 'administrator' collection
-             userDocRef = doc(db, 'administrator', data.username);
-             userDoc = await getDoc(userDocRef);
-             if (userDoc.exists()) {
-                 userData = userDoc.data();
-             }
-        }
-        
-        if (userData) {
+            const userData = userDoc.data();
+
+            // Additional check to ensure the role matches
+            if (userData.role !== data.role) {
+                setLoginError("Invalid credentials for the selected role.");
+                return;
+            }
+
             const passwordMatch = await bcrypt.compare(data.password, userData.password);
             
             if (passwordMatch) {
-                await handleLoginSuccess(userData);
+                await handleLoginSuccess(data.role, userData);
             } else {
                 setLoginError("Invalid username or password.");
             }
@@ -210,10 +205,30 @@ export default function StaffLoginPage() {
           </div>
            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
+              <Label htmlFor="role">Login as</Label>
+              <Controller
+                    control={control}
+                    name="role"
+                    render={({ field }) => (
+                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <SelectTrigger id="role">
+                                <SelectValue placeholder="Select a role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {staffRoles.map(role => (
+                                    <SelectItem key={role} value={role}>{role}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+                />
+              {errors.role && <p className="text-sm text-destructive">{errors.role.message}</p>}
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <Input 
                 id="username" 
-                placeholder="e.g., Teacher1 or principal" 
+                placeholder="e.g., principal or teacher" 
                 {...register("username")}
               />
               {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
