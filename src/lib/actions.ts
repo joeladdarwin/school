@@ -1711,7 +1711,7 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
 
 // Lab Inventory Actions
 export async function getLabInventory(): Promise<InventoryItem[]> {
-    return seedCollection<InventoryItem>('labInventory', defaultLabInventory);
+    return seedCollection<InventoryItem>('inventory', defaultLabInventory);
 }
 
 const inventoryItemSchema = z.object({
@@ -1720,6 +1720,7 @@ const inventoryItemSchema = z.object({
   quantity: z.coerce.number().min(0, 'Quantity cannot be negative'),
   location: z.string().min(1, 'Location is required'),
   status: z.string().min(1, 'Status is required'),
+  department: z.string().min(1, 'Department is required'),
 });
 
 const updateInventoryItemSchema = inventoryItemSchema.extend({
@@ -1738,8 +1739,12 @@ export async function addLabInventoryItemAction(prevState: any, formData: FormDa
 
   try {
     const id = `item-${Date.now()}`;
-    const newItem: InventoryItem = { id, ...validatedFields.data };
-    await setDoc(doc(db, 'labInventory', id), newItem);
+    const newItem: InventoryItem = { 
+        id, 
+        ...validatedFields.data,
+        addedOn: new Date().toISOString() 
+    };
+    await setDoc(doc(db, 'inventory', id), newItem);
     revalidatePath('/lab-assistant/dashboard/inventory');
     return { message: `Item "${newItem.name}" added successfully!`, errors: null };
   } catch (error) {
@@ -1759,7 +1764,7 @@ export async function updateLabInventoryItemAction(prevState: any, formData: For
 
   try {
     const { id, ...dataToUpdate } = validatedFields.data;
-    await setDoc(doc(db, 'labInventory', id), dataToUpdate, { merge: true });
+    await setDoc(doc(db, 'inventory', id), dataToUpdate, { merge: true });
     revalidatePath('/lab-assistant/dashboard/inventory');
     return { message: `Item "${dataToUpdate.name}" updated successfully!`, errors: null };
   } catch (error) {
@@ -1769,7 +1774,7 @@ export async function updateLabInventoryItemAction(prevState: any, formData: For
 
 export async function deleteLabInventoryItemAction(itemId: string) {
     try {
-        await deleteDoc(doc(db, 'labInventory', itemId));
+        await deleteDoc(doc(db, 'inventory', itemId));
         revalidatePath('/lab-assistant/dashboard/inventory');
         return { success: true, message: 'Item deleted successfully.' };
     } catch (error) {

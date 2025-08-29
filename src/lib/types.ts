@@ -531,8 +531,10 @@ export type BookIssuance = {
 export type InventoryItem = {
     id: string;
     name: string;
-    category: 'Equipment' | 'Chemical' | 'Consumable' | 'Glassware' | 'Other' | string;
+    category: string;
     quantity: number;
     location: string;
-    status: 'Available' | 'In Use' | 'Needs Repair' | 'Low Stock' | 'Out of Stock' | string;
+    status: string;
+    department: string;
+    addedOn: string;
 };

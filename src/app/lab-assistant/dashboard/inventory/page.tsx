@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect, useActionState } from 'react';
+import { useState, useMemo, useEffect, useActionState, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,9 +44,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { getLabInventory, addLabInventoryItemAction, updateLabInventoryItemAction, deleteLabInventoryItemAction } from '@/lib/actions';
-import type { InventoryItem } from '@/lib/types';
+import { getLabInventory, addLabInventoryItemAction, updateLabInventoryItemAction, deleteLabInventoryItemAction, getStaffDirectory } from '@/lib/actions';
+import type { InventoryItem, StaffMember } from '@/lib/types';
 import { useFormStatus } from 'react-dom';
+import { format, parseISO } from 'date-fns';
 
 const itemCategories = ['Equipment', 'Chemical', 'Consumable', 'Glassware', 'Other'];
 const itemStatuses = ['Available', 'In Use', 'Needs Repair', 'Low Stock', 'Out of Stock'];
@@ -65,6 +66,8 @@ export default function InventoryPage() {
     const [inventory, setInventory] = useState<InventoryItem[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
+    const [labAssistant, setLabAssistant] = useState<StaffMember | null>(null);
     
     // Modal & Dialog state
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -76,13 +79,33 @@ export default function InventoryPage() {
     const [addState, addAction] = useActionState(addLabInventoryItemAction, { message: null, errors: {} });
     const [updateState, updateAction] = useActionState(updateLabInventoryItemAction, { message: null, errors: {} });
 
-    const fetchInventory = async () => {
-        const data = await getLabInventory();
-        setInventory(data);
+    const fetchInventory = async (department?: string) => {
+        startTransition(async () => {
+            let data = await getLabInventory();
+            if (department) {
+                data = data.filter(item => item.department === department);
+            }
+            setInventory(data);
+        });
     };
 
     useEffect(() => {
-        fetchInventory();
+        const getLabAssistantDetails = async () => {
+            const loginId = localStorage.getItem('teacherUsername');
+            if(loginId) {
+                const staff = await getStaffDirectory();
+                const assistant = staff.find(s => s.loginId === loginId);
+                if (assistant) {
+                    setLabAssistant(assistant);
+                    fetchInventory(assistant.department);
+                } else {
+                    fetchInventory();
+                }
+            } else {
+                fetchInventory();
+            }
+        };
+        getLabAssistantDetails();
     }, []);
     
     const handleFormSubmission = (state: { message: string | null, errors: any }) => {
@@ -93,7 +116,7 @@ export default function InventoryPage() {
                 toast({ title: 'Success!', description: state.message });
                 setIsModalOpen(false);
                 setEditingItem(null);
-                fetchInventory();
+                if (labAssistant) fetchInventory(labAssistant.department);
             }
         }
     }
@@ -106,10 +129,14 @@ export default function InventoryPage() {
             item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
             item.location.toLowerCase().includes(searchTerm.toLowerCase())
-        ).sort((a, b) => a.name.localeCompare(b.name));
+        ).sort((a, b) => new Date(b.addedOn).getTime() - new Date(a.addedOn).getTime());
     }, [inventory, searchTerm]);
 
     const handleAddClick = () => {
+        if(!labAssistant?.department){
+            toast({ title: 'Error', description: 'Could not determine your department. Please re-login.', variant: 'destructive' });
+            return;
+        }
         setEditingItem(null);
         setIsModalOpen(true);
     };
@@ -129,7 +156,7 @@ export default function InventoryPage() {
         const result = await deleteLabInventoryItemAction(itemToDelete.id);
         if (result.success) {
             toast({ title: 'Success', description: result.message });
-            fetchInventory();
+            if (labAssistant) fetchInventory(labAssistant.department);
         } else {
             toast({ title: 'Error', description: result.message, variant: 'destructive' });
         }
@@ -154,7 +181,7 @@ export default function InventoryPage() {
                     <CardHeader>
                         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                             <div>
-                                <CardTitle>Inventory List</CardTitle>
+                                <CardTitle>Inventory List for {labAssistant?.department} Lab</CardTitle>
                                 <CardDescription>A complete list of all items in the lab inventory.</CardDescription>
                             </div>
                             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -180,17 +207,21 @@ export default function InventoryPage() {
                                         <TableHead>Quantity</TableHead>
                                         <TableHead>Location</TableHead>
                                         <TableHead>Status</TableHead>
+                                        <TableHead>Added On</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {filteredInventory.map((item) => (
+                                    {isPending ? (
+                                        <TableRow><TableCell colSpan={7} className="h-24 text-center">Loading inventory...</TableCell></TableRow>
+                                    ) : filteredInventory.map((item) => (
                                         <TableRow key={item.id}>
                                             <TableCell className="font-medium">{item.name}</TableCell>
                                             <TableCell><Badge variant="secondary">{item.category}</Badge></TableCell>
                                             <TableCell>{item.quantity}</TableCell>
                                             <TableCell>{item.location}</TableCell>
                                             <TableCell>{item.status}</TableCell>
+                                            <TableCell>{format(parseISO(item.addedOn), 'PPP')}</TableCell>
                                             <TableCell className="text-right space-x-1">
                                                 <Button variant="ghost" size="icon" onClick={() => handleEditClick(item)}>
                                                     <Edit className="h-4 w-4" />
@@ -201,6 +232,9 @@ export default function InventoryPage() {
                                             </TableCell>
                                         </TableRow>
                                     ))}
+                                    {!isPending && filteredInventory.length === 0 && (
+                                        <TableRow><TableCell colSpan={7} className="h-24 text-center">No inventory found for this lab.</TableCell></TableRow>
+                                    )}
                                 </TableBody>
                             </Table>
                         </div>
@@ -216,6 +250,7 @@ export default function InventoryPage() {
                 </DialogHeader>
                 <form action={actionToUse} className="py-4 space-y-4">
                     {editingItem && <input type="hidden" name="id" value={editingItem.id} />}
+                    <input type="hidden" name="department" value={labAssistant?.department || ''} />
                     <div className="space-y-2">
                         <Label htmlFor="name">Item Name</Label>
                         <Input id="name" name="name" defaultValue={editingItem?.name} />

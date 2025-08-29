@@ -410,9 +410,9 @@ export const defaultMetadata: Record<string, PageMetadata> = {
 };
 
 export const defaultLabInventory: InventoryItem[] = [
-    { id: 'item-1', name: 'Microscope', category: 'Equipment', quantity: 15, location: 'Cabinet A1', status: 'Available' },
-    { id: 'item-2', name: 'Beakers (500ml)', category: 'Glassware', quantity: 50, location: 'Shelf B2', status: 'Available' },
-    { id: 'item-3', name: 'Hydrochloric Acid (1L)', category: 'Chemical', quantity: 5, location: 'Chemical Storage', status: 'Available' },
+    { id: 'item-1', name: 'Microscope', category: 'Equipment', quantity: 15, location: 'Cabinet A1', status: 'Available', department: 'Chemistry', addedOn: '2024-01-10' },
+    { id: 'item-2', name: 'Beakers (500ml)', category: 'Glassware', quantity: 50, location: 'Shelf B2', status: 'Available', department: 'Chemistry', addedOn: '2024-01-10' },
+    { id: 'item-3', name: 'Hydrochloric Acid (1L)', category: 'Chemical', quantity: 5, location: 'Chemical Storage', status: 'Available', department: 'Chemistry', addedOn: '2024-01-10' },
 ];
 
 const createStudent = (id: string, name: string, rollNumber: number): Student => {
