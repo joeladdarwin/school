@@ -138,6 +138,11 @@ export default function StaffLoginPage() {
             config = await getLibrarianConfig();
             dashboardPath = '/librarian/dashboard';
             break;
+        case 'Administrator':
+             dashboardPath = '/admin/dashboard';
+             // Admin doesn't have a separate config object, we just let them through
+             router.push(dashboardPath);
+             return;
         default:
             setLoginError(`Role "${role}" is not configured for login.`);
             return;
@@ -153,20 +158,30 @@ export default function StaffLoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     try {
-        let userDocRef = doc(db, 'staff', data.username);
-        let userDoc = await getDoc(userDocRef);
+        let userDocRef;
+        let userDoc;
+        let userData;
 
-        if (!userDoc.exists()) {
+        // Check in 'staff' collection first
+        userDocRef = doc(db, 'staff', data.username);
+        userDoc = await getDoc(userDocRef);
+        
+        if (userDoc.exists()) {
+            userData = userDoc.data();
+        } else {
+             // If not found, check in 'administrator' collection
              userDocRef = doc(db, 'administrator', data.username);
              userDoc = await getDoc(userDocRef);
+             if (userDoc.exists()) {
+                 userData = userDoc.data();
+             }
         }
-
-        if (userDoc.exists()) {
-            const staffData = userDoc.data();
-            const passwordMatch = await bcrypt.compare(data.password, staffData.password);
+        
+        if (userData) {
+            const passwordMatch = await bcrypt.compare(data.password, userData.password);
             
             if (passwordMatch) {
-                await handleLoginSuccess(staffData);
+                await handleLoginSuccess(userData);
             } else {
                 setLoginError("Invalid username or password.");
             }
