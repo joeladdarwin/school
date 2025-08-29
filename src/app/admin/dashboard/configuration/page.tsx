@@ -1,5 +1,5 @@
 
-import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, getStudentConfig, getLabAssistantConfig } from "@/lib/actions";
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, getStudentConfig, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getCounselorConfig, getItAdminConfig, getSupportStaffConfig } from "@/lib/actions";
 import { RoleConfigClient } from "@/components/admin/role-config-client";
 
 export default async function AdminConfigurationPage() {
@@ -10,6 +10,11 @@ export default async function AdminConfigurationPage() {
     const librarianConfig = await getLibrarianConfig();
     const studentConfig = await getStudentConfig();
     const labAssistantConfig = await getLabAssistantConfig();
+    const officeStaffConfig = await getOfficeStaffConfig();
+    const sportsCoachConfig = await getSportsCoachConfig();
+    const counselorConfig = await getCounselorConfig();
+    const itAdminConfig = await getItAdminConfig();
+    const supportStaffConfig = await getSupportStaffConfig();
 
     return (
         <div className="space-y-8">
@@ -28,6 +33,11 @@ export default async function AdminConfigurationPage() {
                 initialLibrarianConfig={librarianConfig}
                 initialStudentConfig={studentConfig}
                 initialLabAssistantConfig={labAssistantConfig}
+                initialOfficeStaffConfig={officeStaffConfig}
+                initialSportsCoachConfig={sportsCoachConfig}
+                initialCounselorConfig={counselorConfig}
+                initialItAdminConfig={itAdminConfig}
+                initialSupportStaffConfig={supportStaffConfig}
             />
         </div>
     );

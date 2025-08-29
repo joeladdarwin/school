@@ -421,6 +421,67 @@ export type LabAssistantConfig = {
     }
 }
 
+export type OfficeStaffConfig = {
+    enabled: boolean;
+    features: {
+        studentRecords: Feature;
+        feeCollection: Feature;
+        documentGeneration: Feature;
+        staffAttendance: Feature;
+        communication: Feature;
+        eventScheduling: Feature;
+    }
+}
+
+export type SportsCoachConfig = {
+    enabled: boolean;
+    features: {
+        fitnessTracking: Feature;
+        teamManagement: Feature;
+        practiceSchedules: Feature;
+        equipmentInventory: Feature;
+        eventPlanning: Feature;
+        injuryReports: Feature;
+    }
+}
+
+export type CounselorConfig = {
+    enabled: boolean;
+    features: {
+        counselingRecords: Feature;
+        appointmentScheduling: Feature;
+        progressNotes: Feature;
+        resourceLibrary: Feature;
+        referralManagement: Feature;
+        feedback: Feature;
+    }
+}
+
+export type ItAdminConfig = {
+    enabled: boolean;
+    features: {
+        deviceInventory: Feature;
+        networkStatus: Feature;
+        userManagement: Feature;
+        ticketingSystem: Feature;
+        backupLogs: Feature;
+        security: Feature;
+    }
+}
+
+export type SupportStaffConfig = {
+    enabled: boolean;
+    features: {
+        taskAssignments: Feature;
+        maintenanceTracking: Feature;
+        cleaningLogs: Feature;
+        transportCoordination: Feature;
+        shiftManagement: Feature;
+        emergencyProtocols: Feature;
+    }
+}
+
+
 export type MenuItemConfig = {
     enabled: boolean;
     label: string;

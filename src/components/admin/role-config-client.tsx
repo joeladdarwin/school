@@ -2,16 +2,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, LabAssistantConfig } from "@/lib/types";
+import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction, updateLibrarianConfigAction, updateStudentConfigAction, updateLabAssistantConfigAction } from "@/lib/actions";
+import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction, updateLibrarianConfigAction, updateStudentConfigAction, updateLabAssistantConfigAction, updateOfficeStaffConfigAction, updateSportsCoachConfigAction, updateCounselorConfigAction, updateItAdminConfigAction, updateSupportStaffConfigAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig | LibrarianConfig | StudentConfig | LabAssistantConfig;
+type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig | LibrarianConfig | StudentConfig | LabAssistantConfig | OfficeStaffConfig | SportsCoachConfig | CounselorConfig | ItAdminConfig | SupportStaffConfig;
 
 function RoleConfigCard({
     title,
@@ -99,6 +99,11 @@ export function RoleConfigClient({
     initialLibrarianConfig,
     initialStudentConfig,
     initialLabAssistantConfig,
+    initialOfficeStaffConfig,
+    initialSportsCoachConfig,
+    initialCounselorConfig,
+    initialItAdminConfig,
+    initialSupportStaffConfig,
 }: {
     initialManagerConfig: ManagerConfig;
     initialPrincipalConfig: PrincipalConfig;
@@ -107,6 +112,11 @@ export function RoleConfigClient({
     initialLibrarianConfig: LibrarianConfig;
     initialStudentConfig: StudentConfig;
     initialLabAssistantConfig: LabAssistantConfig;
+    initialOfficeStaffConfig: OfficeStaffConfig;
+    initialSportsCoachConfig: SportsCoachConfig;
+    initialCounselorConfig: CounselorConfig;
+    initialItAdminConfig: ItAdminConfig;
+    initialSupportStaffConfig: SupportStaffConfig;
 }) {
     const [managerConfig, setManagerConfig] = useState(initialManagerConfig);
     const [principalConfig, setPrincipalConfig] = useState(initialPrincipalConfig);
@@ -115,6 +125,12 @@ export function RoleConfigClient({
     const [librarianConfig, setLibrarianConfig] = useState(initialLibrarianConfig);
     const [studentConfig, setStudentConfig] = useState(initialStudentConfig);
     const [labAssistantConfig, setLabAssistantConfig] = useState(initialLabAssistantConfig);
+    const [officeStaffConfig, setOfficeStaffConfig] = useState(initialOfficeStaffConfig);
+    const [sportsCoachConfig, setSportsCoachConfig] = useState(initialSportsCoachConfig);
+    const [counselorConfig, setCounselorConfig] = useState(initialCounselorConfig);
+    const [itAdminConfig, setItAdminConfig] = useState(initialItAdminConfig);
+    const [supportStaffConfig, setSupportStaffConfig] = useState(initialSupportStaffConfig);
+
 
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
@@ -219,6 +235,71 @@ export function RoleConfigClient({
                         config={labAssistantConfig}
                         onConfigChange={(newConfig) => setLabAssistantConfig(newConfig as LabAssistantConfig)}
                         onSave={createSaveHandler(updateLabAssistantConfigAction, labAssistantConfig)}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="office-staff-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Office Staff Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Office Staff"
+                        description="Enable the Office Staff role and toggle access to specific features."
+                        config={officeStaffConfig}
+                        onConfigChange={(newConfig) => setOfficeStaffConfig(newConfig as OfficeStaffConfig)}
+                        onSave={createSaveHandler(updateOfficeStaffConfigAction, officeStaffConfig)}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="sports-coach-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Sports Coach Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Sports Coach"
+                        description="Enable the Sports Coach role and toggle access to specific features."
+                        config={sportsCoachConfig}
+                        onConfigChange={(newConfig) => setSportsCoachConfig(newConfig as SportsCoachConfig)}
+                        onSave={createSaveHandler(updateSportsCoachConfigAction, sportsCoachConfig)}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="counselor-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Counselor Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Counselor"
+                        description="Enable the Counselor role and toggle access to specific features."
+                        config={counselorConfig}
+                        onConfigChange={(newConfig) => setCounselorConfig(newConfig as CounselorConfig)}
+                        onSave={createSaveHandler(updateCounselorConfigAction, counselorConfig)}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="it-admin-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">IT Administrator Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="IT Administrator"
+                        description="Enable the IT Administrator role and toggle access to specific features."
+                        config={itAdminConfig}
+                        onConfigChange={(newConfig) => setItAdminConfig(newConfig as ItAdminConfig)}
+                        onSave={createSaveHandler(updateItAdminConfigAction, itAdminConfig)}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="support-staff-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Support Staff Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Support Staff"
+                        description="Enable the Support Staff role and toggle access to specific features."
+                        config={supportStaffConfig}
+                        onConfigChange={(newConfig) => setSupportStaffConfig(newConfig as SupportStaffConfig)}
+                        onSave={createSaveHandler(updateSupportStaffConfigAction, supportStaffConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>
