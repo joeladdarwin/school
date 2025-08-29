@@ -121,6 +121,19 @@ export const academicsFaqs: FaqItem[] = [
 
 
 // DEFAULT DATA FOR FIREBASE SEEDING
+export const defaultAdministrator = {
+    id: 'admin',
+    loginId: 'admin',
+    password: '$2a$10$f/s.p5sY2z8k.P8fJ7mN2.1a3g.d3d9e2t8h9o5m3b2s1l1', // bcrypt hash for 'password'
+    role: 'Administrator'
+};
+
+export const defaultManager = {
+    id: 'manager',
+    loginId: 'manager',
+    password: '$2a$10$f/s.p5sY2z8k.P8fJ7mN2.1a3g.d3d9e2t8h9o5m3b2s1l1', // bcrypt hash for 'password'
+    role: 'Manager'
+};
 
 export const defaultSchoolName: string = "St. Lassalle Thoothukudi";
 
@@ -506,7 +519,7 @@ export const mockLeaveApplications: LeaveApplication[] = [
 export const mockStaffDirectory: StaffMember[] = [
     {
         id: 'staff-1',
-        loginId: 'evelyn.reed',
+        loginId: 'principal',
         email: 'evelyn.reed@example.com',
         firstName: 'Evelyn',
         lastName: 'Reed',

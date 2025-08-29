@@ -16,7 +16,7 @@ import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCa
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -898,6 +898,8 @@ export async function saveRemarkAction(remark: Remark) {
 
 // Staff Directory Actions
 export async function getStaffDirectory(): Promise<StaffMember[]> {
+    const administrator = await seedDocument('administrator', defaultAdministrator.id, defaultAdministrator);
+    await seedDocument('staff', defaultManager.id, defaultManager);
     return seedCollection<StaffMember>('teachers', mockStaffDirectory);
 }
 
