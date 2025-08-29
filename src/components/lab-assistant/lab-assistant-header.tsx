@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 import { LogOut, Menu, Bug } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LabAssistantNav } from "./lab-assistant-nav";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   AlertDialog,
@@ -19,9 +19,27 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { getStaffDirectory } from "@/lib/actions";
+import type { StaffMember } from "@/lib/types";
 
 export function LabAssistantHeader() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [department, setDepartment] = useState<string>("");
+
+  useEffect(() => {
+    const fetchStaffDetails = async () => {
+        const teacherUsername = localStorage.getItem('teacherUsername'); // Using the same localStorage key
+        if (teacherUsername) {
+            const staffDirectory = await getStaffDirectory();
+            const staffMember = staffDirectory.find(s => s.loginId === teacherUsername);
+            if (staffMember && staffMember.department) {
+                setDepartment(staffMember.department);
+            }
+        }
+    };
+    fetchStaffDetails();
+  }, []);
+
 
   const handleLogout = () => {
     // In a real app, you would invalidate the session here.
@@ -50,7 +68,7 @@ export function LabAssistantHeader() {
                   </Sheet>
             </div>
             <div className="hidden md:block text-lg font-semibold">
-              Lab Assistant Dashboard
+              {department ? `${department} Lab Assistant Dashboard` : 'Lab Assistant Dashboard'}
             </div>
         </div>
         <div className="flex-1 md:flex-none flex justify-end items-center gap-2">
