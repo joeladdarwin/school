@@ -1,5 +1,5 @@
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -309,6 +309,18 @@ export const defaultStudentConfig: StudentConfig = {
         personal: { enabled: true, label: "Personal", description: "View personal details." },
         todaysHomework: { enabled: true, label: "Today's Homework", description: "View homework for the day." },
         applyLeave: { enabled: true, label: "Apply Leave", description: "Apply for leave." },
+    }
+};
+
+export const defaultLabAssistantConfig: LabAssistantConfig = {
+    enabled: true,
+    features: {
+        inventory: { enabled: true, label: "Inventory", description: "Manage lab equipment and supplies." },
+        booking: { enabled: true, label: "Booking", description: "View lab booking schedules." },
+        safety: { enabled: true, label: "Safety", description: "Access safety checklists and report incidents." },
+        studentActivity: { enabled: true, label: "Student Activity", description: "Track student attendance and activity in labs." },
+        maintenance: { enabled: true, label: "Maintenance", description: "Submit maintenance requests for equipment." },
+        documentation: { enabled: true, label: "Documentation", description: "Log experiments and maintain records." },
     }
 };
 

@@ -1,0 +1,48 @@
+
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { Toaster } from '@/components/ui/toaster';
+import { LabAssistantHeader } from '@/components/lab-assistant/lab-assistant-header';
+import { LabAssistantNav } from '@/components/lab-assistant/lab-assistant-nav';
+import { ThemeProvider } from '@/components/theme-provider';
+
+export default function LabAssistantLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const isLoginPage = pathname === '/teachers/login'; // Lab Assistant uses the same login page
+
+  if (isLoginPage) {
+    return (
+        <div className="flex flex-col min-h-screen justify-center bg-muted/40">
+            {children}
+            <Toaster />
+        </div>
+    );
+  }
+
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+        <div className="flex min-h-screen">
+            <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
+                <LabAssistantNav />
+            </aside>
+            <div className="md:pl-[220px] flex flex-col flex-1">
+                <LabAssistantHeader />
+                <main className="flex-grow p-4 md:p-8 bg-muted/50">
+                {children}
+                </main>
+            </div>
+            <Toaster />
+        </div>
+    </ThemeProvider>
+  );
+}

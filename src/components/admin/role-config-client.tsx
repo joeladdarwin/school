@@ -2,16 +2,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig } from "@/lib/types";
+import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, LabAssistantConfig } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction, updateLibrarianConfigAction, updateStudentConfigAction } from "@/lib/actions";
+import { updateManagerConfigAction, updatePrincipalConfigAction, updateAccountantConfigAction, updateTeacherConfigAction, updateLibrarianConfigAction, updateStudentConfigAction, updateLabAssistantConfigAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig | LibrarianConfig | StudentConfig;
+type Config = ManagerConfig | PrincipalConfig | AccountantConfig | TeacherConfig | LibrarianConfig | StudentConfig | LabAssistantConfig;
 
 function RoleConfigCard({
     title,
@@ -98,6 +98,7 @@ export function RoleConfigClient({
     initialTeacherConfig,
     initialLibrarianConfig,
     initialStudentConfig,
+    initialLabAssistantConfig,
 }: {
     initialManagerConfig: ManagerConfig;
     initialPrincipalConfig: PrincipalConfig;
@@ -105,6 +106,7 @@ export function RoleConfigClient({
     initialTeacherConfig: TeacherConfig;
     initialLibrarianConfig: LibrarianConfig;
     initialStudentConfig: StudentConfig;
+    initialLabAssistantConfig: LabAssistantConfig;
 }) {
     const [managerConfig, setManagerConfig] = useState(initialManagerConfig);
     const [principalConfig, setPrincipalConfig] = useState(initialPrincipalConfig);
@@ -112,6 +114,7 @@ export function RoleConfigClient({
     const [teacherConfig, setTeacherConfig] = useState(initialTeacherConfig);
     const [librarianConfig, setLibrarianConfig] = useState(initialLibrarianConfig);
     const [studentConfig, setStudentConfig] = useState(initialStudentConfig);
+    const [labAssistantConfig, setLabAssistantConfig] = useState(initialLabAssistantConfig);
 
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
@@ -203,6 +206,19 @@ export function RoleConfigClient({
                         config={studentConfig}
                         onConfigChange={(newConfig) => setStudentConfig(newConfig as StudentConfig)}
                         onSave={createSaveHandler(updateStudentConfigAction, studentConfig)}
+                        isPending={isPending}
+                    />
+                 </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="lab-assistant-config" className="border rounded-lg bg-card">
+                 <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">Lab Assistant Role</AccordionTrigger>
+                 <AccordionContent className="p-6 pt-0">
+                    <RoleConfigCard
+                        title="Lab Assistant"
+                        description="Enable the Lab Assistant role and toggle access to specific features."
+                        config={labAssistantConfig}
+                        onConfigChange={(newConfig) => setLabAssistantConfig(newConfig as LabAssistantConfig)}
+                        onSave={createSaveHandler(updateLabAssistantConfigAction, labAssistantConfig)}
                         isPending={isPending}
                     />
                  </AccordionContent>

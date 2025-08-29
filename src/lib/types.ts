@@ -409,6 +409,18 @@ export type StudentConfig = {
     }
 }
 
+export type LabAssistantConfig = {
+    enabled: boolean;
+    features: {
+        inventory: Feature;
+        booking: Feature;
+        safety: Feature;
+        studentActivity: Feature;
+        maintenance: Feature;
+        documentation: Feature;
+    }
+}
+
 export type MenuItemConfig = {
     enabled: boolean;
     label: string;

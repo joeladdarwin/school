@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Megaphone } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction } from '@/lib/actions';
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig } from '@/lib/actions';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import * as bcrypt from 'bcryptjs';
@@ -38,7 +38,7 @@ const mockAnnouncements = [
     "Library will remain closed for maintenance this Friday."
 ];
 
-const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teacher", "Librarian"];
+const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teacher", "Librarian", "Lab Assistant"];
 
 function ResetPasswordSubmitButton() {
     const { pending } = useFormStatus();
@@ -140,6 +140,10 @@ export default function StaffLoginPage() {
         case 'Librarian':
             config = await getLibrarianConfig();
             dashboardPath = '/librarian/dashboard';
+            break;
+        case 'Lab Assistant':
+            config = await getLabAssistantConfig();
+            dashboardPath = '/lab-assistant/dashboard';
             break;
         case 'Administrator':
              dashboardPath = '/admin/dashboard';
