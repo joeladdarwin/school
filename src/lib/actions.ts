@@ -12,11 +12,11 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -812,6 +812,20 @@ export async function updateStudentConfigAction(newConfig: StudentConfig) {
         await setDoc(doc(db, 'configuration', 'student'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Student configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update configuration.' };
+    }
+}
+
+export async function getLabAssistantConfig(): Promise<LabAssistantConfig> {
+    return seedDocument<LabAssistantConfig>('configuration', 'labAssistant', defaultLabAssistantConfig);
+}
+
+export async function updateLabAssistantConfigAction(newConfig: LabAssistantConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'labAssistant'), newConfig);
+        revalidatePath('/admin/dashboard/configuration');
+        return { success: true, message: 'Lab Assistant configuration updated successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to update configuration.' };
     }
