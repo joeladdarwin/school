@@ -130,6 +130,8 @@ export type Student = {
   siblingSection?: string;
   applyingForClass?: string;
   className?: string; // Used in student list
+  gender?: 'Male' | 'Female' | 'Other';
+  medicalConditions?: string;
 };
 
 export type Applicant = Omit<Student, 'id' | 'name' | 'rollNumber'> & {
@@ -153,11 +155,7 @@ export type TeacherClass = {
   name: string; // e.g., "Std 10"
   section?: string; // e.g. "A Section"
   subject?: string;
-  students: {
-    id: string;
-    name: string;
-    rollNumber: number;
-  }[];
+  students: Student[];
   totalUnits?: number;
   units?: Unit[];
   classTeacherId?: string;
