@@ -119,6 +119,7 @@ export default function StaffLoginPage() {
 
   const username = watch("username");
   const password = watch("password");
+  const role = watch("role");
 
   useEffect(() => {
     setUsernameLength(username?.length || 0);
@@ -252,7 +253,7 @@ export default function StaffLoginPage() {
                     control={control}
                     name="role"
                     render={({ field }) => (
-                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                         <Select onValueChange={field.onChange} defaultValue={field.value} disabled={usernameLength > 0}>
                             <SelectTrigger id="role">
                                 <SelectValue placeholder="Select a role" />
                             </SelectTrigger>
@@ -266,15 +267,18 @@ export default function StaffLoginPage() {
                 />
               {errors.role && <p className="text-sm text-destructive">{errors.role.message}</p>}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input 
-                id="username" 
-                placeholder="e.g., principal or teacher" 
-                {...register("username")}
-              />
-              {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
-            </div>
+
+            {role && (
+              <div className="space-y-2">
+                <Label htmlFor="username">Username</Label>
+                <Input 
+                  id="username" 
+                  placeholder="e.g., principal or teacher" 
+                  {...register("username")}
+                />
+                {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
+              </div>
+            )}
             
             {usernameLength >= 4 && (
                 <div className="space-y-2">
