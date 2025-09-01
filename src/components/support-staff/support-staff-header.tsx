@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { LogOut, Menu, Bug, CalendarPlus } from "lucide-react";
+import { LogOut, Menu, Bug, CalendarPlus, Calendar as CalendarIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SupportStaffNav } from "./support-staff-nav";
 import { useState } from "react";
@@ -26,6 +26,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { DateRange } from "react-day-picker";
 import { Textarea } from "../ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
 
 
 export function SupportStaffHeader() {
@@ -105,13 +108,43 @@ export function SupportStaffHeader() {
                                 Date(s)
                             </Label>
                             <div className="col-span-3">
-                                 <Calendar
-                                    mode="range"
-                                    selected={date}
-                                    onSelect={setDate}
-                                    className="rounded-md border w-auto inline-block"
-                                    max={3}
-                                />
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            id="date"
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full justify-start text-left font-normal",
+                                                !date && "text-muted-foreground"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {date?.from ? (
+                                                date.to ? (
+                                                    <>
+                                                        {format(date.from, "LLL dd, y")} -{" "}
+                                                        {format(date.to, "LLL dd, y")}
+                                                    </>
+                                                ) : (
+                                                    format(date.from, "LLL dd, y")
+                                                )
+                                            ) : (
+                                                <span>Pick a date range</span>
+                                            )}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            initialFocus
+                                            mode="range"
+                                            defaultMonth={date?.from}
+                                            selected={date}
+                                            onSelect={setDate}
+                                            numberOfMonths={1}
+                                            max={3}
+                                        />
+                                    </PopoverContent>
+                                </Popover>
                             </div>
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
