@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState, ChangeEvent, useTransition } from 'react';
+import { useState, useEffect, useActionState, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -48,34 +48,273 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useFormStatus } from 'react-dom';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useForm, Controller } from 'react-hook-form';
+import { cn } from '@/lib/utils';
 
 
-function SubmitButton({ isEditing }: { isEditing: boolean }) {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" disabled={pending}>
-            {isEditing 
-                ? (pending ? 'Saving...' : 'Save Changes')
-                : (pending ? 'Adding Staff...' : 'Add Staff')
-            }
-        </Button>
-    )
-}
+const staffMemberSchema = z.object({
+    id: z.string().optional(),
+    loginId: z.string().min(1, "Login ID is required"),
+    password: z.string().optional(),
+    firstName: z.string().min(1, "First name is required"),
+    middleName: z.string().optional(),
+    lastName: z.string().min(1, "Last name is required"),
+    email: z.string().email("Please enter a valid email."),
+    dateOfBirth: z.string().min(1, "Date of birth is required"),
+    gender: z.enum(['Male', 'Female', 'Other'], { required_error: "Gender is required" }),
+    maritalStatus: z.enum(['Single', 'Married', 'Other'], { required_error: "Marital status is required" }),
+    role: z.string().min(1, "Role is required"),
+    educationalQualification: z.string().min(1, "Qualification is required"),
+    contactNumber: z.string().min(1, "Contact number is required"),
+    alternateContactNumber: z.string().optional(),
+    department: z.string().min(1, "Department is required"),
+    experienceInYears: z.coerce.number().min(0, "Experience must be a positive number"),
+    emergencyContactName: z.string().min(1, "Emergency contact name is required"),
+    emergencyContactNumber: z.string().min(1, "Emergency contact number is required"),
+});
+
+type StaffFormData = z.infer<typeof staffMemberSchema>;
 
 const schoolRoles = [
-    "Principal",
-    "Manager",
-    "Accountant",
-    "Teacher",
-    "Librarian",
-    "Lab Assistant",
-    "Office Staff",
-    "Sports Coach",
-    "Counselor",
-    "IT Administrator",
-    "Support Staff"
+    "Principal", "Manager", "Accountant", "Teacher", "Librarian", 
+    "Lab Assistant", "Office Staff", "Sports Coach", "Counselor", 
+    "IT Administrator", "Support Staff"
 ];
+
+
+function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember | null, onFormSubmit: (data: FormData) => void }) {
+    const { register, handleSubmit, formState: { errors }, setValue, watch, control } = useForm<StaffFormData>({
+        resolver: zodResolver(staffMemberSchema),
+        defaultValues: {
+            id: editingStaff?.id || undefined,
+            loginId: editingStaff?.loginId || '',
+            firstName: editingStaff?.firstName || '',
+            lastName: editingStaff?.lastName || '',
+            middleName: editingStaff?.middleName || '',
+            email: editingStaff?.email || '',
+            dateOfBirth: editingStaff?.dateOfBirth ? format(parse(editingStaff.dateOfBirth, 'yyyy-MM-dd', new Date()), 'yyyy-MM-dd') : '',
+            gender: editingStaff?.gender,
+            maritalStatus: editingStaff?.maritalStatus,
+            role: editingStaff?.role,
+            educationalQualification: editingStaff?.educationalQualification,
+            contactNumber: editingStaff?.contactNumber,
+            alternateContactNumber: editingStaff?.alternateContactNumber,
+            department: editingStaff?.department,
+            experienceInYears: editingStaff?.experienceInYears,
+            emergencyContactName: editingStaff?.emergencyContactName,
+            emergencyContactNumber: editingStaff?.emergencyContactNumber,
+        },
+        mode: 'onChange' // Validate on change
+    });
+    const { pending } = useFormStatus();
+    const { toast } = useToast();
+
+    const firstName = watch("firstName");
+    const lastName = watch("lastName");
+    const dateOfBirth = watch("dateOfBirth");
+    
+    const handleGenerateLoginId = () => {
+        if (firstName && lastName) {
+            const generatedId = `${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`;
+            setValue("loginId", generatedId, { shouldValidate: true });
+        } else {
+            toast({ title: "Cannot Generate ID", description: "Please enter a first and last name.", variant: "destructive" });
+        }
+    };
+
+    const handleGeneratePassword = () => {
+        if (firstName && dateOfBirth) {
+            const namePart = firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a');
+            const dobPart = format(new Date(dateOfBirth), 'ddMM');
+            const generatedPassword = `${namePart.charAt(0).toUpperCase()}${namePart.slice(1)}${dobPart}@!`;
+            setValue("password", generatedPassword, { shouldValidate: true });
+        } else {
+            toast({ title: "Cannot Generate Password", description: "Please enter a first name and date of birth.", variant: "destructive" });
+        }
+    };
+    
+    const processSubmit = (data: StaffFormData) => {
+        const formData = new FormData();
+        Object.entries(data).forEach(([key, value]) => {
+            if (value !== undefined && value !== null) {
+                formData.append(key, String(value));
+            }
+        });
+        onFormSubmit(formData);
+    }
+
+    return (
+        <form onSubmit={handleSubmit(processSubmit)}>
+            <div className="py-4 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-1">
+                        <Label htmlFor="firstName">First Name</Label>
+                        <Input id="firstName" {...register("firstName")} className={cn(errors.firstName && "border-destructive")} />
+                        {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="middleName">Middle Name</Label>
+                        <Input id="middleName" {...register("middleName")} />
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="lastName">Last Name</Label>
+                        <Input id="lastName" {...register("lastName")} className={cn(errors.lastName && "border-destructive")} />
+                        {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                        <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                        <Input id="dateOfBirth" type="date" {...register("dateOfBirth")} className={cn(errors.dateOfBirth && "border-destructive")} />
+                        {errors.dateOfBirth && <p className="text-sm text-destructive">{errors.dateOfBirth.message}</p>}
+                    </div>
+                     <div className="space-y-1">
+                        <Label htmlFor="gender">Gender</Label>
+                        <Controller name="gender" control={control} render={({ field }) => (
+                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className={cn(errors.gender && "border-destructive")}><SelectValue placeholder="Select Gender" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Male">Male</SelectItem>
+                                    <SelectItem value="Female">Female</SelectItem>
+                                    <SelectItem value="Other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        )} />
+                        {errors.gender && <p className="text-sm text-destructive">{errors.gender.message}</p>}
+                    </div>
+                </div>
+                
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                        <Label htmlFor="maritalStatus">Marital Status</Label>
+                        <Controller name="maritalStatus" control={control} render={({ field }) => (
+                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className={cn(errors.maritalStatus && "border-destructive")}><SelectValue placeholder="Select Status" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Single">Single</SelectItem>
+                                    <SelectItem value="Married">Married</SelectItem>
+                                    <SelectItem value="Other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        )} />
+                         {errors.maritalStatus && <p className="text-sm text-destructive">{errors.maritalStatus.message}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="role">Role</Label>
+                         <Controller name="role" control={control} render={({ field }) => (
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className={cn(errors.role && "border-destructive")}><SelectValue placeholder="Select a role" /></SelectTrigger>
+                                <SelectContent>
+                                    {schoolRoles.map(role => (
+                                        <SelectItem key={role} value={role}>{role}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                         )} />
+                        {errors.role && <p className="text-sm text-destructive">{errors.role.message}</p>}
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                        <Label htmlFor="department">Department</Label>
+                        <Input id="department" placeholder="e.g., Mathematics, Science" {...register("department")} className={cn(errors.department && "border-destructive")} />
+                        {errors.department && <p className="text-sm text-destructive">{errors.department.message}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="educationalQualification">Educational Qualification</Label>
+                        <Input id="educationalQualification" {...register("educationalQualification")} className={cn(errors.educationalQualification && "border-destructive")} />
+                        {errors.educationalQualification && <p className="text-sm text-destructive">{errors.educationalQualification.message}</p>}
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                        <Label htmlFor="contactNumber">Contact Number</Label>
+                        <Input id="contactNumber" type="tel" {...register("contactNumber")} className={cn(errors.contactNumber && "border-destructive")} />
+                        {errors.contactNumber && <p className="text-sm text-destructive">{errors.contactNumber.message}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
+                        <Input id="alternateContactNumber" type="tel" {...register("alternateContactNumber")} />
+                    </div>
+                </div>
+
+                <div className="space-y-1">
+                    <Label htmlFor="experienceInYears">Experience (in years)</Label>
+                    <Input id="experienceInYears" type="number" {...register("experienceInYears")} className={cn(errors.experienceInYears && "border-destructive")} />
+                    {errors.experienceInYears && <p className="text-sm text-destructive">{errors.experienceInYears.message}</p>}
+                </div>
+                
+                <div className="space-y-1">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" placeholder="Used for notifications" {...register("email")} className={cn(errors.email && "border-destructive")} />
+                    {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+                </div>
+
+                <div className="border-t pt-4 mt-4 space-y-4">
+                    <p className="text-sm font-semibold mb-2">Login Credentials</p>
+                    <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="loginId">Login ID</Label>
+                            {!editingStaff && (
+                                <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGenerateLoginId}>
+                                    Generate
+                                </Button>
+                            )}
+                        </div>
+                        <Input id="loginId" {...register("loginId")} readOnly={!!editingStaff} className={cn(errors.loginId && "border-destructive")} />
+                        {errors.loginId && <p className="text-sm text-destructive">{errors.loginId.message}</p>}
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="password">Password</Label>
+                            {!editingStaff && (
+                                <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGeneratePassword}>
+                                    Generate
+                                </Button>
+                            )}
+                        </div>
+                        <Input id="password" {...register("password")} placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} />
+                        {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+                    </div>
+                </div>
+
+                <div className="border-t pt-4 mt-4">
+                    <p className="text-sm font-semibold mb-2">Emergency Contact</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                            <Label htmlFor="emergencyContactName">Contact Name</Label>
+                            <Input id="emergencyContactName" {...register("emergencyContactName")} className={cn(errors.emergencyContactName && "border-destructive")} />
+                             {errors.emergencyContactName && <p className="text-sm text-destructive">{errors.emergencyContactName.message}</p>}
+                        </div>
+                        <div className="space-y-1">
+                            <Label htmlFor="emergencyContactNumber">Contact Number</Label>
+                            <Input id="emergencyContactNumber" type="tel" {...register("emergencyContactNumber")} className={cn(errors.emergencyContactNumber && "border-destructive")} />
+                            {errors.emergencyContactNumber && <p className="text-sm text-destructive">{errors.emergencyContactNumber.message}</p>}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="outline" type="button">Cancel</Button>
+                </DialogClose>
+                 <Button type="submit" disabled={pending}>
+                    {editingStaff 
+                        ? (pending ? 'Saving...' : 'Save Changes')
+                        : (pending ? 'Adding Staff...' : 'Add Staff')
+                    }
+                </Button>
+            </DialogFooter>
+        </form>
+    );
+}
 
 
 export default function ManageStaffPage() {
@@ -84,72 +323,30 @@ export default function ManageStaffPage() {
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
     const { toast } = useToast();
     
-    // State for controlled components in the form
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [loginId, setLoginId] = useState('');
-    const [password, setPassword] = useState('');
-    const [dateOfBirth, setDateOfBirth] = useState('');
-
-
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     const [staffToDelete, setStaffToDelete] = useState<StaffMember | null>(null);
     const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
 
-    const [isPending, startTransition] = useTransition();
+    const [isFetchPending, startFetchTransition] = useTransition();
+    const [isActionPending, startActionTransition] = useTransition();
 
     const fetchStaff = () => {
-        getStaffDirectory().then(setStaff);
+        startFetchTransition(() => {
+            getStaffDirectory().then(setStaff);
+        });
     }
 
-    // Fetch initial staff data
     useEffect(() => {
         fetchStaff();
     }, []);
-
-    const [formState, formAction] = useActionState(editingStaff ? updateStaffMemberAction : addStaffMemberAction, {
-        message: null,
-        errors: null,
-    });
     
-    const handleGenerateLoginId = () => {
-        if(firstName && lastName) {
-            const generatedId = `${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`;
-            setLoginId(generatedId);
-        } else {
-            toast({
-                title: "Cannot Generate ID",
-                description: "Please enter a first and last name to generate a Login ID.",
-                variant: "destructive"
-            });
-        }
-    };
-
-    const handleGeneratePassword = () => {
-        if (!dateOfBirth) {
-            toast({ title: "Date of birth required", description: "Please enter a date of birth to generate a password.", variant: "destructive" });
-            return;
-        }
-        setPassword(format(new Date(dateOfBirth), 'ddMMyyyy'));
-    }
-
     const handleOpenAddModal = () => {
         setEditingStaff(null);
-        setFirstName('');
-        setLastName('');
-        setLoginId('');
-        setPassword('');
-        setDateOfBirth('');
         setIsModalOpen(true);
     };
     
     const handleOpenEditModal = (staffMember: StaffMember) => {
         setEditingStaff(staffMember);
-        setFirstName(staffMember.firstName);
-        setLastName(staffMember.lastName);
-        setLoginId(staffMember.loginId);
-        setDateOfBirth(staffMember.dateOfBirth);
-        setPassword('');
         setIsModalOpen(true);
     };
 
@@ -157,15 +354,30 @@ export default function ManageStaffPage() {
         setStaffToDelete(staffMember);
         setIsDeleteAlertOpen(true);
     };
+    
+     const handleFormSubmit = (formData: FormData) => {
+        startActionTransition(async () => {
+            const action = editingStaff ? updateStaffMemberAction : addStaffMemberAction;
+            const result = await action(null, formData);
+            if (result.errors) {
+                toast({ title: 'Error', description: result.message, variant: 'destructive' });
+            } else {
+                toast({ title: 'Success!', description: result.message });
+                setIsModalOpen(false);
+                setEditingStaff(null);
+                fetchStaff();
+            }
+        });
+    };
 
     const handleConfirmDelete = () => {
         if (!staffToDelete) return;
 
-        startTransition(async () => {
+        startActionTransition(async () => {
             const result = await deleteStaffMemberAction(staffToDelete.id, staffToDelete.loginId);
             if (result.success) {
                 toast({ title: 'Success', description: result.message });
-                fetchStaff(); // Refresh the list
+                fetchStaff();
             } else {
                 toast({ title: 'Error', description: result.message, variant: 'destructive' });
             }
@@ -175,19 +387,6 @@ export default function ManageStaffPage() {
         });
     };
 
-
-    useEffect(() => {
-        if(formState.message) {
-            if(formState.errors || formState.message.includes('error') || formState.message.includes('Failed')) {
-                toast({ title: 'Error', description: formState.message, variant: 'destructive' });
-            } else {
-                toast({ title: 'Success!', description: formState.message });
-                setIsModalOpen(false);
-                setEditingStaff(null);
-                fetchStaff();
-            }
-        }
-    }, [formState, toast]);
 
     return (
         <div className="space-y-8">
@@ -214,7 +413,11 @@ export default function ManageStaffPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {staff.map((member) => {
+                                {isFetchPending ? (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-center h-24">Loading staff...</TableCell>
+                                    </TableRow>
+                                ) : staff.map((member) => {
                                     const fullName = [member.firstName, member.middleName, member.lastName].filter(Boolean).join(' ');
                                     return (
                                         <TableRow key={member.id}>
@@ -257,147 +460,7 @@ export default function ManageStaffPage() {
                             {editingStaff ? 'Update the details for this staff member.' : 'Enter the details for the new staff member.'}
                         </DialogDescription>
                     </DialogHeader>
-                    <form action={formAction}>
-                        {editingStaff && <input type="hidden" name="id" value={editingStaff.id} />}
-                        <div className="py-4 space-y-4">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="firstName">First Name</Label>
-                                    <Input id="firstName" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="middleName">Middle Name</Label>
-                                    <Input id="middleName" name="middleName" defaultValue={editingStaff?.middleName}/>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="lastName">Last Name</Label>
-                                    <Input id="lastName" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                                    <Input id="dateOfBirth" name="dateOfBirth" type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} />
-                                </div>
-                                 <div className="space-y-2">
-                                    <Label htmlFor="gender">Gender</Label>
-                                    <Select name="gender" defaultValue={editingStaff?.gender}>
-                                        <SelectTrigger id="gender"><SelectValue placeholder="Select Gender" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Male">Male</SelectItem>
-                                            <SelectItem value="Female">Female</SelectItem>
-                                            <SelectItem value="Other">Other</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="maritalStatus">Marital Status</Label>
-                                    <Select name="maritalStatus" defaultValue={editingStaff?.maritalStatus}>
-                                        <SelectTrigger id="maritalStatus"><SelectValue placeholder="Select Status" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Single">Single</SelectItem>
-                                            <SelectItem value="Married">Married</SelectItem>
-                                            <SelectItem value="Other">Other</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="role">Role</Label>
-                                    <Select name="role" defaultValue={editingStaff?.role}>
-                                        <SelectTrigger id="role"><SelectValue placeholder="Select a role" /></SelectTrigger>
-                                        <SelectContent>
-                                            {schoolRoles.map(role => (
-                                                <SelectItem key={role} value={role}>{role}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="department">Department</Label>
-                                    <Input id="department" name="department" placeholder="e.g., Mathematics, Science" defaultValue={editingStaff?.department} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="educationalQualification">Educational Qualification</Label>
-                                    <Input id="educationalQualification" name="educationalQualification" defaultValue={editingStaff?.educationalQualification}/>
-                                </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactNumber">Contact Number</Label>
-                                    <Input id="contactNumber" name="contactNumber" type="tel" defaultValue={editingStaff?.contactNumber}/>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
-                                    <Input id="alternateContactNumber" name="alternateContactNumber" type="tel" defaultValue={editingStaff?.alternateContactNumber}/>
-                                </div>
-                            </div>
-                            
-                            <div className="space-y-2">
-                                <Label htmlFor="experienceInYears">Experience (in years)</Label>
-                                <Input id="experienceInYears" name="experienceInYears" type="number" defaultValue={editingStaff?.experienceInYears}/>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="email">Email</Label>
-                                <Input id="email" name="email" type="email" placeholder="Used for notifications" defaultValue={editingStaff?.email}/>
-                            </div>
-                            
-                            <div className="border-t pt-4 mt-4 space-y-4">
-                                <p className="text-sm font-semibold mb-2">Login Credentials</p>
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                        <Label htmlFor="loginId">Login ID</Label>
-                                        {!editingStaff && (
-                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGenerateLoginId}>
-                                                Generate
-                                            </Button>
-                                        )}
-                                    </div>
-                                    <Input id="loginId" name="loginId" value={loginId} readOnly={!!editingStaff} onChange={(e) => setLoginId(e.target.value)} />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                        <Label htmlFor="password">Password</Label>
-                                        {!editingStaff && (
-                                            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleGeneratePassword}>
-                                                Generate
-                                            </Button>
-                                        )}
-                                    </div>
-                                    <Input id="password" name="password" type="text" placeholder={editingStaff ? "Leave blank to keep unchanged" : "Min. 6 characters"} value={password} onChange={(e) => setPassword(e.target.value)} />
-                                </div>
-                            </div>
-
-                            <div className="border-t pt-4 mt-4">
-                                <p className="text-sm font-semibold mb-2">Emergency Contact</p>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="emergencyContactName">Contact Name</Label>
-                                        <Input id="emergencyContactName" name="emergencyContactName" defaultValue={editingStaff?.emergencyContactName}/>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="emergencyContactNumber">Contact Number</Label>
-                                        <Input id="emergencyContactNumber" name="emergencyContactNumber" type="tel" defaultValue={editingStaff?.emergencyContactNumber}/>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button variant="outline" type="button">Cancel</Button>
-                            </DialogClose>
-                            <SubmitButton isEditing={!!editingStaff} />
-                        </DialogFooter>
-                    </form>
+                    <StaffForm editingStaff={editingStaff} onFormSubmit={handleFormSubmit} />
                 </DialogContent>
             </Dialog>
 
@@ -421,10 +484,10 @@ export default function ManageStaffPage() {
                         <AlertDialogCancel onClick={() => setDeleteConfirmationText("")}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleConfirmDelete}
-                            disabled={deleteConfirmationText !== 'DELETE' || isPending}
+                            disabled={deleteConfirmationText !== 'DELETE' || isActionPending}
                             className="bg-destructive hover:bg-destructive/90"
                         >
-                            {isPending ? 'Deleting...' : 'Delete'}
+                            {isActionPending ? 'Deleting...' : 'Delete'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
