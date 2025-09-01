@@ -12,7 +12,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
@@ -1779,5 +1779,64 @@ export async function deleteLabInventoryItemAction(itemId: string) {
         return { success: true, message: 'Item deleted successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to delete item.' };
+    }
+}
+
+// Lab Experiment Actions
+const labExperimentSchema = z.object({
+  labName: z.string().min(1),
+  studentId: z.string().min(1, "Student is required."),
+  studentName: z.string().min(1),
+  className: z.string().min(1),
+  section: z.string().min(1),
+  experimentDone: z.string().min(5, "Experiment details are required."),
+  productsUsed: z.array(z.string()).optional(),
+  assistedTeacher: z.string().min(1, "Assisted teacher is required."),
+  date: z.string().min(1, "Date is required."),
+  time: z.string().min(1, "Time is required."),
+});
+
+export async function getLabExperiments(): Promise<LabExperiment[]> {
+    const snapshot = await getDocs(collection(db, "labexperiment"));
+    if (snapshot.empty) {
+        return [];
+    }
+    return snapshot.docs.map(doc => doc.data() as LabExperiment);
+}
+
+export async function addLabExperimentAction(prevState: any, formData: FormData) {
+    const studentInfo = formData.get('studentId')?.toString().split('|') || [];
+    const productsUsed = formData.getAll('productsUsed').map(String);
+
+    const validatedFields = labExperimentSchema.safeParse({
+        labName: formData.get('labName'),
+        studentId: studentInfo[0],
+        studentName: studentInfo[1],
+        className: studentInfo[2]?.split(',')[0].trim(),
+        section: studentInfo[2]?.split(',')[1]?.replace('Section','').trim(),
+        experimentDone: formData.get('experimentDone'),
+        productsUsed: productsUsed,
+        assistedTeacher: formData.get('assistedTeacher'),
+        date: formData.get('date'),
+        time: formData.get('time'),
+    });
+    
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+    
+    try {
+        const id = `exp-${Date.now()}`;
+        const { date, time, ...data } = validatedFields.data;
+        const dateTime = new Date(`${date}T${time}`).toISOString();
+
+        const newExperiment: LabExperiment = { id, ...data, dateTime };
+
+        await setDoc(doc(db, "labexperiment", id), newExperiment);
+        revalidatePath('/lab-assistant/dashboard/student-activity');
+        return { message: "Experiment logged successfully!", errors: null };
+    } catch (error) {
+        console.error("Failed to log experiment:", error);
+        return { message: "Failed to log experiment.", errors: null };
     }
 }

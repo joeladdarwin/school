@@ -125,6 +125,7 @@ export type Student = {
   siblingClass?: string;
   siblingSection?: string;
   applyingForClass?: string;
+  className?: string; // Used in student list
 };
 
 export type Applicant = Omit<Student, 'id' | 'name' | 'rollNumber'> & {
@@ -538,3 +539,16 @@ export type InventoryItem = {
     department: string;
     addedOn: string;
 };
+
+export type LabExperiment = {
+    id: string;
+    labName: string;
+    studentId: string;
+    studentName: string;
+    className: string;
+    section: string;
+    experimentDone: string;
+    productsUsed: string[];
+    assistedTeacher: string;
+    dateTime: string;
+}
