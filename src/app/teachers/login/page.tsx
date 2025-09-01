@@ -107,11 +107,25 @@ export default function StaffLoginPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const router = useRouter();
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
+  const [usernameLength, setUsernameLength] = useState(0);
+  const [passwordLength, setPasswordLength] = useState(0);
 
 
-  const { register, handleSubmit, formState: { errors, isSubmitting }, control } = useForm<LoginFormData>({
+  const { register, handleSubmit, formState: { errors, isSubmitting }, control, watch } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
+    mode: 'onChange'
   });
+
+  const username = watch("username");
+  const password = watch("password");
+
+  useEffect(() => {
+    setUsernameLength(username?.length || 0);
+  }, [username]);
+
+  useEffect(() => {
+    setPasswordLength(password?.length || 0);
+  }, [password]);
 
   const handleLoginSuccess = async (role: string, staffData: DocumentData) => {
     let config;
@@ -144,6 +158,9 @@ export default function StaffLoginPage() {
         case 'Lab Assistant':
             config = await getLabAssistantConfig();
             dashboardPath = '/lab-assistant/dashboard';
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('teacherUsername', staffData.loginId);
+            }
             break;
         case 'Office Staff':
             config = await getOfficeStaffConfig();
@@ -257,21 +274,24 @@ export default function StaffLoginPage() {
               />
               {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
             </div>
-            <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Password</Label>
-                     <Button type="button" variant="link" className="p-0 h-auto text-sm" onClick={() => setIsForgotModalOpen(true)}>
-                        Forgot password?
-                    </Button>
+            
+            {usernameLength >= 4 && (
+                <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="password">Password</Label>
+                        <Button type="button" variant="link" className="p-0 h-auto text-sm" onClick={() => setIsForgotModalOpen(true)}>
+                            Forgot password?
+                        </Button>
+                    </div>
+                <Input 
+                    id="password" 
+                    type="password" 
+                    placeholder="••••••••"
+                    {...register("password")}
+                />
+                {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
                 </div>
-              <Input 
-                id="password" 
-                type="password" 
-                placeholder="••••••••"
-                {...register("password")}
-              />
-              {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
-            </div>
+            )}
             
             {loginError && (
               <Alert variant="destructive">
@@ -281,9 +301,11 @@ export default function StaffLoginPage() {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Logging in..." : "Login"}
-            </Button>
+            {passwordLength >= 4 && (
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? "Logging in..." : "Login"}
+                </Button>
+            )}
           </form>
         </div>
       </div>
