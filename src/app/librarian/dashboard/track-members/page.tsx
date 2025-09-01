@@ -14,7 +14,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { getStaffDirectory, getTeacherClasses } from '@/lib/actions';
+import { getStaffDirectory, getClasses } from '@/lib/actions';
 import { mockBooks, mockBookIssuances } from '@/lib/mock-data';
 import type { Student, StaffMember, Book, BookIssuance, TeacherClass } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -60,7 +60,7 @@ export default function TrackMembersPage() {
     
     useEffect(() => {
         const fetchMembers = async () => {
-            const teacherClasses = await getTeacherClasses();
+            const teacherClasses = await getClasses();
             const staffDirectory = await getStaffDirectory();
             const students = teacherClasses.flatMap(c => 
                 c.students.map(s => ({
@@ -307,5 +307,7 @@ export default function TrackMembersPage() {
       </Dialog>
     );
 }
+
+    
 
     
