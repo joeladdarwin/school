@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useEffect, useActionState, useTransition } from 'react';
@@ -240,11 +241,8 @@ export default function ManageStudentsPage() {
                     <form action={addStudentFormAction}>
                         {editingStudent && <input type="hidden" name="id" value={editingStudent.id} />}
                         <div className="py-4 space-y-4">
-                            <Card className="border-none shadow-none">
-                              <CardHeader className="px-1">
-                                <CardTitle className="text-lg">Class Information</CardTitle>
-                              </CardHeader>
-                              <CardContent className="px-1 space-y-4">
+                            <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Class Information</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="classId">Assign to Class</Label>
@@ -266,14 +264,10 @@ export default function ManageStudentsPage() {
                                         {addStudentState?.errors?.rollNumber && <p className="text-sm text-destructive">{addStudentState.errors.rollNumber.join(', ')}</p>}
                                     </div>
                                 </div>
-                              </CardContent>
-                            </Card>
+                            </div>
                             
-                            <Card className="border-none shadow-none">
-                              <CardHeader className="px-1">
-                                <CardTitle className="text-lg">Student Details</CardTitle>
-                              </CardHeader>
-                              <CardContent className="px-1 space-y-4">
+                            <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Student Details</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="firstName">First Name</Label>
@@ -328,16 +322,12 @@ export default function ManageStudentsPage() {
                                         </Select>
                                     </div>
                                 </div>
-                              </CardContent>
-                            </Card>
+                            </div>
                             
-                            {studentConfig?.enabled && (
-                                <Card className="border-none shadow-none">
-                                  <CardHeader className="px-1">
-                                    <CardTitle className="text-lg">Login Credentials</CardTitle>
-                                    <CardDescription>An email will be sent to the parent with these details.</CardDescription>
-                                  </CardHeader>
-                                  <CardContent className="px-1 space-y-4">
+                             {studentConfig?.enabled && (
+                                <div className="border-b pb-4">
+                                    <h3 className="text-lg font-medium mb-2">Login Credentials</h3>
+                                    <p className="text-sm text-muted-foreground mb-4">An email will be sent to the parent with these details.</p>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <div className="flex justify-between items-center">
@@ -355,15 +345,11 @@ export default function ManageStudentsPage() {
                                             <p className="text-xs text-muted-foreground">Clue: Date of birth (ddmmyyyy)</p>
                                         </div>
                                     </div>
-                                  </CardContent>
-                                </Card>
+                                </div>
                             )}
-
-                            <Card className="border-none shadow-none">
-                              <CardHeader className="px-1">
-                                <CardTitle className="text-lg">Parent/Guardian Details</CardTitle>
-                              </CardHeader>
-                              <CardContent className="px-1 space-y-4">
+                            
+                            <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Parent/Guardian Details</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="fatherGuardianName">Father's Name</Label>
@@ -404,14 +390,10 @@ export default function ManageStudentsPage() {
                                         <Input id="motherEducationalQualification" name="motherEducationalQualification" defaultValue={editingStudent?.motherEducationalQualification} />
                                     </div>
                                 </div>
-                              </CardContent>
-                            </Card>
+                            </div>
 
-                            <Card className="border-none shadow-none">
-                              <CardHeader className="px-1">
-                                <CardTitle className="text-lg">Contact & Address</CardTitle>
-                              </CardHeader>
-                              <CardContent className="px-1 space-y-4">
+                             <div className="border-b pb-4">
+                                <h3 className="text-lg font-medium mb-2">Contact & Address</h3>
                                 <div className="space-y-2">
                                     <Label htmlFor="address">Address</Label>
                                     <Textarea id="address" name="address" defaultValue={editingStudent?.address} />
@@ -430,54 +412,46 @@ export default function ManageStudentsPage() {
                                     <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
                                     <Input id="alternateContactNumber" name="alternateContactNumber" type="tel" defaultValue={editingStudent?.alternateContactNumber} />
                                 </div>
-                              </CardContent>
-                            </Card>
-
-                            <Card className="border-none shadow-none">
-                              <CardHeader className="px-1">
-                                <CardTitle className="text-lg">Sibling Information</CardTitle>
-                              </CardHeader>
-                              <CardContent className="px-1 space-y-4">
-                                <div className="space-y-2">
-                                    <Label>Any Siblings in Our School?</Label>
-                                    <RadioGroup name="hasSibling" value={hasSibling} onValueChange={setHasSibling} className="flex gap-4">
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="yes" id="hasSibling-yes" />
-                                            <Label htmlFor="hasSibling-yes">Yes</Label>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="no" id="hasSibling-no" />
-                                            <Label htmlFor="hasSibling-no">No</Label>
-                                        </div>
-                                    </RadioGroup>
-                                </div>
-                                {hasSibling === 'yes' && (
-                                    <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        <div className="space-y-2 md:col-span-3">
-                                            <Label htmlFor="siblingName">Sibling's Name</Label>
-                                            <Input id="siblingName" name="siblingName" defaultValue={editingStudent?.siblingName} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="siblingClass">Class</Label>
-                                            <Select name="siblingClass" defaultValue={editingStudent?.siblingClass}>
-                                                <SelectTrigger id="siblingClass">
-                                                    <SelectValue placeholder="Select Class" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {siblingClasses.map(cls => (
-                                                        <SelectItem key={cls} value={cls}>{cls}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="siblingSection">Section</Label>
-                                            <Input id="siblingSection" name="siblingSection" defaultValue={editingStudent?.siblingSection}/>
-                                        </div>
+                            </div>
+                           
+                            <div className="space-y-2 pt-4">
+                                <Label>Any Siblings in Our School?</Label>
+                                <RadioGroup name="hasSibling" value={hasSibling} onValueChange={setHasSibling} className="flex gap-4">
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="yes" id="hasSibling-yes" />
+                                        <Label htmlFor="hasSibling-yes">Yes</Label>
                                     </div>
-                                )}
-                              </CardContent>
-                            </Card>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="no" id="hasSibling-no" />
+                                        <Label htmlFor="hasSibling-no">No</Label>
+                                    </div>
+                                </RadioGroup>
+                            </div>
+                            {hasSibling === 'yes' && (
+                                <div className="p-4 bg-muted/50 rounded-md grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="space-y-2 md:col-span-3">
+                                        <Label htmlFor="siblingName">Sibling's Name</Label>
+                                        <Input id="siblingName" name="siblingName" defaultValue={editingStudent?.siblingName} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="siblingClass">Class</Label>
+                                        <Select name="siblingClass" defaultValue={editingStudent?.siblingClass}>
+                                            <SelectTrigger id="siblingClass">
+                                                <SelectValue placeholder="Select Class" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {siblingClasses.map(cls => (
+                                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="siblingSection">Section</Label>
+                                        <Input id="siblingSection" name="siblingSection" defaultValue={editingStudent?.siblingSection}/>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                         <DialogFooter>
                              <DialogClose asChild>

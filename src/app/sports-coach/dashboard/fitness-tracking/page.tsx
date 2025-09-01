@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import { useState, useEffect, useMemo, useTransition } from "react";
@@ -22,7 +23,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getClasses, updateStudentMedicalAction } from "@/lib/actions";
+import { getClasses, updateStudentMedicalAction, getStudents } from "@/lib/actions";
 import type { TeacherClass, Student } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { differenceInYears } from "date-fns";
@@ -31,6 +32,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function FitnessTrackingPage() {
     const [classes, setClasses] = useState<TeacherClass[]>([]);
+    const [allStudents, setAllStudents] = useState<Student[]>([]);
     const [selectedClassId, setSelectedClassId] = useState<string>('');
     const [isPending, startTransition] = useTransition();
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -38,16 +40,27 @@ export default function FitnessTrackingPage() {
     const [medicalConditions, setMedicalConditions] = useState("");
     const { toast } = useToast();
 
-    useEffect(() => {
+    const fetchData = () => {
         startTransition(async () => {
-            const data = await getClasses();
-            setClasses(data);
+            const [classData, studentData] = await Promise.all([getClasses(), getStudents()]);
+            setClasses(classData);
+            setAllStudents(studentData);
         });
+    }
+
+    useEffect(() => {
+        fetchData();
     }, []);
 
     const selectedClass = useMemo(() => {
         return classes.find(c => c.id === selectedClassId);
     }, [selectedClassId, classes]);
+
+    const studentsInSelectedClass = useMemo(() => {
+        if (!selectedClass) return [];
+        const studentIdsInClass = new Set(selectedClass.students.map(s => s.id));
+        return allStudents.filter(s => studentIdsInClass.has(s.id));
+    }, [selectedClass, allStudents]);
 
     const calculateAge = (dob: string | undefined): number | string => {
         if (!dob) return 'N/A';
@@ -71,17 +84,7 @@ export default function FitnessTrackingPage() {
             const result = await updateStudentMedicalAction(selectedClassId, editingStudent.id, medicalConditions);
             if (result.success) {
                 toast({ title: 'Success', description: 'Medical conditions updated successfully.' });
-                // Refetch or update local state
-                const updatedClasses = classes.map(c => {
-                    if (c.id === selectedClassId) {
-                        return {
-                            ...c,
-                            students: c.students.map(s => s.id === editingStudent.id ? { ...s, medicalConditions } : s)
-                        };
-                    }
-                    return c;
-                });
-                setClasses(updatedClasses);
+                fetchData();
                 setIsModalOpen(false);
             } else {
                 toast({ title: 'Error', description: 'Failed to update medical conditions.', variant: 'destructive' });
@@ -135,7 +138,7 @@ export default function FitnessTrackingPage() {
                                             <TableCell colSpan={6}><Skeleton className="h-8 w-full" /></TableCell>
                                         </TableRow>
                                     ))
-                                ) : selectedClass?.students.map(student => (
+                                ) : studentsInSelectedClass.map(student => (
                                     <TableRow key={student.id}>
                                         <TableCell>{student.id.slice(-6)}</TableCell>
                                         <TableCell className="font-medium">{student.name}</TableCell>
@@ -152,7 +155,7 @@ export default function FitnessTrackingPage() {
                                 {!isPending && !selectedClass && (
                                     <TableRow><TableCell colSpan={6} className="text-center h-24">Please select a class to view students.</TableCell></TableRow>
                                 )}
-                                 {!isPending && selectedClass && selectedClass.students.length === 0 && (
+                                 {!isPending && selectedClass && studentsInSelectedClass.length === 0 && (
                                     <TableRow><TableCell colSpan={6} className="text-center h-24">No students in this class.</TableCell></TableRow>
                                 )}
                             </TableBody>

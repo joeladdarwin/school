@@ -12,7 +12,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from "./types";
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
@@ -1547,7 +1547,18 @@ export async function addStudentAction(prevState: any, formData: FormData) {
   const studentFullName = [studentData.firstName, studentData.middleName, studentData.lastName].filter(Boolean).join(' ');
 
   try {
-    // If login is enabled and credentials are provided, create an auth document
+    const classRef = doc(db, 'Classroom', classId);
+    const classSnap = await getDoc(classRef);
+    if(!classSnap.exists()) {
+        return { message: 'Selected class does not exist.', errors: {} };
+    }
+    const classData = classSnap.data() as TeacherClass;
+    const studentExists = classData.students.find(s => s.rollNumber === studentData.rollNumber);
+    if(studentExists) {
+         return { message: `Roll number ${studentData.rollNumber} is already taken in this class.`, errors: {} };
+    }
+
+
     if(loginId && password) {
         const studentAuthDocRef = doc(db, 'student_auth', loginId);
         const studentAuthDoc = await getDoc(studentAuthDocRef);
@@ -1561,24 +1572,18 @@ export async function addStudentAction(prevState: any, formData: FormData) {
             password: hashedPassword,
             studentId: studentId,
         });
-
-        // TODO: Email sending logic placeholder
-        // sendEmail(parentEmail, `Credentials for ${studentFullName}`, `UserID: ${loginId}, Password Hint: Your birthdate in ddmmyyyy format.`);
     }
-
+    
     const newStudent: Student = {
-      id: studentId,
-      name: studentFullName,
-      ...studentData,
-      loginId: loginId || undefined,
+        id: studentId,
+        name: studentFullName,
+        ...studentData,
+        loginId: loginId || undefined,
+        className: classData.name,
     };
 
-    // Save student to the main students collection
-    // This collection is not currently used but would be good for a central student record system
-    // await setDoc(doc(db, 'students', studentId), newStudent);
+    await setDoc(doc(db, 'students', studentId), newStudent);
 
-    // Add student reference to the classroom's student list
-    const classRef = doc(db, 'Classroom', classId);
     await updateDoc(classRef, {
       students: arrayUnion(newStudent),
     });
@@ -1641,14 +1646,6 @@ export async function updateApplicantStatusAction(applicantId: string, status: '
             status,
             statusUpdateDate: new Date().toISOString(),
         };
-
-        // TODO: Email logic would go here.
-        // if (status === 'Rejected') {
-        //     // Send rejection email
-        // } else if (status === 'ApprovedByPrincipal') {
-        //     // Send fee payment request email
-        // }
-
         await updateDoc(applicantRef, updateData);
         
         revalidatePath('/principal/dashboard/manage-applicants');
@@ -1730,11 +1727,7 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
 
         // Add to Classroom students array
         await updateDoc(classRef, {
-            students: arrayUnion({
-                id: studentId,
-                name: newStudent.name,
-                rollNumber: newStudent.rollNumber,
-            }),
+            students: arrayUnion(newStudent),
         });
         
         // Update applicant status to Enrolled
@@ -1968,6 +1961,7 @@ export async function addPracticeScheduleAction(prevState: any, formData: FormDa
             id, 
             ...validatedFields.data,
             scheduleType: 'Sports',
+            addedBy: validatedFields.data.addedBy,
             addedOn: new Date().toISOString(),
         };
         await setDoc(doc(db, 'schedules', id), newSchedule);
@@ -1979,37 +1973,20 @@ export async function addPracticeScheduleAction(prevState: any, formData: FormDa
     }
 }
 
-export async function updateStudentMedicalAction(classId: string, studentId: string, medicalConditions: string) {
-  const classRef = doc(db, 'Classroom', classId);
-  try {
-    const classSnap = await getDoc(classRef);
-    if (!classSnap.exists()) {
-      return { success: false, message: 'Class not found.' };
-    }
-    
-    const classData = classSnap.data() as TeacherClass;
-    const studentIndex = classData.students.findIndex(s => s.id === studentId);
-    
-    if (studentIndex === -1) {
-      return { success: false, message: 'Student not found in this class.' };
-    }
-
-    const updatedStudents = [...classData.students];
-    const studentToUpdate = { ...updatedStudents[studentIndex] };
-
-    // This is the correct way to add or update a field in a nested object within an array
-    const newStudentData = {
-        ...studentToUpdate,
-        medicalConditions: medicalConditions,
-    };
-    updatedStudents[studentIndex] = newStudentData;
-    
-    await updateDoc(classRef, { students: updatedStudents });
-
-    revalidatePath('/sports-coach/dashboard/fitness-tracking');
-    return { success: true, message: 'Medical conditions updated.' };
-  } catch (error) {
-    console.error('Failed to update medical conditions:', error);
-    return { success: false, message: 'An error occurred while updating.' };
-  }
+export async function getStudents(): Promise<Student[]> {
+  const snapshot = await getDocs(collection(db, "students"));
+  return snapshot.docs.map(doc => doc.data() as Student);
 }
+
+export async function updateStudentMedicalAction(classId: string, studentId: string, medicalConditions: string) {
+    const studentRef = doc(db, 'students', studentId);
+    try {
+      await updateDoc(studentRef, { medicalConditions: medicalConditions });
+      revalidatePath('/sports-coach/dashboard/fitness-tracking');
+      return { success: true, message: 'Medical conditions updated.' };
+    } catch (error) {
+      console.error('Failed to update medical conditions:', error);
+      return { success: false, message: 'An error occurred while updating.' };
+    }
+  }
+
