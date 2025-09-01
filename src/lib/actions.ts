@@ -11,11 +11,11 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory, defaultLogoUrl } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory, defaultLogoUrl, mockPracticeSchedules } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -1905,5 +1905,56 @@ export async function addLabMaintenanceAction(prevState: any, formData: FormData
     } catch (error) {
         console.error("Failed to add maintenance record:", error);
         return { message: "Failed to add maintenance record.", errors: null };
+    }
+}
+
+// Practice Schedule Actions
+export async function getPracticeSchedules(): Promise<PracticeSchedule[]> {
+    return seedCollection<PracticeSchedule>('practiceSchedules', mockPracticeSchedules);
+}
+
+const practiceScheduleSchema = z.object({
+    coachId: z.string().min(1),
+    gameName: z.string().min(1, "Game name is required."),
+    remarks: z.string().optional(),
+    startDate: z.string().min(1, "Start date is required."),
+    endDate: z.string().min(1, "End date is required."),
+    players: z.string().transform((val, ctx) => {
+        try {
+            const parsed = JSON.parse(val);
+            if (Array.isArray(parsed)) return parsed;
+            ctx.addIssue({ code: 'custom', message: 'Invalid player data' });
+            return z.NEVER;
+        } catch (e) {
+            ctx.addIssue({ code: 'custom', message: 'Invalid JSON for players' });
+            return z.NEVER;
+        }
+    }),
+});
+
+
+export async function addPracticeScheduleAction(prevState: any, formData: FormData) {
+    const validatedFields = practiceScheduleSchema.safeParse({
+        coachId: formData.get('coachId'),
+        gameName: formData.get('gameName'),
+        remarks: formData.get('remarks'),
+        startDate: formData.get('dateRange-start'),
+        endDate: formData.get('dateRange-end'),
+        players: formData.get('players'),
+    });
+    
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    try {
+        const id = `sched-${Date.now()}`;
+        const newSchedule: PracticeSchedule = { id, ...validatedFields.data };
+        await setDoc(doc(db, 'practiceSchedules', id), newSchedule);
+        revalidatePath('/sports-coach/dashboard/practice-schedules');
+        return { message: 'Practice schedule added successfully!', errors: null };
+    } catch (error) {
+        console.error('Failed to add practice schedule:', error);
+        return { message: 'Failed to add practice schedule.', errors: null };
     }
 }

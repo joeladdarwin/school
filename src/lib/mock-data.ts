@@ -1,6 +1,6 @@
 
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, PracticeSchedule } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -878,4 +878,32 @@ export const mockBookIssuances: BookIssuance[] = [
     { id: 'issue-1', bookId: 'book-1', memberId: 'stud-1', issuedDate: '2024-07-15T10:00:00Z', dueDate: '2024-07-29T10:00:00Z' },
     { id: 'issue-2', bookId: 'book-4', memberId: 'stud-1', issuedDate: '2024-07-10T11:00:00Z', dueDate: '2024-07-24T11:00:00Z', returnedDate: '2024-07-20T14:00:00Z' },
     { id: 'issue-3', bookId: 'book-5', memberId: 'staff-2', issuedDate: '2024-07-20T15:00:00Z', dueDate: '2024-08-03T15:00:00Z' },
+];
+
+export const teamSports = ['Football', 'Basketball', 'Hockey', 'Volleyball', 'Cricket'];
+
+export const mockPracticeSchedules: PracticeSchedule[] = [
+    {
+        id: 'ps-1',
+        coachId: 'staff-sports-1',
+        gameName: 'Football',
+        remarks: 'Focus on defensive drills and set pieces.',
+        startDate: '2024-08-05',
+        endDate: '2024-08-09',
+        players: [
+            { studentId: 'stud-1', studentName: 'Aarav Sharma', className: 'Std 10, A Section', section: 'A' },
+            { studentId: 'stud-3', studentName: 'Rohan Kumar', className: 'Std 10, A Section', section: 'A' }
+        ]
+    },
+    {
+        id: 'ps-2',
+        coachId: 'staff-sports-1',
+        gameName: 'Athletics (100m)',
+        remarks: 'Working on sprint starts and finishing.',
+        startDate: '2024-08-12',
+        endDate: '2024-08-12',
+        players: [
+            { studentId: 'stud-7', studentName: 'Vikram Reddy', className: 'Std 11, B Section', section: 'B' }
+        ]
+    }
 ];

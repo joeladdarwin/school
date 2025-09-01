@@ -559,4 +559,19 @@ export type LabMaintenance = {
     labName: string;
 };
 
+// Sports Coach Types
+export type PracticeSchedule = {
+    id: string;
+    coachId: string;
+    gameName: string;
+    remarks?: string;
+    startDate: string;
+    endDate: string;
+    players: {
+        studentId: string;
+        studentName: string;
+        className: string;
+        section: string;
+    }[];
+};
     
