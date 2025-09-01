@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -12,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment } from './types';
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance } from './types';
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
@@ -1840,3 +1839,36 @@ export async function addLabExperimentAction(prevState: any, formData: FormData)
         return { message: "Failed to log experiment.", errors: null };
     }
 }
+
+// Lab Maintenance Actions
+const labMaintenanceSchema = z.object({
+  labName: z.string().min(1),
+  date: z.string().min(1, "Date is required."),
+  remarks: z.string().min(5, "Remarks are required."),
+});
+
+export async function getLabMaintenance(): Promise<LabMaintenance[]> {
+    const snapshot = await getDocs(collection(db, 'labmaintenance'));
+    return snapshot.docs.map(doc => doc.data() as LabMaintenance);
+}
+
+export async function addLabMaintenanceAction(prevState: any, formData: FormData) {
+    const validatedFields = labMaintenanceSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+    }
+
+    try {
+        const id = `maint-${Date.now()}`;
+        const newMaintenance: LabMaintenance = { id, ...validatedFields.data };
+        await setDoc(doc(db, 'labmaintenance', id), newMaintenance);
+        revalidatePath('/lab-assistant/dashboard/maintenance');
+        return { message: "Maintenance record added successfully!", errors: null };
+    } catch (error) {
+        console.error("Failed to add maintenance record:", error);
+        return { message: "Failed to add maintenance record.", errors: null };
+    }
+}
+
+    

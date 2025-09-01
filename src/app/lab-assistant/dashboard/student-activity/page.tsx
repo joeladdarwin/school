@@ -34,7 +34,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { getLabInventory, getStaffDirectory, getTeacherClasses, addLabExperimentAction, getLabExperiments } from '@/lib/actions';
+import { getLabInventory, getStaffDirectory, getClasses, addLabExperimentAction, getLabExperiments } from '@/lib/actions';
 import type { InventoryItem, StaffMember, TeacherClass, Student, LabExperiment } from '@/lib/types';
 import { useFormStatus } from 'react-dom';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, parseISO } from 'date-fns';
@@ -68,7 +68,7 @@ export default function StudentActivityPage() {
             const [inventoryData, teacherData, classData, experimentData] = await Promise.all([
                 getLabInventory(),
                 getStaffDirectory(),
-                getTeacherClasses(),
+                getClasses(),
                 getLabExperiments()
             ]);
             

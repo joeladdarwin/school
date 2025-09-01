@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -551,4 +550,13 @@ export type LabExperiment = {
     productsUsed: string[];
     assistedTeacher: string;
     dateTime: string;
-}
+};
+
+export type LabMaintenance = {
+    id: string;
+    date: string;
+    remarks: string;
+    labName: string;
+};
+
+    
