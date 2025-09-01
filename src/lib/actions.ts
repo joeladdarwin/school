@@ -1978,3 +1978,38 @@ export async function addPracticeScheduleAction(prevState: any, formData: FormDa
         return { message: 'Failed to add practice schedule.', errors: null };
     }
 }
+
+export async function updateStudentMedicalAction(classId: string, studentId: string, medicalConditions: string) {
+  const classRef = doc(db, 'Classroom', classId);
+  try {
+    const classSnap = await getDoc(classRef);
+    if (!classSnap.exists()) {
+      return { success: false, message: 'Class not found.' };
+    }
+    
+    const classData = classSnap.data() as TeacherClass;
+    const studentIndex = classData.students.findIndex(s => s.id === studentId);
+    
+    if (studentIndex === -1) {
+      return { success: false, message: 'Student not found in this class.' };
+    }
+
+    const updatedStudents = [...classData.students];
+    const studentToUpdate = { ...updatedStudents[studentIndex] };
+
+    // This is the correct way to add or update a field in a nested object within an array
+    const newStudentData = {
+        ...studentToUpdate,
+        medicalConditions: medicalConditions,
+    };
+    updatedStudents[studentIndex] = newStudentData;
+    
+    await updateDoc(classRef, { students: updatedStudents });
+
+    revalidatePath('/sports-coach/dashboard/fitness-tracking');
+    return { success: true, message: 'Medical conditions updated.' };
+  } catch (error) {
+    console.error('Failed to update medical conditions:', error);
+    return { success: false, message: 'An error occurred while updating.' };
+  }
+}
