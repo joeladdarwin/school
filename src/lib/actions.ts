@@ -15,7 +15,7 @@ import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCa
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory, defaultLogoUrl } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -77,6 +77,43 @@ export async function updateSchoolNameAction(prevState: any, formData: FormData)
     return { message: 'Failed to update school name.', errors: {} };
   }
 }
+
+// Logo Actions
+export async function getLogoUrl(): Promise<string | null> {
+    const configDoc = await seedDocument<{ url: string | null }>('config', 'logo', { url: defaultLogoUrl });
+    return configDoc.url;
+}
+
+const logoUploadSchema = z.object({
+  logo: z.instanceof(File)
+    .refine((file) => file.size > 0, 'Image is required.')
+    .refine((file) => file.size < 2 * 1024 * 1024, 'Image must be less than 2MB.')
+});
+
+export async function updateLogoAction(prevState: any, formData: FormData) {
+    const validatedFields = logoUploadSchema.safeParse({
+        logo: formData.get('logo'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Validation failed.",
+        };
+    }
+
+    try {
+        const url = await saveFileAndGetURL(validatedFields.data.logo, 'logo');
+        await setDoc(doc(db, 'config', 'logo'), { url });
+
+        revalidatePath('/', 'layout');
+        return { message: 'Logo updated successfully!', url };
+    } catch (error) {
+        console.error('Failed to update logo:', error);
+        return { message: 'Failed to update logo.', errors: {} };
+    }
+}
+
 
 
 // Welcome Message Actions
@@ -1870,5 +1907,3 @@ export async function addLabMaintenanceAction(prevState: any, formData: FormData
         return { message: "Failed to add maintenance record.", errors: null };
     }
 }
-
-    
