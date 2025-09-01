@@ -380,4 +380,3 @@ function DateRangePicker({ name }: { name: string }) {
         </>
     );
 }
-
