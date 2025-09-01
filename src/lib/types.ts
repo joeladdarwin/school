@@ -21,6 +21,10 @@ export type Event = {
   image: string;
   imageHint: string;
   otherImages?: string[];
+  eventType?: 'Sports' | 'Academic' | 'General';
+  sportsList?: string[];
+  addedBy?: string;
+  addedOn?: string;
 };
 
 export type Faculty = {

@@ -384,6 +384,9 @@ const eventSchema = z.object({
   description: z.string().min(10, 'Description must be at least 10 characters').max(500, 'Description cannot exceed 500 characters'),
   image: z.instanceof(File).refine(file => file.size > 0, 'Image is required for a full event post.').optional(),
   otherImages: z.array(z.instanceof(File)).optional(),
+  eventType: z.enum(['Sports', 'Academic', 'General']).optional(),
+  sportsList: z.array(z.string()).optional(),
+  addedBy: z.string().optional(),
 });
 
 const updateEventSchema = eventSchema.extend({
@@ -399,9 +402,13 @@ export async function addEventAction(prevState: any, formData: FormData) {
       description: formData.get('description'),
       image: formData.get('image'),
       otherImages: formData.getAll('otherImages').filter((f: FormDataEntryValue): f is File => f instanceof File && f.size > 0),
+      eventType: formData.get('eventType'),
+      sportsList: formData.get('sportsList') ? JSON.parse(formData.get('sportsList') as string) : undefined,
+      addedBy: formData.get('addedBy'),
   };
   
   let finalData = {...rawData};
+  // Make image optional
   if (!rawData.image || (rawData.image instanceof File && rawData.image.size === 0)) {
     delete finalData.image; 
   }
@@ -414,7 +421,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
       message: 'Validation failed. Please check the form for errors.',
     };
   }
-  const { title, date, description, image, otherImages } = validatedFields.data;
+  const { title, date, description, image, otherImages, ...rest } = validatedFields.data;
   
   try {
     const imagePath = image ? await saveFileAndGetURL(image, 'events') : 'https://placehold.co/600x400.png';
@@ -429,6 +436,8 @@ export async function addEventAction(prevState: any, formData: FormData) {
       image: imagePath,
       imageHint: 'school event',
       otherImages: otherImagePaths,
+      ...rest,
+      addedOn: new Date().toISOString(),
     };
 
     await setDoc(doc(db, 'events', String(id)), newEvent);
@@ -437,6 +446,7 @@ export async function addEventAction(prevState: any, formData: FormData) {
     revalidatePath('/admin/dashboard/news');
     revalidatePath('/admin/dashboard/upcoming-events');
     revalidatePath('/principal/dashboard/events-calendar');
+    revalidatePath('/sports-coach/dashboard/event-planning');
     return { message: `Event "${title}" added successfully!`, errors: {} };
   } catch (error) {
       console.error('Failed to save event:', error);
