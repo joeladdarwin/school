@@ -148,7 +148,7 @@ export default function PracticeSchedulesPage() {
                 open={isModalOpen} 
                 onOpenChange={setIsModalOpen}
                 formAction={formAction}
-                coachId={loggedInCoach?.id}
+                coachName={loggedInCoach ? `${loggedInCoach.firstName} ${loggedInCoach.lastName}`: ''}
                 allClasses={allClasses}
             />
         </div>
@@ -164,7 +164,7 @@ function SchedulesTable({ schedules }: { schedules: PracticeSchedule[] }) {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Game</TableHead>
-                                <TableHead>Dates</TableHead>
+                                <TableHead>Dates & Time</TableHead>
                                 <TableHead>Remarks</TableHead>
                                 <TableHead>Players</TableHead>
                             </TableRow>
@@ -173,7 +173,7 @@ function SchedulesTable({ schedules }: { schedules: PracticeSchedule[] }) {
                             {schedules.map(schedule => (
                                 <TableRow key={schedule.id}>
                                     <TableCell className="font-medium">{schedule.gameName}</TableCell>
-                                    <TableCell>{format(parseISO(schedule.startDate), 'PPP')} - {format(parseISO(schedule.endDate), 'PPP')}</TableCell>
+                                    <TableCell>{format(parseISO(schedule.startDate), 'PPP')} - {format(parseISO(schedule.endDate), 'PPP')} <br/> <span className="text-muted-foreground text-xs">{schedule.practiceTime}</span></TableCell>
                                     <TableCell className="max-w-xs truncate">{schedule.remarks}</TableCell>
                                     <TableCell>
                                         <Accordion type="single" collapsible className="w-full">
@@ -204,39 +204,48 @@ function AddScheduleDialog({
     open,
     onOpenChange,
     formAction,
-    coachId,
+    coachName,
     allClasses
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     formAction: (payload: FormData) => void;
-    coachId?: string;
+    coachName?: string;
     allClasses: TeacherClass[];
 }) {
     const [gameName, setGameName] = useState("");
     const [selectedPlayers, setSelectedPlayers] = useState<SelectedPlayer[]>([]);
     
-    // State for player selection dropdowns
-    const [currentClassId, setCurrentClassId] = useState<string>('');
+    const [currentClassName, setCurrentClassName] = useState('');
+    const [currentSection, setCurrentSection] = useState('');
     const [currentStudentId, setCurrentStudentId] = useState<string>('');
 
     const isGroupSport = teamSports.includes(gameName);
     
+    const availableSections = useMemo(() => {
+        if (!currentClassName) return [];
+        const sections = allClasses
+            .filter(c => c.name === currentClassName && c.section)
+            .map(c => c.section!);
+        return [...new Set(sections)].sort();
+    }, [currentClassName, allClasses]);
+    
     const availableStudents = useMemo(() => {
-        if (!currentClassId) return [];
-        const selectedClass = allClasses.find(c => c.id === currentClassId);
-        return selectedClass?.students.filter(s => !selectedPlayers.some(p => p.studentId === s.id)) || [];
-    }, [currentClassId, allClasses, selectedPlayers]);
+        if (!currentClassName || !currentSection) return [];
+        const classInfo = allClasses.find(c => c.name === currentClassName && c.section === currentSection);
+        if (!classInfo) return [];
+        return classInfo.students.filter(s => !selectedPlayers.some(p => p.studentId === s.id));
+    }, [currentClassName, currentSection, allClasses, selectedPlayers]);
 
     const handleAddPlayer = () => {
-        const classInfo = allClasses.find(c => c.id === currentClassId);
+        const classInfo = allClasses.find(c => c.name === currentClassName && c.section === currentSection);
         const studentInfo = classInfo?.students.find(s => s.id === currentStudentId);
         if (classInfo && studentInfo) {
             setSelectedPlayers(prev => [...prev, {
                 studentId: studentInfo.id,
                 studentName: studentInfo.name,
                 className: classInfo.name,
-                section: classInfo.section || 'A'
+                section: classInfo.section || 'N/A'
             }]);
             setCurrentStudentId('');
         }
@@ -247,7 +256,6 @@ function AddScheduleDialog({
     };
     
     useEffect(() => {
-        // Clear selected players if sport type changes from group to individual
         if (!isGroupSport) {
             setSelectedPlayers([]);
         }
@@ -263,7 +271,7 @@ function AddScheduleDialog({
                     </DialogDescription>
                 </DialogHeader>
                 <form action={formAction}>
-                    <input type="hidden" name="coachId" value={coachId || ''} />
+                    <input type="hidden" name="addedBy" value={coachName || ''} />
                     <input type="hidden" name="players" value={JSON.stringify(selectedPlayers)} />
                     
                     <div className="py-4 space-y-4">
@@ -272,9 +280,15 @@ function AddScheduleDialog({
                             <Input id="gameName" name="gameName" value={gameName} onChange={e => setGameName(e.target.value)} />
                         </div>
                         
-                        <div className="space-y-2">
-                            <Label htmlFor="dateRange">Practice Dates</Label>
-                            <DateRangePicker name="dateRange" />
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="dateRange">Practice Dates</Label>
+                                <DateRangePicker name="dateRange" />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="practiceTime">Practice Time</Label>
+                                <Input id="practiceTime" name="practiceTime" type="time" />
+                            </div>
                         </div>
                         
                          <div className="space-y-2">
@@ -287,15 +301,24 @@ function AddScheduleDialog({
                                 <Label className="font-semibold">Add Players</Label>
                                 <div className="flex items-end gap-2">
                                     <div className="flex-grow space-y-2">
-                                        <Label htmlFor="classId" className="text-xs">Class</Label>
-                                        <Select value={currentClassId} onValueChange={setCurrentClassId}>
+                                        <Label htmlFor="className" className="text-xs">Class</Label>
+                                         <Select value={currentClassName} onValueChange={c => {setCurrentClassName(c); setCurrentSection(''); setCurrentStudentId('');}}>
                                             <SelectTrigger><SelectValue placeholder="Select Class..." /></SelectTrigger>
-                                            <SelectContent>{allClasses.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                                            <SelectContent>{[...new Set(allClasses.map(c => c.name))].sort().map(cName => <SelectItem key={cName} value={cName}>{cName}</SelectItem>)}</SelectContent>
                                         </Select>
                                     </div>
+                                     <div className="flex-grow space-y-2">
+                                        <Label htmlFor="section" className="text-xs">Section</Label>
+                                        <Select value={currentSection} onValueChange={s => {setCurrentSection(s); setCurrentStudentId('');}} disabled={!currentClassName}>
+                                            <SelectTrigger><SelectValue placeholder="Select Section..." /></SelectTrigger>
+                                            <SelectContent>{availableSections.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                                <div className="flex items-end gap-2">
                                     <div className="flex-grow space-y-2">
                                         <Label htmlFor="studentId" className="text-xs">Student</Label>
-                                        <Select value={currentStudentId} onValueChange={setCurrentStudentId} disabled={!currentClassId}>
+                                        <Select value={currentStudentId} onValueChange={setCurrentStudentId} disabled={!currentSection}>
                                             <SelectTrigger><SelectValue placeholder="Select Student..." /></SelectTrigger>
                                             <SelectContent>{availableStudents.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
                                         </Select>
@@ -315,7 +338,7 @@ function AddScheduleDialog({
                                      <div className="space-y-2 rounded-md border p-2 max-h-48 overflow-y-auto">
                                         {selectedPlayers.map(player => (
                                             <div key={player.studentId} className="flex items-center justify-between text-sm">
-                                                <span>{player.studentName} ({player.className})</span>
+                                                <span>{player.studentName} ({player.className}, {player.section})</span>
                                                 <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemovePlayer(player.studentId)}>
                                                     <Trash2 className="h-4 w-4 text-destructive" />
                                                 </Button>
@@ -381,3 +404,4 @@ function DateRangePicker({ name }: { name: string }) {
         </>
     );
 }
+

@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -567,11 +568,15 @@ export type PracticeSchedule = {
     remarks?: string;
     startDate: string;
     endDate: string;
+    practiceTime: string;
     players: {
         studentId: string;
         studentName: string;
         className: string;
         section: string;
     }[];
+    scheduleType: 'Sports';
+    addedBy: string;
+    addedOn: string;
 };
     

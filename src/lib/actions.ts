@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1039,15 +1040,16 @@ export async function getLoggedInTeacher(): Promise<StaffMember | null> {
 }
 
 const staffMemberSchema = z.object({
+    id: z.string().optional(),
     loginId: z.string().min(1, "Login ID is required"),
-    password: z.string().min(6, 'Password must be at least 6 characters.').optional().or(z.literal('')),
+    password: z.string().optional(),
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
     lastName: z.string().min(1, "Last name is required"),
     email: z.string().email("Please enter a valid email."),
     dateOfBirth: z.string().min(1, "Date of birth is required"),
-    gender: z.enum(['Male', 'Female', 'Other']),
-    maritalStatus: z.enum(['Single', 'Married', 'Other']),
+    gender: z.enum(['Male', 'Female', 'Other'], { required_error: "Gender is required" }),
+    maritalStatus: z.enum(['Single', 'Married', 'Other'], { required_error: "Marital status is required" }),
     role: z.string().min(1, "Role is required"),
     educationalQualification: z.string().min(1, "Qualification is required"),
     contactNumber: z.string().min(1, "Contact number is required"),
@@ -1056,10 +1058,6 @@ const staffMemberSchema = z.object({
     experienceInYears: z.coerce.number().min(0, "Experience must be a positive number"),
     emergencyContactName: z.string().min(1, "Emergency contact name is required"),
     emergencyContactNumber: z.string().min(1, "Emergency contact number is required"),
-});
-
-const updateStaffMemberSchema = staffMemberSchema.extend({
-    id: z.string().min(1, "ID is required"),
 });
 
 
@@ -1116,7 +1114,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
 }
 
 export async function updateStaffMemberAction(prevState: any, formData: FormData) {
-    const validatedFields = updateStaffMemberSchema.safeParse(Object.fromEntries(formData.entries()));
+    const validatedFields = staffMemberSchema.extend({ id: z.string() }).safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
         return {
@@ -1910,15 +1908,21 @@ export async function addLabMaintenanceAction(prevState: any, formData: FormData
 
 // Practice Schedule Actions
 export async function getPracticeSchedules(): Promise<PracticeSchedule[]> {
-    return seedCollection<PracticeSchedule>('practiceSchedules', mockPracticeSchedules);
+    const q = query(collection(db, "schedules"), where("scheduleType", "==", "Sports"));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+        return [];
+    }
+    return snapshot.docs.map(doc => doc.data() as PracticeSchedule);
 }
 
 const practiceScheduleSchema = z.object({
-    coachId: z.string().min(1),
+    addedBy: z.string().min(1),
     gameName: z.string().min(1, "Game name is required."),
     remarks: z.string().optional(),
     startDate: z.string().min(1, "Start date is required."),
     endDate: z.string().min(1, "End date is required."),
+    practiceTime: z.string().min(1, "Practice time is required."),
     players: z.string().transform((val, ctx) => {
         try {
             const parsed = JSON.parse(val);
@@ -1935,11 +1939,12 @@ const practiceScheduleSchema = z.object({
 
 export async function addPracticeScheduleAction(prevState: any, formData: FormData) {
     const validatedFields = practiceScheduleSchema.safeParse({
-        coachId: formData.get('coachId'),
+        addedBy: formData.get('addedBy'),
         gameName: formData.get('gameName'),
         remarks: formData.get('remarks'),
         startDate: formData.get('dateRange-start'),
         endDate: formData.get('dateRange-end'),
+        practiceTime: formData.get('practiceTime'),
         players: formData.get('players'),
     });
     
@@ -1949,8 +1954,13 @@ export async function addPracticeScheduleAction(prevState: any, formData: FormDa
 
     try {
         const id = `sched-${Date.now()}`;
-        const newSchedule: PracticeSchedule = { id, ...validatedFields.data };
-        await setDoc(doc(db, 'practiceSchedules', id), newSchedule);
+        const newSchedule: PracticeSchedule = { 
+            id, 
+            ...validatedFields.data,
+            scheduleType: 'Sports',
+            addedOn: new Date().toISOString(),
+        };
+        await setDoc(doc(db, 'schedules', id), newSchedule);
         revalidatePath('/sports-coach/dashboard/practice-schedules');
         return { message: 'Practice schedule added successfully!', errors: null };
     } catch (error) {
