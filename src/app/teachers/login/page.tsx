@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Megaphone } from 'lucide-react';
+import { Terminal, Megaphone, Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getCounselorConfig, getItAdminConfig, getSupportStaffConfig } from '@/lib/actions';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
@@ -109,6 +109,7 @@ export default function StaffLoginPage() {
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
   const [usernameLength, setUsernameLength] = useState(0);
   const [passwordLength, setPasswordLength] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
 
 
   const { register, handleSubmit, formState: { errors, isSubmitting }, control, watch } = useForm<LoginFormData>({
@@ -283,12 +284,24 @@ export default function StaffLoginPage() {
                             Forgot password?
                         </Button>
                     </div>
-                <Input 
-                    id="password" 
-                    type="password" 
-                    placeholder="••••••••"
-                    {...register("password")}
-                />
+                <div className="relative">
+                    <Input 
+                        id="password" 
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        {...register("password")}
+                        className="pr-10"
+                    />
+                    <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="icon" 
+                        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                        onClick={() => setShowPassword(prev => !prev)}
+                    >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                </div>
                 {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
                 </div>
             )}
