@@ -52,8 +52,9 @@ function InventoryTable({ items }: { items: (InventoryItem | Book)[] }) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Name / Title</TableHead>
+                        <TableHead>{isBookList ? 'Title' : 'Name'}</TableHead>
                         {isBookList ? <TableHead>Author</TableHead> : <TableHead>Category</TableHead>}
+                        {isBookList && <TableHead>ISBN</TableHead>}
                         <TableHead>Total Quantity</TableHead>
                         <TableHead>Available</TableHead>
                         {!isBookList && <TableHead>Status</TableHead>}
@@ -65,6 +66,7 @@ function InventoryTable({ items }: { items: (InventoryItem | Book)[] }) {
                         <TableRow key={item.id}>
                             <TableCell className="font-medium">{(item as any).title || (item as InventoryItem).name}</TableCell>
                             <TableCell>{isBookList ? (item as Book).author : (item as InventoryItem).category}</TableCell>
+                            {isBookList && <TableCell>{(item as Book).isbn}</TableCell>}
                             <TableCell>{(item as Book).quantity || (item as InventoryItem).quantity}</TableCell>
                             <TableCell>
                                 <Badge variant={((item as Book).available ?? (item as InventoryItem).quantity) > 0 ? "secondary" : "destructive"}>
