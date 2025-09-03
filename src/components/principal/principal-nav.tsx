@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library, ShoppingBag, UserPlus, Coins, FileCheck} from 'lucide-react';
+import {LayoutDashboard, ClipboardCheck, Users, Megaphone, CalendarDays, BarChart, UserCheck, DollarSign, Calendar, Library, ShoppingBag, UserPlus, Coins, FileCheck, Package} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '@/components/logo';
 import type { PrincipalConfig } from '@/lib/types';
@@ -28,6 +28,7 @@ const allPrincipalNavLinks = [
   {href: '/principal/dashboard/budget-approvals', label: 'Budget Approvals', icon: ShoppingBag, featureKey: 'budgetApprovals'},
   {href: '/principal/dashboard/salary-approvals', label: 'Salary Approvals', icon: Coins, featureKey: 'salaryApprovals'},
   {href: '/principal/dashboard/resources', label: 'Resources', icon: Library, featureKey: 'resources'},
+  {href: '/principal/dashboard/inventory', label: 'Inventory', icon: Package, featureKey: 'inventory'},
 ];
 
 function NavSkeleton() {

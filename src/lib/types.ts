@@ -308,7 +308,6 @@ export type SectionTimetable = {
   mon: DaySchedule;
   tue: DaySchedule;
   wed: DaySchedule;
-  thu: DaySchedule;
   fri: DaySchedule;
 };
 
@@ -364,6 +363,7 @@ export type PrincipalConfig = {
         salaryApprovals: Feature;
         resources: Feature;
         manageApplicants: Feature;
+        inventory: Feature;
     }
 }
 
@@ -446,18 +446,6 @@ export type SportsCoachConfig = {
         equipmentInventory: Feature;
         eventPlanning: Feature;
         injuryReports: Feature;
-    }
-}
-
-export type CounselorConfig = {
-    enabled: boolean;
-    features: {
-        counselingRecords: Feature;
-        appointmentScheduling: Feature;
-        progressNotes: Feature;
-        resourceLibrary: Feature;
-        referralManagement: Feature;
-        feedback: Feature;
     }
 }
 

@@ -1,6 +1,6 @@
 
 
-import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, PracticeSchedule } from "./types";
+import type { NavLink, Department, AdmissionStep, KeyDate, FaqItem, AboutUsContent, Course, Event, Achievement, ContactInfo, TeacherClass, LeaveApplication, StaffMember, Timetable, MasterTimetable, ClassTimetable, SectionTimetable, ClassGrades, ResourceBooking, BudgetRequest, Student, OnDutyRequest, Resource, SalaryChangeRequest, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, PracticeSchedule } from "./types";
 import { Mail, Phone, Building, Users, Pencil, FileText, UserCheck, MapPin } from "lucide-react";
 
 export const navLinks: NavLink[] = [
@@ -264,7 +264,8 @@ export const defaultPrincipalConfig: PrincipalConfig = {
         budgetApprovals: { enabled: true, label: "Budget Approvals", description: "Approve or reject budget requests." },
         salaryApprovals: { enabled: true, label: "Salary Approvals", description: "Approve or reject salary adjustment requests." },
         resources: { enabled: true, label: "Resources", description: "Manage bookings for shared school resources." },
-        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Review and manage student applications." }
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Review and manage student applications." },
+        inventory: { enabled: true, label: "Inventory", description: "View all school inventories." }
     }
 };
 
@@ -350,18 +351,6 @@ export const defaultSportsCoachConfig: SportsCoachConfig = {
     }
 };
 
-export const defaultCounselorConfig: CounselorConfig = {
-    enabled: true,
-    features: {
-        counselingRecords: { enabled: true, label: "Records", description: "Maintain confidential student records." },
-        appointmentScheduling: { enabled: true, label: "Appointments", description: "Schedule student appointments." },
-        progressNotes: { enabled: true, label: "Progress Notes", description: "Keep notes on student progress." },
-        resourceLibrary: { enabled: true, label: "Resources", description: "Manage a library of resources." },
-        referralManagement: { enabled: true, label: "Referrals", description: "Manage referrals to external professionals." },
-        feedback: { enabled: true, label: "Feedback", description: "Collect feedback on counseling sessions." },
-    }
-};
-
 export const defaultItAdminConfig: ItAdminConfig = {
     enabled: true,
     features: {
@@ -385,6 +374,7 @@ export const defaultSupportStaffConfig: SupportStaffConfig = {
         emergencyProtocols: { enabled: true, label: "Emergency", description: "Access emergency protocols." },
     }
 };
+
 
 export const defaultMenuConfig: MenuConfig = {
     home: { enabled: true, label: 'Home', description: 'The main landing page of the website.' },
@@ -890,10 +880,14 @@ export const mockPracticeSchedules: PracticeSchedule[] = [
         remarks: 'Focus on defensive drills and set pieces.',
         startDate: '2024-08-05',
         endDate: '2024-08-09',
+        practiceTime: '16:30',
         players: [
             { studentId: 'stud-1', studentName: 'Aarav Sharma', className: 'Std 10, A Section', section: 'A' },
             { studentId: 'stud-3', studentName: 'Rohan Kumar', className: 'Std 10, A Section', section: 'A' }
-        ]
+        ],
+        scheduleType: 'Sports',
+        addedBy: 'Coach John',
+        addedOn: '2024-08-01T10:00:00Z',
     },
     {
         id: 'ps-2',
@@ -902,8 +896,12 @@ export const mockPracticeSchedules: PracticeSchedule[] = [
         remarks: 'Working on sprint starts and finishing.',
         startDate: '2024-08-12',
         endDate: '2024-08-12',
+        practiceTime: '17:00',
         players: [
             { studentId: 'stud-7', studentName: 'Vikram Reddy', className: 'Std 11, B Section', section: 'B' }
-        ]
+        ],
+        scheduleType: 'Sports',
+        addedBy: 'Coach John',
+        addedOn: '2024-08-02T11:00:00Z',
     }
 ];
