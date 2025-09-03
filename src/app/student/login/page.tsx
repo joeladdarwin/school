@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Megaphone } from 'lucide-react';
+import { Terminal, Megaphone, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/logo';
 
@@ -95,6 +95,7 @@ export default function StudentLoginPage() {
             )}
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isSubmitting ? "Logging in..." : "Login"}
             </Button>
           </form>

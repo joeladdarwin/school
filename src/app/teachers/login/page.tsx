@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Megaphone, Eye, EyeOff } from 'lucide-react';
+import { Terminal, Megaphone, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getCounselorConfig, getItAdminConfig, getSupportStaffConfig } from '@/lib/actions';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
@@ -210,7 +210,6 @@ export default function StaffLoginPage() {
         if (userDoc.exists()) {
             const userData = userDoc.data();
 
-            // Additional check to ensure the role matches
             if (userData.role !== data.role) {
                 setLoginError("Invalid credentials for the selected role.");
                 return;
@@ -320,7 +319,8 @@ export default function StaffLoginPage() {
 
             {passwordLength >= 4 && (
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? "Logging in..." : "Login"}
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isSubmitting ? "Logging in..." : "Login"}
                 </Button>
             )}
           </form>
