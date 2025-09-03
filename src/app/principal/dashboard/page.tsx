@@ -1,8 +1,16 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Users, UserCheck } from "lucide-react";
+import { getClasses, getStaffDirectory } from "@/lib/actions";
 
-export default function PrincipalDashboardPage() {
+export default async function PrincipalDashboardPage() {
+    const [allClasses, allStaff] = await Promise.all([getClasses(), getStaffDirectory()]);
+
+    const totalStudents = allClasses.reduce((acc, currentClass) => acc + (currentClass.students?.length || 0), 0);
+    const totalTeachers = allStaff.filter(s => s.role === 'Teacher').length;
+    // Mock data for present teachers until a real leave system is implemented
+    const presentTeachers = totalTeachers > 3 ? totalTeachers - 3 : totalTeachers;
+
     return (
         <div className="space-y-8">
             <div className="mb-8">
@@ -21,9 +29,9 @@ export default function PrincipalDashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">2350</div>
+                        <div className="text-2xl font-bold">{totalStudents}</div>
                         <p className="text-xs text-muted-foreground">
-                        +180 from last month
+                        Across all classes
                         </p>
                     </CardContent>
                 </Card>
@@ -35,9 +43,9 @@ export default function PrincipalDashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">75</div>
+                        <div className="text-2xl font-bold">{totalTeachers}</div>
                         <p className="text-xs text-muted-foreground">
-                        +5 from last month
+                        Total staff with teacher role
                         </p>
                     </CardContent>
                 </Card>
@@ -47,9 +55,9 @@ export default function PrincipalDashboardPage() {
                         <UserCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">72</div>
+                        <div className="text-2xl font-bold">{presentTeachers}</div>
                         <p className="text-xs text-muted-foreground">
-                        3 on leave today
+                        Based on current estimates
                         </p>
                     </CardContent>
                 </Card>
