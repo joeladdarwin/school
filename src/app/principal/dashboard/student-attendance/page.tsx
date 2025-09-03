@@ -22,9 +22,9 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Calendar } from "@/components/ui/calendar";
-import { mockTeacherClasses } from "@/lib/mock-data";
+import { getClasses } from '@/lib/actions';
 import { addDays, differenceInDays, format } from "date-fns";
-import type { Student } from "@/lib/types";
+import type { Student, TeacherClass } from "@/lib/types";
 import type { DateRange } from "react-day-picker";
 
 type AttendanceStatus = "Present" | "Absent";
@@ -43,11 +43,21 @@ const initialDateRange: DateRange = {
 };
 
 export default function PrincipalAttendancePage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
     const [studentAttendanceData, setStudentAttendanceData] = useState<StudentAttendanceSummary[]>([]);
+    const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
 
-    const selectedClass = useMemo(() => mockTeacherClasses.find(c => c.id === selectedClassId), [selectedClassId]);
+    useEffect(() => {
+        getClasses().then(classes => {
+            setAllClasses(classes);
+            if(classes.length > 0) {
+                setSelectedClassId(classes[0].id);
+            }
+        });
+    }, []);
+
+    const selectedClass = useMemo(() => allClasses.find(c => c.id === selectedClassId), [selectedClassId, allClasses]);
 
     useEffect(() => {
         if (!selectedClass || !dateRange?.from || !dateRange?.to) {
@@ -116,7 +126,7 @@ export default function PrincipalAttendancePage() {
                                 <SelectValue placeholder="Select a class" />
                             </SelectTrigger>
                             <SelectContent>
-                                {mockTeacherClasses.map((c) => (
+                                {allClasses.map((c) => (
                                     <SelectItem key={c.id} value={c.id}>
                                         {c.name}
                                     </SelectItem>
