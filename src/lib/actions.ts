@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -11,7 +12,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 
@@ -2216,20 +2217,39 @@ export async function getAnnouncements(includeExpired = false): Promise<Announce
     }
 
     const now = new Date();
-    const allAnnouncements = querySnapshot.docs.map(doc => doc.data() as Announcement);
-    
+    const batch = writeBatch(db);
+    let announcementsToDelete = false;
+
+    const allAnnouncements = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Announcement));
+
+    const filteredAnnouncements = allAnnouncements.filter(ann => {
+        if (!ann.expiresAt) {
+            return true; // Never expires
+        }
+        const isExpired = new Date(ann.expiresAt) < now;
+        if (isExpired) {
+            const docRef = doc(db, 'announcements', ann.id);
+            batch.delete(docRef);
+            announcementsToDelete = true;
+            return false; // Exclude from results
+        }
+        return true;
+    });
+
+    if (announcementsToDelete) {
+        await batch.commit();
+        // Revalidate the path so UIs update after deletion
+        revalidatePath('/principal/dashboard/announcements');
+        revalidatePath('/teachers/login');
+        revalidatePath('/student/login');
+        revalidatePath('/');
+    }
+
     if (includeExpired) {
         return allAnnouncements.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     }
 
-    const activeAnnouncements = allAnnouncements.filter(ann => {
-        if (!ann.expiresAt) {
-            return true; // No expiration date, so it's always active
-        }
-        return new Date(ann.expiresAt) > now; // Check if the expiration date is in the future
-    });
-
-    return activeAnnouncements.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return filteredAnnouncements.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 export async function addAnnouncementAction(prevState: any, formData: FormData) {
@@ -2322,4 +2342,8 @@ export async function deleteAnnouncementAction(id: string) {
         console.error('Failed to delete announcement:', error);
         return { success: false, message: 'Failed to delete announcement.' };
     }
+}
+
+export async function getLeaveApplications(): Promise<LeaveApplication[]> {
+    return seedCollection<LeaveApplication>('leaveApplications', []);
 }

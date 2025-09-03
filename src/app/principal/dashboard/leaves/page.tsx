@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockLeaveApplications } from "@/lib/mock-data";
 import type { LeaveApplication } from "@/lib/types";
 import {
   Table,
@@ -18,9 +17,15 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
+import { getLeaveApplications } from '@/lib/actions';
 
 export default function LeaveApprovalPage() {
-    const [leaveRequests, setLeaveRequests] = useState<LeaveApplication[]>(mockLeaveApplications);
+    const [leaveRequests, setLeaveRequests] = useState<LeaveApplication[]>([]);
+
+    useEffect(() => {
+        getLeaveApplications().then(setLeaveRequests);
+    }, []);
+
 
     const handleRequestStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
         setLeaveRequests(prevRequests => 
