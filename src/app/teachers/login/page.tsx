@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Megaphone, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getCounselorConfig, getItAdminConfig, getSupportStaffConfig } from '@/lib/actions';
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getItAdminConfig, getSupportStaffConfig } from '@/lib/actions';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import * as bcrypt from 'bcryptjs';
@@ -38,7 +39,7 @@ const mockAnnouncements = [
     "Library will remain closed for maintenance this Friday."
 ];
 
-const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teacher", "Librarian", "Lab Assistant", "Office Staff", "Sports Coach", "Counselor", "IT Administrator", "Support Staff"];
+const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teacher", "Librarian", "Lab Assistant", "Office Staff", "Sports Coach", "IT Administrator", "Support Staff"];
 
 function ResetPasswordSubmitButton() {
     const { pending } = useFormStatus();
@@ -171,10 +172,6 @@ export default function StaffLoginPage() {
         case 'Sports Coach':
             config = await getSportsCoachConfig();
             dashboardPath = '/sports-coach/dashboard';
-            break;
-        case 'Counselor':
-            config = await getCounselorConfig();
-            dashboardPath = '/counselor/dashboard';
             break;
         case 'IT Administrator':
             config = await getItAdminConfig();

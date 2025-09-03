@@ -12,11 +12,11 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, CounselorConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from "./types";
 import * as bcrypt from 'bcryptjs';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultCounselorConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory, defaultLogoUrl, mockPracticeSchedules } from './mock-data';
+import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory, defaultLogoUrl, mockPracticeSchedules } from './mock-data';
 import { headers } from 'next/headers';
 
 // Helper function to seed a single document if it doesn't exist
@@ -901,20 +901,6 @@ export async function updateSportsCoachConfigAction(newConfig: SportsCoachConfig
         await setDoc(doc(db, 'configuration', 'sportsCoach'), newConfig);
         revalidatePath('/admin/dashboard/configuration');
         return { success: true, message: 'Sports Coach configuration updated successfully.' };
-    } catch (error) {
-        return { success: false, message: 'Failed to update configuration.' };
-    }
-}
-
-export async function getCounselorConfig(): Promise<CounselorConfig> {
-    return seedDocument<CounselorConfig>('configuration', 'counselor', defaultCounselorConfig);
-}
-
-export async function updateCounselorConfigAction(newConfig: CounselorConfig) {
-    try {
-        await setDoc(doc(db, 'configuration', 'counselor'), newConfig);
-        revalidatePath('/admin/dashboard/configuration');
-        return { success: true, message: 'Counselor configuration updated successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to update configuration.' };
     }

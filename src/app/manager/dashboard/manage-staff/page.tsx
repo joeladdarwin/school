@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useActionState, useTransition } from 'react';
@@ -80,7 +81,7 @@ type StaffFormData = z.infer<typeof staffMemberSchema>;
 
 const schoolRoles = [
     "Principal", "Manager", "Accountant", "Teacher", "Librarian", 
-    "Lab Assistant", "Office Staff", "Sports Coach", "Counselor", 
+    "Lab Assistant", "Office Staff", "Sports Coach", 
     "IT Administrator", "Support Staff"
 ];
 
