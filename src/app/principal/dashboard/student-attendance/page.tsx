@@ -24,7 +24,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { Calendar } from "@/components/ui/calendar";
 import { getClasses } from '@/lib/actions';
 import { addDays, differenceInDays, format } from "date-fns";
-import type { Student, TeacherClass, TimeSlot } from "@/lib/types";
+import type { Student, TeacherClass, TimeSlot, MasterTimetable, SectionTimetable } from "@/lib/types";
 import type { DateRange } from "react-day-picker";
 import { timeSlots } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
@@ -45,17 +45,47 @@ const initialDateRange: DateRange = {
     to: new Date(),
 };
 
+const generateMasterTimetable = (allClasses: TeacherClass[]): MasterTimetable => {
+    const masterTimetableResult: MasterTimetable = {};
+
+    allClasses.forEach(cls => {
+        if (!masterTimetableResult[cls.name]) {
+            masterTimetableResult[cls.name] = {};
+        }
+        if (cls.section && !masterTimetableResult[cls.name][cls.section]) {
+            masterTimetableResult[cls.name][cls.section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+
+            const days: (keyof SectionTimetable)[] = ['mon', 'tue', 'wed', 'thu', 'fri'];
+            days.forEach(day => {
+                timeSlots.forEach(slot => {
+                    if (cls.section) {
+                         if (slot.isBreak) {
+                            masterTimetableResult[cls.name][cls.section][day][slot.time] = { subject: slot.breakName, isBreak: true };
+                        } else if (!masterTimetableResult[cls.name][cls.section][day][slot.time]) {
+                            masterTimetableResult[cls.name][cls.section][day][slot.time] = { subject: 'Free', teacher: undefined };
+                        }
+                    }
+                });
+            });
+        }
+    });
+
+    return masterTimetableResult;
+};
+
 export default function PrincipalAttendancePage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
     const [studentAttendanceData, setStudentAttendanceData] = useState<StudentAttendanceSummary[]>([]);
     const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
     const [isPending, startTransition] = useTransition();
+    const [masterTimetable, setMasterTimetable] = useState<MasterTimetable>({});
 
     const fetchClassesData = () => {
         startTransition(() => {
             getClasses().then(classes => {
                 setAllClasses(classes);
+                setMasterTimetable(generateMasterTimetable(classes));
                 if (classes.length > 0 && !selectedClassId) {
                     setSelectedClassId(classes[0].id);
                 }
@@ -79,9 +109,8 @@ export default function PrincipalAttendancePage() {
         
         const generatedData = selectedClass.students.map(student => {
             let presentCount = 0;
-            // This is mock data generation for the range
             for (let i = 0; i < totalDays; i++) {
-                const isPresent = Math.random() > 0.1; // Approx 10% absent
+                const isPresent = Math.random() > 0.1; 
                 if (isPresent) {
                     presentCount++;
                 }
@@ -127,6 +156,10 @@ export default function PrincipalAttendancePage() {
         });
     }, [selectedClass]);
 
+    const todayDayKey = format(new Date(), 'EEE').toLowerCase() as keyof SectionTimetable;
+    const currentTimetable = selectedClass ? masterTimetable[selectedClass.name]?.[selectedClass.section || '']?.[todayDayKey] : null;
+
+
     return (
         <div className="space-y-8">
             <div>
@@ -168,10 +201,21 @@ export default function PrincipalAttendancePage() {
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead>Student</TableHead>
-                                            {timeSlots.map(slot => (
-                                                <TableHead key={slot.time} className="text-center text-xs whitespace-nowrap">{slot.time}</TableHead>
-                                            ))}
+                                            <TableHead className="sticky left-0 bg-background min-w-[150px]">Student</TableHead>
+                                            {timeSlots.map(slot => {
+                                                const session = currentTimetable ? currentTimetable[slot.time] : null;
+                                                return (
+                                                    <TableHead key={slot.time} className="text-center text-xs whitespace-nowrap min-w-[120px]">
+                                                        <div>{slot.time}</div>
+                                                        {session && !session.isBreak && (
+                                                            <div className="font-normal text-muted-foreground">
+                                                                <p>{session.subject}</p>
+                                                                <p>({session.teacher || 'N/A'})</p>
+                                                            </div>
+                                                        )}
+                                                    </TableHead>
+                                                )
+                                            })}
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
