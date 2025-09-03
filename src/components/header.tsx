@@ -8,7 +8,6 @@ import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
-import { navLinks as staticNavLinks } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import type { NavLink as NavLinkType, MenuConfig } from "@/lib/types";
 import { getMenuConfig } from "@/lib/actions";
@@ -21,6 +20,25 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+const staticNavLinks: NavLinkType[] = [
+    { href: "/", label: "Home", labelKey: "home" },
+    { href: "/about", label: "About Us", labelKey: "aboutUs" },
+    { href: "/academics", label: "Academics", labelKey: "academics" },
+    { href: "/achievements", label: "Achievements", labelKey: "achievements" },
+    { href: "/admissions", label: "Admissions", labelKey: "admissions" },
+    { 
+        href: "/news", 
+        label: "News & Events", 
+        labelKey: "newsAndEvents",
+        subLinks: [
+            { href: "/news", label: "Existing Events", labelKey: "existingEvents" },
+            { href: "/news/upcoming", label: "Upcoming Events", labelKey: "upcomingEvents" }
+        ] 
+    },
+    { href: "/contact", label: "Contact", labelKey: "contact" },
+    { href: "/faq", label: "FAQ", labelKey: "faq" },
+];
 
 function HeaderContent() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

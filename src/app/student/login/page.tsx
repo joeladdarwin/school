@@ -21,13 +21,7 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-const mockAnnouncements = [
-    "School will be closed on Monday for a public holiday.",
-    "Annual sports day will be held on the 15th of next month.",
-    "Submit your science fair projects by the end of this week.",
-    "Parent-teacher meetings are scheduled for next Saturday.",
-    "Library will remain closed for maintenance this Friday."
-]
+const mockAnnouncements: string[] = [];
 
 export default function StudentLoginPage() {
   const [loginError, setLoginError] = useState<string | null>(null);

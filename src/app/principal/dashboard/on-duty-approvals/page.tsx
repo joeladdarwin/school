@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockOnDutyRequests } from "@/lib/mock-data";
 import type { OnDutyRequest } from "@/lib/types";
 import {
   Table,
@@ -26,7 +25,7 @@ import {
 } from "@/components/ui/accordion";
 
 export default function OnDutyApprovalPage() {
-    const [requests, setRequests] = useState<OnDutyRequest[]>(mockOnDutyRequests);
+    const [requests, setRequests] = useState<OnDutyRequest[]>([]);
 
     const handleRequestStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
         setRequests(prevRequests =>

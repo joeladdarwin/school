@@ -7,11 +7,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { generalFaqs } from "@/lib/mock-data";
 import { useTranslation } from 'react-i18next';
 
 export default function FaqPage() {
   const { t } = useTranslation();
+  const generalFaqs: { id: string; question: string; answer: string }[] = [];
 
   return (
     <div className="container py-12 md:py-24">
@@ -32,6 +32,11 @@ export default function FaqPage() {
                     </AccordionContent>
                 </AccordionItem>
             ))}
+             {generalFaqs.length === 0 && (
+                <div className="text-center py-12 text-muted-foreground">
+                    <p>No frequently asked questions have been added yet.</p>
+                </div>
+            )}
         </Accordion>
       </section>
     </div>

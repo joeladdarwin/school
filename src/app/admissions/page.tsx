@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -9,12 +8,46 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { admissionSteps, keyDates } from "@/lib/mock-data"; 
 import { getBrochureUrl } from "@/lib/actions";
-import { Download, ArrowRight, CalendarDays } from "lucide-react";
+import { Download, ArrowRight, CalendarDays, Pencil, FileText, Users, UserCheck } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import Link from "next/link";
+import type { AdmissionStep, KeyDate } from "@/lib/types";
+
+const admissionSteps: AdmissionStep[] = [
+  {
+    step: 1,
+    title: "Submit Application",
+    description: "Complete and submit the online application form with all required documents.",
+    icon: Pencil,
+  },
+  {
+    step: 2,
+    title: "Entrance Assessment",
+    description: "Prospective students will be scheduled for an age-appropriate entrance assessment.",
+    icon: FileText,
+  },
+  {
+    step: 3,
+    title: "Family Interview",
+    description: "A meeting with the admissions team to discuss your child's needs and our school's philosophy.",
+    icon: Users,
+  },
+  {
+    step: 4,
+    title: "Admission Decision",
+    description: "Families will be notified of the admission decision via email within two weeks of the interview.",
+    icon: UserCheck,
+  },
+];
+
+const keyDates: KeyDate[] = [
+  { date: "October 1, 2024", event: "Application Period Opens" },
+  { date: "January 15, 2025", event: "Application Deadline" },
+  { date: "February 2025", event: "Assessments & Interviews" },
+  { date: "March 10, 2025", event: "Admission Decisions Released" },
+];
 
 export default function AdmissionsPage() {
   const { t } = useTranslation();

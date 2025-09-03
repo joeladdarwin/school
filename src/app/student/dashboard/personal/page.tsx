@@ -3,13 +3,13 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import type { Student } from '@/lib/types';
-import { mockTeacherClasses } from '@/lib/mock-data';
+import type { Student, TeacherClass } from '@/lib/types';
+import { getClasses } from '@/lib/actions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { User, Heart, Phone, Home, Shield, Users } from 'lucide-react';
 
-function DetailRow({ label, value }: { label: string; value: string | undefined }) {
+function DetailRow({ label, value }: { label: string; value: string | undefined | null }) {
     return (
         <div className="flex justify-between py-2 border-b">
             <dt className="text-muted-foreground">{label}</dt>
@@ -21,22 +21,29 @@ function DetailRow({ label, value }: { label: string; value: string | undefined 
 export default function PersonalDetailsPage() {
     const [student, setStudent] = useState<Student | null>(null);
     const [loading, setLoading] = useState(true);
+    const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
 
     useEffect(() => {
-        const studentUsername = localStorage.getItem('studentUsername');
-        if (studentUsername) {
-            // Find the student from any class
-            let foundStudent: Student | undefined;
-            for (const cls of mockTeacherClasses) {
-                foundStudent = cls.students.find(s => `student${s.rollNumber}` === studentUsername);
-                if (foundStudent) break;
+        const fetchStudentData = async () => {
+            setLoading(true);
+            const studentUsername = localStorage.getItem('studentUsername');
+            const classes = await getClasses();
+            setAllClasses(classes);
+            
+            if (studentUsername) {
+                let foundStudent: Student | undefined;
+                for (const cls of classes) {
+                    foundStudent = cls.students.find(s => s.loginId === studentUsername);
+                    if (foundStudent) {
+                        foundStudent.className = cls.name;
+                        break;
+                    }
+                }
+                setStudent(foundStudent || null);
             }
-            setStudent(foundStudent || null);
-        } else {
-             // Fallback to a default student for display purposes
-             setStudent(mockTeacherClasses[0].students[0]);
-        }
-        setLoading(false);
+            setLoading(false);
+        };
+        fetchStudentData();
     }, []);
 
     if (loading || !student) {
@@ -83,11 +90,11 @@ export default function PersonalDetailsPage() {
                            <User className="w-12 h-12 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
                         </div>
                         <CardTitle>{name}</CardTitle>
-                        <CardDescription>Roll No: {personalDetails.rollNumber}</CardDescription>
+                        <CardDescription>Roll No: {personalDetails.rollNumber} | Class: {personalDetails.className}</CardDescription>
                     </CardHeader>
                     <CardContent className="text-sm">
                         <dl className="space-y-2">
-                             <DetailRow label="Date of Birth" value={format(new Date(personalDetails.dateOfBirth), 'PPP')} />
+                             <DetailRow label="Date of Birth" value={personalDetails.dateOfBirth ? format(new Date(personalDetails.dateOfBirth), 'PPP') : null} />
                              <DetailRow label="Blood Group" value={personalDetails.bloodGroup} />
                              <DetailRow label="Caste" value={personalDetails.caste} />
                              <DetailRow label="Community" value={personalDetails.community} />
@@ -157,5 +164,3 @@ export default function PersonalDetailsPage() {
         </div>
     );
 }
-
-    

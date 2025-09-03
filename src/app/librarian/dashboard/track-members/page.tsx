@@ -14,8 +14,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { getStaffDirectory, getClasses } from '@/lib/actions';
-import { mockBooks, mockBookIssuances } from '@/lib/mock-data';
+import { getStaffDirectory, getClasses, getBooks } from '@/lib/actions';
 import type { Student, StaffMember, Book, BookIssuance, TeacherClass } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlusCircle, Undo2, AlertTriangle } from 'lucide-react';
@@ -47,8 +46,8 @@ type Member = {
 };
 
 export default function TrackMembersPage() {
-    const [books, setBooks] = useState<Book[]>(mockBooks);
-    const [issuances, setIssuances] = useState<BookIssuance[]>(mockBookIssuances);
+    const [books, setBooks] = useState<Book[]>([]);
+    const [issuances, setIssuances] = useState<BookIssuance[]>([]);
     const [selectedMemberId, setSelectedMemberId] = useState<string | undefined>();
     const { toast } = useToast();
 
@@ -79,6 +78,7 @@ export default function TrackMembersPage() {
             setAllMembers([...students, ...staff].sort((a, b) => a.name.localeCompare(b.name)));
         };
         fetchMembers();
+        getBooks().then(setBooks);
     }, []);
 
     const selectedMember = useMemo(() => {

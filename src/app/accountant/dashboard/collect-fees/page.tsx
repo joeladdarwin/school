@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,46 +20,41 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Badge } from '@/components/ui/badge';
-import { mockTeacherClasses } from "@/lib/mock-data";
-import type { Student } from '@/lib/types';
+import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Receipt } from 'lucide-react';
 import { format } from 'date-fns';
-import { getSchoolName } from '@/lib/actions';
+import { getSchoolName, getClasses } from '@/lib/actions';
 
 type FeeStatus = 'Paid' | 'Due' | 'Overdue';
 type StudentFee = Student & { feeStatus: FeeStatus, amount: number, lastPaidDate?: string };
 
 export default function CollectFeesPage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const { toast } = useToast();
     const [schoolName, setSchoolName] = useState("St. Lassalle School");
+    const [classes, setClasses] = useState<TeacherClass[]>([]);
+    const [isPending, startTransition] = useTransition();
 
     useEffect(() => {
         getSchoolName().then(setSchoolName);
+        startTransition(() => {
+            getClasses().then(setClasses);
+        });
     }, []);
 
     // In a real app, fee status would come from a database. Here we'll generate it.
-    const [studentFeeData, setStudentFeeData] = useState<StudentFee[]>(() => {
-         const selectedClass = mockTeacherClasses.find(c => c.id === mockTeacherClasses[0]?.id);
-         if (!selectedClass) return [];
-         return selectedClass.students.map((student, index) => {
-             const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
-             const status = statuses[student.rollNumber % statuses.length];
-             return {
-                 ...student,
-                 feeStatus: status,
-                 amount: 15000,
-                 lastPaidDate: status === 'Paid' ? format(new Date(2024, 5, 15 + index), 'yyyy-MM-dd') : undefined,
-             };
-         });
-    });
+    const [studentFeeData, setStudentFeeData] = useState<StudentFee[]>([]);
 
-    useMemo(() => {
-        const selectedClass = mockTeacherClasses.find(c => c.id === selectedClassId);
+    useEffect(() => {
+        if (!selectedClassId) {
+            setStudentFeeData([]);
+            return;
+        }
+        const selectedClass = classes.find(c => c.id === selectedClassId);
         if (!selectedClass) {
             setStudentFeeData([]);
             return;
@@ -74,7 +69,7 @@ export default function CollectFeesPage() {
                 lastPaidDate: status === 'Paid' ? format(new Date(2024, 5, 15 + index), 'yyyy-MM-dd') : undefined,
             };
         }));
-    }, [selectedClassId]);
+    }, [selectedClassId, classes]);
     
     const handleMarkAsPaid = (studentId: string) => {
         setStudentFeeData(prevData => 
@@ -106,12 +101,13 @@ export default function CollectFeesPage() {
         doc.line(14, 35, 196, 35);
 
         doc.setFontSize(12);
+        const selectedClass = classes.find(c => c.id === selectedClassId);
         const receiptInfo = [
             ['Receipt No:', `RCPT-${student.id.slice(-4)}${new Date().getFullYear()}`],
             ['Date:', student.lastPaidDate ? format(new Date(student.lastPaidDate), 'PPP') : 'N/A'],
             ['Student Name:', student.name],
             ['Roll No:', String(student.rollNumber)],
-            ['Class:', mockTeacherClasses.find(c => c.id === selectedClassId)?.name || 'N/A'],
+            ['Class:', selectedClass?.name || 'N/A'],
         ];
 
         autoTable(doc, {
@@ -163,7 +159,7 @@ export default function CollectFeesPage() {
                                 <SelectValue placeholder="Select a class" />
                             </SelectTrigger>
                             <SelectContent>
-                                {mockTeacherClasses.map(c => (
+                                {classes.map(c => (
                                     <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                                 ))}
                             </SelectContent>
@@ -183,7 +179,9 @@ export default function CollectFeesPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {studentFeeData.map((student) => (
+                                {isPending ? (
+                                    <TableRow><TableCell colSpan={5} className="text-center h-24">Loading...</TableCell></TableRow>
+                                ) : studentFeeData.length > 0 ? studentFeeData.map((student) => (
                                     <TableRow key={student.id}>
                                         <TableCell>{student.rollNumber}</TableCell>
                                         <TableCell className="font-medium">{student.name}</TableCell>
@@ -206,7 +204,9 @@ export default function CollectFeesPage() {
                                             )}
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                )) : (
+                                    <TableRow><TableCell colSpan={5} className="text-center h-24">No students found for this class.</TableCell></TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </div>

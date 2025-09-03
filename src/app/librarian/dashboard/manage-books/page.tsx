@@ -26,7 +26,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { mockBooks, mockTeacherClasses, mockStaffDirectory, mockBookIssuances } from '@/lib/mock-data';
 import type { Book, Student, StaffMember, BookIssuance, TeacherClass } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -41,8 +40,8 @@ import { addDays } from 'date-fns';
 type ClassAndSectionsMap = { [className: string]: TeacherClass[] };
 
 export default function ManageBooksPage() {
-    const [books, setBooks] = useState<Book[]>(mockBooks);
-    const [issuances, setIssuances] = useState<BookIssuance[]>(mockBookIssuances);
+    const [books, setBooks] = useState<Book[]>([]);
+    const [issuances, setIssuances] = useState<BookIssuance[]>([]);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingBook, setEditingBook] = useState<Book | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
@@ -152,20 +151,23 @@ export default function ManageBooksPage() {
     
     const availableBooksForLending = useMemo(() => books.filter(b => b.available > 0), [books]);
 
-    const lendableClasses = useMemo(() => {
-        const classNames = new Set(mockTeacherClasses.map(c => c.name.split(',')[0].trim()));
-        return Array.from(classNames);
-    }, []);
+    const lendableClasses: TeacherClass[] = [
+        // This should be populated from a database call
+    ];
+
+    const lendableStaff: StaffMember[] = [
+        // This should be populated from a database call
+    ];
     
     const lendableSections = useMemo(() => {
         if (!lendClassId) return [];
-        return mockTeacherClasses.filter(c => c.name.startsWith(lendClassId));
-    }, [lendClassId]);
+        return lendableClasses.filter(c => c.name.startsWith(lendClassId));
+    }, [lendClassId, lendableClasses]);
 
     const lendableStudents = useMemo(() => {
-        const selectedClass = mockTeacherClasses.find(c => c.id === lendClassId);
+        const selectedClass = lendableClasses.find(c => c.id === lendClassId);
         return selectedClass?.students || [];
-    }, [lendClassId]);
+    }, [lendClassId, lendableClasses]);
 
 
     const handleLendSave = () => {
@@ -336,7 +338,7 @@ export default function ManageBooksPage() {
                             <Select value={lendTeacherId} onValueChange={setLendTeacherId}>
                                 <SelectTrigger id="lend-teacher"><SelectValue placeholder="Select a teacher..." /></SelectTrigger>
                                 <SelectContent>
-                                    {mockStaffDirectory.map(teacher => (
+                                    {lendableStaff.map(teacher => (
                                         <SelectItem key={teacher.id} value={teacher.id}>{teacher.firstName} {teacher.lastName}</SelectItem>
                                     ))}
                                 </SelectContent>
@@ -351,7 +353,7 @@ export default function ManageBooksPage() {
                                 <Select value={lendClassId} onValueChange={id => {setLendClassId(id); setLendStudentId(undefined);}}>
                                     <SelectTrigger id="lend-class"><SelectValue placeholder="Select a class..." /></SelectTrigger>
                                     <SelectContent>
-                                        {mockTeacherClasses.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                                        {lendableClasses.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             </div>

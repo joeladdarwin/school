@@ -79,7 +79,7 @@ export default function PersonalDetailsPage() {
             if (teacherUsername) {
                 currentTeacher = staff.find(t => t.loginId === teacherUsername);
             }
-            setTeacher(currentTeacher || staff[0] || null);
+            setTeacher(currentTeacher || null);
             setLoading(false);
         }
         fetchTeacher();
@@ -223,5 +223,3 @@ export default function PersonalDetailsPage() {
         </div>
     );
 }
-
-    

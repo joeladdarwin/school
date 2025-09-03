@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,10 +13,9 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { mockTeacherClasses } from "@/lib/mock-data";
-import type { Student } from '@/lib/types';
+import type { Student, TeacherClass } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, ArrowRight } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
     Select,
@@ -25,6 +24,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { getClasses } from '@/lib/actions';
 
 type FeeStatus = 'Paid' | 'Due' | 'Overdue';
 type StudentFee = Student & { feeStatus: FeeStatus, amount: number, className: string };
@@ -32,21 +32,26 @@ type StudentFee = Student & { feeStatus: FeeStatus, amount: number, className: s
 export default function FeeDefaultersPage() {
     const { toast } = useToast();
     const [filterClass, setFilterClass] = useState<string>('All');
-    
-    // In a real app, fee status would come from a database.
-    const allStudentFeeData: StudentFee[] = useMemo(() => {
-        return mockTeacherClasses.flatMap(c => 
-            c.students.map(student => {
-                const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
-                const status = statuses[student.rollNumber % statuses.length];
-                return {
-                    ...student,
-                    feeStatus: status,
-                    amount: 15000, // Mock fee amount
-                    className: c.name,
-                };
-            })
-        );
+    const [allStudentFeeData, setAllStudentFeeData] = useState<StudentFee[]>([]);
+    const [isPending, startTransition] = useTransition();
+
+    useEffect(() => {
+        startTransition(async () => {
+            const classes = await getClasses();
+            const feeData = classes.flatMap(c => 
+                c.students.map(student => {
+                    const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
+                    const status = statuses[student.rollNumber % statuses.length];
+                    return {
+                        ...student,
+                        feeStatus: status,
+                        amount: 15000, // Mock fee amount
+                        className: c.name,
+                    };
+                })
+            );
+            setAllStudentFeeData(feeData);
+        });
     }, []);
 
     const defaulters = useMemo(() => {
@@ -110,7 +115,9 @@ export default function FeeDefaultersPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {defaulters.map((student) => (
+                                {isPending ? (
+                                    <TableRow><TableCell colSpan={6} className="h-24 text-center">Loading...</TableCell></TableRow>
+                                ) : defaulters.map((student) => (
                                     <TableRow key={student.id}>
                                         <TableCell>{student.className}</TableCell>
                                         <TableCell>{student.rollNumber}</TableCell>
@@ -125,7 +132,7 @@ export default function FeeDefaultersPage() {
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                {defaulters.length === 0 && (
+                                {!isPending && defaulters.length === 0 && (
                                      <TableRow>
                                         <TableCell colSpan={6} className="h-24 text-center">
                                             No overdue payments found for the selected filter.

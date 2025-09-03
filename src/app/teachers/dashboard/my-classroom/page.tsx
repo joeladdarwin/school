@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockTeacherClasses, mockGradeData, exams, allSubjects } from "@/lib/mock-data";
 import {
   Table,
   TableHeader,
@@ -22,19 +21,26 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ReportCard } from '@/components/teacher/report-card';
-import type { Student, ExamResult } from '@/lib/types';
+import type { Student, TeacherClass, ClassGrades } from '@/lib/types';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Download, Printer } from 'lucide-react';
+import { getClasses } from '@/lib/actions';
 
+
+const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
+const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];
+const mockGradeData: ClassGrades[] = [];
 
 export default function ProgressReportsPage() {
-    const [selectedClassId, setSelectedClassId] = useState<string>(mockTeacherClasses[0].id);
+    const [selectedClassId, setSelectedClassId] = useState<string>('');
     const [selectedExam, setSelectedExam] = useState<string>(exams[0]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [assignedClasses, setAssignedClasses] = useState<TeacherClass[]>([]);
 
-    // For this demo, we assume the logged-in teacher is the class teacher for these classes.
-    const assignedClasses = mockTeacherClasses;
+    useEffect(() => {
+        getClasses().then(setAssignedClasses);
+    }, []);
 
     const selectedClass = useMemo(() => {
         return assignedClasses.find(c => c.id === selectedClassId);

@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockSalaryChangeRequests } from "@/lib/mock-data";
 import type { SalaryChangeRequest } from "@/lib/types";
 import {
   Table,
@@ -22,7 +21,7 @@ import { Check, X } from "lucide-react";
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
 export default function SalaryApprovalPage() {
-    const [requests, setRequests] = useState<SalaryChangeRequest[]>(mockSalaryChangeRequests);
+    const [requests, setRequests] = useState<SalaryChangeRequest[]>([]);
 
     const handleRequestStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
         setRequests(prevRequests =>

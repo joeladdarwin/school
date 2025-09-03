@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockBudgetRequests } from "@/lib/mock-data";
 import type { BudgetRequest } from "@/lib/types";
 import {
   Table,
@@ -18,11 +17,16 @@ import { Badge } from "@/components/ui/badge";
 import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
+import { getBudgetRequests } from '@/lib/actions';
 
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
 export default function BudgetApprovalPage() {
-    const [requests, setRequests] = useState<BudgetRequest[]>(mockBudgetRequests);
+    const [requests, setRequests] = useState<BudgetRequest[]>([]);
+
+    useEffect(() => {
+        getBudgetRequests().then(setRequests);
+    }, []);
 
     const handleRequestStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
         setRequests(prevRequests =>

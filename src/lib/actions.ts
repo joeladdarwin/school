@@ -14,10 +14,200 @@ import {
 } from 'firebase/storage';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from "./types";
 import * as bcrypt from 'bcryptjs';
+import { headers } from 'next/headers';
 
 // Default data for seeding
-import { defaultAboutUsContent, defaultAcademicsContent, defaultEvents, defaultAchievements, defaultContactInfo, defaultResources, defaultManagerConfig, defaultPrincipalConfig, defaultAccountantConfig, defaultTeacherConfig, defaultLibrarianConfig, defaultStudentConfig, defaultMenuConfig, defaultSchoolName, defaultMetadata, mockStaffDirectory, mockTeacherClasses, mockBudgetRequests, defaultAdministrator, defaultManager, defaultLabAssistantConfig, defaultOfficeStaffConfig, defaultSportsCoachConfig, defaultItAdminConfig, defaultSupportStaffConfig, defaultLabInventory, defaultLogoUrl, mockPracticeSchedules } from './mock-data';
-import { headers } from 'next/headers';
+const defaultSchoolName = 'St. Lassalle School';
+const defaultLogoUrl = null;
+const defaultAboutUsContent: AboutUsContent = {
+    mission: "Our mission is to provide a nurturing and challenging environment that encourages students to become lifelong learners and responsible citizens.",
+    vision: "To be a leading educational institution recognized for our commitment to excellence and innovation in education.",
+    values: "We value integrity, respect, collaboration, and a passion for learning.",
+    history: "Founded in 1985, our school has a rich history of academic excellence and community service. We have grown from a small institution to a cornerstone of the community, continually adapting to provide the best possible education for our students.",
+    historyImage: 'https://picsum.photos/600/400'
+};
+const defaultContactInfo: ContactInfo = {
+    name: "St. Lassalle School Office",
+    email: "contact@stlassalle.edu",
+    phone: "+91-123-456-7890",
+    address: "123 Education Lane, Thoothukudi, Tamil Nadu"
+};
+const defaultAdministrator = {
+    id: "admin",
+    loginId: "admin",
+    password: "password",
+    role: "Administrator",
+};
+const defaultManager = {
+    id: "manager",
+    loginId: "manager",
+    password: "password",
+    role: "Manager",
+};
+
+const defaultMenuConfig: MenuConfig = {
+    home: { enabled: true, label: "Home", description: "The main landing page of the website." },
+    aboutUs: { enabled: true, label: "About Us", description: "Page containing information about the school's mission, vision, and history." },
+    academics: { enabled: true, label: "Academics", description: "Page detailing the academic programs and departments." },
+    achievements: { enabled: true, label: "Achievements", description: "Showcases student achievements in various fields." },
+    admissions: { enabled: true, label: "Admissions", description: "Provides information on the admission process and key dates." },
+    newsAndEvents: { enabled: true, label: "News & Events", description: "Displays latest news and upcoming events." },
+    contact: { enabled: true, label: "Contact", description: "Shows school contact information and a contact form." },
+    faq: { enabled: true, label: "FAQ", description: "A page for frequently asked questions." },
+    student: { enabled: true, label: "Student Login", description: "The login portal for students." },
+    manageStaff: { enabled: true, label: "Manage Staff", description: "Allows administrators to manage staff accounts." },
+};
+
+const defaultManagerConfig: ManagerConfig = {
+    enabled: true,
+    features: {
+        manageTeachers: { enabled: true, label: "Manage Teachers", description: "Add, edit, or remove teacher accounts and details." },
+        manageDepartment: { enabled: true, label: "Manage Department", description: "Define and manage academic departments." },
+        manageClass: { enabled: true, label: "Manage Class", description: "Create new classes, sections, and assign class teachers." },
+        manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students and manage student records." },
+        manageTimetable: { enabled: true, label: "Manage Timetable", description: "View the master timetable for all classes." },
+        configureTimetable: { enabled: true, label: "Configure Timetable", description: "Set up the basic structure of the school timetable." },
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Manage approved student applications and enroll them." }
+    }
+};
+
+const defaultPrincipalConfig: PrincipalConfig = {
+    enabled: true,
+    features: {
+        announcements: { enabled: true, label: "Announcements", description: "Post school-wide announcements." },
+        leaveApprovals: { enabled: true, label: "Leave Approvals", description: "Approve or reject leave requests from staff." },
+        onDutyApprovals: { enabled: true, label: "On-Duty Approvals", description: "Approve or reject student on-duty requests from teachers." },
+        staffDirectory: { enabled: true, label: "Staff Directory", description: "View a directory of all staff members." },
+        studentAttendance: { enabled: true, label: "Student Attendance", description: "Monitor student attendance records." },
+        teacherAttendance: { enabled: true, label: "Teacher Attendance", description: "Monitor teacher attendance records." },
+        performance: { enabled: true, label: "Performance", description: "Analyze student academic performance." },
+        masterTimetable: { enabled: true, label: "Master Timetable", description: "View the master timetable for the entire school." },
+        eventsCalendar: { enabled: true, label: "Events Calendar", description: "View and manage the school-wide events calendar." },
+        financials: { enabled: true, label: "Financials", description: "Get a high-level overview of school finances." },
+        budgetApprovals: { enabled: true, label: "Budget Approvals", description: "Approve or reject budget requests." },
+        salaryApprovals: { enabled: true, label: "Salary Approvals", description: "Approve or reject salary change requests." },
+        resources: { enabled: true, label: "Resources", description: "View schedules for shared school resources." },
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Manage new student applications." },
+        inventory: { enabled: true, label: "Inventory", description: "View inventory for all departments." }
+    }
+};
+
+const defaultAccountantConfig: AccountantConfig = {
+    enabled: true,
+    features: {
+        collectFees: { enabled: true, label: "Collect Fees", description: "Manage and collect student fees." },
+        teacherSalaries: { enabled: true, label: "Teacher Salaries", description: "Process monthly salaries for teachers." },
+        schoolExpenses: { enabled: true, label: "School Expenses", description: "Log and track school-wide expenses." },
+        financialReports: { enabled: true, label: "Financial Reports", description: "Generate various financial reports." },
+        feeDefaulters: { enabled: true, label: "Fee Defaulters", description: "Track and manage students with overdue fees." },
+        manageApplicants: { enabled: true, label: "Manage Applicants", description: "Manage fee payments for approved applicants." },
+    }
+};
+
+const defaultTeacherConfig: TeacherConfig = {
+    enabled: true,
+    features: {
+        myClasses: { enabled: true, label: "My Classes", description: "Manage syllabus and lesson plans for assigned classes." },
+        progressReports: { enabled: true, label: "Progress Reports", description: "Generate and view student progress reports." },
+        attendance: { enabled: true, label: "Attendance", description: "Take daily attendance for classes." },
+        gradebook: { enabled: true, label: "Gradebook", description: "Enter and manage student marks." },
+        performance: { enabled: true, label: "Performance", description: "Analyze student performance in subjects." },
+        announcements: { enabled: true, label: "Announcements", description: "Post announcements for specific classes." },
+        budgetRequest: { enabled: true, label: "Budget Request", description: "Request budget for classroom needs." },
+        resources: { enabled: true, label: "Resources", description: "Book and manage shared school resources." },
+        onDutyRequest: { enabled: true, label: "On-Duty Request", description: "Request on-duty leave for students." },
+        personal: { enabled: true, label: "Personal", description: "View personal details, leave balance, and payslips." }
+    }
+};
+
+const defaultLibrarianConfig: LibrarianConfig = {
+    enabled: true,
+    features: {
+        manageBooks: { enabled: true, label: "Manage Books", description: "Add, edit, or remove books from the library catalog." },
+        manageMembers: { enabled: true, label: "Manage Members", description: "View all student and staff library members." },
+        trackMembers: { enabled: true, label: "Track Members", description: "Track book borrowing history and overdue books." }
+    }
+};
+
+const defaultStudentConfig: StudentConfig = {
+    enabled: true,
+    features: {
+        personal: { enabled: true, label: "Personal", description: "View personal profile and details." },
+        todaysHomework: { enabled: true, label: "Today's Homework", description: "View homework assigned for the day." },
+        applyLeave: { enabled: true, label: "Apply Leave", description: "Submit leave applications." }
+    }
+};
+
+const defaultLabAssistantConfig: LabAssistantConfig = {
+    enabled: true,
+    features: {
+        inventory: { enabled: true, label: "Inventory", description: "Manage lab equipment and consumables." },
+        booking: { enabled: true, label: "Booking", description: "View lab booking schedules." },
+        safety: { enabled: true, label: "Safety", description: "Access safety checklists and report incidents." },
+        studentActivity: { enabled: true, label: "Student Activity", description: "Log student experiments and lab usage." },
+        maintenance: { enabled: true, label: "Maintenance", description: "Log and track maintenance of lab equipment." },
+        documentation: { enabled: true, label: "Documentation", description: "Manage lab-related documents and SOPs." }
+    }
+};
+
+const defaultOfficeStaffConfig: OfficeStaffConfig = {
+    enabled: true,
+    features: {
+        studentRecords: { enabled: true, label: "Student Records", description: "Access and manage student records." },
+        feeCollection: { enabled: true, label: "Fee Collection", description: "Assist with fee collection and receipt generation." },
+        documentGeneration: { enabled: true, label: "Document Generation", description: "Generate bonafide certificates, etc." },
+        staffAttendance: { enabled: true, label: "Staff Attendance", description: "Manage attendance records for non-teaching staff." },
+        communication: { enabled: true, label: "Communication", description: "Handle inquiries and parent communications." },
+        eventScheduling: { enabled: true, label: "Event Scheduling", description: "Assist in scheduling school events." }
+    }
+};
+
+const defaultSportsCoachConfig: SportsCoachConfig = {
+    enabled: true,
+    features: {
+        fitnessTracking: { enabled: true, label: "Fitness Tracking", description: "Track and manage student fitness data." },
+        teamManagement: { enabled: true, label: "Team Management", description: "Manage sports teams and player rosters." },
+        practiceSchedules: { enabled: true, label: "Schedules", description: "Plan and view practice schedules." },
+        equipmentInventory: { enabled: true, label: "Inventory", description: "Manage sports equipment inventory." },
+        eventPlanning: { enabled: true, label: "Events", description: "Plan and manage sports events and matches." },
+        injuryReports: { enabled: true, label: "Injury Reports", description: "Log and manage student injuries during sports activities." }
+    }
+};
+
+const defaultItAdminConfig: ItAdminConfig = {
+    enabled: true,
+    features: {
+        deviceInventory: { enabled: true, label: "Device Inventory", description: "Manage all IT hardware and software inventory." },
+        networkStatus: { enabled: true, label: "Network Status", description: "Monitor the status of the school network." },
+        userManagement: { enabled: true, label: "User Management", description: "Manage user accounts and permissions for school systems." },
+        ticketingSystem: { enabled: true, label: "Ticketing System", description: "Handle IT support requests from staff and students." },
+        backupLogs: { enabled: true, label: "Backup Logs", description: "Monitor and manage system backup logs." },
+        security: { enabled: true, label: "Security", description: "Oversee security alerts and system updates." }
+    }
+};
+
+const defaultSupportStaffConfig: SupportStaffConfig = {
+    enabled: true,
+    features: {
+        taskAssignments: { enabled: true, label: "Task Assignments", description: "View and manage daily tasks and assignments." },
+        maintenanceTracking: { enabled: true, label: "Maintenance Tracking", description: "Track and report maintenance issues." },
+        cleaningLogs: { enabled: true, label: "Cleaning Logs", description: "Maintain logs of cleaning and sanitation schedules." },
+        transportCoordination: { enabled: true, label: "Transport", description: "Coordinate with school transport services." },
+        shiftManagement: { enabled: true, label: "Shift Management", description: "View and manage work shifts." },
+        emergencyProtocols: { enabled: true, label: "Emergency Protocols", description: "Access emergency contact lists and protocols." }
+    }
+};
+
+const defaultMetadata: { [key: string]: PageMetadata } = {
+  home: { title: 'St. Lassalle School - Nurturing Future Leaders', description: "Welcome to St. Lassalle School, a place for quality education and holistic development. Explore our programs, campus, and admission process." },
+  about: { title: 'About Us | St. Lassalle School', description: "Learn about the rich history, mission, and vision of St. Lassalle School. Discover our commitment to excellence in education." },
+  academics: { title: 'Academics | St. Lassalle School', description: 'Explore the comprehensive academic programs at St. Lassalle School, designed to foster intellectual curiosity and a love for learning.' },
+  achievements: { title: 'Achievements | St. Lassalle School', description: 'Celebrate the outstanding achievements of our students in various fields, from academics to sports and arts.' },
+  admissions: { title: 'Admissions | St. Lassalle School', description: 'Begin your journey with St. Lassalle School. Find information on our admission process, key dates, and download our brochure.' },
+  contact: { title: 'Contact Us | St. Lassalle School', description: 'Get in touch with St. Lassalle School. Find our address, phone number, email, and contact details for various departments.' },
+  news: { title: 'News & Events | St. Lassalle School', description: 'Stay updated with the latest news, events, and happenings at St. Lassalle School. See what our students and faculty are up to.' },
+  'upcoming-events': { title: 'Upcoming Events | St. Lassalle School', description: 'View our school calendar for upcoming events, holidays, and important academic dates at St. Lassalle School.' }
+};
 
 // Helper function to seed a single document if it doesn't exist
 async function seedDocument<T>(collectionPath: string, docId: string, defaultData: T): Promise<T> {
@@ -272,7 +462,7 @@ export async function updateAboutUsImageAction(prevState: any, formData: FormDat
 
 // Academics Page Actions
 export async function getAcademicsContent(): Promise<Course[]> {
-  return seedCollection<Course>('academics', defaultAcademicsContent);
+  return seedCollection<Course>('academics', []);
 }
 
 const addDepartmentSchema = z.object({
@@ -374,7 +564,7 @@ export async function deleteStaffAction(deptId: string, staffName: string) {
 
 // News & Events Actions
 export async function getEvents(): Promise<Event[]> {
-    return seedCollection<Event>('events', defaultEvents);
+    return seedCollection<Event>('events', []);
 }
 
 
@@ -514,7 +704,7 @@ export async function deleteEventAction(eventId: number) {
 
 // Achievements Actions
 export async function getAchievements(): Promise<Achievement[]> {
-    return seedCollection<Achievement>('achievements', defaultAchievements);
+    return seedCollection<Achievement>('achievements', []);
 }
 
 
@@ -732,7 +922,7 @@ const addResourceSchema = z.object({
 });
 
 export async function getResources(): Promise<Resource[]> {
-    return seedCollection<Resource>('resources', defaultResources);
+    return seedCollection<Resource>('resources', []);
 }
 
 export async function addResourceAction(prevState: any, formData: FormData) {
@@ -1041,7 +1231,7 @@ export async function saveRemarkAction(remark: Remark) {
 export async function getStaffDirectory(): Promise<StaffMember[]> {
     const administrator = await seedDocument('administrator', defaultAdministrator.id, defaultAdministrator);
     await seedDocument('staff', defaultManager.id, defaultManager);
-    return seedCollection<StaffMember>('teachers', mockStaffDirectory);
+    return seedCollection<StaffMember>('teachers', []);
 }
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
@@ -1347,7 +1537,7 @@ export async function getBudgetRequests(): Promise<BudgetRequest[]> {
     if (!querySnapshot.empty) {
         return querySnapshot.docs.map(doc => doc.data() as BudgetRequest);
     }
-    return seedCollection<BudgetRequest>('budgetrequest', mockBudgetRequests);
+    return [];
 }
 
 const budgetRequestSchema = z.object({
@@ -1759,7 +1949,7 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
 
 // Lab Inventory Actions
 export async function getLabInventory(): Promise<InventoryItem[]> {
-    return seedCollection<InventoryItem>('labInventory', defaultLabInventory);
+    return seedCollection<InventoryItem>('labInventory', []);
 }
 
 const inventoryItemSchema = z.object({
