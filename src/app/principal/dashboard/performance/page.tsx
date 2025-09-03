@@ -20,8 +20,30 @@ import {
 } from "@/components/ui/table";
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Legend, Tooltip } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
+import type { TeacherClass, ClassGrades } from '@/lib/types';
 
-import { mockTeacherClasses, mockGradeData, exams, allSubjects } from "@/lib/mock-data";
+
+const mockTeacherClasses: TeacherClass[] = [
+    { id: 'class-1', name: 'Std 10, A Section', subject: 'Maths', students: Array.from({ length: 25 }, (_, i) => ({ id: `s10a-${i+1}`, name: `Student ${i+1}`, rollNumber: i + 1, firstName: `Student`, lastName: `${i+1}` })) },
+    { id: 'class-2', name: 'Std 10, B Section', subject: 'Science', students: Array.from({ length: 25 }, (_, i) => ({ id: `s10b-${i+1}`, name: `Student ${i+1}`, rollNumber: i + 1, firstName: `Student`, lastName: `${i+1}` })) },
+    { id: 'class-3', name: 'Std 9, A Section', subject: 'English', students: Array.from({ length: 30 }, (_, i) => ({ id: `s9a-${i+1}`, name: `Student ${i+1}`, rollNumber: i + 1, firstName: `Student`, lastName: `${i+1}` })) },
+];
+
+const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
+const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];
+
+const mockGradeData: ClassGrades[] = mockTeacherClasses.map(c => ({
+    classId: c.id,
+    subject: c.subject || allSubjects[Math.floor(Math.random() * allSubjects.length)],
+    results: exams.map(exam => ({
+        examName: exam,
+        grades: c.students.map(s => ({
+            studentId: s.id,
+            marks: Math.floor(Math.random() * 61) + 40 // Marks between 40 and 100
+        }))
+    }))
+}));
+
 
 export default function PerformancePage() {
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
