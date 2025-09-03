@@ -12,8 +12,7 @@ import { cn } from "@/lib/utils";
 import type { NavLink as NavLinkType, MenuConfig } from "@/lib/types";
 import { getMenuConfig } from "@/lib/actions";
 
-import { I18nextProvider, useTranslation } from 'react-i18next';
-import i18n from '@/i18n/config';
+import { useTranslation } from 'react-i18next';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -40,7 +39,7 @@ const staticNavLinks: NavLinkType[] = [
     { href: "/faq", label: "FAQ", labelKey: "faq" },
 ];
 
-function HeaderContent() {
+export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const { i18n, t } = useTranslation();
@@ -201,13 +200,4 @@ function HeaderContent() {
       </div>
     </header>
   );
-}
-
-
-export function Header() {
-  return (
-    <I18nextProvider i18n={i18n}>
-      <HeaderContent />
-    </I18nextProvider>
-  )
 }

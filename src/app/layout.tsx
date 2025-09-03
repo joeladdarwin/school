@@ -4,7 +4,6 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 import { cn } from '@/lib/utils';
-import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
 import { getThemeConfig, getSchoolName } from '@/lib/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,9 +29,7 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased flex flex-col min-h-screen")}>
-          <PageTransitionWrapper>
-            {children}
-          </PageTransitionWrapper>
+          {children}
           <Toaster />
       </body>
     </html>
