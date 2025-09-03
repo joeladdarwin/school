@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -31,12 +31,14 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
+    DialogClose,
 } from "@/components/ui/dialog";
 
-function ApplicantDetails({ applicant }: { applicant: Applicant }) {
+function ApplicantDetails({ applicant, onStatusChange }: { applicant: Applicant, onStatusChange: (applicantId: string, status: 'ApprovedByPrincipal' | 'Rejected') => void; }) {
     return (
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -93,6 +95,17 @@ function ApplicantDetails({ applicant }: { applicant: Applicant }) {
                     </Card>
                 )}
             </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="secondary">Close</Button>
+                </DialogClose>
+                <Button variant="outline" className="text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => onStatusChange(applicant.id, 'Rejected')}>
+                    <XCircle className="mr-2 h-4 w-4" /> Reject
+                </Button>
+                <Button className="bg-green-600 hover:bg-green-700" onClick={() => onStatusChange(applicant.id, 'ApprovedByPrincipal')}>
+                    <CheckCircle2 className="mr-2 h-4 w-4" /> Approve
+                </Button>
+            </DialogFooter>
         </DialogContent>
     )
 }
@@ -171,28 +184,10 @@ export default function ManageApplicantsPage() {
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <Dialog>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" className="h-8 w-8 p-0">
-                                                            <span className="sr-only">Open menu</span>
-                                                            <MoreHorizontal className="h-4 w-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                        <DialogTrigger asChild>
-                                                             <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />View Details</DropdownMenuItem>
-                                                        </DialogTrigger>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem onClick={() => handleStatusChange(applicant.id, 'ApprovedByPrincipal')}>
-                                                            <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" /> Approve
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => handleStatusChange(applicant.id, 'Rejected')}>
-                                                            <XCircle className="mr-2 h-4 w-4 text-red-500" /> Reject
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                                <ApplicantDetails applicant={applicant} />
+                                                <DialogTrigger asChild>
+                                                    <Button variant="outline" size="sm">View & Approve</Button>
+                                                </DialogTrigger>
+                                                <ApplicantDetails applicant={applicant} onStatusChange={handleStatusChange}/>
                                             </Dialog>
                                         </TableCell>
                                     </TableRow>
