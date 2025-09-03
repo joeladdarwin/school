@@ -9,9 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { getMasterTimetable } from "@/lib/mock-data"; 
-import { saveRemarkAction } from "@/lib/actions";
-import type { Timetable, TimetableSession, MasterTimetable, SectionTimetable } from "@/lib/types";
+import { saveRemarkAction, getClasses } from "@/lib/actions";
+import type { Timetable, TimetableSession, MasterTimetable, SectionTimetable, TeacherClass } from "@/lib/types";
 import { ChevronLeft, ChevronRight, LayoutDashboard, Users, FileText, ClipboardCheck, Award, BarChart, Megaphone, ShoppingBag, Library, UserPlus, User } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
@@ -113,6 +112,49 @@ const tourSteps = [
     }
 ];
 
+const generateMasterTimetable = (allClasses: TeacherClass[]): MasterTimetable => {
+    const timeSlots = [
+        { time: "09:00 - 09:45" },
+        { time: "09:45 - 10:30" },
+        { time: "10:30 - 10:45", isBreak: true, breakName: "Tea Break" },
+        { time: "10:45 - 11:30" },
+        { time: "11:30 - 12:15" },
+        { time: "12:15 - 12:30" },
+        { time: "12:30 - 13:00", isBreak: true, breakName: "Lunch Break" },
+        { time: "13:00 - 13:45" },
+        { time: "13:45 - 14:30" },
+        { time: "14:30 - 14:45", isBreak: true, breakName: "Tea Break" },
+        { time: "14:45 - 15:30" },
+        { time: "15:30 - 16:15" },
+    ];
+    const days: (keyof SectionTimetable)[] = ['mon', 'tue', 'wed', 'thu', 'fri'];
+
+    const masterTimetableResult: MasterTimetable = {};
+
+    allClasses.forEach(cls => {
+        if (!masterTimetableResult[cls.name]) {
+            masterTimetableResult[cls.name] = {};
+        }
+        if (cls.section && !masterTimetableResult[cls.name][cls.section]) {
+            masterTimetableResult[cls.name][cls.section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+
+            days.forEach(day => {
+                timeSlots.forEach(slot => {
+                    if (cls.section) {
+                         if (slot.isBreak) {
+                            masterTimetableResult[cls.name][cls.section][day][slot.time] = { subject: slot.breakName, isBreak: true };
+                        } else if (!masterTimetableResult[cls.name][cls.section][day][slot.time]) {
+                            masterTimetableResult[cls.name][cls.section][day][slot.time] = { subject: 'Free', teacher: undefined };
+                        }
+                    }
+                });
+            });
+        }
+    });
+
+    return masterTimetableResult;
+};
+
 export default function TeacherDashboardPage() {
     const [isRemarksModalOpen, setIsRemarksModalOpen] = useState(false);
     const [selectedSession, setSelectedSession] = useState<SessionInfo | null>(null);
@@ -140,9 +182,11 @@ export default function TeacherDashboardPage() {
             const storedUsername = localStorage.getItem('teacherUsername');
             setTeacherName(storedUsername);
             if (storedUsername) {
-                const masterTimetable = getMasterTimetable();
-                const tt = extractTeacherTimetable(masterTimetable, storedUsername);
-                setTimetable(tt);
+                getClasses().then(allClasses => {
+                    const masterTimetable = generateMasterTimetable(allClasses);
+                    const tt = extractTeacherTimetable(masterTimetable, storedUsername);
+                    setTimetable(tt);
+                });
             }
             
             const hasSeenTour = localStorage.getItem('teacherTourSeen');
