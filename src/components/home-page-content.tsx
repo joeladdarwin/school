@@ -99,14 +99,22 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
       
       {announcements && announcements.length > 0 && (
           <section className="w-full py-4 border-y bg-secondary/50">
-                <div className="container flex items-center gap-4 overflow-hidden">
+                <div className="container flex items-center gap-4">
                     <div className="flex-shrink-0">
                         <Badge>Announcements</Badge>
                     </div>
-                    <div className="flex-1 relative h-6">
-                         <div className="absolute top-1/2 -translate-y-1/2 flex items-center animate-marquee-horizontal whitespace-nowrap">
+                    <div className="flex-1 relative flex overflow-x-hidden">
+                        <div className="py-2 animate-marquee-horizontal whitespace-nowrap">
                             {announcements.map((ann) => (
-                                <p key={ann.id} className="text-sm font-medium mx-4">
+                                <p key={ann.id} className="text-sm font-medium mx-4 inline-block">
+                                   <span className="font-semibold">{ann.title}:</span> {ann.message}
+                                   <span className="text-primary mx-3">&#x25CF;</span>
+                                </p>
+                            ))}
+                        </div>
+                        <div className="absolute top-0 py-2 animate-marquee-horizontal-2 whitespace-nowrap">
+                             {announcements.map((ann) => (
+                                <p key={ann.id} className="text-sm font-medium mx-4 inline-block">
                                    <span className="font-semibold">{ann.title}:</span> {ann.message}
                                    <span className="text-primary mx-3">&#x25CF;</span>
                                 </p>

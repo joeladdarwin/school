@@ -91,8 +91,12 @@ export default {
             '100%': { transform: 'translateY(-50%)' },
         },
         'marquee-horizontal': {
-            '0%': { transform: 'translateX(100%)' },
+            '0%': { transform: 'translateX(0%)' },
             '100%': { transform: 'translateX(-100%)' },
+        },
+        'marquee-horizontal-2': {
+            '0%': { transform: 'translateX(100%)' },
+            '100%': { transform: 'translateX(0%)' },
         }
       },
       animation: {
@@ -100,6 +104,7 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'marquee-long': 'marquee-long 25s linear infinite',
         'marquee-horizontal': 'marquee-horizontal 45s linear infinite',
+        'marquee-horizontal-2': 'marquee-horizontal 45s linear infinite',
       },
     },
   },
