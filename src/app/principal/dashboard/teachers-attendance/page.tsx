@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -12,19 +12,15 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
+import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Calendar } from "@/components/ui/calendar";
 import { getStaffDirectory } from "@/lib/actions";
 import { addDays, differenceInDays, format } from "date-fns";
 import type { StaffMember } from "@/lib/types";
 import type { DateRange } from "react-day-picker";
+import { cn } from '@/lib/utils';
 
-type AttendanceStatus = "Present" | "Absent";
-type AttendanceRecord = {
-    date: Date;
-    status: AttendanceStatus;
-};
 type TeacherAttendanceSummary = StaffMember & {
     presentDays: number;
     absentDays: number;
@@ -39,9 +35,12 @@ export default function PrincipalTeachersAttendancePage() {
     const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
     const [teacherAttendanceData, setTeacherAttendanceData] = useState<TeacherAttendanceSummary[]>([]);
     const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
+    const [isPending, startTransition] = useTransition();
     
     useEffect(() => {
-        getStaffDirectory().then(setStaffDirectory);
+        startTransition(() => {
+            getStaffDirectory().then(setStaffDirectory);
+        });
     }, []);
 
     useEffect(() => {
@@ -88,20 +87,63 @@ export default function PrincipalTeachersAttendancePage() {
         return `${format(dateRange.from, "PPP")} - ${format(dateRange.to, "PPP")}`;
     }, [dateRange]);
 
+    const todaysTeacherAttendance = useMemo(() => {
+        return staffDirectory.map(staff => ({
+            ...staff,
+            status: Math.random() > 0.05 ? 'Present' : 'Absent'
+        }));
+    }, [staffDirectory]);
+
     return (
         <div className="space-y-8">
             <div>
                 <h1 className="text-2xl font-bold font-headline">Teacher Attendance</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Monitor teacher attendance over a selected date range.
+                    Monitor teacher attendance for today or over a selected date range.
                 </p>
             </div>
 
+            <Card>
+                <CardHeader>
+                    <CardTitle>Today's Attendance</CardTitle>
+                    <CardDescription>A quick overview of teacher attendance for {format(new Date(), "PPP")}.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Staff Name</TableHead>
+                                    <TableHead>Department</TableHead>
+                                    <TableHead>Status</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {isPending ? (
+                                    <TableRow><TableCell colSpan={3} className="h-24 text-center">Loading...</TableCell></TableRow>
+                                ) : todaysTeacherAttendance.map(staff => (
+                                    <TableRow key={staff.id}>
+                                        <TableCell className="font-medium">{staff.firstName} {staff.lastName}</TableCell>
+                                        <TableCell>{staff.department}</TableCell>
+                                        <TableCell>
+                                            <Badge className={cn({
+                                                "bg-green-100 text-green-800": staff.status === 'Present',
+                                                "bg-red-100 text-red-800": staff.status === 'Absent'
+                                            })}>{staff.status}</Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
              <Card>
                 <CardHeader>
-                    <CardTitle>Attendance for {formattedDateRange}</CardTitle>
+                    <CardTitle>Attendance History for {formattedDateRange}</CardTitle>
                     <CardDescription>
-                        Select a date range to view the attendance summary for all teachers.
+                        Select a date range to view the historical attendance summary for all teachers.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
@@ -187,5 +229,3 @@ export default function PrincipalTeachersAttendancePage() {
         </div>
     );
 }
-
-    

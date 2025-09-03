@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
     Select,
@@ -19,13 +19,15 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
+import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Calendar } from "@/components/ui/calendar";
 import { getClasses } from '@/lib/actions';
 import { addDays, differenceInDays, format } from "date-fns";
-import type { Student, TeacherClass } from "@/lib/types";
+import type { Student, TeacherClass, TimeSlot, DaySchedule } from "@/lib/types";
 import type { DateRange } from "react-day-picker";
+import { timeSlots } from '@/lib/mock-data';
+import { cn } from '@/lib/utils';
 
 type AttendanceStatus = "Present" | "Absent";
 type AttendanceRecord = {
@@ -47,14 +49,21 @@ export default function PrincipalAttendancePage() {
     const [dateRange, setDateRange] = useState<DateRange | undefined>(initialDateRange);
     const [studentAttendanceData, setStudentAttendanceData] = useState<StudentAttendanceSummary[]>([]);
     const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
+    const [isPending, startTransition] = useTransition();
+
+    const fetchClassesData = () => {
+        startTransition(() => {
+            getClasses().then(classes => {
+                setAllClasses(classes);
+                if (classes.length > 0 && !selectedClassId) {
+                    setSelectedClassId(classes[0].id);
+                }
+            });
+        });
+    };
 
     useEffect(() => {
-        getClasses().then(classes => {
-            setAllClasses(classes);
-            if(classes.length > 0) {
-                setSelectedClassId(classes[0].id);
-            }
-        });
+        fetchClassesData();
     }, []);
 
     const selectedClass = useMemo(() => allClasses.find(c => c.id === selectedClassId), [selectedClassId, allClasses]);
@@ -103,36 +112,101 @@ export default function PrincipalAttendancePage() {
         return `${format(dateRange.from, "PPP")} - ${format(dateRange.to, "PPP")}`;
     }, [dateRange]);
 
+    const todaysAttendance = useMemo(() => {
+        if (!selectedClass) return [];
+        return selectedClass.students.map(student => {
+            const periods = timeSlots.map(slot => ({
+                time: slot.time,
+                status: slot.isBreak ? 'Break' : (Math.random() > 0.05 ? 'Present' : 'Absent')
+            }));
+            return {
+                ...student,
+                periods,
+            };
+        });
+    }, [selectedClass]);
+
     return (
         <div className="space-y-8">
             <div>
                 <h1 className="text-2xl font-bold font-headline">Student Attendance</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Monitor student attendance for any class over a selected date range.
+                    Monitor student attendance for any class for today or over a selected date range.
                 </p>
             </div>
 
-             <Card>
+            <Card>
                 <CardHeader>
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div>
-                            <CardTitle>Attendance for {formattedDateRange}</CardTitle>
-                            <CardDescription>
-                                Select a class and a date range to view the attendance summary.
-                            </CardDescription>
+                            <CardTitle>Today's Attendance</CardTitle>
+                            <CardDescription>A period-wise view of student attendance for {format(new Date(), "PPP")}.</CardDescription>
                         </div>
-                        <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                         <Select value={selectedClassId} onValueChange={setSelectedClassId}>
                             <SelectTrigger className="w-full md:w-[250px]">
                                 <SelectValue placeholder="Select a class" />
                             </SelectTrigger>
                             <SelectContent>
                                 {allClasses.map((c) => (
                                     <SelectItem key={c.id} value={c.id}>
-                                        {c.name}
+                                        {c.name}, {c.section} Section
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Student</TableHead>
+                                    {timeSlots.map(slot => (
+                                        <TableHead key={slot.time} className="text-center text-xs whitespace-nowrap">{slot.time}</TableHead>
+                                    ))}
+                                </TableRow>
+                            </TableHeader>
+                             <TableBody>
+                                {isPending ? (
+                                    <TableRow><TableCell colSpan={timeSlots.length + 1} className="h-24 text-center">Loading...</TableCell></TableRow>
+                                ) : todaysAttendance.map((student) => (
+                                    <TableRow key={student.id}>
+                                        <TableCell className="font-medium sticky left-0 bg-background">{student.name}</TableCell>
+                                        {student.periods.map((period, i) => (
+                                            <TableCell key={i} className="text-center">
+                                                {period.status === 'Break' ? (
+                                                     <span className="text-xs text-muted-foreground">Break</span>
+                                                ) : (
+                                                    <Badge className={cn({
+                                                        "bg-green-100 text-green-800": period.status === 'Present',
+                                                        "bg-red-100 text-red-800": period.status === 'Absent'
+                                                    })}>
+                                                        {period.status}
+                                                    </Badge>
+                                                )}
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                ))}
+                                {!isPending && todaysAttendance.length === 0 && (
+                                     <TableRow><TableCell colSpan={timeSlots.length + 1} className="h-24 text-center">Select a class to view today's attendance.</TableCell></TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
+             <Card>
+                <CardHeader>
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <CardTitle>Attendance History for {formattedDateRange}</CardTitle>
+                            <CardDescription>
+                                Select a class and a date range to view the historical attendance summary.
+                            </CardDescription>
+                        </div>
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-8">
