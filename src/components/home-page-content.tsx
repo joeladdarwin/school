@@ -108,6 +108,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
                             {announcements.map((ann) => (
                                 <p key={ann.id} className="text-sm font-medium mx-4">
                                    <span className="font-semibold">{ann.title}:</span> {ann.message}
+                                   <span className="text-primary mx-3">&#x25CF;</span>
                                 </p>
                             ))}
                         </div>

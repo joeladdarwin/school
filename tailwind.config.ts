@@ -99,7 +99,7 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'marquee-long': 'marquee-long 25s linear infinite',
-        'marquee-horizontal': 'marquee-horizontal 25s linear infinite',
+        'marquee-horizontal': 'marquee-horizontal 45s linear infinite',
       },
     },
   },
