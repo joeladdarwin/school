@@ -63,16 +63,16 @@ function InventoryTable({ items }: { items: (InventoryItem | Book)[] }) {
                 <TableBody>
                     {items.map(item => (
                         <TableRow key={item.id}>
-                            <TableCell className="font-medium">{item.title || (item as InventoryItem).name}</TableCell>
+                            <TableCell className="font-medium">{(item as any).title || (item as InventoryItem).name}</TableCell>
                             <TableCell>{isBookList ? (item as Book).author : (item as InventoryItem).category}</TableCell>
                             <TableCell>{(item as Book).quantity || (item as InventoryItem).quantity}</TableCell>
                             <TableCell>
-                                <Badge variant={((item as Book).available || (item as InventoryItem).quantity) > 0 ? "secondary" : "destructive"}>
+                                <Badge variant={((item as Book).available ?? (item as InventoryItem).quantity) > 0 ? "secondary" : "destructive"}>
                                     {(item as Book).available ?? (item as InventoryItem).quantity}
                                 </Badge>
                             </TableCell>
                             {!isBookList && <TableCell>{(item as InventoryItem).status}</TableCell>}
-                            {!isBookList && <TableCell>{format(parseISO((item as InventoryItem).addedOn), 'PPP')}</TableCell>}
+                            {!isBookList && <TableCell>{(item as InventoryItem).addedOn ? format(parseISO((item as InventoryItem).addedOn), 'PPP') : 'N/A'}</TableCell>}
                         </TableRow>
                     ))}
                 </TableBody>
@@ -118,7 +118,7 @@ export default function PrincipalInventoryPage() {
         return departments.find(d => d.name === selectedDepartment);
     }, [selectedDepartment, departments]);
 
-    if (isPending) {
+    if (isPending && departments.length === 0) {
         return (
             <div className="space-y-8">
                 <Skeleton className="h-10 w-1/3" />
