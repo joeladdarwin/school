@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
 import { useFormStatus } from 'react-dom';
 import { addAnnouncementAction } from '@/lib/actions';
+import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -33,14 +33,16 @@ export default function PrincipalAnnouncementsPage() {
     const [state, formAction] = useActionState(addAnnouncementAction, { message: null, errors: {} });
     const { toast } = useToast();
     const formRef = useRef<HTMLFormElement>(null);
+    const [showExpiration, setShowExpiration] = useState(false);
 
     useEffect(() => {
         if(state.message) {
-            if(state.errors) {
+            if(state.errors && Object.keys(state.errors).length > 0) {
                  toast({ title: 'Error', description: state.message, variant: 'destructive' });
             } else {
                  toast({ title: 'Success!', description: state.message });
                  formRef.current?.reset();
+                 setShowExpiration(false);
             }
         }
     }, [state, toast]);
@@ -89,6 +91,23 @@ export default function PrincipalAnnouncementsPage() {
                             <Label htmlFor="message">Message</Label>
                             <Textarea id="message" name="message" rows={6} placeholder="Type your announcement here..." />
                              {state?.errors?.message && <p className="text-sm text-destructive">{state.errors.message.join(', ')}</p>}
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex items-center space-x-2">
+                                <Checkbox 
+                                    id="set-expiration" 
+                                    name="setExpiration"
+                                    checked={showExpiration} 
+                                    onCheckedChange={(checked) => setShowExpiration(checked as boolean)}
+                                />
+                                <Label htmlFor="set-expiration">Set Expiration Date</Label>
+                            </div>
+                            <div className={cn("space-y-2 transition-all duration-300", showExpiration ? "opacity-100 max-h-40" : "opacity-0 max-h-0 overflow-hidden")}>
+                                <Label htmlFor="expiresAt">Expires On</Label>
+                                <Input id="expiresAt" name="expiresAt" type="datetime-local" />
+                                {state?.errors?.expiresAt && <p className="text-sm text-destructive">{state.errors.expiresAt.join(', ')}</p>}
+                            </div>
                         </div>
                     </CardContent>
                     <CardFooter>

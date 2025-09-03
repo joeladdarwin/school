@@ -2202,47 +2202,63 @@ const announcementSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   message: z.string().min(10, "Message must be at least 10 characters"),
   target: z.enum(["Everyone", "Teachers Only", "Parents Only"]),
+  expiresAt: z.string().optional(),
 });
 
 export async function getAnnouncements(): Promise<Announcement[]> {
     const querySnapshot = await getDocs(collection(db, 'announcements'));
-    if (!querySnapshot.empty) {
-        return querySnapshot.docs
-            .map(doc => doc.data() as Announcement)
-            .sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    if (querySnapshot.empty) {
+        return [];
     }
-    return [];
+
+    const now = new Date();
+    const allAnnouncements = querySnapshot.docs.map(doc => doc.data() as Announcement);
+    
+    const activeAnnouncements = allAnnouncements.filter(ann => {
+        if (!ann.expiresAt) {
+            return true; // No expiration date, so it's always active
+        }
+        return new Date(ann.expiresAt) > now; // Check if the expiration date is in the future
+    });
+
+    return activeAnnouncements.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 export async function addAnnouncementAction(prevState: any, formData: FormData) {
-  const validatedFields = announcementSchema.safeParse({
-    title: formData.get('title'),
-    message: formData.get('message'),
-    target: formData.get('target'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Validation failed. Please check the form.',
-    };
-  }
-
-  try {
-    const id = `annc-${Date.now()}`;
-    const newAnnouncement: Announcement = {
-      id,
-      ...validatedFields.data,
-      date: new Date().toISOString(),
+    const rawData: { [k: string]: any } = {
+        title: formData.get('title'),
+        message: formData.get('message'),
+        target: formData.get('target'),
     };
 
-    await setDoc(doc(db, 'announcements', id), newAnnouncement);
-    revalidatePath('/principal/dashboard/announcements');
-    revalidatePath('/teachers/login');
-    revalidatePath('/student/login');
-    return { message: 'Announcement posted successfully!', errors: null };
-  } catch (error) {
-    console.error('Failed to post announcement:', error);
-    return { message: 'Failed to post announcement.', errors: null };
-  }
+    if (formData.get('setExpiration')) {
+        rawData.expiresAt = formData.get('expiresAt');
+    }
+
+    const validatedFields = announcementSchema.safeParse(rawData);
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Validation failed. Please check the form.',
+        };
+    }
+
+    try {
+        const id = `annc-${Date.now()}`;
+        const newAnnouncement: Announcement = {
+            id,
+            ...validatedFields.data,
+            date: new Date().toISOString(),
+        };
+
+        await setDoc(doc(db, 'announcements', id), newAnnouncement);
+        revalidatePath('/principal/dashboard/announcements');
+        revalidatePath('/teachers/login');
+        revalidatePath('/student/login');
+        return { message: 'Announcement posted successfully!', errors: null };
+    } catch (error) {
+        console.error('Failed to post announcement:', error);
+        return { message: 'Failed to post announcement.', errors: null };
+    }
 }

@@ -298,7 +298,8 @@ export type Announcement = {
     message: string;
     target: 'Everyone' | 'Teachers Only' | 'Parents Only';
     date: string;
-}
+    expiresAt?: string;
+};
 
 
 // Master Timetable Types
