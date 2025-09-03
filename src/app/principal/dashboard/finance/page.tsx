@@ -10,24 +10,10 @@ import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 
 const financialData = {
-    totalFees: 5000000,
-    collectedFees: 4250000,
-    outstandingByGrade: [
-        { grade: "VI", amount: 50000 },
-        { grade: "VII", amount: 75000 },
-        { grade: "VIII", amount: 60000 },
-        { grade: "IX", amount: 125000 },
-        { grade: "X", amount: 150000 },
-        { grade: "XI", amount: 180000 },
-        { grade: "XII", amount: 110000 },
-    ],
-    expenses: [
-        { name: "Salaries", value: 1500000 },
-        { name: "Utilities", value: 250000 },
-        { name: "Supplies", value: 175000 },
-        { name: "Maintenance", value: 120000 },
-        { name: "Other", value: 50000 },
-    ]
+    totalFees: 0,
+    collectedFees: 0,
+    outstandingByGrade: [],
+    expenses: []
 };
 
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(value);
@@ -39,7 +25,7 @@ const chartConfig = {
 
 export default function FinancePage() {
     const [isCollectedFeesVisible, setIsCollectedFeesVisible] = useState(false);
-    const feeCollectionPercentage = (financialData.collectedFees / financialData.totalFees) * 100;
+    const feeCollectionPercentage = (financialData.collectedFees / (financialData.totalFees || 1)) * 100;
     const totalOutstanding = financialData.outstandingByGrade.reduce((acc, item) => acc + item.amount, 0);
 
     return (
