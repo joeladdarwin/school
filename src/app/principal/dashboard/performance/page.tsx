@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import {
     Select,
@@ -21,45 +21,49 @@ import {
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Legend, Tooltip } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
 import type { TeacherClass, ClassGrades } from '@/lib/types';
+import { getClasses } from '@/lib/actions';
 
-
-const mockTeacherClasses: TeacherClass[] = [
-    { id: 'class-1', name: 'Std 10, A Section', subject: 'Maths', students: Array.from({ length: 25 }, (_, i) => ({ id: `s10a-${i+1}`, name: `Student ${i+1}`, rollNumber: i + 1, firstName: `Student`, lastName: `${i+1}` })) },
-    { id: 'class-2', name: 'Std 10, B Section', subject: 'Science', students: Array.from({ length: 25 }, (_, i) => ({ id: `s10b-${i+1}`, name: `Student ${i+1}`, rollNumber: i + 1, firstName: `Student`, lastName: `${i+1}` })) },
-    { id: 'class-3', name: 'Std 9, A Section', subject: 'English', students: Array.from({ length: 30 }, (_, i) => ({ id: `s9a-${i+1}`, name: `Student ${i+1}`, rollNumber: i + 1, firstName: `Student`, lastName: `${i+1}` })) },
-];
 
 const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
 const allSubjects = ["English", "Tamil", "Maths", "Physics", "Chemistry", "Social", "Computer Sci"];
 
-const mockGradeData: ClassGrades[] = mockTeacherClasses.map(c => ({
-    classId: c.id,
-    subject: c.subject || allSubjects[Math.floor(Math.random() * allSubjects.length)],
-    results: exams.map(exam => ({
-        examName: exam,
-        grades: c.students.map(s => ({
-            studentId: s.id,
-            marks: Math.floor(Math.random() * 61) + 40 // Marks between 40 and 100
-        }))
-    }))
-}));
-
 
 export default function PerformancePage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const [selectedSubject, setSelectedSubject] = useState<string | undefined>(allSubjects[0]);
     const [selectedExam, setSelectedExam] = useState<string | undefined>(exams[0]);
     const [selectedComparisonExam, setSelectedComparisonExam] = useState<string | undefined>();
 
-    const availableClasses = useMemo(() => [...new Set(mockTeacherClasses.map(c => c.name))].sort(), []);
-    
-    // Find a class object that matches the name to get the student list
+    useEffect(() => {
+        getClasses().then(data => {
+            setAllClasses(data);
+            if (data.length > 0) {
+                setSelectedClassId(data[0].id);
+            }
+        });
+    }, []);
+
     const selectedClass = useMemo(() => {
         if (!selectedClassId) return null;
-        return mockTeacherClasses.find(c => c.id === selectedClassId) || null;
-    }, [selectedClassId]);
+        return allClasses.find(c => c.id === selectedClassId) || null;
+    }, [selectedClassId, allClasses]);
 
     const availableComparisonExams = useMemo(() => exams.filter(exam => exam !== selectedExam), [selectedExam]);
+    
+    const mockGradeData: ClassGrades[] = useMemo(() => {
+        return allClasses.map(c => ({
+            classId: c.id,
+            subject: c.subject || allSubjects[Math.floor(Math.random() * allSubjects.length)],
+            results: exams.map(exam => ({
+                examName: exam,
+                grades: c.students.map(s => ({
+                    studentId: s.id,
+                    marks: Math.floor(Math.random() * 61) + 40 // Marks between 40 and 100
+                }))
+            }))
+        }));
+    }, [allClasses]);
 
     const performanceData = useMemo(() => {
         if (!selectedClass || !selectedSubject || !selectedExam) return { chartData: [], tableData: [] };
@@ -111,7 +115,7 @@ export default function PerformancePage() {
 
         return { chartData: gradeRanges, tableData: tableData.sort((a,b) => a.rollNumber - b.rollNumber) };
 
-    }, [selectedClass, selectedSubject, selectedExam, selectedComparisonExam]);
+    }, [selectedClass, selectedSubject, selectedExam, selectedComparisonExam, mockGradeData]);
     
     const chartConfig = {
       exam1: {
@@ -148,7 +152,7 @@ export default function PerformancePage() {
                                     <SelectValue placeholder="Select a class" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {mockTeacherClasses.map((c) => ( // Using teacher classes for now as it contains student lists
+                                    {allClasses.map((c) => (
                                         <SelectItem key={c.id} value={c.id}>
                                             {c.name}
                                         </SelectItem>
@@ -282,3 +286,5 @@ export default function PerformancePage() {
         </div>
     );
 }
+
+    
