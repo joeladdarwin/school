@@ -9,7 +9,6 @@ export default async function PrincipalDashboardPage() {
 
     const totalStudents = allClasses.reduce((acc, currentClass) => acc + (currentClass.students?.length || 0), 0);
     
-    // Calculate counts for each role
     const roleCounts = allStaff.reduce((acc, staff) => {
         const role = staff.role || 'Unassigned';
         acc[role] = (acc[role] || 0) + 1;
@@ -18,8 +17,10 @@ export default async function PrincipalDashboardPage() {
 
     const totalTeachers = roleCounts['Teacher'] || 0;
 
-    const otherStaffRoles = Object.entries(roleCounts).filter(([role]) => role !== 'Teacher').sort(([a], [b]) => a.localeCompare(b));
-
+    // Filter out the Teacher role to avoid duplication and sort the rest
+    const otherStaffRoles = Object.entries(roleCounts)
+        .filter(([role]) => role !== 'Teacher')
+        .sort(([a], [b]) => a.localeCompare(b));
 
     return (
         <div className="space-y-8">
@@ -59,30 +60,21 @@ export default async function PrincipalDashboardPage() {
                         </p>
                     </CardContent>
                 </Card>
+                {otherStaffRoles.map(([role, count]) => (
+                    <Card key={role}>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">{role}</CardTitle>
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{count}</div>
+                            <p className="text-xs text-muted-foreground">
+                                Total staff in this role
+                            </p>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
-            
-            <Card>
-                <CardHeader>
-                    <CardTitle>Staff Breakdown</CardTitle>
-                    <CardDescription>A summary of all staff members by their role.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    {otherStaffRoles.map(([role, count]) => (
-                        <Card key={role}>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">{role}</CardTitle>
-                                <Users className="h-4 w-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{count}</div>
-                                <p className="text-xs text-muted-foreground">
-                                    Total staff in this role
-                                </p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </CardContent>
-            </Card>
         </div>
     );
 }
