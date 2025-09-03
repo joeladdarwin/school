@@ -11,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 
@@ -2195,4 +2195,54 @@ export async function updateStudentMedicalAction(classId: string, studentId: str
 export async function getBooks(): Promise<Book[]> {
     const snapshot = await getDocs(collection(db, 'books'));
     return snapshot.docs.map(doc => doc.data() as Book);
+}
+
+// Announcement Actions
+const announcementSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+  target: z.enum(["Everyone", "Teachers Only", "Parents Only"]),
+});
+
+export async function getAnnouncements(): Promise<Announcement[]> {
+    const querySnapshot = await getDocs(collection(db, 'announcements'));
+    if (!querySnapshot.empty) {
+        return querySnapshot.docs
+            .map(doc => doc.data() as Announcement)
+            .sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+    return [];
+}
+
+export async function addAnnouncementAction(prevState: any, formData: FormData) {
+  const validatedFields = announcementSchema.safeParse({
+    title: formData.get('title'),
+    message: formData.get('message'),
+    target: formData.get('target'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Validation failed. Please check the form.',
+    };
+  }
+
+  try {
+    const id = `annc-${Date.now()}`;
+    const newAnnouncement: Announcement = {
+      id,
+      ...validatedFields.data,
+      date: new Date().toISOString(),
+    };
+
+    await setDoc(doc(db, 'announcements', id), newAnnouncement);
+    revalidatePath('/principal/dashboard/announcements');
+    revalidatePath('/teachers/login');
+    revalidatePath('/student/login');
+    return { message: 'Announcement posted successfully!', errors: null };
+  } catch (error) {
+    console.error('Failed to post announcement:', error);
+    return { message: 'Failed to post announcement.', errors: null };
+  }
 }
