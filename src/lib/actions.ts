@@ -1588,6 +1588,23 @@ export async function addBudgetRequestAction(prevState: any, formData: FormData)
   }
 }
 
+export async function updateBudgetRequestStatusAction(requestId: string, status: 'Approved' | 'Rejected', reason?: string) {
+    try {
+        const requestRef = doc(db, 'budgetrequest', requestId);
+        const updateData: { status: 'Approved' | 'Rejected'; rejectionReason?: string } = { status };
+        if (status === 'Rejected' && reason) {
+            updateData.rejectionReason = reason;
+        }
+        await updateDoc(requestRef, updateData);
+        revalidatePath('/principal/dashboard/budget-approvals');
+        return { success: true, message: `Request status updated to ${status}.` };
+    } catch (error) {
+        console.error("Failed to update budget request status:", error);
+        return { success: false, message: 'Failed to update request status.' };
+    }
+}
+
+
 // Classroom Actions
 export async function getClasses(): Promise<TeacherClass[]> {
     const snapshot = await getDocs(collection(db, "Classroom"));

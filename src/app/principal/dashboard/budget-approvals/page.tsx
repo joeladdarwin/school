@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { BudgetRequest } from "@/lib/types";
@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
-import { getBudgetRequests } from '@/lib/actions';
+import { getBudgetRequests, updateBudgetRequestStatusAction } from '@/lib/actions';
 import {
   Dialog,
   DialogContent,
@@ -39,16 +39,28 @@ export default function BudgetApprovalPage() {
     const [requestToReject, setRequestToReject] = useState<BudgetRequest | null>(null);
     const [rejectionReason, setRejectionReason] = useState("");
     const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
+
+    const fetchRequests = () => {
+        startTransition(() => {
+            getBudgetRequests().then(setRequests);
+        });
+    };
 
     useEffect(() => {
-        getBudgetRequests().then(setRequests);
+        fetchRequests();
     }, []);
 
     const handleApproveRequest = (id: string) => {
-        setRequests(prevRequests =>
-            prevRequests.map(req => req.id === id ? { ...req, status: 'Approved' } : req)
-        );
-        toast({ title: "Request Approved", description: "The budget request has been marked as approved." });
+        startTransition(async () => {
+            const result = await updateBudgetRequestStatusAction(id, 'Approved');
+            if (result.success) {
+                toast({ title: "Request Approved", description: result.message });
+                fetchRequests();
+            } else {
+                toast({ title: "Error", description: result.message, variant: 'destructive' });
+            }
+        });
     };
     
     const handleOpenRejectModal = (request: BudgetRequest) => {
@@ -67,15 +79,17 @@ export default function BudgetApprovalPage() {
             return;
         }
 
-        console.log(`Rejecting request ${requestToReject.id} with reason: ${rejectionReason}`);
-        
-        setRequests(prevRequests =>
-            prevRequests.map(req => req.id === requestToReject.id ? { ...req, status: 'Rejected' } : req)
-        );
-        toast({ title: "Request Rejected", description: "The budget request has been successfully rejected." });
-        
-        setIsRejectModalOpen(false);
-        setRequestToReject(null);
+        startTransition(async () => {
+            const result = await updateBudgetRequestStatusAction(requestToReject.id, 'Rejected', rejectionReason);
+             if (result.success) {
+                toast({ title: "Request Rejected", description: result.message });
+                fetchRequests();
+                setIsRejectModalOpen(false);
+                setRequestToReject(null);
+            } else {
+                toast({ title: "Error", description: result.message, variant: 'destructive' });
+            }
+        });
     };
 
     const sortedRequests = [...requests].sort((a, b) => {
@@ -116,7 +130,9 @@ export default function BudgetApprovalPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {sortedRequests.map((request) => (
+                                {isPending ? (
+                                    <TableRow><TableCell colSpan={8} className="h-24 text-center">Loading requests...</TableCell></TableRow>
+                                ) : sortedRequests.map((request) => (
                                     <TableRow key={request.id}>
                                         <TableCell>{format(parseISO(request.date), "dd MMM, yyyy")}</TableCell>
                                         <TableCell>{format(parseISO(request.dueDate), "dd MMM, yyyy")}</TableCell>
@@ -149,7 +165,7 @@ export default function BudgetApprovalPage() {
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                {requests.length === 0 && (
+                                {!isPending && requests.length === 0 && (
                                      <TableRow>
                                         <TableCell colSpan={8} className="text-center h-24">No budget requests found.</TableCell>
                                     </TableRow>
@@ -181,7 +197,9 @@ export default function BudgetApprovalPage() {
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button variant="destructive" onClick={handleConfirmReject}>Confirm Rejection</Button>
+                        <Button variant="destructive" onClick={handleConfirmReject} disabled={isPending}>
+                            {isPending ? 'Rejecting...' : 'Confirm Rejection'}
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

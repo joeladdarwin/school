@@ -265,6 +265,7 @@ export type BudgetRequest = {
   estimatedCost: number;
   reason: string;
   status: 'Pending' | 'Approved' | 'Rejected';
+  rejectionReason?: string;
   date: string;
   dueDate: string;
 };
