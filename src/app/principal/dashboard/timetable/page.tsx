@@ -36,13 +36,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { MasterTimetable, ClassTimetable, ClassSession, TimeSlot } from "@/lib/types";
+import type { MasterTimetable, ClassTimetable, ClassSession, TimeSlot, TeacherClass } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Plus, Edit } from "lucide-react";
+import { getClasses } from '@/lib/actions';
 
-const ALL_CLASSES = [
-    "Class VI", "Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII"
-];
 const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const timeSlots: TimeSlot[] = [
@@ -98,13 +96,20 @@ type DialogInfo = {
 }
 
 export default function PrincipalTimetablePage() {
-    const [selectedClass, setSelectedClass] = useState<string | undefined>(ALL_CLASSES[0]);
+    const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const [todayIndex, setTodayIndex] = useState(-1);
     const [isAssignStaffModalOpen, setIsAssignStaffModalOpen] = useState(false);
     const [dialogInfo, setDialogInfo] = useState<DialogInfo | null>(null);
     const [selectedAssignment, setSelectedAssignment] = useState<string | undefined>();
     
     useEffect(() => {
+        getClasses().then(data => {
+            setAllClasses(data);
+            if (data.length > 0) {
+                setSelectedClassId(data[0].id);
+            }
+        });
         const day = new Date().getDay() - 1;
         if(day >= 0 && day < 5) {
             setTodayIndex(day);
@@ -144,8 +149,9 @@ export default function PrincipalTimetablePage() {
                 fullTimetable[`Teacher${i}`] = createEmptyTimetable();
             }
 
-            const classes = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-            const sections = ["A", "B", "C", "D"];
+            const classes = [...new Set(allClasses.map(c => c.name.replace('Class ', '').trim()))];
+            const sections = [...new Set(allClasses.map(c => c.section).filter(Boolean) as string[])];
+            if(sections.length === 0) sections.push("A", "B", "C", "D");
             const allClassSections = classes.flatMap(cls => sections.map(sec => `${cls} ${sec}`));
 
             DAYS_OF_WEEK.forEach(day => {
@@ -213,42 +219,38 @@ export default function PrincipalTimetablePage() {
                         }
 
                         if(row.isBreak) {
-                            for (const standard of ["VI", "VII", "VIII", "IX", "X", "XI", "XII"]) {
-                                const className = `Class ${standard}`;
-                                for (const section of ["A", "B", "C", "D"]) {
-                                    if (!masterTimetableResult[className]) masterTimetableResult[className] = {};
-                                    if (!masterTimetableResult[className][section]) masterTimetableResult[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
-                                    if (!masterTimetableResult[className][section][day]) masterTimetableResult[className][section][day] = {};
-                                    masterTimetableResult[className][section][day][row.time] = { subject: row[day].subject, isBreak: true };
-                                }
-                            }
+                            allClasses.forEach(cls => {
+                                if (!masterTimetableResult[cls.name]) masterTimetableResult[cls.name] = {};
+                                if (cls.section && !masterTimetableResult[cls.name][cls.section]) masterTimetableResult[cls.name][cls.section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+                                if (cls.section && !masterTimetableResult[cls.name][cls.section][day]) masterTimetableResult[cls.name][cls.section][day] = {};
+                                if (cls.section) masterTimetableResult[cls.name][cls.section][day][row.time] = { subject: row[day].subject, isBreak: true };
+                            })
                         }
                     });
                 });
             }
         });
 
-        ALL_CLASSES.forEach(className => {
-            ["A", "B", "C", "D"].forEach(section => {
-                 if (!masterTimetableResult[className]) masterTimetableResult[className] = {};
-                 if (!masterTimetableResult[className][section]) masterTimetableResult[className][section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
+        allClasses.forEach(cls => {
+            if (!masterTimetableResult[cls.name]) masterTimetableResult[cls.name] = {};
+            if (cls.section && !masterTimetableResult[cls.name][cls.section]) masterTimetableResult[cls.name][cls.section] = { mon: {}, tue: {}, wed: {}, thu: {}, fri: {} };
 
-                DAYS_OF_WEEK.forEach(day => {
-                    if (!masterTimetableResult[className][section][day]) masterTimetableResult[className][section][day] = {};
-                    timeSlots.forEach(slot => {
-                        if(!slot.isBreak && !masterTimetableResult[className][section][day][slot.time]){
-                            masterTimetableResult[className][section][day][slot.time] = { subject: 'Free' }
-                        }
-                    })
+            DAYS_OF_WEEK.forEach(day => {
+                if (cls.section && !masterTimetableResult[cls.name][cls.section][day]) masterTimetableResult[cls.name][cls.section][day] = {};
+                timeSlots.forEach(slot => {
+                    if(cls.section && !slot.isBreak && !masterTimetableResult[cls.name][cls.section][day][slot.time]){
+                        masterTimetableResult[cls.name][cls.section][day][slot.time] = { subject: 'Free' }
+                    }
                 })
             })
         })
         setMasterTimetable(masterTimetableResult);
-    }, []);
+    }, [allClasses]);
 
     const classTimetable: ClassTimetable | null = useMemo(() => {
-        return selectedClass ? masterTimetable[selectedClass] : null;
-    }, [selectedClass, masterTimetable]);
+        const selectedClass = allClasses.find(c => c.id === selectedClassId);
+        return selectedClass ? masterTimetable[selectedClass.name] : null;
+    }, [selectedClassId, masterTimetable, allClasses]);
     
     const sections = useMemo(() => {
         return classTimetable ? Object.keys(classTimetable).sort() : [];
@@ -305,6 +307,8 @@ export default function PrincipalTimetablePage() {
         setMasterTimetable(newMasterTimetable);
         setIsAssignStaffModalOpen(false);
     }
+    
+    const classList = useMemo(() => [...new Set(allClasses.map(c => c.name))].sort(), [allClasses]);
 
     const renderCell = (session: ClassSession | undefined, day: (typeof DAYS_OF_WEEK)[number], time: string, className: string, section: string) => {
         const isFree = !session || session.subject === "Free";
@@ -360,14 +364,14 @@ export default function PrincipalTimetablePage() {
                                 Select a class from the dropdown to see its consolidated timetable.
                             </CardDescription>
                         </div>
-                        <Select value={selectedClass} onValueChange={setSelectedClass}>
+                        <Select value={selectedClassId} onValueChange={setSelectedClassId}>
                             <SelectTrigger className="w-full md:w-[250px]">
                                 <SelectValue placeholder="Select a class" />
                             </SelectTrigger>
                             <SelectContent>
-                                {ALL_CLASSES.map((id) => (
-                                    <SelectItem key={id} value={id}>
-                                        {id}
+                                {allClasses.map((cls) => (
+                                    <SelectItem key={cls.id} value={cls.id}>
+                                        {cls.name}, {cls.section} Section
                                     </SelectItem>
                                 ))}
                             </SelectContent>
@@ -393,8 +397,11 @@ export default function PrincipalTimetablePage() {
                                       const firstSection = sections[0];
                                       if(!classTimetable || !firstSection || !classTimetable[firstSection]?.mon) return null;
                                       
-                                      const isBreak = classTimetable[firstSection]?.mon[slot.time]?.isBreak || false;
-                                      const breakName = isBreak && classTimetable[firstSection].mon[slot.time].subject ? classTimetable[firstSection].mon[slot.time].subject : '';
+                                      const selectedClassData = allClasses.find(c => c.id === selectedClassId);
+                                      if (!selectedClassData) return null;
+
+                                      const isBreak = classTimetable[selectedClassData.section || '']?.mon[slot.time]?.isBreak || false;
+                                      const breakName = isBreak && classTimetable[selectedClassData.section || ''].mon[slot.time].subject ? classTimetable[selectedClassData.section || ''].mon[slot.time].subject : '';
                                       
                                       return (
                                            <TableRow key={index} className={cn(isBreak && 'bg-muted/50')}>
@@ -412,9 +419,9 @@ export default function PrincipalTimetablePage() {
                                                           {isBreak ? (
                                                             <div className="p-4 h-full">&nbsp;</div>
                                                           ) : (
-                                                            sections.map(section => (
+                                                            [selectedClassData.section || ''].map(section => (
                                                                 <div key={`${section}-${day}`} className="">
-                                                                    {renderCell(classTimetable[section]?.[day]?.[slot.time], day, slot.time, selectedClass || '', section)}
+                                                                    {renderCell(classTimetable[section]?.[day]?.[slot.time], day, slot.time, selectedClassData.name || '', section)}
                                                                 </div>
                                                              ))
                                                           )}
