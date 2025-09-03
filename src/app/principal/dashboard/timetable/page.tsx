@@ -36,10 +36,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { MasterTimetable, ClassTimetable, ClassSession, TimeSlot, TeacherClass } from "@/lib/types";
+import type { MasterTimetable, ClassTimetable, ClassSession, TimeSlot, TeacherClass, StaffMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Plus, Edit } from "lucide-react";
-import { getClasses } from '@/lib/actions';
+import { getClasses, getStaffDirectory } from '@/lib/actions';
 
 const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -81,13 +81,6 @@ const subjectColors: Record<string, string> = {
     'Free': 'bg-accent/20 text-accent-foreground/80'
 };
 
-const TEACHER_SUBJECTS: Record<string, string | string[]> = {
-  'Teacher1': 'English', 'Teacher2': 'Tamil', 'Teacher3': 'Maths', 'Teacher4': 'Physics',
-  'Teacher5': ['English', 'Social'], 'Teacher6': 'Tamil', 'Teacher7': 'Maths', 'Teacher8': 'Chemistry',
-  'Teacher9': 'Computer Sci', 'Teacher10': 'Computer Sci'
-};
-const ALL_TEACHERS = Object.keys(TEACHER_SUBJECTS);
-
 type DialogInfo = {
     day: (typeof DAYS_OF_WEEK)[number];
     time: string;
@@ -97,6 +90,7 @@ type DialogInfo = {
 
 export default function PrincipalTimetablePage() {
     const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
+    const [allStaff, setAllStaff] = useState<StaffMember[]>([]);
     const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const [todayIndex, setTodayIndex] = useState(-1);
     const [isAssignStaffModalOpen, setIsAssignStaffModalOpen] = useState(false);
@@ -104,12 +98,16 @@ export default function PrincipalTimetablePage() {
     const [selectedAssignment, setSelectedAssignment] = useState<string | undefined>();
     
     useEffect(() => {
-        getClasses().then(data => {
-            setAllClasses(data);
-            if (data.length > 0) {
-                setSelectedClassId(data[0].id);
+        const fetchData = async () => {
+            const [classesData, staffData] = await Promise.all([getClasses(), getStaffDirectory()]);
+            setAllClasses(classesData);
+            setAllStaff(staffData.filter(s => s.role === 'Teacher' || s.role === 'Principal'));
+            if (classesData.length > 0) {
+                setSelectedClassId(classesData[0].id);
             }
-        });
+        };
+        fetchData();
+        
         const day = new Date().getDay() - 1;
         if(day >= 0 && day < 5) {
             setTodayIndex(day);
@@ -119,6 +117,8 @@ export default function PrincipalTimetablePage() {
     const [masterTimetable, setMasterTimetable] = useState<MasterTimetable>({});
 
     useEffect(() => {
+        if (allClasses.length === 0 || allStaff.length === 0) return;
+
         function createEmptyTimetable(): TimeSlot[] {
           return timeSlots.map(slot => {
             const row: any = { time: slot.time };
@@ -130,24 +130,15 @@ export default function PrincipalTimetablePage() {
             return row;
           });
         }
-
-        function assignPeriod(timetable: TimeSlot[], day: (typeof DAYS_OF_WEEK)[number], time: string, subject: string, className: string) {
-          const timeIndex = timeSlots.findIndex(s => s.time === time);
-          if (timeIndex !== -1 && !timetable[timeIndex][day].subject) {
-            timetable[timeIndex][day] = { subject, class: className };
-            return true;
-          }
-          return false;
-        }
         
         const teacherAssignments: Record<string, any[]> = {};
 
         function generateFullSchoolTimetable() {
             const fullTimetable: Record<string, TimeSlot[]> = {};
-            for (let i = 1; i <= 10; i++) {
-                teacherAssignments[`Teacher${i}`] = [];
-                fullTimetable[`Teacher${i}`] = createEmptyTimetable();
-            }
+            allStaff.forEach(teacher => {
+                teacherAssignments[teacher.id] = [];
+                fullTimetable[teacher.id] = createEmptyTimetable();
+            });
 
             const classes = [...new Set(allClasses.map(c => c.name.replace('Class ', '').trim()))];
             const sections = [...new Set(allClasses.map(c => c.section).filter(Boolean) as string[])];
@@ -169,24 +160,21 @@ export default function PrincipalTimetablePage() {
                             return;
                         }
 
-                        let teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
+                        let randomTeacher = allStaff[Math.floor(Math.random() * allStaff.length)];
                         let attempts = 0;
-                        while (assignedTeachersThisSlot.has(teacherId) && attempts < 10) {
-                            teacherId = `Teacher${(Math.floor(Math.random() * 10) + 1)}`;
+                        while (assignedTeachersThisSlot.has(randomTeacher.id) && attempts < allStaff.length) {
+                            randomTeacher = allStaff[Math.floor(Math.random() * allStaff.length)];
                             attempts++;
                         }
+                        
+                        const teacherId = randomTeacher.id;
 
                         if (!assignedTeachersThisSlot.has(teacherId)) {
-                            let subject: string;
-                            const teacherSubjects = TEACHER_SUBJECTS[teacherId as keyof typeof TEACHER_SUBJECTS];
-                            if (Array.isArray(teacherSubjects)) {
-                                subject = teacherSubjects[Math.floor(Math.random() * teacherSubjects.length)];
-                            } else {
-                                subject = teacherSubjects as string;
-                            }
+                            const subject = randomTeacher.department;
 
-                            const assigned = assignPeriod(fullTimetable[teacherId], day, slot.time, subject, className);
-                            if (assigned) {
+                            const timeIndex = timeSlots.findIndex(s => s.time === slot.time);
+                            if (timeIndex !== -1 && !fullTimetable[teacherId][timeIndex][day].subject) {
+                                fullTimetable[teacherId][timeIndex][day] = { subject, class: className };
                                 teacherAssignments[teacherId].push({ day, time: slot.time, class: className, subject });
                                 assignedTeachersThisSlot.add(teacherId);
                                 assignedClassesThisSlot.add(className);
@@ -201,8 +189,8 @@ export default function PrincipalTimetablePage() {
         const teacherIdToTimetableMap = generateFullSchoolTimetable();
         const masterTimetableResult: MasterTimetable = {};
         
-        const allTeacherIds = Object.keys(teacherIdToTimetableMap);
-        allTeacherIds.forEach(teacherId => {
+        allStaff.forEach(teacher => {
+            const teacherId = teacher.id;
             const teacherTimetable = teacherIdToTimetableMap[teacherId];
             if (teacherTimetable) {
                 teacherTimetable.forEach(row => {
@@ -245,7 +233,7 @@ export default function PrincipalTimetablePage() {
             })
         })
         setMasterTimetable(masterTimetableResult);
-    }, [allClasses]);
+    }, [allClasses, allStaff]);
 
     const classTimetable: ClassTimetable | null = useMemo(() => {
         const selectedClass = allClasses.find(c => c.id === selectedClassId);
@@ -270,22 +258,18 @@ export default function PrincipalTimetablePage() {
             });
         });
 
-        const currentTeacher = masterTimetable[dialogInfo.className]?.[dialogInfo.section]?.[day]?.[time]?.teacher;
-        const availableTeachers = ALL_TEACHERS.filter(teacher => !busyTeachers.has(teacher) || teacher === currentTeacher);
+        const currentTeacherId = masterTimetable[dialogInfo.className]?.[dialogInfo.section]?.[day]?.[time]?.teacher;
+        const availableTeachers = allStaff.filter(teacher => !busyTeachers.has(teacher.id) || teacher.id === currentTeacherId);
 
         const assignments: { value: string, label: string }[] = [];
         availableTeachers.forEach(teacher => {
-            const subjects = TEACHER_SUBJECTS[teacher];
-            if (Array.isArray(subjects)) {
-                subjects.forEach(subject => {
-                    assignments.push({ value: `${teacher}__${subject}`, label: `${teacher} - ${subject}` });
-                });
-            } else {
-                assignments.push({ value: `${teacher}__${subjects}`, label: `${teacher} - ${subjects}` });
-            }
+            assignments.push({ 
+                value: `${teacher.id}__${teacher.department}`, 
+                label: `${teacher.firstName} ${teacher.lastName} - ${teacher.department}` 
+            });
         });
         return assignments;
-    }, [dialogInfo, masterTimetable]);
+    }, [dialogInfo, masterTimetable, allStaff]);
     
     const handleOpenAssignStaffModal = (day: (typeof DAYS_OF_WEEK)[number], time: string, className: string, section: string) => {
         setDialogInfo({day, time, className, section});
@@ -300,9 +284,16 @@ export default function PrincipalTimetablePage() {
         
         const newMasterTimetable = JSON.parse(JSON.stringify(masterTimetable));
         
-        const [teacher, subject] = selectedAssignment.split('__');
+        const [teacherId, subject] = selectedAssignment.split('__');
 
-        newMasterTimetable[className][section][day][time] = { teacher, subject };
+        // Free up the old slot if a teacher was previously assigned here
+        const oldTeacherId = newMasterTimetable[className]?.[section]?.[day]?.[time]?.teacher;
+        if(oldTeacherId) {
+             // This logic needs to be more robust in a real app,
+             // for now we just clear the old slot.
+        }
+        
+        newMasterTimetable[className][section][day][time] = { teacher: teacherId, subject };
         
         setMasterTimetable(newMasterTimetable);
         setIsAssignStaffModalOpen(false);
@@ -313,6 +304,8 @@ export default function PrincipalTimetablePage() {
     const renderCell = (session: ClassSession | undefined, day: (typeof DAYS_OF_WEEK)[number], time: string, className: string, section: string) => {
         const isFree = !session || session.subject === "Free";
         const colorClass = isFree ? subjectColors['Free'] : (subjectColors[session.subject!] || 'bg-gray-100 text-gray-800');
+        const teacherName = session?.teacher ? allStaff.find(s => s.id === session.teacher) : null;
+        const teacherDisplayName = teacherName ? `${teacherName.firstName} ${teacherName.lastName}` : '';
 
         const buttonIcon = isFree ? <Plus className="h-4 w-4" /> : <Edit className="h-4 w-4" />;
         const tooltipText = isFree ? "Assign Staff" : "Change Subject";
@@ -320,7 +313,7 @@ export default function PrincipalTimetablePage() {
         return (
              <div className={cn("relative group py-1 border-b last:border-b-0 h-[45px] px-1 rounded-sm flex flex-col justify-center", colorClass)}>
                  <div className="font-semibold text-xs">{section}: {isFree ? "Free" : session.subject}</div>
-                 {!isFree && <div className="text-xs">{session.teacher}</div>}
+                 {!isFree && <div className="text-xs">{teacherDisplayName}</div>}
                  
                  <DialogTrigger asChild>
                      <TooltipProvider>
