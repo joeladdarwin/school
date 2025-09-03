@@ -1,6 +1,6 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Users, UserCheck } from "lucide-react";
+import { Users } from "lucide-react";
 import { getClasses, getStaffDirectory } from "@/lib/actions";
 import type { StaffMember } from "@/lib/types";
 
@@ -16,7 +16,7 @@ export default async function PrincipalDashboardPage() {
     }, {} as Record<string, number>);
 
     const totalTeachers = roleCounts['Teacher'] || 0;
-
+    
     // Filter out the Teacher role to avoid duplication and sort the rest
     const otherStaffRoles = Object.entries(roleCounts)
         .filter(([role]) => role !== 'Teacher')
@@ -31,32 +31,38 @@ export default async function PrincipalDashboardPage() {
                 </p>
             </div>
             
-             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
-                        Total Students
+                        Students
                         </CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{totalStudents}</div>
+                        <div className="text-4xl font-bold">{totalStudents}</div>
                         <p className="text-xs text-muted-foreground">
-                        Across all classes
+                            Total Students
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            Present: {totalStudents}
                         </p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
-                        Total Teachers
+                        Teachers
                         </CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{totalTeachers}</div>
+                        <div className="text-4xl font-bold">{totalTeachers}</div>
+                         <p className="text-xs text-muted-foreground">
+                            Total Teachers
+                        </p>
                         <p className="text-xs text-muted-foreground">
-                        Total staff with teacher role
+                            Present: {totalTeachers}
                         </p>
                     </CardContent>
                 </Card>
@@ -67,9 +73,12 @@ export default async function PrincipalDashboardPage() {
                             <Users className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{count}</div>
+                            <div className="text-4xl font-bold">{count}</div>
+                             <p className="text-xs text-muted-foreground">
+                                Total {role}
+                            </p>
                             <p className="text-xs text-muted-foreground">
-                                Total staff in this role
+                                Present: {count}
                             </p>
                         </CardContent>
                     </Card>
