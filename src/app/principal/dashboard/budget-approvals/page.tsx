@@ -18,21 +18,64 @@ import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
 import { getBudgetRequests } from '@/lib/actions';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from '@/hooks/use-toast';
 
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
 export default function BudgetApprovalPage() {
     const [requests, setRequests] = useState<BudgetRequest[]>([]);
+    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [requestToReject, setRequestToReject] = useState<BudgetRequest | null>(null);
+    const [rejectionReason, setRejectionReason] = useState("");
+    const { toast } = useToast();
 
     useEffect(() => {
         getBudgetRequests().then(setRequests);
     }, []);
 
-    const handleRequestStatusChange = (id: string, newStatus: 'Approved' | 'Rejected') => {
+    const handleApproveRequest = (id: string) => {
         setRequests(prevRequests =>
-            prevRequests.map(req => req.id === id ? { ...req, status: newStatus } : req)
+            prevRequests.map(req => req.id === id ? { ...req, status: 'Approved' } : req)
         );
-        // In a real app, you would call a server action here to update the database.
+        toast({ title: "Request Approved", description: "The budget request has been marked as approved." });
+    };
+    
+    const handleOpenRejectModal = (request: BudgetRequest) => {
+        setRequestToReject(request);
+        setRejectionReason("");
+        setIsRejectModalOpen(true);
+    };
+
+    const handleConfirmReject = () => {
+        if (!requestToReject || !rejectionReason) {
+             toast({
+                title: "Reason Required",
+                description: "Please provide a reason for rejecting the request.",
+                variant: "destructive"
+            });
+            return;
+        }
+
+        console.log(`Rejecting request ${requestToReject.id} with reason: ${rejectionReason}`);
+        
+        setRequests(prevRequests =>
+            prevRequests.map(req => req.id === requestToReject.id ? { ...req, status: 'Rejected' } : req)
+        );
+        toast({ title: "Request Rejected", description: "The budget request has been successfully rejected." });
+        
+        setIsRejectModalOpen(false);
+        setRequestToReject(null);
     };
 
     const sortedRequests = [...requests].sort((a, b) => {
@@ -95,10 +138,10 @@ export default function BudgetApprovalPage() {
                                         <TableCell className="text-right space-x-2">
                                             {request.status === 'Pending' && (
                                                 <>
-                                                    <Button variant="outline" size="icon" className="text-green-600 hover:text-green-600 border-green-600 hover:bg-green-50" onClick={() => handleRequestStatusChange(request.id, 'Approved')}>
+                                                    <Button variant="outline" size="icon" className="text-green-600 hover:text-green-600 border-green-600 hover:bg-green-50" onClick={() => handleApproveRequest(request.id)}>
                                                         <Check className="h-4 w-4" />
                                                     </Button>
-                                                    <Button variant="outline" size="icon" className="text-red-600 hover:text-red-600 border-red-600 hover:bg-red-50" onClick={() => handleRequestStatusChange(request.id, 'Rejected')}>
+                                                    <Button variant="outline" size="icon" className="text-red-600 hover:text-red-600 border-red-600 hover:bg-red-50" onClick={() => handleOpenRejectModal(request)}>
                                                         <X className="h-4 w-4" />
                                                     </Button>
                                                 </>
@@ -116,6 +159,32 @@ export default function BudgetApprovalPage() {
                     </div>
                 </CardContent>
             </Card>
+
+            <Dialog open={isRejectModalOpen} onOpenChange={setIsRejectModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Reject Budget Request</DialogTitle>
+                        <DialogDescription>
+                            Please provide a reason for rejecting this request from <span className="font-semibold">{requestToReject?.teacherName}</span> for the item <span className="font-semibold">"{requestToReject?.itemName}"</span>.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 space-y-2">
+                        <Label htmlFor="rejection-reason">Reason for Rejection</Label>
+                        <Textarea 
+                            id="rejection-reason"
+                            value={rejectionReason}
+                            onChange={(e) => setRejectionReason(e.target.value)}
+                            placeholder="e.g., Item not in budget, insufficient details..."
+                        />
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button variant="destructive" onClick={handleConfirmReject}>Confirm Rejection</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
