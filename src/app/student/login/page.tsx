@@ -122,12 +122,6 @@ export default function StudentLoginPage() {
                                 <p className="text-muted-foreground">{ann.message}</p>
                             </div>
                         ))}
-                        {announcements.map((ann, i) => (
-                             <div key={`dup-${i}`} className="py-2">
-                                <p className="font-semibold">{ann.title}</p>
-                                <p className="text-muted-foreground">{ann.message}</p>
-                            </div>
-                        ))}
                         </div>
                     ) : (
                         <div className="flex items-center justify-center h-full">

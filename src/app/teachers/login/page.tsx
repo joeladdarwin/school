@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect, useActionState, useRef } from 'react';
@@ -339,12 +338,6 @@ export default function StaffLoginPage() {
                         <div className="absolute top-0 animate-marquee-long space-y-4">
                         {announcements.map((ann, i) => (
                             <div key={i} className="py-2">
-                                <p className="font-semibold">{ann.title}</p>
-                                <p className="text-muted-foreground">{ann.message}</p>
-                            </div>
-                        ))}
-                        {announcements.map((ann, i) => (
-                            <div key={`dup-${i}`} className="py-2">
                                 <p className="font-semibold">{ann.title}</p>
                                 <p className="text-muted-foreground">{ann.message}</p>
                             </div>
