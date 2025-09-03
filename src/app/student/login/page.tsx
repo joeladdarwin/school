@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,6 +13,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Megaphone, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/logo';
+import { getAnnouncements } from '@/lib/actions';
+import type { Announcement } from '@/lib/types';
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -21,15 +23,22 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-const mockAnnouncements: string[] = [];
-
 export default function StudentLoginPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const router = useRouter();
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
+
+  useEffect(() => {
+    const fetchAnnouncements = async () => {
+        const allAnnouncements = await getAnnouncements();
+        setAnnouncements(allAnnouncements.filter(a => a.target === 'Everyone'));
+    };
+    fetchAnnouncements();
+  }, []);
 
   const onSubmit = async (data: LoginFormData) => {
     // This is a mock login.
@@ -105,15 +114,26 @@ export default function StudentLoginPage() {
             </CardHeader>
             <CardContent>
                 <div className="relative h-64 overflow-hidden">
-                    <div className="absolute top-0 animate-marquee-long space-y-4">
-                       {mockAnnouncements.map((ann, i) => (
-                           <p key={i} className="text-muted-foreground text-lg py-2">{ann}</p>
-                       ))}
-                       {/* Duplicate for seamless loop */}
-                        {mockAnnouncements.map((ann, i) => (
-                           <p key={`dup-${i}`} className="text-muted-foreground text-lg py-2">{ann}</p>
-                       ))}
-                    </div>
+                    {announcements.length > 0 ? (
+                        <div className="absolute top-0 animate-marquee-long space-y-4">
+                        {announcements.map((ann, i) => (
+                            <div key={i} className="py-2">
+                                <p className="font-semibold">{ann.title}</p>
+                                <p className="text-muted-foreground">{ann.message}</p>
+                            </div>
+                        ))}
+                        {announcements.map((ann, i) => (
+                             <div key={`dup-${i}`} className="py-2">
+                                <p className="font-semibold">{ann.title}</p>
+                                <p className="text-muted-foreground">{ann.message}</p>
+                            </div>
+                        ))}
+                        </div>
+                    ) : (
+                        <div className="flex items-center justify-center h-full">
+                            <p className="text-muted-foreground">No announcements at this time.</p>
+                        </div>
+                    )}
                 </div>
             </CardContent>
         </Card>

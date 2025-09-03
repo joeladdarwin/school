@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect, useActionState, useRef } from 'react';
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,15 +13,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Megaphone, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getItAdminConfig, getSupportStaffConfig } from '@/lib/actions';
+import { getManagerConfig, getPrincipalConfig, getAccountantConfig, getTeacherConfig, getLibrarianConfig, resetStaffPasswordAction, getLabAssistantConfig, getOfficeStaffConfig, getSportsCoachConfig, getItAdminConfig, getSupportStaffConfig, getAnnouncements } from '@/lib/actions';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import * as bcrypt from 'bcryptjs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
-import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Logo } from '@/components/logo';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Announcement } from '@/lib/types';
+
 
 const loginSchema = z.object({
   role: z.string().min(1, "Role is required"),
@@ -30,14 +31,6 @@ const loginSchema = z.object({
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
-
-const mockAnnouncements = [
-    "School will be closed on Monday for a public holiday.",
-    "Annual sports day will be held on the 15th of next month.",
-    "Submit your science fair projects by the end of this week.",
-    "Parent-teacher meetings are scheduled for next Saturday.",
-    "Library will remain closed for maintenance this Friday."
-];
 
 const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teacher", "Librarian", "Lab Assistant", "Office Staff", "Sports Coach", "IT Administrator", "Support Staff"];
 
@@ -111,6 +104,15 @@ export default function StaffLoginPage() {
   const [usernameLength, setUsernameLength] = useState(0);
   const [passwordLength, setPasswordLength] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+
+  useEffect(() => {
+    const fetchAnnouncements = async () => {
+        const allAnnouncements = await getAnnouncements();
+        setAnnouncements(allAnnouncements.filter(a => a.target === 'Everyone' || a.target === 'Teachers Only' || a.target === 'Parents Only'));
+    };
+    fetchAnnouncements();
+  }, []);
 
 
   const { register, handleSubmit, formState: { errors, isSubmitting }, control, watch } = useForm<LoginFormData>({
@@ -333,15 +335,26 @@ export default function StaffLoginPage() {
             </CardHeader>
             <CardContent>
                 <div className="relative h-64 overflow-hidden">
-                    <div className="absolute top-0 animate-marquee-long space-y-4">
-                       {mockAnnouncements.map((ann, i) => (
-                           <p key={i} className="text-muted-foreground text-lg py-2">{ann}</p>
-                       ))}
-                       {/* Duplicate for seamless loop */}
-                        {mockAnnouncements.map((ann, i) => (
-                           <p key={`dup-${i}`} className="text-muted-foreground text-lg py-2">{ann}</p>
-                       ))}
-                    </div>
+                    {announcements.length > 0 ? (
+                        <div className="absolute top-0 animate-marquee-long space-y-4">
+                        {announcements.map((ann, i) => (
+                            <div key={i} className="py-2">
+                                <p className="font-semibold">{ann.title}</p>
+                                <p className="text-muted-foreground">{ann.message}</p>
+                            </div>
+                        ))}
+                        {announcements.map((ann, i) => (
+                            <div key={`dup-${i}`} className="py-2">
+                                <p className="font-semibold">{ann.title}</p>
+                                <p className="text-muted-foreground">{ann.message}</p>
+                            </div>
+                        ))}
+                        </div>
+                    ) : (
+                        <div className="flex items-center justify-center h-full">
+                            <p className="text-muted-foreground">No announcements at this time.</p>
+                        </div>
+                    )}
                 </div>
             </CardContent>
         </Card>

@@ -292,6 +292,14 @@ export type SalaryChangeRequest = {
     approvedDate?: string;
 };
 
+export type Announcement = {
+    id: string;
+    title: string;
+    message: string;
+    target: 'Everyone' | 'Teachers Only' | 'Parents Only';
+    date: string;
+}
+
 
 // Master Timetable Types
 export type ClassSession = {
