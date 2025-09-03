@@ -24,10 +24,11 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { Calendar } from "@/components/ui/calendar";
 import { getClasses } from '@/lib/actions';
 import { addDays, differenceInDays, format } from "date-fns";
-import type { Student, TeacherClass, TimeSlot, DaySchedule } from "@/lib/types";
+import type { Student, TeacherClass, TimeSlot } from "@/lib/types";
 import type { DateRange } from "react-day-picker";
 import { timeSlots } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type AttendanceStatus = "Present" | "Absent";
 type AttendanceRecord = {
@@ -134,161 +135,182 @@ export default function PrincipalAttendancePage() {
                     Monitor student attendance for any class for today or over a selected date range.
                 </p>
             </div>
-
-            <Card>
-                <CardHeader>
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                        <div>
-                            <CardTitle>Today's Attendance</CardTitle>
-                            <CardDescription>A period-wise view of student attendance for {format(new Date(), "PPP")}.</CardDescription>
-                        </div>
-                         <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                            <SelectTrigger className="w-full md:w-[250px]">
-                                <SelectValue placeholder="Select a class" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {allClasses.map((c) => (
-                                    <SelectItem key={c.id} value={c.id}>
-                                        {c.name}, {c.section} Section
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    <div className="overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Student</TableHead>
-                                    {timeSlots.map(slot => (
-                                        <TableHead key={slot.time} className="text-center text-xs whitespace-nowrap">{slot.time}</TableHead>
-                                    ))}
-                                </TableRow>
-                            </TableHeader>
-                             <TableBody>
-                                {isPending ? (
-                                    <TableRow><TableCell colSpan={timeSlots.length + 1} className="h-24 text-center">Loading...</TableCell></TableRow>
-                                ) : todaysAttendance.map((student) => (
-                                    <TableRow key={student.id}>
-                                        <TableCell className="font-medium sticky left-0 bg-background">{student.name}</TableCell>
-                                        {student.periods.map((period, i) => (
-                                            <TableCell key={i} className="text-center">
-                                                {period.status === 'Break' ? (
-                                                     <span className="text-xs text-muted-foreground">Break</span>
-                                                ) : (
-                                                    <Badge className={cn({
-                                                        "bg-green-100 text-green-800": period.status === 'Present',
-                                                        "bg-red-100 text-red-800": period.status === 'Absent'
-                                                    })}>
-                                                        {period.status}
-                                                    </Badge>
-                                                )}
-                                            </TableCell>
-                                        ))}
-                                    </TableRow>
-                                ))}
-                                {!isPending && todaysAttendance.length === 0 && (
-                                     <TableRow><TableCell colSpan={timeSlots.length + 1} className="h-24 text-center">Select a class to view today's attendance.</TableCell></TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </div>
-                </CardContent>
-            </Card>
-
-             <Card>
-                <CardHeader>
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                        <div>
-                            <CardTitle>Attendance History for {formattedDateRange}</CardTitle>
-                            <CardDescription>
-                                Select a class and a date range to view the historical attendance summary.
-                            </CardDescription>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="space-y-8">
-                    <div className="grid md:grid-cols-3 gap-8">
-                        <div className="md:col-span-1 flex justify-center">
-                           <Calendar
-                                mode="range"
-                                selected={dateRange}
-                                onSelect={setDateRange}
-                                className="rounded-md border"
-                            />
-                        </div>
-                        <div className="md:col-span-2">
-                            {selectedClass && studentAttendanceData.length > 0 ? (
-                               <div className="grid gap-8">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Attendance Overview Chart</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                                                <BarChart data={studentAttendanceData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
-                                                     <CartesianGrid vertical={false} />
-                                                    <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} />
-                                                    <YAxis />
-                                                    <ChartTooltip content={<ChartTooltipContent />} />
-                                                    <Bar dataKey="presentDays" fill="var(--color-present)" radius={4} />
-                                                </BarChart>
-                                            </ChartContainer>
-                                        </CardContent>
-                                    </Card>
-                               </div>
-                            ) : (
-                                <p className="text-center text-muted-foreground py-8">Please select a class to view attendance data.</p>
-                            )}
-                        </div>
-                    </div>
-                    {selectedClass && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Attendance Details</CardTitle>
-                                <CardDescription>Total present and absent days for each student in the selected range.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="max-h-[400px] overflow-y-auto">
-                                 <div className="overflow-x-auto">
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Roll No.</TableHead>
-                                                <TableHead>Student Name</TableHead>
-                                                <TableHead>Present Days</TableHead>
-                                                <TableHead className="text-right">Absent Days</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {studentAttendanceData.map((student) => (
-                                                <TableRow key={student.id}>
-                                                    <TableCell>{student.rollNumber}</TableCell>
-                                                    <TableCell className="font-medium">{student.name}</TableCell>
-                                                    <TableCell>
-                                                        <Badge variant="secondary">{student.presentDays}</Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-right">
-                                                        <Badge variant={student.absentDays > 0 ? 'destructive' : 'secondary'}>{student.absentDays}</Badge>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                            {studentAttendanceData.length === 0 && (
-                                                <TableRow>
-                                                    <TableCell colSpan={4} className="h-24 text-center">
-                                                        {selectedClass ? "Generating data..." : "No data available."}
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-                                        </TableBody>
-                                    </Table>
+            
+            <Tabs defaultValue="today">
+                 <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="today">Today's Attendance</TabsTrigger>
+                    <TabsTrigger value="history">Attendance History</TabsTrigger>
+                </TabsList>
+                <TabsContent value="today">
+                    <Card className="mt-4">
+                        <CardHeader>
+                            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                                <div>
+                                    <CardTitle>Today's Attendance</CardTitle>
+                                    <CardDescription>A period-wise view of student attendance for {format(new Date(), "PPP")}.</CardDescription>
                                 </div>
-                            </CardContent>
-                        </Card>
-                    )}
-                </CardContent>
-            </Card>
+                                <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                                    <SelectTrigger className="w-full md:w-[250px]">
+                                        <SelectValue placeholder="Select a class" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {allClasses.map((c) => (
+                                            <SelectItem key={c.id} value={c.id}>
+                                                {c.name}, {c.section} Section
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="overflow-x-auto">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Student</TableHead>
+                                            {timeSlots.map(slot => (
+                                                <TableHead key={slot.time} className="text-center text-xs whitespace-nowrap">{slot.time}</TableHead>
+                                            ))}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {isPending ? (
+                                            <TableRow><TableCell colSpan={timeSlots.length + 1} className="h-24 text-center">Loading...</TableCell></TableRow>
+                                        ) : todaysAttendance.map((student) => (
+                                            <TableRow key={student.id}>
+                                                <TableCell className="font-medium sticky left-0 bg-background">{student.name}</TableCell>
+                                                {student.periods.map((period, i) => (
+                                                    <TableCell key={i} className="text-center">
+                                                        {period.status === 'Break' ? (
+                                                            <span className="text-xs text-muted-foreground">Break</span>
+                                                        ) : (
+                                                            <Badge className={cn({
+                                                                "bg-green-100 text-green-800": period.status === 'Present',
+                                                                "bg-red-100 text-red-800": period.status === 'Absent'
+                                                            })}>
+                                                                {period.status}
+                                                            </Badge>
+                                                        )}
+                                                    </TableCell>
+                                                ))}
+                                            </TableRow>
+                                        ))}
+                                        {!isPending && todaysAttendance.length === 0 && (
+                                            <TableRow><TableCell colSpan={timeSlots.length + 1} className="h-24 text-center">Select a class to view today's attendance.</TableCell></TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="history">
+                     <Card className="mt-4">
+                        <CardHeader>
+                            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                                <div>
+                                    <CardTitle>Attendance History for {formattedDateRange}</CardTitle>
+                                    <CardDescription>
+                                        Select a class and a date range to view the historical attendance summary.
+                                    </CardDescription>
+                                </div>
+                                <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                                    <SelectTrigger className="w-full md:w-[250px]">
+                                        <SelectValue placeholder="Select a class" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {allClasses.map((c) => (
+                                            <SelectItem key={c.id} value={c.id}>
+                                                {c.name}, {c.section} Section
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="space-y-8">
+                            <div className="grid md:grid-cols-3 gap-8">
+                                <div className="md:col-span-1 flex justify-center">
+                                <Calendar
+                                        mode="range"
+                                        selected={dateRange}
+                                        onSelect={setDateRange}
+                                        className="rounded-md border"
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    {selectedClass && studentAttendanceData.length > 0 ? (
+                                    <div className="grid gap-8">
+                                            <Card>
+                                                <CardHeader>
+                                                    <CardTitle>Attendance Overview Chart</CardTitle>
+                                                </CardHeader>
+                                                <CardContent>
+                                                    <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                                                        <BarChart data={studentAttendanceData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                                                            <CartesianGrid vertical={false} />
+                                                            <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} />
+                                                            <YAxis />
+                                                            <ChartTooltip content={<ChartTooltipContent />} />
+                                                            <Bar dataKey="presentDays" fill="var(--color-present)" radius={4} />
+                                                        </BarChart>
+                                                    </ChartContainer>
+                                                </CardContent>
+                                            </Card>
+                                    </div>
+                                    ) : (
+                                        <p className="text-center text-muted-foreground py-8">Please select a class to view attendance data.</p>
+                                    )}
+                                </div>
+                            </div>
+                            {selectedClass && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Attendance Details</CardTitle>
+                                        <CardDescription>Total present and absent days for each student in the selected range.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="max-h-[400px] overflow-y-auto">
+                                        <div className="overflow-x-auto">
+                                            <Table>
+                                                <TableHeader>
+                                                    <TableRow>
+                                                        <TableHead>Roll No.</TableHead>
+                                                        <TableHead>Student Name</TableHead>
+                                                        <TableHead>Present Days</TableHead>
+                                                        <TableHead className="text-right">Absent Days</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {studentAttendanceData.map((student) => (
+                                                        <TableRow key={student.id}>
+                                                            <TableCell>{student.rollNumber}</TableCell>
+                                                            <TableCell className="font-medium">{student.name}</TableCell>
+                                                            <TableCell>
+                                                                <Badge variant="secondary">{student.presentDays}</Badge>
+                                                            </TableCell>
+                                                            <TableCell className="text-right">
+                                                                <Badge variant={student.absentDays > 0 ? 'destructive' : 'secondary'}>{student.absentDays}</Badge>
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    ))}
+                                                    {studentAttendanceData.length === 0 && (
+                                                        <TableRow>
+                                                            <TableCell colSpan={4} className="h-24 text-center">
+                                                                {selectedClass ? "Generating data..." : "No data available."}
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    )}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     );
 }
