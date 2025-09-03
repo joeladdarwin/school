@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -317,6 +316,7 @@ export type SectionTimetable = {
   mon: DaySchedule;
   tue: DaySchedule;
   wed: DaySchedule;
+  thu: DaySchedule;
   fri: DaySchedule;
 };
 

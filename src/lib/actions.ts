@@ -11,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 
@@ -2205,7 +2205,11 @@ const announcementSchema = z.object({
   expiresAt: z.string().optional(),
 });
 
-export async function getAnnouncements(): Promise<Announcement[]> {
+const updateAnnouncementSchema = announcementSchema.extend({
+    id: z.string().min(1, 'ID is required'),
+});
+
+export async function getAnnouncements(includeExpired = false): Promise<Announcement[]> {
     const querySnapshot = await getDocs(collection(db, 'announcements'));
     if (querySnapshot.empty) {
         return [];
@@ -2214,6 +2218,10 @@ export async function getAnnouncements(): Promise<Announcement[]> {
     const now = new Date();
     const allAnnouncements = querySnapshot.docs.map(doc => doc.data() as Announcement);
     
+    if (includeExpired) {
+        return allAnnouncements.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+
     const activeAnnouncements = allAnnouncements.filter(ann => {
         if (!ann.expiresAt) {
             return true; // No expiration date, so it's always active
@@ -2260,5 +2268,58 @@ export async function addAnnouncementAction(prevState: any, formData: FormData) 
     } catch (error) {
         console.error('Failed to post announcement:', error);
         return { message: 'Failed to post announcement.', errors: null };
+    }
+}
+
+export async function updateAnnouncementAction(prevState: any, formData: FormData) {
+    const rawData: { [k: string]: any } = {
+        id: formData.get('id'),
+        title: formData.get('title'),
+        message: formData.get('message'),
+        target: formData.get('target'),
+    };
+
+    if (formData.get('setExpiration')) {
+        rawData.expiresAt = formData.get('expiresAt');
+    }
+
+    const validatedFields = updateAnnouncementSchema.safeParse(rawData);
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Validation failed. Please check the form.',
+        };
+    }
+
+    try {
+        const { id, ...dataToUpdate } = validatedFields.data;
+        const announcementRef = doc(db, 'announcements', id);
+
+        const updatePayload: Partial<Announcement> = dataToUpdate;
+        if (!formData.get('setExpiration')) {
+            updatePayload.expiresAt = undefined; // Explicitly remove if checkbox is unchecked
+        }
+
+        await updateDoc(announcementRef, updatePayload);
+
+        revalidatePath('/principal/dashboard/announcements');
+        revalidatePath('/teachers/login');
+        revalidatePath('/student/login');
+        return { message: 'Announcement updated successfully!', errors: null };
+    } catch (error) {
+        console.error('Failed to update announcement:', error);
+        return { message: 'Failed to update announcement.', errors: null };
+    }
+}
+
+export async function deleteAnnouncementAction(id: string) {
+    try {
+        await deleteDoc(doc(db, 'announcements', id));
+        revalidatePath('/principal/dashboard/announcements');
+        return { success: true, message: 'Announcement deleted successfully.' };
+    } catch (error) {
+        console.error('Failed to delete announcement:', error);
+        return { success: false, message: 'Failed to delete announcement.' };
     }
 }
