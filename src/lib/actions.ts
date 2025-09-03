@@ -795,8 +795,33 @@ export async function updateManagerConfigAction(newConfig: ManagerConfig) {
 }
 
 export async function getPrincipalConfig(): Promise<PrincipalConfig> {
-    return seedDocument<PrincipalConfig>('configuration', 'principal', defaultPrincipalConfig);
+  const docRef = doc(db, 'configuration', 'principal');
+  const docSnap = await getDoc(docRef);
+
+  if (!docSnap.exists()) {
+    await setDoc(docRef, defaultPrincipalConfig);
+    return defaultPrincipalConfig;
+  }
+
+  const existingConfig = docSnap.data() as PrincipalConfig;
+  // Merge default features into existing config to handle newly added features
+  const mergedConfig: PrincipalConfig = {
+    ...defaultPrincipalConfig,
+    ...existingConfig,
+    features: {
+      ...defaultPrincipalConfig.features,
+      ...existingConfig.features,
+    },
+  };
+
+  // If new features were added, save the merged config back to Firestore
+  if (JSON.stringify(mergedConfig) !== JSON.stringify(existingConfig)) {
+    await setDoc(docRef, mergedConfig);
+  }
+
+  return mergedConfig;
 }
+
 
 export async function updatePrincipalConfigAction(newConfig: PrincipalConfig) {
     try {
@@ -1976,3 +2001,9 @@ export async function updateStudentMedicalAction(classId: string, studentId: str
     }
   }
 
+
+// Book Actions
+export async function getBooks(): Promise<Book[]> {
+    const snapshot = await getDocs(collection(db, 'books'));
+    return snapshot.docs.map(doc => doc.data() as Book);
+}
