@@ -329,12 +329,21 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
 
     const handleDownloadTemplate = () => {
         const headers = [
-            "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", `gender (Male/Female/Other)`,
-            `maritalStatus (Single/Married/Other)`, `role (${schoolRoles.join('/')})`, "educationalQualification",
+            "firstName", "middleName", "lastName", "email", "dateOfBirth", "gender",
+            "maritalStatus", "role", "educationalQualification",
             "contactNumber", "alternateContactNumber", "department", "experienceInYears",
             "emergencyContactName", "emergencyContactNumber"
         ];
-        const csv = Papa.unparse([headers]);
+         const instructions = [
+            "", "", "", "", "(YYYY-MM-DD)", `(Male/Female/Other)`, `(Single/Married/Other)`, `(${schoolRoles.join('/')})`, "",
+            "", "", "", "",
+            "", ""
+        ];
+        const csv = Papa.unparse({
+            fields: headers,
+            data: [instructions]
+        });
+
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
         const url = URL.createObjectURL(blob);
@@ -353,7 +362,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         }
     };
     
-    const handleUpload = async () => {
+    const handleUpload = () => {
         if (!file) {
             toast({ title: "No file selected", description: "Please select a CSV file to upload.", variant: "destructive" });
             return;
@@ -363,26 +372,25 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         setStatusText("Parsing CSV file...");
         setProgress(0);
         
-        const parsedData: BulkStaffUploadData[] = [];
-        let errorsCount = 0;
-        const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
-
+        let parsedData: BulkStaffUploadData[] = [];
+        
         Papa.parse(file, {
             header: true,
             skipEmptyLines: true,
             worker: false,
-            step: (results) => {
-                parsedData.push(results.data as BulkStaffUploadData);
-            },
-            complete: async () => {
+            complete: async (results) => {
+                parsedData = results.data as BulkStaffUploadData[];
                 setTotalRecords(parsedData.length);
-                setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
+                let errorsCount = 0;
+                const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
 
                 if (parsedData.length === 0) {
                     toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
                     resetDialog();
                     return;
                 }
+                
+                setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
 
                 for (let i = 0; i < parsedData.length; i++) {
                     const record = parsedData[i];
@@ -455,7 +463,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                 <div className="py-4 space-y-6">
                     <div className="space-y-2">
                         <Label>Step 1: Download Template</Label>
-                        <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. The role must be one of the following: <span className="font-mono text-xs">{schoolRoles.join(', ')}</span></p>
+                        <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. The `role` must be one of the predefined values.</p>
                         <Button variant="outline" onClick={handleDownloadTemplate}>
                             <Download className="mr-2 h-4 w-4" /> Download CSV Template
                         </Button>
@@ -672,4 +680,5 @@ export default function ManageStaffPage() {
         </div>
     );
 }
+
 
