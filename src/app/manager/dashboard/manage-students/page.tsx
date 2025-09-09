@@ -67,9 +67,11 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess, selectedClass }
 
     const handleDownloadTemplate = () => {
         const headers = [
-            "firstName", "middleName", "lastName",
-            "fatherGuardianName", "motherName",
-            "dateOfBirth", "contactNumber"
+            "firstName", "middleName", "lastName", "dateOfBirth", "bloodGroup", 
+            "caste", "community", "fatherGuardianName", "motherName", "fatherOccupation",
+            "motherOccupation", "fatherSalary", "motherSalary", "fatherEducationalQualification",
+            "motherEducationalQualification", "address", "contactName", "contactNumber",
+            "alternateContactNumber", "hasSibling", "siblingName", "siblingClass", "siblingSection"
         ];
         
         const csv = Papa.unparse([headers]);
@@ -728,4 +730,3 @@ export default function ManageStudentsPage() {
     );
 }
 
-    

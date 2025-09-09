@@ -1822,7 +1822,7 @@ const studentSchema = z.object({
   bloodGroup: z.string().optional(),
   caste: z.string().optional(),
   community: z.string().optional(),
-  hasSibling: z.enum(['yes', 'no']),
+  hasSibling: z.enum(['yes', 'no']).optional(),
   siblingName: z.string().optional(),
   siblingClass: z.string().optional(),
   siblingSection: z.string().optional(),
@@ -1834,7 +1834,7 @@ const studentSchema = z.object({
 
 const studentEnrollmentSchema = studentSchema.extend({
   classId: z.string().min(1, 'Class is required.'),
-  rollNumber: z.coerce.number().min(1, 'Roll number is required.'),
+  rollNumber: z.coerce.number().min(1, 'Roll number is required.').optional(),
 });
 
 export async function addStudentAction(prevState: any, formData: FormData) {
@@ -1858,9 +1858,15 @@ export async function addStudentAction(prevState: any, formData: FormData) {
         return { message: 'Selected class does not exist.', errors: {} };
     }
     const classData = classSnap.data() as TeacherClass;
-    const studentExists = classData.students.find(s => s.rollNumber === studentData.rollNumber);
+    
+    let rollNumber = studentData.rollNumber;
+    if (!rollNumber) {
+        rollNumber = (classData.students?.length || 0) + 1;
+    }
+    
+    const studentExists = classData.students.find(s => s.rollNumber === rollNumber);
     if(studentExists) {
-         return { message: `Roll number ${studentData.rollNumber} is already taken in this class.`, errors: {} };
+         return { message: `Roll number ${rollNumber} is already taken in this class.`, errors: {} };
     }
 
 
@@ -1881,6 +1887,7 @@ export async function addStudentAction(prevState: any, formData: FormData) {
     
     const newStudent: Student = {
         id: studentId,
+        rollNumber,
         name: studentFullName,
         ...studentData,
         loginId: loginId || undefined,

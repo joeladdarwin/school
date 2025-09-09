@@ -18,7 +18,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { getMasterTimetable } from "@/lib/mock-data";
+import { getMasterTimetable, timeSlots } from "@/lib/mock-data";
 import type { MasterTimetable, SectionTimetable, ClassSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -28,20 +28,6 @@ const ALL_CLASSES = [
 const ALL_SECTIONS = ["A", "B", "C", "D"];
 const DAYS_OF_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_HEADERS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const timeSlots = [
-    "09:00 - 09:45",
-    "09:45 - 10:30",
-    "10:30 - 10:45", // Tea Break
-    "10:45 - 11:30",
-    "11:30 - 12:15",
-    "12:15 - 12:30", // Short period before lunch
-    "12:30 - 13:00", // Lunch Break
-    "13:00 - 13:45",
-    "13:45 - 14:30",
-    "14:30 - 14:45", // Tea Break
-    "14:45 - 15:30",
-    "15:30 - 16:15",
-];
 
 const subjectColors: Record<string, string> = {
     'English': 'bg-blue-100 text-blue-800',
@@ -157,16 +143,16 @@ export default function ManageTimetablePage() {
                                   </TableRow>
                               </TableHeader>
                               <TableBody>
-                                  {timeSlots.map((time) => {
-                                      const isBreak = sectionTimetable.mon[time]?.isBreak;
+                                  {timeSlots.map((slot) => {
+                                      const isBreak = sectionTimetable.mon[slot.time]?.isBreak;
                                       return (
-                                           <TableRow key={time} className={cn(isBreak && "bg-muted/50")}>
+                                           <TableRow key={slot.time} className={cn(isBreak && "bg-muted/50")}>
                                               <TableCell className="font-medium whitespace-nowrap border-r">
-                                                {formatTime12Hour(time)}
+                                                {formatTime12Hour(slot.time)}
                                               </TableCell>
                                               {DAYS_OF_WEEK.map((day) => (
                                                   <TableCell key={day} className="p-1">
-                                                     {renderCell(sectionTimetable[day]?.[time])}
+                                                     {renderCell(sectionTimetable[day]?.[slot.time])}
                                                   </TableCell>
                                               ))}
                                           </TableRow>
