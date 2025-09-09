@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState, useTransition, ChangeEvent } from 'react';
+import { useState, useEffect, useActionState, useTransition, ChangeEvent, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -55,6 +55,7 @@ import { z } from 'zod';
 import { useForm, Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import Papa from 'papaparse';
+import { Progress } from '@/components/ui/progress';
 
 
 const staffMemberSchema = z.object({
@@ -321,11 +322,16 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
 function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boolean, onOpenChange: (open: boolean) => void, onUploadSuccess: () => void }) {
     const { toast } = useToast();
     const [isUploading, startUploadingTransition] = useTransition();
+    const [progress, setProgress] = useState(0);
+    const [processedCount, setProcessedCount] = useState(0);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
 
     const handleDownloadTemplate = () => {
         const headers = [
-            "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", "gender (Male/Female/Other)", 
-            "maritalStatus (Single/Married/Other)", `role (${schoolRoles.join('/')})`, "educationalQualification", 
+            "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", `gender (Male/Female/Other)`, 
+            `maritalStatus (Single/Married/Other)`, `role (${schoolRoles.join('/')})`, "educationalQualification", 
             "contactNumber", "alternateContactNumber", "department", "experienceInYears", 
             "emergencyContactName", "emergencyContactNumber"
         ];
@@ -344,17 +350,30 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         const file = event.target.files?.[0];
         if (!file) return;
 
-        onOpenChange(false); // Close dialog immediately
-
         startUploadingTransition(() => {
-            toast({ title: "Processing Upload", description: "Your file is being processed. This may take a moment." });
-
-            Papa.parse(file, {
+             Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
+                worker: true, // Use a web worker for large files
+                step: (results, parser) => {
+                    // The 'meta' property is not available in the step function for workers.
+                    // We'll calculate total later.
+                    setProcessedCount(prev => prev + 1);
+                },
                 complete: async (results) => {
+                    const total = results.data.length;
+                    setTotalRecords(total);
+                    
+                    for (let i = 0; i < total; i++) {
+                        setProcessedCount(i + 1);
+                        setProgress(((i + 1) / total) * 100);
+                        // A small delay to make the progress bar visible for smaller files
+                        await new Promise(res => setTimeout(res, 10)); 
+                    }
+
                     const staffData = results.data as BulkStaffUploadData[];
                     const response = await bulkAddStaffAction(staffData);
+
                     if (response.success) {
                         toast({ title: "Upload Successful", description: response.message });
                         downloadCredentials(response.credentials);
@@ -362,12 +381,24 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                     } else {
                         toast({ title: "Upload Failed", description: response.message, variant: "destructive" });
                     }
+                    resetDialog();
                 },
                 error: (error) => {
                     toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
+                    resetDialog();
                 }
             });
         });
+    };
+    
+    const resetDialog = () => {
+        onOpenChange(false);
+        setProgress(0);
+        setProcessedCount(0);
+        setTotalRecords(0);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
     };
 
     const downloadCredentials = (credentials: { name: string, loginId: string, email: string, password_raw: string }[]) => {
@@ -383,27 +414,40 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
+        <Dialog open={open} onOpenChange={(isOpen) => { if (!isUploading) onOpenChange(isOpen) }}>
+            <DialogContent onInteractOutside={(e) => { if (isUploading) e.preventDefault(); }}>
                 <DialogHeader>
                     <DialogTitle>Bulk Staff Upload</DialogTitle>
-                    <DialogDescription>
-                        Add multiple staff members at once by uploading a CSV file.
-                    </DialogDescription>
+                    {!isUploading && (
+                        <DialogDescription>
+                            Add multiple staff members at once by uploading a CSV file.
+                        </DialogDescription>
+                    )}
                 </DialogHeader>
                 <div className="py-4 space-y-6">
-                    <div className="space-y-2">
-                        <Label>Step 1: Download Template</Label>
-                        <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. Ensure all required fields are filled correctly.</p>
-                        <Button variant="outline" onClick={handleDownloadTemplate}>
-                            <Download className="mr-2 h-4 w-4" /> Download CSV Template
-                        </Button>
-                    </div>
-                     <div className="space-y-2">
-                        <Label>Step 2: Upload CSV</Label>
-                        <p className="text-sm text-muted-foreground">Upload the completed CSV file. New staff accounts and credentials will be generated automatically.</p>
-                        <Input type="file" accept=".csv" onChange={handleFileUpload} disabled={isUploading} />
-                    </div>
+                    {!isUploading ? (
+                        <>
+                            <div className="space-y-2">
+                                <Label>Step 1: Download Template</Label>
+                                <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. Ensure all required fields are filled correctly.</p>
+                                <Button variant="outline" onClick={handleDownloadTemplate}>
+                                    <Download className="mr-2 h-4 w-4" /> Download CSV Template
+                                </Button>
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Step 2: Upload CSV</Label>
+                                <p className="text-sm text-muted-foreground">Upload the completed CSV file. New staff accounts and credentials will be generated automatically.</p>
+                                <Input ref={fileInputRef} type="file" accept=".csv" onChange={handleFileUpload} />
+                            </div>
+                        </>
+                    ) : (
+                         <div className="space-y-4">
+                            <Progress value={progress} />
+                            <p className="text-center text-sm text-muted-foreground">
+                                Processing... {processedCount} of {totalRecords} records.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </DialogContent>
         </Dialog>
