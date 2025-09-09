@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockTeacherClasses } from "@/lib/mock-data";
 import {
   Table,
   TableHeader,
@@ -21,14 +20,37 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import type { TeacherClass } from '@/lib/types';
+import { getLoggedInTeacher, getClassSubjects } from '@/lib/actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const exams = ["Quarterly Exam", "Half-Yearly Exam", "Final Exam"];
 
 export default function GradebookPage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>([]);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
     const [selectedExam, setSelectedExam] = useState<string | undefined>(exams[0]);
+    const [isLoading, setIsLoading] = useState(true);
+    
+    useEffect(() => {
+        const fetchData = async () => {
+            setIsLoading(true);
+            const teacher = await getLoggedInTeacher();
+            if (teacher) {
+                const classes = await getClassSubjects(teacher.id);
+                setTeacherClasses(classes);
+                if (classes.length > 0) {
+                    setSelectedClassId(classes[0].id);
+                }
+            }
+            setIsLoading(false);
+        };
+        fetchData();
+    }, []);
 
-    const selectedClass = mockTeacherClasses.find(c => c.id === selectedClassId);
+    const selectedClass = useMemo(() => {
+        return teacherClasses.find(c => c.id === selectedClassId);
+    }, [selectedClassId, teacherClasses]);
 
     return (
         <div className="space-y-8">
@@ -49,35 +71,50 @@ export default function GradebookPage() {
                             </CardDescription>
                         </div>
                         <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
-                            <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                                <SelectTrigger className="w-full md:w-[250px]">
-                                    <SelectValue placeholder="Select a class" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {mockTeacherClasses.map((c) => (
-                                        <SelectItem key={c.id} value={c.id}>
-                                            {c.name} - {c.subject}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <Select value={selectedExam} onValueChange={setSelectedExam}>
-                                <SelectTrigger className="w-full md:w-[200px]">
-                                    <SelectValue placeholder="Select an exam" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {exams.map((exam) => (
-                                        <SelectItem key={exam} value={exam}>
-                                            {exam}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            {isLoading ? (
+                                <>
+                                    <Skeleton className="h-10 w-full md:w-[250px]" />
+                                    <Skeleton className="h-10 w-full md:w-[200px]" />
+                                </>
+                            ) : (
+                                <>
+                                    <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                                        <SelectTrigger className="w-full md:w-[250px]">
+                                            <SelectValue placeholder="Select a class" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {teacherClasses.map((c) => (
+                                                <SelectItem key={c.id} value={c.id}>
+                                                    {c.name} - {c.subject}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Select value={selectedExam} onValueChange={setSelectedExam}>
+                                        <SelectTrigger className="w-full md:w-[200px]">
+                                            <SelectValue placeholder="Select an exam" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {exams.map((exam) => (
+                                                <SelectItem key={exam} value={exam}>
+                                                    {exam}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </>
+                            )}
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent>
-                    {selectedClass && selectedExam ? (
+                    {isLoading ? (
+                        <div className="space-y-2">
+                           <Skeleton className="h-12 w-full" />
+                           <Skeleton className="h-10 w-full" />
+                           <Skeleton className="h-10 w-full" />
+                        </div>
+                    ) : selectedClass && selectedExam ? (
                         <div className="overflow-x-auto">
                             <Table>
                                 <TableHeader>
