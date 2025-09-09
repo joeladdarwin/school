@@ -1,12 +1,11 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { mockTeacherClasses } from "@/lib/mock-data";
 import {
     Select,
     SelectContent,
@@ -15,9 +14,30 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
+import { getLoggedInTeacher, getClassSubjects } from '@/lib/actions';
+import type { TeacherClass } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AnnouncementsPage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
+    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setIsLoading(true);
+            const teacher = await getLoggedInTeacher();
+            if (teacher) {
+                const classes = await getClassSubjects(teacher.id);
+                setTeacherClasses(classes);
+                if (classes.length > 0) {
+                    setSelectedClassId(classes[0].id);
+                }
+            }
+            setIsLoading(false);
+        };
+        fetchData();
+    }, []);
 
     return (
         <div className="space-y-8">
@@ -39,18 +59,22 @@ export default function AnnouncementsPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <Label htmlFor="class">Class</Label>
-                            <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                                <SelectTrigger id="class">
-                                    <SelectValue placeholder="Select a class" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {mockTeacherClasses.map((c) => (
-                                        <SelectItem key={c.id} value={c.id}>
-                                            {c.name} - {c.subject}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            {isLoading ? (
+                                <Skeleton className="h-10 w-full" />
+                            ) : (
+                                <Select value={selectedClassId} onValueChange={setSelectedClassId} disabled={teacherClasses.length === 0}>
+                                    <SelectTrigger id="class">
+                                        <SelectValue placeholder="Select a class" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {teacherClasses.map((c) => (
+                                            <SelectItem key={c.id} value={c.id}>
+                                                {c.name} - {c.subject}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="title">Title / Subject</Label>
