@@ -1,14 +1,14 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { mockOnDutyRequests, mockTeacherClasses } from '@/lib/mock-data';
+import { getClasses } from '@/lib/actions';
 import type { OnDutyRequest, Student, TeacherClass } from '@/lib/types';
 import {
   Table,
@@ -51,10 +51,18 @@ type ClassAndSections = {
 };
 
 export default function OnDutyRequestPage() {
-    const [requests, setRequests] = useState<OnDutyRequest[]>(mockOnDutyRequests);
+    const [requests, setRequests] = useState<OnDutyRequest[]>([]);
     const { toast } = useToast();
     const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar");
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>([]);
+
+    useEffect(() => {
+        getClasses().then(setTeacherClasses);
+        // In a real app, you'd fetch existing on-duty requests
+        // getOnDutyRequests().then(setRequests);
+    }, []);
+
 
     // Form state
     const [reason, setReason] = useState('');
@@ -68,7 +76,7 @@ export default function OnDutyRequestPage() {
     
     const classAndSectionsMap: ClassAndSections = useMemo(() => {
         const map: ClassAndSections = {};
-        mockTeacherClasses.forEach(cls => {
+        teacherClasses.forEach(cls => {
             const [className, ...sectionParts] = cls.name.replace('Std ', '').split(', ');
             const sectionName = sectionParts.join(', ').replace(' Section', '');
             
@@ -81,7 +89,7 @@ export default function OnDutyRequestPage() {
             map[className][sectionName].push(...cls.students);
         });
         return map;
-    }, []);
+    }, [teacherClasses]);
 
     const availableClasses = useMemo(() => Object.keys(classAndSectionsMap), [classAndSectionsMap]);
     const availableSections = useMemo(() => currentClass ? Object.keys(classAndSectionsMap[currentClass]) : [], [currentClass, classAndSectionsMap]);
