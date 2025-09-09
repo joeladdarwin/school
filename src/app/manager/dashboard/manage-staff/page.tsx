@@ -344,27 +344,33 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         const file = event.target.files?.[0];
         if (!file) return;
 
-        Papa.parse(file, {
-            header: true,
-            skipEmptyLines: true,
-            complete: (results) => {
-                const staffData = results.data as BulkStaffUploadData[];
-                startUploadingTransition(async () => {
+        onOpenChange(false); // Close dialog immediately
+
+        startUploadingTransition(() => {
+            toast({ title: "Processing Upload", description: "Your file is being processed. This may take a moment." });
+
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: async (results) => {
+                    const staffData = results.data as BulkStaffUploadData[];
                     const response = await bulkAddStaffAction(staffData);
                     if (response.success) {
                         toast({ title: "Upload Successful", description: response.message });
                         downloadCredentials(response.credentials);
                         onUploadSuccess();
-                        onOpenChange(false);
                     } else {
                         toast({ title: "Upload Failed", description: response.message, variant: "destructive" });
                     }
-                });
-            }
+                },
+                error: (error) => {
+                    toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
+                }
+            });
         });
     };
 
-    const downloadCredentials = (credentials: { name: string, loginId: string, password_raw: string }[]) => {
+    const downloadCredentials = (credentials: { name: string, loginId: string, email: string, password_raw: string }[]) => {
         const csv = Papa.unparse(credentials);
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
@@ -397,7 +403,6 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                         <Label>Step 2: Upload CSV</Label>
                         <p className="text-sm text-muted-foreground">Upload the completed CSV file. New staff accounts and credentials will be generated automatically.</p>
                         <Input type="file" accept=".csv" onChange={handleFileUpload} disabled={isUploading} />
-                        {isUploading && <p className="text-sm text-primary">Uploading and processing... Please wait.</p>}
                     </div>
                 </div>
             </DialogContent>

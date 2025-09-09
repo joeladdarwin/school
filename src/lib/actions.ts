@@ -61,7 +61,7 @@ const defaultMenuConfig: MenuConfig = {
 const defaultManagerConfig: ManagerConfig = {
     enabled: true,
     features: {
-        manageTeachers: { enabled: true, label: "Manage Teachers", description: "Add, edit, or remove teacher accounts and details." },
+        manageTeachers: { enabled: true, label: "Manage Staff", description: "Add, edit, or remove staff accounts and details." },
         manageDepartment: { enabled: true, label: "Manage Department", description: "Define and manage academic departments." },
         manageClass: { enabled: true, label: "Manage Class", description: "Create new classes, sections, and assign class teachers." },
         manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students and manage student records." },
@@ -1338,7 +1338,7 @@ export async function bulkAddStaffAction(staffData: BulkStaffUploadData[]) {
                 continue; // Skip invalid records
             }
 
-            const { firstName, lastName, dateOfBirth, ...rest } = validatedFields.data;
+            const { firstName, lastName, dateOfBirth, email, ...rest } = validatedFields.data;
             const loginId = `${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`;
             const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
             
@@ -1355,13 +1355,14 @@ export async function bulkAddStaffAction(staffData: BulkStaffUploadData[]) {
                 firstName,
                 lastName,
                 dateOfBirth,
+                email,
                 ...rest,
                 avatar: 'https://placehold.co/100x100.png',
             };
             const staffDocRef = doc(db, 'teachers', id);
             batch.set(staffDocRef, newStaffMember);
 
-            credentials.push({ name: `${firstName} ${lastName}`, loginId, password_raw });
+            credentials.push({ name: `${firstName} ${lastName}`, loginId, email, password_raw });
         }
 
         await batch.commit();
