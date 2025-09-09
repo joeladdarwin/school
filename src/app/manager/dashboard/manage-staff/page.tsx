@@ -321,10 +321,10 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
 
 function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boolean, onOpenChange: (open: boolean) => void, onUploadSuccess: () => void }) {
     const { toast } = useToast();
-    const [isUploading, startUploadingTransition] = useTransition();
+    const [isProcessing, startProcessingTransition] = useTransition();
     const [progress, setProgress] = useState(0);
     const [statusText, setStatusText] = useState("Waiting for file...");
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [file, setFile] = useState<File | null>(null);
 
     const handleDownloadTemplate = () => {
         const headers = [
@@ -344,46 +344,57 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         document.body.removeChild(link);
     };
     
-    const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
+    const handleFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = event.target.files?.[0];
+        if (selectedFile) {
+            setFile(selectedFile);
+            setStatusText(`File "${selectedFile.name}" selected. Ready to upload.`);
+        }
+    };
+    
+    const handleUpload = () => {
+        if (!file) {
+            toast({ title: "No file selected", description: "Please select a CSV file to upload.", variant: "destructive" });
+            return;
+        }
 
-        startUploadingTransition(() => {
-            const dataAccumulator: BulkStaffUploadData[] = [];
-            
+        const dataAccumulator: BulkStaffUploadData[] = [];
+        
+        startProcessingTransition(() => {
             setStatusText("Parsing CSV file...");
             setProgress(0);
 
             Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
-                worker: false, // Use main thread to ensure sequential processing
+                worker: false,
                 step: (results) => {
                     dataAccumulator.push(results.data as BulkStaffUploadData);
                 },
-                complete: async (results) => {
+                complete: async () => {
                     const totalRecords = dataAccumulator.length;
-                    setStatusText(`Found ${totalRecords} records. Preparing to upload...`);
-
-                    // Simulate progress for UI feedback
-                    for (let i = 0; i <= totalRecords; i++) {
-                         await new Promise(resolve => setTimeout(resolve, 20)); // Small delay for UI update
-                         setProgress((i / totalRecords) * 100);
-                         setStatusText(`Uploading record ${i} of ${totalRecords}...`);
+                    if(totalRecords === 0) {
+                        toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
+                        resetDialog();
+                        return;
                     }
-
+                    setStatusText(`Found ${totalRecords} records. Uploading...`);
+                    
                     const response = await bulkAddStaffAction(dataAccumulator);
 
                     if (response.success) {
+                        setProgress(100);
+                        setStatusText(`Successfully added ${response.credentials.length} members.`);
                         toast({ title: "Upload Successful", description: response.message });
                         if(response.credentials && response.credentials.length > 0) {
                             downloadCredentials(response.credentials);
                         }
                         onUploadSuccess();
+                        resetDialog();
                     } else {
                         toast({ title: "Upload Failed", description: response.message, variant: "destructive" });
+                         resetDialog();
                     }
-                    resetDialog();
                 },
                 error: (error) => {
                     toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
@@ -396,12 +407,10 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     const resetDialog = () => {
         onOpenChange(false);
         setTimeout(() => {
+            setFile(null);
             setProgress(0);
             setStatusText("Waiting for file...");
-            if (fileInputRef.current) {
-                fileInputRef.current.value = "";
-            }
-        }, 300); // Delay reset to allow dialog to close smoothly
+        }, 300);
     };
 
     const downloadCredentials = (credentials: { name: string, loginId: string, email: string, password_raw: string }[]) => {
@@ -417,8 +426,8 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     };
 
     return (
-        <Dialog open={open} onOpenChange={(isOpen) => { if (!isUploading) onOpenChange(isOpen) }}>
-            <DialogContent onInteractOutside={(e) => { if (isUploading) e.preventDefault(); }}>
+        <Dialog open={open} onOpenChange={(isOpen) => { if (!isProcessing) onOpenChange(isOpen); }}>
+            <DialogContent onInteractOutside={(e) => { if (isProcessing) e.preventDefault(); }}>
                 <DialogHeader>
                     <DialogTitle>Bulk Staff Upload</DialogTitle>
                     <DialogDescription>
@@ -426,23 +435,20 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-6">
-                    {!isUploading ? (
-                        <>
-                            <div className="space-y-2">
-                                <Label>Step 1: Download Template</Label>
-                                <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. The role must be one of the following: <span className="font-mono text-xs">{schoolRoles.join(', ')}</span></p>
-                                <Button variant="outline" onClick={handleDownloadTemplate}>
-                                    <Download className="mr-2 h-4 w-4" /> Download CSV Template
-                                </Button>
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Step 2: Upload CSV</Label>
-                                <p className="text-sm text-muted-foreground">Upload the completed CSV file. New staff accounts and credentials will be generated automatically.</p>
-                                <Input ref={fileInputRef} type="file" accept=".csv" onChange={handleFileUpload} />
-                            </div>
-                        </>
-                    ) : (
-                         <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Label>Step 1: Download Template</Label>
+                        <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. The role must be one of the following: <span className="font-mono text-xs">{schoolRoles.join(', ')}</span></p>
+                        <Button variant="outline" onClick={handleDownloadTemplate}>
+                            <Download className="mr-2 h-4 w-4" /> Download CSV Template
+                        </Button>
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Step 2: Select CSV File</Label>
+                        <Input type="file" accept=".csv" onChange={handleFileSelect} disabled={isProcessing} />
+                    </div>
+
+                    {isProcessing && (
+                        <div className="space-y-4 pt-4">
                             <Progress value={progress} />
                             <p className="text-center text-sm text-muted-foreground">
                                 {statusText}
@@ -450,6 +456,12 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                         </div>
                     )}
                 </div>
+                 <DialogFooter>
+                    <Button variant="outline" onClick={resetDialog} disabled={isProcessing}>Cancel</Button>
+                    <Button onClick={handleUpload} disabled={!file || isProcessing}>
+                        {isProcessing ? 'Processing...' : 'Upload & Create Staff'}
+                    </Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     );
