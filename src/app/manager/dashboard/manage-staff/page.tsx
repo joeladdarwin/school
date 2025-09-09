@@ -323,10 +323,8 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     const { toast } = useToast();
     const [isUploading, startUploadingTransition] = useTransition();
     const [progress, setProgress] = useState(0);
-    const [processedCount, setProcessedCount] = useState(0);
-    const [totalRecords, setTotalRecords] = useState(0);
+    const [statusText, setStatusText] = useState("Waiting for file...");
     const fileInputRef = useRef<HTMLInputElement>(null);
-
 
     const handleDownloadTemplate = () => {
         const headers = [
@@ -345,35 +343,36 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         link.click();
         document.body.removeChild(link);
     };
-
+    
     const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
         startUploadingTransition(() => {
-            let data: BulkStaffUploadData[] = [];
-            setTotalRecords(0);
-            setProcessedCount(0);
+            const dataAccumulator: BulkStaffUploadData[] = [];
+            
+            setStatusText("Parsing CSV file...");
             setProgress(0);
 
             Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
-                worker: true,
+                worker: false, // Use main thread to ensure sequential processing
                 step: (results) => {
-                    data.push(results.data as BulkStaffUploadData);
-                    setProcessedCount(prev => prev + 1);
+                    dataAccumulator.push(results.data as BulkStaffUploadData);
                 },
-                complete: async () => {
-                    const total = data.length;
-                    setTotalRecords(total);
+                complete: async (results) => {
+                    const totalRecords = dataAccumulator.length;
+                    setStatusText(`Found ${totalRecords} records. Preparing to upload...`);
 
-                    // Show progress completion before submitting
-                    for (let i = 0; i < total; i++) {
-                        setProgress(((i + 1) / total) * 100);
+                    // Simulate progress for UI feedback
+                    for (let i = 0; i <= totalRecords; i++) {
+                         await new Promise(resolve => setTimeout(resolve, 20)); // Small delay for UI update
+                         setProgress((i / totalRecords) * 100);
+                         setStatusText(`Uploading record ${i} of ${totalRecords}...`);
                     }
-                    
-                    const response = await bulkAddStaffAction(data);
+
+                    const response = await bulkAddStaffAction(dataAccumulator);
 
                     if (response.success) {
                         toast({ title: "Upload Successful", description: response.message });
@@ -396,12 +395,13 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     
     const resetDialog = () => {
         onOpenChange(false);
-        setProgress(0);
-        setProcessedCount(0);
-        setTotalRecords(0);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
+        setTimeout(() => {
+            setProgress(0);
+            setStatusText("Waiting for file...");
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
+        }, 300); // Delay reset to allow dialog to close smoothly
     };
 
     const downloadCredentials = (credentials: { name: string, loginId: string, email: string, password_raw: string }[]) => {
@@ -421,18 +421,16 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
             <DialogContent onInteractOutside={(e) => { if (isUploading) e.preventDefault(); }}>
                 <DialogHeader>
                     <DialogTitle>Bulk Staff Upload</DialogTitle>
-                    {!isUploading && (
-                        <DialogDescription>
-                            Add multiple staff members at once by uploading a CSV file.
-                        </DialogDescription>
-                    )}
+                    <DialogDescription>
+                        Add multiple staff members at once by uploading a CSV file.
+                    </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-6">
                     {!isUploading ? (
                         <>
                             <div className="space-y-2">
                                 <Label>Step 1: Download Template</Label>
-                                <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. Ensure all required fields are filled correctly.</p>
+                                <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. The role must be one of the following: <span className="font-mono text-xs">{schoolRoles.join(', ')}</span></p>
                                 <Button variant="outline" onClick={handleDownloadTemplate}>
                                     <Download className="mr-2 h-4 w-4" /> Download CSV Template
                                 </Button>
@@ -447,7 +445,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                          <div className="space-y-4">
                             <Progress value={progress} />
                             <p className="text-center text-sm text-muted-foreground">
-                                Processing... {processedCount} of {totalRecords > 0 ? totalRecords : processedCount} records.
+                                {statusText}
                             </p>
                         </div>
                     )}
@@ -644,3 +642,4 @@ export default function ManageStaffPage() {
         </div>
     );
 }
+
