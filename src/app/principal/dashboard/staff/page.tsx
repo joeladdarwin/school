@@ -66,7 +66,7 @@ export default function StaffDirectoryPage() {
                     </CardDescription>
                      <div className="pt-4">
                         <Input
-                            placeholder="Search staff..."
+                            placeholder="Search by name, role, or department..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="max-w-sm"
