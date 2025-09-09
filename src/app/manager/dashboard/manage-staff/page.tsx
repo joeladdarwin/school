@@ -325,7 +325,6 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     const [progress, setProgress] = useState(0);
     const [statusText, setStatusText] = useState("Waiting for file...");
     const [file, setFile] = useState<File | null>(null);
-    const [totalRecords, setTotalRecords] = useState(0);
 
     const handleDownloadTemplate = () => {
         const headers = [
@@ -335,10 +334,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
             "emergencyContactName", "emergencyContactNumber"
         ];
         
-        const csv = Papa.unparse({
-            fields: headers,
-            data: []
-        });
+        const csv = Papa.unparse([headers]);
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
@@ -366,72 +362,62 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
 
         setIsProcessing(true);
         setStatusText("Parsing CSV file...");
-        setProgress(0);
         
-        try {
-            const parsedData = await new Promise<BulkStaffUploadData[]>((resolve, reject) => {
-                Papa.parse(file, {
-                    header: true,
-                    skipEmptyLines: true,
-                    complete: (results) => resolve(results.data as BulkStaffUploadData[]),
-                    error: (error) => reject(error),
-                });
+        const parsedData = await new Promise<BulkStaffUploadData[]>((resolve, reject) => {
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: (results) => resolve(results.data as BulkStaffUploadData[]),
+                error: (error) => reject(error),
             });
+        });
 
-            setTotalRecords(parsedData.length);
-            let errorsCount = 0;
-            const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
-
-            if (parsedData.length === 0) {
-                toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
-                resetDialog();
-                return;
-            }
-            
-            setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
-
-            for (let i = 0; i < parsedData.length; i++) {
-                const record = parsedData[i];
-                setStatusText(`Processing record ${i + 1} of ${parsedData.length}...`);
-                try {
-                    const result = await addSingleStaffMemberFromBulkAction(record);
-                    if (result.success && result.credentials) {
-                        credentialsToDownload.push(result.credentials);
-                    } else {
-                        errorsCount++;
-                        console.error(`Failed to process record ${i + 1}:`, result.message);
-                    }
-                } catch (e) {
-                    errorsCount++;
-                    console.error(`Error processing record ${i + 1}:`, e);
-                }
-                setProgress(((i + 1) / parsedData.length) * 100);
-            }
-
-            setStatusText(`Processing complete. ${credentialsToDownload.length} successful, ${errorsCount} failed.`);
-            toast({
-                title: "Bulk Upload Complete",
-                description: `${credentialsToDownload.length} staff members created successfully. ${errorsCount > 0 ? `${errorsCount} records failed.` : ''}`,
-            });
-
-            if (credentialsToDownload.length > 0) {
-                downloadCredentials(credentialsToDownload);
-            }
-            
-            onUploadSuccess();
-            setTimeout(() => resetDialog(), 2000);
-
-        } catch (error) {
-             toast({ title: "Parsing Error", description: `Failed to parse CSV file`, variant: "destructive" });
-             resetDialog();
+        if (parsedData.length === 0) {
+            toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
+            resetDialog();
+            return;
         }
+
+        setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
+        let errorsCount = 0;
+        const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
+
+        for (let i = 0; i < parsedData.length; i++) {
+            const record = parsedData[i];
+            setStatusText(`Processing record ${i + 1} of ${parsedData.length}...`);
+            try {
+                const result = await addSingleStaffMemberFromBulkAction(record);
+                if (result.success && result.credentials) {
+                    credentialsToDownload.push(result.credentials);
+                } else {
+                    errorsCount++;
+                    console.error(`Failed to process record ${i + 1}:`, result.message);
+                }
+            } catch (e) {
+                errorsCount++;
+                console.error(`Error processing record ${i + 1}:`, e);
+            }
+            setProgress(((i + 1) / parsedData.length) * 100);
+        }
+
+        setStatusText(`Processing complete. ${credentialsToDownload.length} successful, ${errorsCount} failed.`);
+        toast({
+            title: "Bulk Upload Complete",
+            description: `${credentialsToDownload.length} staff members created successfully. ${errorsCount > 0 ? `${errorsCount} records failed.` : ''}`,
+        });
+
+        if (credentialsToDownload.length > 0) {
+            downloadCredentials(credentialsToDownload);
+        }
+        
+        onUploadSuccess();
+        setTimeout(() => resetDialog(), 2000);
     };
     
     const resetDialog = () => {
         onOpenChange(false);
         setFile(null);
         setProgress(0);
-        setTotalRecords(0);
         setStatusText("Waiting for file...");
         setIsProcessing(false);
     };
@@ -683,6 +669,7 @@ export default function ManageStaffPage() {
         </div>
     );
 }
+
 
 
 
