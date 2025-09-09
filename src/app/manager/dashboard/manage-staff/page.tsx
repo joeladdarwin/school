@@ -358,7 +358,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         }
     };
     
-    const handleUpload = () => {
+    const handleUpload = async () => {
         if (!file) {
             toast({ title: "No file selected", description: "Please select a CSV file to upload.", variant: "destructive" });
             return;
@@ -368,62 +368,63 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         setStatusText("Parsing CSV file...");
         setProgress(0);
         
-        let parsedData: BulkStaffUploadData[] = [];
-        
-        Papa.parse(file, {
-            header: true,
-            skipEmptyLines: true,
-            worker: false,
-            complete: async (results) => {
-                parsedData = results.data as BulkStaffUploadData[];
-                setTotalRecords(parsedData.length);
-                let errorsCount = 0;
-                const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
-
-                if (parsedData.length === 0) {
-                    toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
-                    resetDialog();
-                    return;
-                }
-                
-                setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
-
-                for (let i = 0; i < parsedData.length; i++) {
-                    const record = parsedData[i];
-                    try {
-                        const result = await addSingleStaffMemberFromBulkAction(record);
-                        if (result.success && result.credentials) {
-                            credentialsToDownload.push(result.credentials);
-                        } else {
-                            errorsCount++;
-                            console.error(`Failed to process record ${i + 1}:`, result.message);
-                        }
-                    } catch (e) {
-                        errorsCount++;
-                        console.error(`Error processing record ${i + 1}:`, e);
-                    }
-                    setProgress(((i + 1) / parsedData.length) * 100);
-                    setStatusText(`Processing record ${i + 1} of ${parsedData.length}...`);
-                }
-
-                setStatusText(`Processing complete. ${credentialsToDownload.length} successful, ${errorsCount} failed.`);
-                toast({
-                    title: "Bulk Upload Complete",
-                    description: `${credentialsToDownload.length} staff members created successfully. ${errorsCount > 0 ? `${errorsCount} records failed.` : ''}`,
+        try {
+            const parsedData = await new Promise<BulkStaffUploadData[]>((resolve, reject) => {
+                Papa.parse(file, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: (results) => resolve(results.data as BulkStaffUploadData[]),
+                    error: (error) => reject(error),
                 });
+            });
 
-                if (credentialsToDownload.length > 0) {
-                    downloadCredentials(credentialsToDownload);
-                }
-                
-                onUploadSuccess();
-                setTimeout(() => resetDialog(), 2000);
-            },
-            error: (error) => {
-                 toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
-                 resetDialog();
+            setTotalRecords(parsedData.length);
+            let errorsCount = 0;
+            const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
+
+            if (parsedData.length === 0) {
+                toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
+                resetDialog();
+                return;
             }
-        });
+            
+            setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
+
+            for (let i = 0; i < parsedData.length; i++) {
+                const record = parsedData[i];
+                setStatusText(`Processing record ${i + 1} of ${parsedData.length}...`);
+                try {
+                    const result = await addSingleStaffMemberFromBulkAction(record);
+                    if (result.success && result.credentials) {
+                        credentialsToDownload.push(result.credentials);
+                    } else {
+                        errorsCount++;
+                        console.error(`Failed to process record ${i + 1}:`, result.message);
+                    }
+                } catch (e) {
+                    errorsCount++;
+                    console.error(`Error processing record ${i + 1}:`, e);
+                }
+                setProgress(((i + 1) / parsedData.length) * 100);
+            }
+
+            setStatusText(`Processing complete. ${credentialsToDownload.length} successful, ${errorsCount} failed.`);
+            toast({
+                title: "Bulk Upload Complete",
+                description: `${credentialsToDownload.length} staff members created successfully. ${errorsCount > 0 ? `${errorsCount} records failed.` : ''}`,
+            });
+
+            if (credentialsToDownload.length > 0) {
+                downloadCredentials(credentialsToDownload);
+            }
+            
+            onUploadSuccess();
+            setTimeout(() => resetDialog(), 2000);
+
+        } catch (error) {
+             toast({ title: "Parsing Error", description: `Failed to parse CSV file`, variant: "destructive" });
+             resetDialog();
+        }
     };
     
     const resetDialog = () => {
@@ -682,6 +683,7 @@ export default function ManageStaffPage() {
         </div>
     );
 }
+
 
 
 
