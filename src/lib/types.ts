@@ -246,6 +246,9 @@ export type StaffMember = {
     avatar: string;
 };
 
+export type BulkStaffUploadData = Omit<StaffMember, 'id' | 'loginId' | 'avatar'>;
+
+
 export type ResourceBooking = {
   id: string;
   resource: string;

@@ -12,7 +12,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 
@@ -1321,6 +1321,56 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     } catch (error: any) {
         console.error("Failed to add staff member:", error);
         return { message: error.message || "An unexpected error occurred.", errors: null };
+    }
+}
+
+const bulkStaffSchema = staffMemberSchema.omit({ id: true, loginId: true, password: true });
+
+export async function bulkAddStaffAction(staffData: BulkStaffUploadData[]) {
+    try {
+        const batch = writeBatch(db);
+        const credentials = [];
+
+        for (const staff of staffData) {
+            const validatedFields = bulkStaffSchema.safeParse(staff);
+            if (!validatedFields.success) {
+                console.error("Invalid data in bulk upload:", validatedFields.error.flatten().fieldErrors);
+                continue; // Skip invalid records
+            }
+
+            const { firstName, lastName, dateOfBirth, ...rest } = validatedFields.data;
+            const loginId = `${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`;
+            const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
+            
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(password_raw, saltRounds);
+
+            const staffAuthDocRef = doc(db, 'staff', loginId);
+            batch.set(staffAuthDocRef, { loginId, password: hashedPassword, role: rest.role });
+            
+            const id = `staff-${Date.now()}-${Math.random()}`;
+            const newStaffMember: StaffMember = {
+                id,
+                loginId,
+                firstName,
+                lastName,
+                dateOfBirth,
+                ...rest,
+                avatar: 'https://placehold.co/100x100.png',
+            };
+            const staffDocRef = doc(db, 'teachers', id);
+            batch.set(staffDocRef, newStaffMember);
+
+            credentials.push({ name: `${firstName} ${lastName}`, loginId, password_raw });
+        }
+
+        await batch.commit();
+
+        revalidatePath('/manager/dashboard/manage-staff');
+        return { success: true, message: `Successfully added ${credentials.length} staff members.`, credentials };
+    } catch (error: any) {
+        console.error("Failed to bulk add staff members:", error);
+        return { success: false, message: error.message || "An unexpected error occurred during bulk upload.", credentials: [] };
     }
 }
 

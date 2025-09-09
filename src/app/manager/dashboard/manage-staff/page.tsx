@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState, useTransition } from 'react';
+import { useState, useEffect, useActionState, useTransition, ChangeEvent } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -24,9 +24,9 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
-import { getStaffDirectory, addStaffMemberAction, updateStaffMemberAction, deleteStaffMemberAction } from '@/lib/actions';
-import type { StaffMember } from '@/lib/types';
+import { PlusCircle, Edit, Trash2, Upload, Download, FileSpreadsheet } from 'lucide-react';
+import { getStaffDirectory, addStaffMemberAction, updateStaffMemberAction, deleteStaffMemberAction, bulkAddStaffAction } from '@/lib/actions';
+import type { StaffMember, BulkStaffUploadData } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -54,6 +54,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useForm, Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
+import Papa from 'papaparse';
 
 
 const staffMemberSchema = z.object({
@@ -317,6 +318,93 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
     );
 }
 
+function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boolean, onOpenChange: (open: boolean) => void, onUploadSuccess: () => void }) {
+    const { toast } = useToast();
+    const [isUploading, startUploadingTransition] = useTransition();
+
+    const handleDownloadTemplate = () => {
+        const headers = [
+            "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", "gender (Male/Female/Other)", 
+            "maritalStatus (Single/Married/Other)", "role", "educationalQualification", 
+            "contactNumber", "alternateContactNumber", "department", "experienceInYears", 
+            "emergencyContactName", "emergencyContactNumber"
+        ];
+        const csv = Papa.unparse([headers]);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "staff_upload_template.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        Papa.parse(file, {
+            header: true,
+            skipEmptyLines: true,
+            complete: (results) => {
+                const staffData = results.data as BulkStaffUploadData[];
+                startUploadingTransition(async () => {
+                    const response = await bulkAddStaffAction(staffData);
+                    if (response.success) {
+                        toast({ title: "Upload Successful", description: response.message });
+                        downloadCredentials(response.credentials);
+                        onUploadSuccess();
+                        onOpenChange(false);
+                    } else {
+                        toast({ title: "Upload Failed", description: response.message, variant: "destructive" });
+                    }
+                });
+            }
+        });
+    };
+
+    const downloadCredentials = (credentials: { name: string, loginId: string, password_raw: string }[]) => {
+        const csv = Papa.unparse(credentials);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "new_staff_credentials.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Bulk Staff Upload</DialogTitle>
+                    <DialogDescription>
+                        Add multiple staff members at once by uploading a CSV file.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-6">
+                    <div className="space-y-2">
+                        <Label>Step 1: Download Template</Label>
+                        <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. Ensure all required fields are filled correctly.</p>
+                        <Button variant="outline" onClick={handleDownloadTemplate}>
+                            <Download className="mr-2 h-4 w-4" /> Download CSV Template
+                        </Button>
+                    </div>
+                     <div className="space-y-2">
+                        <Label>Step 2: Upload CSV</Label>
+                        <p className="text-sm text-muted-foreground">Upload the completed CSV file. New staff accounts and credentials will be generated automatically.</p>
+                        <Input type="file" accept=".csv" onChange={handleFileUpload} disabled={isUploading} />
+                        {isUploading && <p className="text-sm text-primary">Uploading and processing... Please wait.</p>}
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 
 export default function ManageStaffPage() {
     const [staff, setStaff] = useState<StaffMember[]>([]);
@@ -327,6 +415,7 @@ export default function ManageStaffPage() {
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     const [staffToDelete, setStaffToDelete] = useState<StaffMember | null>(null);
     const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
+    const [isBulkUploadModalOpen, setIsBulkUploadModalOpen] = useState(false);
 
     const [isFetchPending, startFetchTransition] = useTransition();
     const [isActionPending, startActionTransition] = useTransition();
@@ -397,9 +486,14 @@ export default function ManageStaffPage() {
                         <CardTitle>Staff Directory</CardTitle>
                         <CardDescription>A list of all current staff members.</CardDescription>
                     </div>
-                    <Button onClick={handleOpenAddModal}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add New Staff
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="outline" onClick={() => setIsBulkUploadModalOpen(true)}>
+                            <FileSpreadsheet className="mr-2 h-4 w-4" /> Bulk Staff Upload
+                        </Button>
+                        <Button onClick={handleOpenAddModal}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add New Staff
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <div className="overflow-x-auto max-h-[600px]">
@@ -493,6 +587,8 @@ export default function ManageStaffPage() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+            
+            <BulkUploadDialog open={isBulkUploadModalOpen} onOpenChange={setIsBulkUploadModalOpen} onUploadSuccess={fetchStaff} />
         </div>
     );
 }
