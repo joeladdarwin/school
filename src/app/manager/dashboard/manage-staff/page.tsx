@@ -363,7 +363,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         setIsProcessing(true);
         setStatusText("Parsing CSV file...");
         
-        const parsedData = await new Promise<BulkStaffUploadData[]>((resolve, reject) => {
+        const parsedData: BulkStaffUploadData[] = await new Promise((resolve, reject) => {
             Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
@@ -452,7 +452,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                         <Button variant="outline" onClick={handleDownloadTemplate}>
                             <Download className="mr-2 h-4 w-4" /> Download CSV Template
                         </Button>
-                        <div className="text-xs text-muted-foreground p-2 bg-muted rounded-md">
+                         <div className="text-xs text-muted-foreground p-2 bg-muted rounded-md space-y-1">
                            <p><strong>Required Roles:</strong> {schoolRoles.join(', ')}.</p>
                            <p><strong>Date format:</strong> YYYY-MM-DD (e.g., 1990-05-15).</p>
                         </div>
@@ -669,6 +669,8 @@ export default function ManageStaffPage() {
         </div>
     );
 }
+
+
 
 
 
