@@ -15,6 +15,7 @@ import {
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
+import { format } from 'date-fns';
 
 // Default data for seeding
 const defaultSchoolName = 'St. Lassalle School';
@@ -1326,7 +1327,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
 
 const singleStaffMemberSchema = z.object({
     firstName: z.string().min(1),
-    middleName: z.string().optional(),
+    middleName: z.string().optional().nullable(),
     lastName: z.string().min(1),
     email: z.string().email(),
     dateOfBirth: z.string().min(1),
@@ -1335,7 +1336,7 @@ const singleStaffMemberSchema = z.object({
     role: z.string().min(1),
     educationalQualification: z.string().min(1),
     contactNumber: z.string().min(1),
-    alternateContactNumber: z.string().optional(),
+    alternateContactNumber: z.string().optional().nullable(),
     department: z.string().min(1),
     experienceInYears: z.coerce.number().min(0),
     emergencyContactName: z.string().min(1),
@@ -1344,7 +1345,14 @@ const singleStaffMemberSchema = z.object({
 
 export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUploadData) {
     try {
-        const validatedFields = singleStaffMemberSchema.safeParse(staffData);
+        // Prepare data for validation, allowing empty strings for optional fields
+        const dataToValidate = {
+            ...staffData,
+            middleName: staffData.middleName || null,
+            alternateContactNumber: staffData.alternateContactNumber || null
+        };
+
+        const validatedFields = singleStaffMemberSchema.safeParse(dataToValidate);
 
         if (!validatedFields.success) {
             console.error("Validation failed for record:", validatedFields.error.flatten().fieldErrors);
@@ -1380,6 +1388,8 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
             lastName,
             dateOfBirth,
             email,
+            middleName: rest.middleName || undefined,
+            alternateContactNumber: rest.alternateContactNumber || undefined,
             ...rest,
             avatar: 'https://placehold.co/100x100.png',
         };
