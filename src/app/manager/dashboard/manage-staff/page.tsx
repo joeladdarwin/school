@@ -334,14 +334,10 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
             "contactNumber", "alternateContactNumber", "department", "experienceInYears",
             "emergencyContactName", "emergencyContactNumber"
         ];
-         const instructions = [
-            "", "", "", "", "(YYYY-MM-DD)", `(Male/Female/Other)`, `(Single/Married/Other)`, `(${schoolRoles.join('/')})`, "",
-            "", "", "", "",
-            "", ""
-        ];
+        
         const csv = Papa.unparse({
             fields: headers,
-            data: [instructions]
+            data: []
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -463,10 +459,16 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                 <div className="py-4 space-y-6">
                     <div className="space-y-2">
                         <Label>Step 1: Download Template</Label>
-                        <p className="text-sm text-muted-foreground">Download the CSV template and fill it with staff details. The `role` must be one of the predefined values.</p>
+                        <p className="text-sm text-muted-foreground">
+                            Download the CSV template and fill it with staff details.
+                        </p>
                         <Button variant="outline" onClick={handleDownloadTemplate}>
                             <Download className="mr-2 h-4 w-4" /> Download CSV Template
                         </Button>
+                        <div className="text-xs text-muted-foreground p-2 bg-muted rounded-md">
+                           <p><strong>Required Roles:</strong> {schoolRoles.join(', ')}.</p>
+                           <p><strong>Date format:</strong> YYYY-MM-DD (e.g., 1990-05-15).</p>
+                        </div>
                     </div>
                     <div className="space-y-2">
                         <Label>Step 2: Select CSV File</Label>
@@ -680,5 +682,6 @@ export default function ManageStaffPage() {
         </div>
     );
 }
+
 
 
