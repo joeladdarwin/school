@@ -50,7 +50,7 @@ type ClassAndSections = {
   };
 };
 
-export default function OnDutyRequestPage() {
+function OnDutyRequestClient() {
     const [requests, setRequests] = useState<OnDutyRequest[]>([]);
     const { toast } = useToast();
     const [teacherName, setTeacherName] = useState("Mr. Ramesh Kumar");
@@ -162,7 +162,7 @@ export default function OnDutyRequestPage() {
             .filter(req => req.teacherName === teacherName)
             .sort((a, b) => parseISO(b.date).getTime() - parseISO(a.date).getTime());
     }, [requests, teacherName]);
-
+    
     return (
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
             <div className="space-y-8">
@@ -301,4 +301,8 @@ export default function OnDutyRequestPage() {
             </DialogContent>
         </Dialog>
     );
+}
+
+export default function OnDutyRequestPage() {
+    return <OnDutyRequestClient />;
 }
