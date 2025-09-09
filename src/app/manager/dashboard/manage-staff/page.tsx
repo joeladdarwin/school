@@ -330,9 +330,9 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
 
     const handleDownloadTemplate = () => {
         const headers = [
-            "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", `gender (Male/Female/Other)`, 
-            `maritalStatus (Single/Married/Other)`, `role (${schoolRoles.join('/')})`, "educationalQualification", 
-            "contactNumber", "alternateContactNumber", "department", "experienceInYears", 
+            "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", `gender (Male/Female/Other)`,
+            `maritalStatus (Single/Married/Other)`, `role (${schoolRoles.join('/')})`, "educationalQualification",
+            "contactNumber", "alternateContactNumber", "department", "experienceInYears",
             "emergencyContactName", "emergencyContactNumber"
         ];
         const csv = Papa.unparse([headers]);
@@ -351,32 +351,35 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         if (!file) return;
 
         startUploadingTransition(() => {
-             Papa.parse(file, {
+            let data: BulkStaffUploadData[] = [];
+            setTotalRecords(0);
+            setProcessedCount(0);
+            setProgress(0);
+
+            Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
-                worker: true, // Use a web worker for large files
-                step: (results, parser) => {
-                    // The 'meta' property is not available in the step function for workers.
-                    // We'll calculate total later.
+                worker: true,
+                step: (results) => {
+                    data.push(results.data as BulkStaffUploadData);
                     setProcessedCount(prev => prev + 1);
                 },
-                complete: async (results) => {
-                    const total = results.data.length;
+                complete: async () => {
+                    const total = data.length;
                     setTotalRecords(total);
-                    
-                    for (let i = 0; i < total; i++) {
-                        setProcessedCount(i + 1);
-                        setProgress(((i + 1) / total) * 100);
-                        // A small delay to make the progress bar visible for smaller files
-                        await new Promise(res => setTimeout(res, 10)); 
-                    }
 
-                    const staffData = results.data as BulkStaffUploadData[];
-                    const response = await bulkAddStaffAction(staffData);
+                    // Show progress completion before submitting
+                    for (let i = 0; i < total; i++) {
+                        setProgress(((i + 1) / total) * 100);
+                    }
+                    
+                    const response = await bulkAddStaffAction(data);
 
                     if (response.success) {
                         toast({ title: "Upload Successful", description: response.message });
-                        downloadCredentials(response.credentials);
+                        if(response.credentials && response.credentials.length > 0) {
+                            downloadCredentials(response.credentials);
+                        }
                         onUploadSuccess();
                     } else {
                         toast({ title: "Upload Failed", description: response.message, variant: "destructive" });
@@ -444,7 +447,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                          <div className="space-y-4">
                             <Progress value={progress} />
                             <p className="text-center text-sm text-muted-foreground">
-                                Processing... {processedCount} of {totalRecords} records.
+                                Processing... {processedCount} of {totalRecords > 0 ? totalRecords : processedCount} records.
                             </p>
                         </div>
                     )}
