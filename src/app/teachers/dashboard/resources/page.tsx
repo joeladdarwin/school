@@ -18,7 +18,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { mockResourceBookings } from '@/lib/mock-data';
 import type { ResourceBooking, Resource } from '@/lib/types';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -84,7 +83,7 @@ function ResourceScheduleTable({ title, bookings }: { title: string; bookings: R
 
 
 export default function TeacherResourcesPage() {
-    const [bookings, setBookings] = useState<ResourceBooking[]>(mockResourceBookings);
+    const [bookings, setBookings] = useState<ResourceBooking[]>([]);
     const [resources, setResources] = useState<Resource[]>([]);
     const [selectedResource, setSelectedResource] = useState<string>('');
     const { toast } = useToast();
