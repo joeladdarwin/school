@@ -62,7 +62,7 @@ const defaultMenuConfig: MenuConfig = {
 const defaultManagerConfig: ManagerConfig = {
     enabled: true,
     features: {
-        manageTeachers: { enabled: true, label: "Manage Staff", description: "Add, edit, or remove staff accounts and details." },
+        manageStaff: { enabled: true, label: "Manage Staff", description: "Add, edit, or remove staff accounts and details." },
         manageDepartment: { enabled: true, label: "Manage Department", description: "Define and manage academic departments." },
         manageClass: { enabled: true, label: "Manage Class", description: "Create new classes, sections, and assign class teachers." },
         manageStudents: { enabled: true, label: "Manage Students", description: "Enroll new students and manage student records." },

@@ -349,7 +349,7 @@ export type Feature = {
 export type ManagerConfig = {
     enabled: boolean;
     features: {
-        manageTeachers: Feature;
+        manageStaff: Feature;
         manageDepartment: Feature;
         manageClass: Feature;
         manageStudents: Feature;
