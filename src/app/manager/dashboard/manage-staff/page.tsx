@@ -25,7 +25,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, Edit, Trash2, Upload, Download, FileSpreadsheet } from 'lucide-react';
-import { getStaffDirectory, addStaffMemberAction, updateStaffMemberAction, deleteStaffMemberAction, bulkAddStaffAction } from '@/lib/actions';
+import { getStaffDirectory, addStaffMemberAction, updateStaffMemberAction, deleteStaffMemberAction, addSingleStaffMemberFromBulkAction } from '@/lib/actions';
 import type { StaffMember, BulkStaffUploadData } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -325,6 +325,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     const [progress, setProgress] = useState(0);
     const [statusText, setStatusText] = useState("Waiting for file...");
     const [file, setFile] = useState<File | null>(null);
+    const [totalRecords, setTotalRecords] = useState(0);
 
     const handleDownloadTemplate = () => {
         const headers = [
@@ -360,62 +361,72 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
 
         setIsProcessing(true);
         setStatusText("Parsing CSV file...");
+        setProgress(0);
+        
+        const parsedData: BulkStaffUploadData[] = [];
+        let errorsCount = 0;
+        const credentialsToDownload: { name: string, loginId: string, email: string, password_raw: string }[] = [];
 
-        const getParsedData = () => new Promise<BulkStaffUploadData[]>((resolve, reject) => {
-            const dataAccumulator: BulkStaffUploadData[] = [];
-            Papa.parse(file, {
-                header: true,
-                skipEmptyLines: true,
-                worker: false, // Set to false to avoid issues with web workers in some environments
-                step: (results) => {
-                    dataAccumulator.push(results.data as BulkStaffUploadData);
-                    setProgress((dataAccumulator.length / file.size) * 50); // Rough progress for parsing
-                },
-                complete: () => resolve(dataAccumulator),
-                error: (error) => reject(error),
-            });
-        });
+        Papa.parse(file, {
+            header: true,
+            skipEmptyLines: true,
+            worker: false,
+            step: (results) => {
+                parsedData.push(results.data as BulkStaffUploadData);
+            },
+            complete: async () => {
+                setTotalRecords(parsedData.length);
+                setStatusText(`Parsed ${parsedData.length} records. Now creating staff members...`);
 
-        try {
-            const parsedData = await getParsedData();
-            const totalRecords = parsedData.length;
-
-            if(totalRecords === 0) {
-                toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
-                resetDialog();
-                return;
-            }
-
-            setStatusText(`Found ${totalRecords} records. Uploading to database...`);
-            setProgress(50); // Halfway through
-
-            const response = await bulkAddStaffAction(parsedData);
-            
-            setProgress(100);
-            setStatusText(`Processing complete.`);
-
-            if (response.success) {
-                toast({ title: "Upload Successful", description: response.message });
-                if (response.credentials && response.credentials.length > 0) {
-                    downloadCredentials(response.credentials);
+                if (parsedData.length === 0) {
+                    toast({ title: "Empty File", description: "The selected CSV file is empty or invalid.", variant: "destructive" });
+                    resetDialog();
+                    return;
                 }
-                onUploadSuccess();
-                setTimeout(resetDialog, 1000); // Give user time to see completion
-            } else {
-                toast({ title: "Upload Failed", description: response.message, variant: "destructive" });
-                resetDialog();
-            }
 
-        } catch(error: any) {
-            toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
-            resetDialog();
-        }
+                for (let i = 0; i < parsedData.length; i++) {
+                    const record = parsedData[i];
+                    try {
+                        const result = await addSingleStaffMemberFromBulkAction(record);
+                        if (result.success && result.credentials) {
+                            credentialsToDownload.push(result.credentials);
+                        } else {
+                            errorsCount++;
+                            console.error(`Failed to process record ${i + 1}:`, result.message);
+                        }
+                    } catch (e) {
+                        errorsCount++;
+                        console.error(`Error processing record ${i + 1}:`, e);
+                    }
+                    setProgress(((i + 1) / parsedData.length) * 100);
+                    setStatusText(`Processing record ${i + 1} of ${parsedData.length}...`);
+                }
+
+                setStatusText(`Processing complete. ${credentialsToDownload.length} successful, ${errorsCount} failed.`);
+                toast({
+                    title: "Bulk Upload Complete",
+                    description: `${credentialsToDownload.length} staff members created successfully. ${errorsCount > 0 ? `${errorsCount} records failed.` : ''}`,
+                });
+
+                if (credentialsToDownload.length > 0) {
+                    downloadCredentials(credentialsToDownload);
+                }
+                
+                onUploadSuccess();
+                setTimeout(() => resetDialog(), 2000);
+            },
+            error: (error) => {
+                 toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
+                 resetDialog();
+            }
+        });
     };
     
     const resetDialog = () => {
         onOpenChange(false);
         setFile(null);
         setProgress(0);
+        setTotalRecords(0);
         setStatusText("Waiting for file...");
         setIsProcessing(false);
     };
@@ -455,7 +466,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                     </div>
 
                     {isProcessing && (
-                        <div className="space-y-4 pt-4">
+                        <div className="space-y-2 pt-4">
                             <Progress value={progress} />
                             <p className="text-center text-sm text-muted-foreground">
                                 {statusText}

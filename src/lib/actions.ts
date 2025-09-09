@@ -1324,54 +1324,79 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
 }
 
-const bulkStaffSchema = staffMemberSchema.omit({ id: true, loginId: true, password: true });
+const singleStaffMemberSchema = z.object({
+    firstName: z.string().min(1),
+    middleName: z.string().optional(),
+    lastName: z.string().min(1),
+    email: z.string().email(),
+    dateOfBirth: z.string().min(1),
+    gender: z.enum(['Male', 'Female', 'Other']),
+    maritalStatus: z.enum(['Single', 'Married', 'Other']),
+    role: z.string().min(1),
+    educationalQualification: z.string().min(1),
+    contactNumber: z.string().min(1),
+    alternateContactNumber: z.string().optional(),
+    department: z.string().min(1),
+    experienceInYears: z.coerce.number().min(0),
+    emergencyContactName: z.string().min(1),
+    emergencyContactNumber: z.string().min(1),
+});
 
-export async function bulkAddStaffAction(staffData: BulkStaffUploadData[]) {
+export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUploadData) {
+    const validatedFields = singleStaffMemberSchema.safeParse(staffData);
+
+    if (!validatedFields.success) {
+        console.error("Validation failed for record:", validatedFields.error.flatten().fieldErrors);
+        return { success: false, message: "Validation failed for a record.", errorDetails: validatedFields.error.flatten().fieldErrors };
+    }
+
+    const { firstName, lastName, dateOfBirth, email, ...rest } = validatedFields.data;
+    const loginId = `${firstName.toLowerCase().replace(/\s/g, '')}.${lastName.toLowerCase().charAt(0)}`;
+    const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
+    
     try {
-        const batch = writeBatch(db);
-        const credentials = [];
-
-        for (const staff of staffData) {
-            const validatedFields = bulkStaffSchema.safeParse(staff);
-            if (!validatedFields.success) {
-                console.error("Invalid data in bulk upload:", validatedFields.error.flatten().fieldErrors);
-                continue; // Skip invalid records
-            }
-
-            const { firstName, lastName, dateOfBirth, email, ...rest } = validatedFields.data;
-            const loginId = `${firstName.toLowerCase()}.${lastName.charAt(0).toLowerCase()}`;
-            const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
-            
-            const saltRounds = 10;
-            const hashedPassword = await bcrypt.hash(password_raw, saltRounds);
-
-            const staffAuthDocRef = doc(db, 'staff', loginId);
-            batch.set(staffAuthDocRef, { loginId, password: hashedPassword, role: rest.role });
-            
-            const id = `staff-${Date.now()}-${Math.random()}`;
-            const newStaffMember: StaffMember = {
-                id,
-                loginId,
-                firstName,
-                lastName,
-                dateOfBirth,
-                email,
-                ...rest,
-                avatar: 'https://placehold.co/100x100.png',
-            };
-            const staffDocRef = doc(db, 'teachers', id);
-            batch.set(staffDocRef, newStaffMember);
-
-            credentials.push({ name: `${firstName} ${lastName}`, loginId, email, password_raw });
+        const staffAuthDocRef = doc(db, 'staff', loginId);
+        const staffAuthDoc = await getDoc(staffAuthDocRef);
+        if (staffAuthDoc.exists()) {
+            return { success: false, message: `Login ID ${loginId} already exists.` };
         }
+        
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password_raw, saltRounds);
+        
+        const batch = writeBatch(db);
+
+        batch.set(staffAuthDocRef, {
+            loginId,
+            password: hashedPassword,
+            role: rest.role
+        });
+        
+        const id = `staff-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+        const newStaffMember: StaffMember = {
+            id,
+            loginId,
+            firstName,
+            lastName,
+            dateOfBirth,
+            email,
+            ...rest,
+            avatar: 'https://placehold.co/100x100.png',
+        };
+
+        const staffDocRef = doc(db, 'teachers', id);
+        batch.set(staffDocRef, newStaffMember);
 
         await batch.commit();
-
-        revalidatePath('/manager/dashboard/manage-staff');
-        return { success: true, message: `Successfully added ${credentials.length} staff members.`, credentials };
+        
+        return { 
+            success: true, 
+            message: "Staff created", 
+            credentials: { name: `${firstName} ${lastName}`, loginId, email, password_raw } 
+        };
     } catch (error: any) {
-        console.error("Failed to bulk add staff members:", error);
-        return { success: false, message: error.message || "An unexpected error occurred during bulk upload.", credentials: [] };
+        console.error(`Failed to add staff member ${firstName} ${lastName}:`, error);
+        return { success: false, message: error.message || "An unexpected error occurred." };
     }
 }
 
