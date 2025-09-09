@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockTeacherClasses } from "@/lib/mock-data";
 import type { TeacherClass } from "@/lib/types";
 import {
   Table,
@@ -24,11 +23,31 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { format } from "date-fns";
+import { getLoggedInTeacher, getClassSubjects } from '@/lib/actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AttendancePage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(mockTeacherClasses[0]?.id);
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
+    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const selectedClass = mockTeacherClasses.find(c => c.id === selectedClassId);
+    useEffect(() => {
+        const fetchData = async () => {
+            setIsLoading(true);
+            const teacher = await getLoggedInTeacher();
+            if (teacher) {
+                const classes = await getClassSubjects(teacher.id);
+                setTeacherClasses(classes);
+                if (classes.length > 0) {
+                    setSelectedClassId(classes[0].id);
+                }
+            }
+            setIsLoading(false);
+        };
+        fetchData();
+    }, []);
+
+    const selectedClass = teacherClasses.find(c => c.id === selectedClassId);
 
     return (
         <div className="space-y-8">
@@ -48,22 +67,32 @@ export default function AttendancePage() {
                                 Select a class and mark the attendance for today, {format(new Date(), "PPP")}.
                             </CardDescription>
                         </div>
-                        <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                            <SelectTrigger className="w-full md:w-[250px]">
-                                <SelectValue placeholder="Select a class" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {mockTeacherClasses.map((c) => (
-                                    <SelectItem key={c.id} value={c.id}>
-                                        {c.name} - {c.subject}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        {isLoading ? (
+                            <Skeleton className="h-10 w-full md:w-[250px]" />
+                        ) : (
+                            <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                                <SelectTrigger className="w-full md:w-[250px]">
+                                    <SelectValue placeholder="Select a class" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {teacherClasses.map((c) => (
+                                        <SelectItem key={c.id} value={c.id}>
+                                            {c.name} - {c.subject}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
                     </div>
                 </CardHeader>
                 <CardContent>
-                    {selectedClass ? (
+                    {isLoading ? (
+                         <div className="space-y-2">
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-10 w-full" />
+                        </div>
+                    ) : selectedClass ? (
                         <div className="overflow-x-auto">
                             <Table>
                                 <TableHeader>
