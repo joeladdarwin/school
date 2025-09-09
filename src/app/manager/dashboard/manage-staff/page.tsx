@@ -325,7 +325,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
     const handleDownloadTemplate = () => {
         const headers = [
             "firstName", "middleName", "lastName", "email", "dateOfBirth (YYYY-MM-DD)", "gender (Male/Female/Other)", 
-            "maritalStatus (Single/Married/Other)", "role", "educationalQualification", 
+            "maritalStatus (Single/Married/Other)", `role (${schoolRoles.join('/')})`, "educationalQualification", 
             "contactNumber", "alternateContactNumber", "department", "experienceInYears", 
             "emergencyContactName", "emergencyContactNumber"
         ];
