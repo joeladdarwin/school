@@ -1343,18 +1343,18 @@ const singleStaffMemberSchema = z.object({
 });
 
 export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUploadData) {
-    const validatedFields = singleStaffMemberSchema.safeParse(staffData);
-
-    if (!validatedFields.success) {
-        console.error("Validation failed for record:", validatedFields.error.flatten().fieldErrors);
-        return { success: false, message: "Validation failed for a record.", errorDetails: validatedFields.error.flatten().fieldErrors };
-    }
-
-    const { firstName, lastName, dateOfBirth, email, ...rest } = validatedFields.data;
-    const loginId = `${firstName.toLowerCase().replace(/\s/g, '')}.${lastName.toLowerCase().charAt(0)}`;
-    const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
-    
     try {
+        const validatedFields = singleStaffMemberSchema.safeParse(staffData);
+
+        if (!validatedFields.success) {
+            console.error("Validation failed for record:", validatedFields.error.flatten().fieldErrors);
+            return { success: false, message: "Validation failed for a record.", errorDetails: validatedFields.error.flatten().fieldErrors };
+        }
+
+        const { firstName, lastName, dateOfBirth, email, ...rest } = validatedFields.data;
+        const loginId = `${firstName.toLowerCase().replace(/\s/g, '')}.${lastName.toLowerCase().charAt(0)}`;
+        const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
+        
         const staffAuthDocRef = doc(db, 'staff', loginId);
         const staffAuthDoc = await getDoc(staffAuthDocRef);
         if (staffAuthDoc.exists()) {
@@ -1395,10 +1395,11 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
             credentials: { name: `${firstName} ${lastName}`, loginId, email, password_raw } 
         };
     } catch (error: any) {
-        console.error(`Failed to add staff member ${firstName} ${lastName}:`, error);
+        console.error(`Failed to add staff member:`, error);
         return { success: false, message: error.message || "An unexpected error occurred." };
     }
 }
+
 
 export async function updateStaffMemberAction(prevState: any, formData: FormData) {
     const validatedFields = staffMemberSchema.extend({ id: z.string() }).safeParse(Object.fromEntries(formData.entries()));
