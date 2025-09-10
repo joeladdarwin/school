@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
-import type { NavLink as NavLinkType, MenuConfig } from "@/lib/types";
-import { getMenuConfig } from "@/lib/actions";
+import type { NavLink as NavLinkType, MenuConfig, LanguageConfig } from "@/lib/types";
+import { getMenuConfig, getLanguageConfig } from "@/lib/actions";
 
 import { useTranslation } from 'react-i18next';
 import { 
@@ -45,10 +45,12 @@ export function Header() {
   const { i18n, t } = useTranslation();
   const [isClient, setIsClient] = useState(false);
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
+  const [languageConfig, setLanguageConfig] = useState<LanguageConfig | null>(null);
 
   useEffect(() => {
     setIsClient(true);
     getMenuConfig().then(setMenuConfig);
+    getLanguageConfig().then(setLanguageConfig);
   }, []);
 
   const changeLanguage = (lng: string) => {
@@ -157,7 +159,8 @@ export function Header() {
                   ))}
                 </nav>
                 <div className="mt-4">
-                   {isClient && <DropdownMenu>
+                   {isClient && languageConfig?.enabled && (
+                    <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                          <Button variant="outline">
                             {i18n.language.toUpperCase()}
@@ -167,7 +170,8 @@ export function Header() {
                          <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
                          <DropdownMenuItem onClick={() => changeLanguage('ta')}>தமிழ்</DropdownMenuItem>
                       </DropdownMenuContent>
-                   </DropdownMenu>}
+                   </DropdownMenu>
+                   )}
                 </div>
               </div>
             </SheetContent>
@@ -184,7 +188,8 @@ export function Header() {
                 ))}
             </nav>
             <div className="hidden md:flex">
-               {isClient && <DropdownMenu>
+               {isClient && languageConfig?.enabled && (
+                <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                      <Button variant="outline">
                         {i18n.language.toUpperCase()}
@@ -194,7 +199,8 @@ export function Header() {
                      <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
                      <DropdownMenuItem onClick={() => changeLanguage('ta')}>தமிழ்</DropdownMenuItem>
                   </DropdownMenuContent>
-               </DropdownMenu>}
+               </DropdownMenu>
+               )}
             </div>
         </div>
       </div>
