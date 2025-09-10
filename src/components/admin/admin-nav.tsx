@@ -21,7 +21,6 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/resources', label: 'Resources', icon: Library, menuKey: 'resources'},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
-  {href: '/admin/dashboard/manage-staff', label: 'Manage Staff', icon: Users, menuKey: 'manageStaff'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager'},
   {href: '/admin/dashboard/configuration', label: 'Configuration', icon: Settings, menuKey: 'configuration'},
   {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
