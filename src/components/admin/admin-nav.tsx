@@ -19,7 +19,6 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/admissions', label: 'Admissions', icon: GraduationCap, menuKey: 'admissions'},
   {href: '/admin/dashboard/news', label: 'Existing Events', icon: Megaphone, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar, menuKey: 'newsAndEvents'},
-  {href: '/admin/dashboard/resources', label: 'Resources', icon: Library, menuKey: 'resources'},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager'},
   {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration'},
@@ -62,7 +61,7 @@ export function AdminNav() {
       if (['Configuration', 'Site Settings', 'Manage Manager'].includes(link.label)) return true;
       const key = link.menuKey as keyof MenuConfig;
       // If a key doesn't exist in the config, default to showing it.
-      return menuConfig[key]?.enabled ?? true;
+      return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
   });
 
   return (
