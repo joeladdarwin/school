@@ -583,4 +583,3 @@ export type PracticeSchedule = {
     addedBy: string;
     addedOn: string;
 };
-    
