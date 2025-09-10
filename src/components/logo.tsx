@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 export function Logo() {
-  const [schoolName, setSchoolName] = useState('St. Lassalle Thoothukudi');
+  const [schoolName, setSchoolName] = useState('');
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isClient, setIsClient] = useState(false);
 
