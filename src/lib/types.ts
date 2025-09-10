@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -463,6 +464,7 @@ export type TeacherConfig = {
         resources: Feature;
         onDutyRequest: Feature;
         personal: Feature;
+        manageStaff?: Feature;
     }
 }
 

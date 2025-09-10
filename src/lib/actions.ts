@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1138,7 +1139,14 @@ export async function updateAccountantConfigAction(newConfig: AccountantConfig) 
 }
 
 export async function getTeacherConfig(): Promise<TeacherConfig> {
-    return seedDocument<TeacherConfig>('configuration', 'teacher', defaultTeacherConfig);
+    const config = await seedDocument<TeacherConfig>('configuration', 'teacher', defaultTeacherConfig);
+    if(config.features.manageStaff){
+        config.features.manageStaff.label = "Manage Staff";
+        config.features.manageStaff.description = "Add or remove staff from the directory.";
+        await setDoc(doc(db, 'configuration', 'teacher'), config);
+    }
+
+    return config;
 }
 
 export async function updateTeacherConfigAction(newConfig: TeacherConfig) {
