@@ -37,14 +37,17 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: any }) 
     'ml': 'Malayalam',
   };
 
-  const welcomeMessageKey = langConfig?.secondLanguage ? `welcomeMessage_${langConfig.secondLanguage}` : '';
-  const messageKey = langConfig?.secondLanguage ? `message_${langConfig.secondLanguage}` : '';
+  const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;
+  const welcomeMessageKey = secondLanguageEnabled ? `welcomeMessage_${langConfig.secondLanguage}` : '';
+  const messageKey = secondLanguageEnabled ? `message_${langConfig.secondLanguage}` : '';
   const translatedWelcomeMessage = currentMessage[messageKey] || '';
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="welcomeMessage">Welcome Message (English)</Label>
+        <Label htmlFor="welcomeMessage">
+          Welcome Message {secondLanguageEnabled && '(English)'}
+        </Label>
         <Textarea
           id="welcomeMessage"
           name="welcomeMessage"
@@ -54,16 +57,16 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: any }) 
         {state?.errors?.welcomeMessage && <p className="text-sm text-destructive">{state.errors.welcomeMessage.join(', ')}</p>}
       </div>
 
-       {langConfig?.enabled && langConfig.secondLanguage && (
+       {secondLanguageEnabled && (
         <div className="space-y-2">
-            <Label htmlFor={welcomeMessageKey}>Welcome Message ({languageMap[langConfig.secondLanguage]})</Label>
+            <Label htmlFor={welcomeMessageKey}>Welcome Message ({languageMap[langConfig.secondLanguage as string]})</Label>
             <Textarea
                 id={welcomeMessageKey}
                 name={welcomeMessageKey}
                 defaultValue={translatedWelcomeMessage}
                 rows={8}
             />
-            {state?.errors?.[welcomeMessageKey] && <p className="text-sm text-destructive">{state.errors[welcomeMessageKey as keyof typeof state.errors]!.join(', ')}</p>}
+            {state?.errors?.[welcomeMessageKey as keyof typeof state.errors] && <p className="text-sm text-destructive">{state.errors[welcomeMessageKey as keyof typeof state.errors]!.join(', ')}</p>}
         </div>
       )}
       
@@ -79,5 +82,3 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: any }) 
     </form>
   );
 }
-
-    
