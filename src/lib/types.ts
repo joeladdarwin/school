@@ -504,6 +504,7 @@ export type MenuConfig = {
     faq: MenuItemConfig;
     student: MenuItemConfig;
     manageStaff: MenuItemConfig;
+    manageManager: MenuItemConfig;
 };
 
 // SEO Types

@@ -57,6 +57,7 @@ const defaultMenuConfig: MenuConfig = {
     faq: { enabled: true, label: "FAQ", description: "A page for frequently asked questions." },
     student: { enabled: true, label: "Student Login", description: "The login portal for students." },
     manageStaff: { enabled: true, label: "Manage Staff", description: "Allows administrators to manage staff accounts." },
+    manageManager: { enabled: true, label: "Manage Manager", description: "Allows administrators to manage manager accounts." },
 };
 
 const defaultManagerConfig: ManagerConfig = {
