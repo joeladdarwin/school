@@ -7,6 +7,7 @@ import { TeacherHeader } from '@/components/teacher/teacher-header';
 import { TeacherNav } from '@/components/teacher/teacher-nav';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function TeachersLayout({
   children,
@@ -41,6 +42,7 @@ export default function TeachersLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>

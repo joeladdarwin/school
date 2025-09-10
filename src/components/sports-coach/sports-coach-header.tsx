@@ -185,12 +185,6 @@ export function SportsCoachHeader() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-            <Button asChild variant="outline">
-                <a href="mailto:joeladdarwin@gmail.com?subject=Website Issue Report">
-                    <Bug className="mr-2 h-4 w-4" />
-                    Report Issue
-                </a>
-            </Button>
             <ThemeToggle />
             <AlertDialog>
                 <AlertDialogTrigger asChild>

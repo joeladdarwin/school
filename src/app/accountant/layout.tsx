@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AccountantHeader } from '@/components/accountant/accountant-header';
 import { AccountantNav } from '@/components/accountant/accountant-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function AccountantLayout({
   children,
@@ -40,6 +41,7 @@ export default function AccountantLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>

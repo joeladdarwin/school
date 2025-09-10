@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { LibrarianHeader } from '@/components/librarian/librarian-header';
 import { LibrarianNav } from '@/components/librarian/librarian-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function LibrarianLayout({
   children,
@@ -40,6 +41,7 @@ export default function LibrarianLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>

@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function AdminLayout({
   children,
@@ -35,6 +36,7 @@ export default function AdminLayout({
               <main className="flex-grow p-4 md:p-8 bg-muted/50">
               {children}
               </main>
+              <DashboardFooter />
           </div>
           <Toaster />
       </div>

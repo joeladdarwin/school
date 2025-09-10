@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { ManagerHeader } from '@/components/manager/manager-header';
 import { ManagerNav } from '@/components/manager/manager-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function ManagerLayout({
   children,
@@ -40,6 +41,7 @@ export default function ManagerLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>

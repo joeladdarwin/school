@@ -7,6 +7,7 @@ import { PrincipalHeader } from '@/components/principal/principal-header';
 import { PrincipalNav } from '@/components/principal/principal-nav';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function PrincipalLayout({
   children,
@@ -41,6 +42,7 @@ export default function PrincipalLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>

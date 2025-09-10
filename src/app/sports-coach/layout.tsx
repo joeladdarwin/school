@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { SportsCoachHeader } from '@/components/sports-coach/sports-coach-header';
 import { SportsCoachNav } from '@/components/sports-coach/sports-coach-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function SportsCoachLayout({
   children,
@@ -40,6 +41,7 @@ export default function SportsCoachLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>

@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { LabAssistantHeader } from '@/components/lab-assistant/lab-assistant-header';
 import { LabAssistantNav } from '@/components/lab-assistant/lab-assistant-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { DashboardFooter } from '@/components/dashboard-footer';
 
 export default function LabAssistantLayout({
   children,
@@ -40,6 +41,7 @@ export default function LabAssistantLayout({
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>
+                <DashboardFooter />
             </div>
             <Toaster />
         </div>
