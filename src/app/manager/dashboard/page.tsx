@@ -2,7 +2,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { FileCheck } from "lucide-react";
+import { FileCheck, Users } from "lucide-react";
 import { getApplicants } from "@/lib/actions";
 
 export default async function ManagerDashboardPage() {
@@ -27,12 +27,20 @@ export default async function ManagerDashboardPage() {
                     <p className="text-sm text-muted-foreground">
                         You have <span className="font-bold text-primary">{applicantsToEnrollCount}</span> new applicant(s) ready for enrollment.
                     </p>
-                    <Button asChild disabled={applicantsToEnrollCount === 0}>
-                        <Link href="/manager/dashboard/manage-applicants">
-                            <FileCheck className="mr-2 h-4 w-4" />
-                            Manage Applicants
-                        </Link>
-                    </Button>
+                    <div className="flex gap-4">
+                        <Button asChild>
+                            <Link href="/manager/dashboard/manage-staff">
+                                <Users className="mr-2 h-4 w-4" />
+                                Manage Staff
+                            </Link>
+                        </Button>
+                        <Button asChild disabled={applicantsToEnrollCount === 0}>
+                            <Link href="/manager/dashboard/manage-applicants">
+                                <FileCheck className="mr-2 h-4 w-4" />
+                                Manage Applicants
+                            </Link>
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
         </div>
