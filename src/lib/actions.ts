@@ -512,9 +512,10 @@ export async function deleteDepartmentAction(deptId: string) {
 
 const saveStaffSchema = z.object({
   deptId: z.string(),
-  name: z.string().min(1, 'Name is required'),
+  name: z.string().optional(),
   title: z.string().min(1, 'Title is required'),
   originalName: z.string().optional(),
+  staffId: z.string().optional(),
 });
 
 export async function saveStaffAction(prevState: any, formData: FormData) {
@@ -523,26 +524,38 @@ export async function saveStaffAction(prevState: any, formData: FormData) {
         name: formData.get('name'),
         title: formData.get('title'),
         originalName: formData.get('originalName'),
+        staffId: formData.get('staffId'),
     });
     
     if (!validatedFields.success) { return; }
 
-    const { deptId, name, title, originalName } = validatedFields.data;
+    const { deptId, name, title, originalName, staffId } = validatedFields.data;
     
     const deptRef = doc(db, 'academics', deptId);
     const deptSnap = await getDoc(deptRef);
 
     if(!deptSnap.exists()) return;
 
-    let faculty = deptSnap.data().faculty || [];
+    let faculty: Faculty[] = deptSnap.data().faculty || [];
+    let staffName = name;
+
+    if (staffId) {
+        const staffDoc = await getDoc(doc(db, 'teachers', staffId));
+        if (staffDoc.exists()) {
+            const staffData = staffDoc.data() as StaffMember;
+            staffName = `${staffData.firstName} ${staffData.lastName}`;
+        }
+    }
+    
+    if (!staffName) return;
 
     if (originalName) { // Editing
         const staffIndex = faculty.findIndex((s: Faculty) => s.name === originalName);
         if(staffIndex !== -1) {
-            faculty[staffIndex] = { ...faculty[staffIndex], name, title };
+            faculty[staffIndex] = { ...faculty[staffIndex], name: staffName, title };
         }
     } else { // Adding
-        faculty.push({ name, title, avatar: "https://placehold.co/100x100.png", avatarHint: "person portrait" });
+        faculty.push({ name: staffName, title, avatar: "https://placehold.co/100x100.png", avatarHint: "person portrait" });
     }
     
     await setDoc(deptRef, { faculty }, { merge: true });

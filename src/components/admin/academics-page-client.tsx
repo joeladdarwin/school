@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Trash2, Edit } from "lucide-react";
-import type { Course, Faculty } from "@/lib/types";
+import type { Course, Faculty, StaffMember } from "@/lib/types";
 import {
   Table,
   TableHeader,
@@ -40,18 +40,36 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { addDepartmentAction, deleteDepartmentAction, saveStaffAction, deleteStaffAction, getAcademicsContent } from "@/lib/actions";
+import { addDepartmentAction, deleteDepartmentAction, saveStaffAction, deleteStaffAction, getAcademicsContent, getStaffDirectory } from "@/lib/actions";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
 
 export function AcademicsPageClient({ initialDepartments }: { initialDepartments: Course[] }) {
     const [departments, setDepartments] = useState<Course[]>(initialDepartments);
+    const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
     const [isPending, startTransition] = useTransition();
 
-    const refreshDepartments = () => {
+    const refreshData = () => {
         startTransition(async () => {
-            const updatedDepts = await getAcademicsContent();
+            const [updatedDepts, updatedStaff] = await Promise.all([
+                getAcademicsContent(),
+                getStaffDirectory(),
+            ]);
             setDepartments(updatedDepts);
+            setStaffDirectory(updatedStaff);
         });
     };
+    
+    useEffect(() => {
+        refreshData();
+    }, []);
 
     // State for modals
     const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
@@ -59,14 +77,15 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
     const [currentDeptId, setCurrentDeptId] = useState<string | null>(null);
     const [editingStaff, setEditingStaff] = useState<Faculty | null>(null);
     const [deletingStaff, setDeletingStaff] = useState<Faculty | null>(null);
-    const [staffFormData, setStaffFormData] = useState({ name: '', title: '' });
+    const [staffFormData, setStaffFormData] = useState({ name: '', title: '', staffId: '' });
+    const [fetchStaffName, setFetchStaffName] = useState(false);
 
     // Form states for server actions
     const [addDeptState, addDeptFormAction] = useActionState(addDepartmentAction, { message: '', errors: {} });
     
     useEffect(() => {
         if (addDeptState.message && !addDeptState.errors) {
-            refreshDepartments();
+            refreshData();
         }
     }, [addDeptState]);
 
@@ -74,7 +93,7 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
     const handleDeleteDepartment = (deptId: string) => {
         startTransition(async () => {
             await deleteDepartmentAction(deptId);
-            refreshDepartments();
+            refreshData();
         });
     };
 
@@ -82,14 +101,16 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
     const openAddStaffModal = (deptId: string) => {
         setCurrentDeptId(deptId);
         setEditingStaff(null);
-        setStaffFormData({ name: '', title: '' });
+        setStaffFormData({ name: '', title: '', staffId: '' });
+        setFetchStaffName(false);
         setIsStaffModalOpen(true);
     };
 
     const openEditStaffModal = (deptId: string, staff: Faculty) => {
         setCurrentDeptId(deptId);
         setEditingStaff(staff);
-        setStaffFormData({ name: staff.name, title: staff.title });
+        setStaffFormData({ name: staff.name, title: staff.title, staffId: '' });
+        setFetchStaffName(false); // Can't fetch for existing staff editing
         setIsStaffModalOpen(true);
     };
 
@@ -99,19 +120,25 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
     };
 
     const handleSaveStaff = async () => {
-        if (!currentDeptId || !staffFormData.name || !staffFormData.title) return;
+        if (!currentDeptId || (!staffFormData.name && !staffFormData.staffId) || !staffFormData.title) return;
 
         const formData = new FormData();
         formData.append('deptId', currentDeptId);
-        formData.append('name', staffFormData.name);
         formData.append('title', staffFormData.title);
+
+        if (fetchStaffName && staffFormData.staffId) {
+            formData.append('staffId', staffFormData.staffId);
+        } else {
+            formData.append('name', staffFormData.name);
+        }
+
         if(editingStaff) {
             formData.append('originalName', editingStaff.name);
         }
 
         startTransition(async () => {
             await saveStaffAction(null, formData);
-            refreshDepartments();
+            refreshData();
             setIsStaffModalOpen(false);
         });
     };
@@ -128,7 +155,7 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
         
         startTransition(async () => {
             await deleteStaffAction(currentDeptId, deletingStaff.name);
-            refreshDepartments();
+            refreshData();
             setIsDeleteAlertOpen(false);
             setDeletingStaff(null);
         });
@@ -136,13 +163,6 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
 
     return (
         <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold font-headline">Manage Academics</h1>
-                <p className="mt-1 text-muted-foreground">
-                    Add, edit, or remove departments and faculty members. Changes are saved automatically.
-                </p>
-            </div>
-
             <Card>
                 <CardHeader>
                     <CardTitle>Add New Department</CardTitle>
@@ -247,10 +267,34 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
                         <DialogTitle>{editingStaff ? 'Edit Staff Member' : 'Add New Staff Member'}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="name">Staff Name</Label>
-                            <Input id="name" value={staffFormData.name} onChange={handleStaffFormChange} />
-                        </div>
+                        {!editingStaff && (
+                            <div className="flex items-center space-x-2">
+                                <Checkbox id="fetch-staff" checked={fetchStaffName} onCheckedChange={(checked) => setFetchStaffName(checked as boolean)} />
+                                <Label htmlFor="fetch-staff">Fetch from existing staff directory</Label>
+                            </div>
+                        )}
+                        {fetchStaffName && !editingStaff ? (
+                            <div className="space-y-2">
+                                <Label htmlFor="staffId">Staff Member</Label>
+                                <Select value={staffFormData.staffId} onValueChange={(value) => setStaffFormData(prev => ({ ...prev, staffId: value }))}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a staff member" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {staffDirectory.map(staff => (
+                                            <SelectItem key={staff.id} value={staff.id}>
+                                                {staff.firstName} {staff.lastName} ({staff.role})
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                <Label htmlFor="name">Staff Name</Label>
+                                <Input id="name" value={staffFormData.name} onChange={handleStaffFormChange} />
+                            </div>
+                        )}
                         <div className="space-y-2">
                             <Label htmlFor="title">Title (Standard & Section)</Label>
                             <Input id="title" value={staffFormData.title} onChange={handleStaffFormChange} />

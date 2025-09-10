@@ -27,6 +27,7 @@ export type Event = {
 };
 
 export type Faculty = {
+  id?: string;
   name: string;
   title: string;
   avatar: string;
