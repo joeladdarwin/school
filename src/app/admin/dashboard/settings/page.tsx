@@ -1,10 +1,10 @@
 
-import { getMenuConfig, getSchoolName, getLogoUrl } from "@/lib/actions";
+import { getMenuConfig, getSchoolName, getLogoUrl, getLanguageConfig } from "@/lib/actions";
 import { MenuConfigForm } from "@/components/admin/menu-config-form";
 import { ThemeConfigForm } from "@/components/admin/theme-config-form";
 import { SchoolNameForm } from "@/components/admin/school-name-form";
 import { LogoUploadForm } from "@/components/admin/logo-upload-form";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { MultiLanguageConfigForm } from "@/components/admin/multi-language-config-form";
 import {
   Accordion,
   AccordionContent,
@@ -16,6 +16,7 @@ export default async function AdminSettingsPage() {
     const menuConfig = await getMenuConfig();
     const schoolName = await getSchoolName();
     const logoUrl = await getLogoUrl();
+    const languageConfig = await getLanguageConfig();
 
     return (
         <div className="space-y-8">
@@ -26,7 +27,15 @@ export default async function AdminSettingsPage() {
                 </p>
             </div>
             
-            <Accordion type="multiple" className="w-full space-y-4" defaultValue={['menu-config']}>
+            <Accordion type="multiple" className="w-full space-y-4" defaultValue={['language-config']}>
+                <AccordionItem value="language-config" className="border rounded-lg bg-card">
+                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        Multi-Language Configuration
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                         <MultiLanguageConfigForm initialConfig={languageConfig} />
+                    </AccordionContent>
+                </AccordionItem>
                 <AccordionItem value="menu-config" className="border rounded-lg bg-card">
                     <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
                         Navigation Menu Configuration
