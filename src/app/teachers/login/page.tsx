@@ -131,71 +131,57 @@ export default function StaffLoginPage() {
     setPasswordLength(password?.length || 0);
   }, [password]);
 
-  const handleLoginSuccess = async (role: string, staffData: DocumentData) => {
-    let config;
+  const handleLoginSuccess = (role: string, staffData: DocumentData) => {
     let dashboardPath = '';
 
     switch (role) {
         case 'Manager':
-            config = await getManagerConfig();
             dashboardPath = '/manager/dashboard';
             break;
         case 'Principal':
-            config = await getPrincipalConfig();
             dashboardPath = '/principal/dashboard';
             break;
         case 'Accountant':
-            config = await getAccountantConfig();
             dashboardPath = '/accountant/dashboard';
             break;
         case 'Teacher':
-            config = await getTeacherConfig();
             dashboardPath = '/teachers/dashboard';
             if (typeof window !== 'undefined') {
                 localStorage.setItem('teacherUsername', staffData.loginId);
             }
             break;
         case 'Librarian':
-            config = await getLibrarianConfig();
             dashboardPath = '/librarian/dashboard';
             break;
         case 'Lab Assistant':
-            config = await getLabAssistantConfig();
             dashboardPath = '/lab-assistant/dashboard';
             if (typeof window !== 'undefined') {
                 localStorage.setItem('teacherUsername', staffData.loginId);
             }
             break;
         case 'Office Staff':
-            config = await getOfficeStaffConfig();
             dashboardPath = '/office-staff/dashboard';
             break;
         case 'Sports Coach':
-            config = await getSportsCoachConfig();
             dashboardPath = '/sports-coach/dashboard';
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('teacherUsername', staffData.loginId);
+            }
             break;
         case 'IT Administrator':
-            config = await getItAdminConfig();
             dashboardPath = '/it-admin/dashboard';
             break;
         case 'Support Staff':
-            config = await getSupportStaffConfig();
             dashboardPath = '/support-staff/dashboard';
             break;
         case 'Administrator':
              dashboardPath = '/admin/dashboard';
-             router.push(dashboardPath);
-             return;
+             break;
         default:
             setLoginError(`Role "${role}" is not configured for login.`);
             return;
     }
-
-    if (config && config.enabled) {
-        router.push(dashboardPath);
-    } else {
-        setLoginError(`The ${role} role has been disabled by the administrator.`);
-    }
+    router.push(dashboardPath);
   }
 
   const onSubmit = async (data: LoginFormData) => {
@@ -216,7 +202,7 @@ export default function StaffLoginPage() {
             const passwordMatch = await bcrypt.compare(data.password, userData.password);
             
             if (passwordMatch) {
-                await handleLoginSuccess(data.role, userData);
+                handleLoginSuccess(data.role, userData);
             } else {
                 setLoginError("Invalid username or password.");
             }
