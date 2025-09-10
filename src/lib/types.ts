@@ -24,6 +24,11 @@ export type Event = {
   sportsList?: string[];
   addedBy?: string;
   addedOn?: string;
+  // Translated fields
+  title_hi?: string;
+  description_hi?: string;
+  title_ta?: string;
+  description_ta?: string;
 };
 
 export type Faculty = {
@@ -32,6 +37,11 @@ export type Faculty = {
   title: string;
   avatar: string;
   avatarHint: string;
+  // Translated fields
+  name_hi?: string;
+  title_hi?: string;
+  name_ta?: string;
+  title_ta?: string;
 };
 
 export type Course = {
@@ -39,6 +49,11 @@ export type Course = {
   title:string;
   description: string;
   faculty: Faculty[];
+  // Translated fields
+  title_hi?: string;
+  description_hi?: string;
+  title_ta?: string;
+  description_ta?: string;
 };
 
 export type Department = {
@@ -54,6 +69,11 @@ export type ContactInfo = {
     email: string;
     phone: string;
     address: string;
+    // Translated fields
+    name_hi?: string;
+    address_hi?: string;
+    name_ta?: string;
+    address_ta?: string;
 }
 
 export type AdmissionStep = {
@@ -80,6 +100,15 @@ export type AboutUsContent = {
     values: string;
     history: string;
     historyImage: string;
+    // Translated fields
+    mission_hi?: string;
+    vision_hi?: string;
+    values_hi?: string;
+    history_hi?: string;
+    mission_ta?: string;
+    vision_ta?: string;
+    values_ta?: string;
+    history_ta?: string;
 }
 
 export type AchievementCategory = "Sports" | "Cultural" | "Educational";
@@ -92,6 +121,11 @@ export type Achievement = {
     date: string;
     description: string;
     image: string;
+    // Translated fields
+    title_hi?: string;
+    description_hi?: string;
+    title_ta?: string;
+    description_ta?: string;
 };
 
 export type Resource = {
@@ -306,6 +340,10 @@ export type Announcement = {
     target: 'Everyone' | 'Teachers Only' | 'Parents Only';
     date: string;
     expiresAt?: string;
+    title_hi?: string;
+    message_hi?: string;
+    title_ta?: string;
+    message_ta?: string;
 };
 
 

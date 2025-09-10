@@ -3,12 +3,14 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { updateWelcomeMessageAction } from '@/lib/actions';
+import { getLanguageConfig, updateWelcomeMessageAction } from '@/lib/actions';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { Label } from '@/components/ui/label';
+import type { LanguageConfig } from '@/lib/types';
 
 
 function SubmitButton() {
@@ -22,22 +24,46 @@ function SubmitButton() {
 
 export function WelcomeMessageForm({ currentMessage }: { currentMessage: string }) {
   const [state, formAction] = useActionState(updateWelcomeMessageAction, { message: '', errors: {} });
+  const [langConfig, setLangConfig] = useState<LanguageConfig | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state.message && !state.errors) {
-        // Form submission was successful, no need to reset the form
-        // as we want the user to see their updated message.
-    }
-  }, [state]);
+    getLanguageConfig().then(setLangConfig);
+  }, []);
+
+  const languageMap: Record<string, string> = {
+    'hi': 'Hindi',
+    'ta': 'Tamil',
+  }
+
+  const welcomeMessageKey = langConfig?.secondLanguage ? `welcomeMessage_${langConfig.secondLanguage}` : '';
+  const translatedWelcomeMessage = currentMessage[welcomeMessageKey as keyof typeof currentMessage] || '';
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
-      <Textarea
-        name="welcomeMessage"
-        defaultValue={currentMessage}
-        rows={8}
-      />
+      <div className="space-y-2">
+        <Label htmlFor="welcomeMessage">Welcome Message (English)</Label>
+        <Textarea
+          id="welcomeMessage"
+          name="welcomeMessage"
+          defaultValue={currentMessage.message}
+          rows={8}
+        />
+        {state?.errors?.welcomeMessage && <p className="text-sm text-destructive">{state.errors.welcomeMessage.join(', ')}</p>}
+      </div>
+
+       {langConfig?.enabled && langConfig.secondLanguage && (
+        <div className="space-y-2">
+            <Label htmlFor={welcomeMessageKey}>Welcome Message ({languageMap[langConfig.secondLanguage]})</Label>
+            <Textarea
+                id={welcomeMessageKey}
+                name={welcomeMessageKey}
+                defaultValue={translatedWelcomeMessage}
+                rows={8}
+            />
+            {state?.errors?.[welcomeMessageKey] && <p className="text-sm text-destructive">{state.errors[welcomeMessageKey].join(', ')}</p>}
+        </div>
+      )}
       
       <SubmitButton />
 
