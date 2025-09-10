@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -8,10 +7,30 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useTranslation } from 'react-i18next';
+import { useState, useEffect } from 'react';
+
+const generalFaqs: { id: string; question: string; answer: string }[] = [
+    {id: "faq-gen-1", question: "admissionsFaq1Question", answer: "admissionsFaq1Answer"},
+    {id: "faq-gen-2", question: "admissionsFaq2Question", answer: "admissionsFaq2Answer"},
+    {id: "faq-gen-3", question: "admissionsFaq3Question", answer: "admissionsFaq3Answer"},
+    {id: "faq-gen-4", question: "admissionsFaq4Question", answer: "admissionsFaq4Answer"},
+    {id: "faq-acad-1", question: "academicsFaq1Question", answer: "academicsFaq1Answer"},
+    {id: "faq-acad-2", question: "academicsFaq2Question", answer: "academicsFaq2Answer"},
+    {id: "faq-acad-3", question: "academicsFaq3Question", answer: "academicsFaq3Answer"},
+    {id: "faq-acad-4", question: "academicsFaq4Question", answer: "academicsFaq4Answer"},
+];
 
 export default function FaqPage() {
   const { t } = useTranslation();
-  const generalFaqs: { id: string; question: string; answer: string }[] = [];
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
+  if (!isClient) {
+      return null;
+  }
 
   return (
     <div className="container py-12 md:py-24">

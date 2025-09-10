@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,12 @@ import type { Announcement } from '@/lib/types';
 
 export function HomePageContent({ welcomeMessage, bannerImages, announcements }: { welcomeMessage: string, bannerImages: string[], announcements: Announcement[] }) {
   const { t } = useTranslation();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const defaultCarouselItems = [
     {
@@ -74,7 +80,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
               <div className="flex flex-col justify-center space-y-4">
                   <div className="space-y-4">
                       <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                      {t('welcomeTitle', { schoolName: 'St. Lassalle Thoothukudi' })}
+                      {isClient ? t('welcomeTitle', { schoolName: 'St. Lassalle Thoothukudi' }) : 'Welcome to St. Lassalle Thoothukudi'}
                       </h1>
                       <p className="max-w-3xl mx-auto mt-4 text-lg text-muted-foreground">
                       {welcomeMessage}
@@ -82,13 +88,13 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
                       <div className="flex flex-col gap-2 min-[400px]:flex-row justify-center">
                           <Button asChild size="lg">
                           <Link href="/admissions">
-                              {t('applyOnlineButton')}
+                              {isClient ? t('applyOnlineButton') : 'Apply Online'}
                               <ArrowRight className="ml-2 h-5 w-5" />
                           </Link>
                           </Button>
                           <Button asChild size="lg" variant="secondary">
                           <Link href="/about">
-                              {t('learnMore')}
+                              {isClient ? t('learnMore') : 'Learn More'}
                           </Link>
                           </Button>
                       </div>
@@ -129,12 +135,12 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center justify-center space-y-4 text-center">
             <div className="space-y-2">
-              <Badge variant="outline">{t('keyFeatures')}</Badge>
+              <Badge variant="outline">{isClient ? t('keyFeatures') : 'Key Features'}</Badge>
               <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">
-                {t('discoverSchoolTitle')}
+                {isClient ? t('discoverSchoolTitle') : 'Discover Our School'}
               </h2>
               <p className="max-w-[900px] text-foreground/80 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                {t('discoverSchoolText')}
+                {isClient ? t('discoverSchoolText') : 'Explore our academic programs, vibrant student life, and the values that define our community.'}
               </p>
             </div>
           </div>
@@ -142,13 +148,13 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
             <Card className="hover:shadow-lg transition-shadow duration-300">
               <CardHeader>
                 <Users className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-headline">{t('aboutUs')}</CardTitle>
-                <CardDescription>{t('aboutUsCardDescription')}</CardDescription>
+                <CardTitle className="font-headline">{isClient ? t('aboutUs') : 'About Us'}</CardTitle>
+                <CardDescription>{isClient ? t('aboutUsCardDescription') : 'Learn about our history, mission, and the core values that guide our community.'}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button asChild variant="link" className="p-0 h-auto">
                   <Link href="/about">
-                    {t('exploreStory')} <ArrowRight className="ml-2 h-4 w-4" />
+                    {isClient ? t('exploreStory') : 'Explore our story'} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>
@@ -156,13 +162,13 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
             <Card className="hover:shadow-lg transition-shadow duration-300">
               <CardHeader>
                 <BookOpen className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-headline">{t('academics')}</CardTitle>
-                <CardDescription>{t('academicsCardDescription')}</CardDescription>
+                <CardTitle className="font-headline">{isClient ? t('academics') : 'Academics'}</CardTitle>
+                <CardDescription>{isClient ? t('academicsCardDescription') : 'Discover our diverse range of programs and meet our dedicated faculty.'}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button asChild variant="link" className="p-0 h-auto">
                   <Link href="/academics">
-                    {t('viewPrograms')} <ArrowRight className="ml-2 h-4 w-4" />
+                    {isClient ? t('viewPrograms') : 'View programs'} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>
@@ -170,13 +176,13 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
             <Card className="hover:shadow-lg transition-shadow duration-300">
               <CardHeader>
                 <Calendar className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-headline">{t('newsAndEvents')}</CardTitle>
-                <CardDescription>{t('newsAndEventsCardDescription')}</CardDescription>
+                <CardTitle className="font-headline">{isClient ? t('newsAndEvents') : 'News & Events'}</CardTitle>
+                <CardDescription>{isClient ? t('newsAndEventsCardDescription') : 'Stay up-to-date with the latest happenings and announcements on campus.'}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button asChild variant="link" className="p-0 h-auto">
                   <Link href="/news">
-                    {t('seeWhatsNew')} <ArrowRight className="ml-2 h-4 w-4" />
+                    {isClient ? t('seeWhatsNew') : 'See what\'s new'} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>

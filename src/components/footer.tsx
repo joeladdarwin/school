@@ -6,6 +6,7 @@ import { Logo } from "./logo";
 import { useState, useEffect } from "react";
 import { getMenuConfig, getStudentConfig } from "@/lib/actions";
 import type { MenuConfig, StudentConfig, NavLink as NavLinkType } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 
 const staticNavLinks: NavLinkType[] = [
     { href: "/", label: "Home", labelKey: "home" },
@@ -27,10 +28,13 @@ const staticNavLinks: NavLinkType[] = [
 ];
 
 export function Footer() {
+  const { t } = useTranslation();
+  const [isClient, setIsClient] = useState(false);
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
   const [studentConfig, setStudentConfig] = useState<StudentConfig | null>(null);
 
   useEffect(() => {
+    setIsClient(true);
     getMenuConfig().then(setMenuConfig);
     getStudentConfig().then(setStudentConfig);
   }, []);
@@ -62,7 +66,7 @@ export function Footer() {
             href={link.href}
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-            {link.label}
+            {isClient ? t(link.labelKey) : link.label}
             </Link>
         ))}
         <Link
