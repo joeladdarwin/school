@@ -13,3 +13,5 @@ export default async function Home() {
 
   return <HomePageContent welcomeMessage={welcomeMessage} bannerImages={bannerImages} announcements={announcements} />;
 }
+
+    

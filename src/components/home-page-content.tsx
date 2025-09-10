@@ -13,13 +13,25 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Autoplay from "embla-carousel-autoplay";
 import type { Announcement } from '@/lib/types';
 
-export function HomePageContent({ welcomeMessage, bannerImages, announcements }: { welcomeMessage: string, bannerImages: string[], announcements: Announcement[] }) {
-  const { t } = useTranslation();
+export function HomePageContent({ welcomeMessage, bannerImages, announcements }: { welcomeMessage: any, bannerImages: string[], announcements: Announcement[] }) {
+  const { t, i18n } = useTranslation();
   const [isClient, setIsClient] = useState(false);
+  const [currentWelcomeMessage, setCurrentWelcomeMessage] = useState('');
+  const [schoolName, setSchoolName] = useState('St. Lassalle Thoothukudi'); // Fallback
 
   useEffect(() => {
     setIsClient(true);
+    // You might want to fetch school name dynamically as well
+    // getSchoolName().then(setSchoolName); 
   }, []);
+
+  useEffect(() => {
+    if(isClient) {
+        const lang = i18n.language;
+        const messageKey = `message_${lang}`;
+        setCurrentWelcomeMessage(welcomeMessage[messageKey] || welcomeMessage.message);
+    }
+  }, [isClient, i18n.language, welcomeMessage]);
 
 
   const defaultCarouselItems = [
@@ -80,10 +92,10 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
               <div className="flex flex-col justify-center space-y-4">
                   <div className="space-y-4">
                       <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                      {isClient ? t('welcomeTitle', { schoolName: 'St. Lassalle Thoothukudi' }) : 'Welcome to St. Lassalle Thoothukudi'}
+                      {isClient ? t('welcomeTitle', { schoolName }) : `Welcome to ${schoolName}`}
                       </h1>
                       <p className="max-w-3xl mx-auto mt-4 text-lg text-muted-foreground">
-                      {welcomeMessage}
+                      {currentWelcomeMessage || 'Loading...'}
                       </p>
                       <div className="flex flex-col gap-2 min-[400px]:flex-row justify-center">
                           <Button asChild size="lg">
@@ -193,3 +205,5 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
     </div>
   );
 }
+
+    

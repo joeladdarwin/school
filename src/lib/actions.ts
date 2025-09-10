@@ -316,19 +316,32 @@ export async function updateLogoAction(prevState: any, formData: FormData) {
 // Welcome Message Actions
 const welcomeMessageSchema = z.object({
   welcomeMessage: z.string().min(10, 'Message must be at least 10 characters'),
+  welcomeMessage_ta: z.string().optional(),
+  welcomeMessage_hi: z.string().optional(),
+  welcomeMessage_ml: z.string().optional(),
 });
 
-const defaultWelcomeMessage = "Welcome to St. Lassalle Thoothukudi! We're dedicated to fostering a vibrant learning community where students can achieve their full potential through academic excellence, a vibrant community, and innovative programs.";
+const defaultWelcomeMessage = {
+  message: "Welcome to St. Lassalle Thoothukudi! We're dedicated to fostering a vibrant learning community where students can achieve their full potential through academic excellence, a vibrant community, and innovative programs.",
+  message_ta: "செயின்ட் லாசல்லே தூத்துக்குடிக்கு வரவேற்கிறோம்! கல்விசார் சிறப்பு, ஒரு துடிப்பான சமூகம் மற்றும் புதுமையான திட்டங்கள் மூலம் மாணவர்கள் தங்கள் முழு திறனை அடையக்கூடிய ஒரு துடிப்பான கற்றல் சமூகத்தை வளர்ப்பதற்கு நாங்கள் அர்ப்பணித்துள்ளோம்.",
+  message_hi: "सेंट लासाले थूथुकुडी में आपका स्वागत है! हम एक जीवंत शिक्षण समुदाय को बढ़ावा देने के लिए समर्पित हैं, जहाँ छात्र अकादमिक उत्कृष्टता, एक जीवंत समुदाय और नवीन कार्यक्रमों के माध्यम से अपनी पूरी क्षमता हासिल कर सकते हैं।",
+  message_ml: "സെന്റ് ലസാലെ തൂത്തുക്കുടിയിലേക്ക് സ്വാഗതം! അക്കാദമിക് മികവ്, ഊർജ്ജസ്വലമായ ഒരു സമൂഹം, നൂതനമായ പ്രോഗ്രാമുകൾ എന്നിവയിലൂടെ വിദ്യാർത്ഥികൾക്ക് അവരുടെ മുഴുവൻ കഴിവുകളും കൈവരിക്കാൻ കഴിയുന്ന ഒരു ഊർജ്ജസ്വലമായ പഠന സമൂഹം വളർത്തുന്നതിന് ഞങ്ങൾ പ്രതിജ്ഞാബദ്ധരാണ്.",
+};
 
-export async function getWelcomeMessage() {
-  const welcomeDoc = await seedDocument<{ message: string }>('config', 'welcomeMessage', { message: defaultWelcomeMessage });
-  return welcomeDoc.message;
+export async function getWelcomeMessage(): Promise<any> {
+    const welcomeDoc = await seedDocument('config', 'welcomeMessage', defaultWelcomeMessage);
+    return welcomeDoc;
 }
 
 export async function updateWelcomeMessageAction(prevState: any, formData: FormData) {
-   const validatedFields = welcomeMessageSchema.safeParse({
-    welcomeMessage: formData.get('welcomeMessage'),
-  });
+   const langConfig = await getLanguageConfig();
+   const schemaEntries: any = { welcomeMessage: formData.get('welcomeMessage') };
+   if (langConfig.enabled && langConfig.secondLanguage) {
+        const key = `welcomeMessage_${langConfig.secondLanguage}`;
+        schemaEntries[key] = formData.get(key);
+   }
+
+   const validatedFields = welcomeMessageSchema.safeParse(schemaEntries);
   
   if (!validatedFields.success) {
     return {
@@ -338,7 +351,16 @@ export async function updateWelcomeMessageAction(prevState: any, formData: FormD
   }
 
   try {
-    await setDoc(doc(db, 'config', 'welcomeMessage'), { message: validatedFields.data.welcomeMessage });
+    const dataToSave: { [key: string]: any } = { message: validatedFields.data.welcomeMessage };
+
+    if (langConfig.enabled && langConfig.secondLanguage) {
+        const key = `message_${langConfig.secondLanguage}`;
+        const formKey = `welcomeMessage_${langConfig.secondLanguage}`;
+        dataToSave[key] = validatedFields.data[formKey as keyof typeof validatedFields.data];
+    }
+    
+    await setDoc(doc(db, 'config', 'welcomeMessage'), dataToSave, { merge: true });
+    
     revalidatePath('/');
     revalidatePath('/admin/dashboard/home');
     return { message: 'Welcome message updated successfully!' };
@@ -409,6 +431,18 @@ const aboutUsSchema = z.object({
   vision: z.string().min(10, 'Vision statement is required.'),
   values: z.string().min(10, 'Values statement is required.'),
   history: z.string().min(20, 'History is required.'),
+  mission_hi: z.string().optional(),
+  vision_hi: z.string().optional(),
+  values_hi: z.string().optional(),
+  history_hi: z.string().optional(),
+  mission_ta: z.string().optional(),
+  vision_ta: z.string().optional(),
+  values_ta: z.string().optional(),
+  history_ta: z.string().optional(),
+  mission_ml: z.string().optional(),
+  vision_ml: z.string().optional(),
+  values_ml: z.string().optional(),
+  history_ml: z.string().optional(),
 });
 
 const aboutUsImageSchema = z.object({
@@ -416,12 +450,23 @@ const aboutUsImageSchema = z.object({
 });
 
 export async function updateAboutUsContentAction(prevState: any, formData: FormData) {
-  const validatedFields = aboutUsSchema.safeParse({
-    mission: formData.get('mission'),
-    vision: formData.get('vision'),
-    values: formData.get('values'),
-    history: formData.get('history'),
-  });
+  const langConfig = await getLanguageConfig();
+  const schemaEntries: any = {
+      mission: formData.get('mission'),
+      vision: formData.get('vision'),
+      values: formData.get('values'),
+      history: formData.get('history'),
+  };
+
+  if (langConfig.enabled && langConfig.secondLanguage) {
+      const lang = langConfig.secondLanguage;
+      schemaEntries[`mission_${lang}`] = formData.get(`mission_${lang}`);
+      schemaEntries[`vision_${lang}`] = formData.get(`vision_${lang}`);
+      schemaEntries[`values_${lang}`] = formData.get(`values_${lang}`);
+      schemaEntries[`history_${lang}`] = formData.get(`history_${lang}`);
+  }
+
+  const validatedFields = aboutUsSchema.safeParse(schemaEntries);
 
   if (!validatedFields.success) {
     return {
@@ -832,15 +877,30 @@ const contactInfoSchema = z.object({
   email: z.string().email('Invalid email address.'),
   phone: z.string().min(10, 'Phone number is required.'),
   address: z.string().min(10, 'Address is required.'),
+  name_hi: z.string().optional(),
+  address_hi: z.string().optional(),
+  name_ta: z.string().optional(),
+  address_ta: z.string().optional(),
+  name_ml: z.string().optional(),
+  address_ml: z.string().optional(),
 });
 
 export async function updateContactInfoAction(prevState: any, formData: FormData) {
-  const validatedFields = contactInfoSchema.safeParse({
-    name: formData.get('name'),
-    email: formData.get('email'),
-    phone: formData.get('phone'),
-    address: formData.get('address'),
-  });
+  const langConfig = await getLanguageConfig();
+  const schemaEntries: any = {
+      name: formData.get('name'),
+      email: formData.get('email'),
+      phone: formData.get('phone'),
+      address: formData.get('address'),
+  };
+
+  if (langConfig.enabled && langConfig.secondLanguage) {
+      const lang = langConfig.secondLanguage;
+      schemaEntries[`name_${lang}`] = formData.get(`name_${lang}`);
+      schemaEntries[`address_${lang}`] = formData.get(`address_${lang}`);
+  }
+
+  const validatedFields = contactInfoSchema.safeParse(schemaEntries);
 
   if (!validatedFields.success) {
     return {
@@ -850,7 +910,7 @@ export async function updateContactInfoAction(prevState: any, formData: FormData
   }
 
   try {
-    await setDoc(doc(db, 'pages', 'contactInfo'), validatedFields.data);
+    await setDoc(doc(db, 'pages', 'contactInfo'), validatedFields.data, { merge: true });
     revalidatePath('/contact');
     revalidatePath('/admin/dashboard/contact');
     return { message: 'Contact information updated successfully!', errors: {} };
@@ -2487,3 +2547,5 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
+
+    

@@ -22,7 +22,7 @@ function SubmitButton() {
   );
 }
 
-export function WelcomeMessageForm({ currentMessage }: { currentMessage: string }) {
+export function WelcomeMessageForm({ currentMessage }: { currentMessage: any }) {
   const [state, formAction] = useActionState(updateWelcomeMessageAction, { message: '', errors: {} });
   const [langConfig, setLangConfig] = useState<LanguageConfig | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -35,10 +35,11 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: string 
     'hi': 'Hindi',
     'ta': 'Tamil',
     'ml': 'Malayalam',
-  }
+  };
 
   const welcomeMessageKey = langConfig?.secondLanguage ? `welcomeMessage_${langConfig.secondLanguage}` : '';
-  const translatedWelcomeMessage = currentMessage[welcomeMessageKey as keyof typeof currentMessage] || '';
+  const messageKey = langConfig?.secondLanguage ? `message_${langConfig.secondLanguage}` : '';
+  const translatedWelcomeMessage = currentMessage[messageKey] || '';
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
@@ -62,7 +63,7 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: string 
                 defaultValue={translatedWelcomeMessage}
                 rows={8}
             />
-            {state?.errors?.[welcomeMessageKey] && <p className="text-sm text-destructive">{state.errors[welcomeMessageKey].join(', ')}</p>}
+            {state?.errors?.[welcomeMessageKey] && <p className="text-sm text-destructive">{state.errors[welcomeMessageKey as keyof typeof state.errors]!.join(', ')}</p>}
         </div>
       )}
       
@@ -78,3 +79,5 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: string 
     </form>
   );
 }
+
+    
