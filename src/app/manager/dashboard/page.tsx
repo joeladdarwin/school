@@ -19,28 +19,28 @@ export default async function ManagerDashboardPage() {
 
     const dashboardCards = [
         {
-            title: "Manage Staff",
+            title: "Staff",
             count: staffCount,
             description: "Total staff members",
             icon: Users,
             href: "/manager/dashboard/manage-staff"
         },
         {
-            title: "Manage Applicants",
+            title: "Applicants",
             count: applicantsToEnrollCount,
             description: "New applicants to enroll",
             icon: FileCheck,
             href: "/manager/dashboard/manage-applicants"
         },
         {
-            title: "Manage Students",
+            title: "Students",
             count: studentCount,
             description: "Total students enrolled",
             icon: UserPlus,
             href: "/manager/dashboard/manage-students"
         },
         {
-            title: "Manage Classes",
+            title: "Classes",
             count: classCount,
             description: "Total classes & sections",
             icon: Library,
@@ -49,7 +49,7 @@ export default async function ManagerDashboardPage() {
     ];
 
     return (
-        <div>
+        <div className="space-y-8">
             <div className="mb-8">
                 <h1 className="text-4xl font-bold font-headline">Manager Dashboard</h1>
                 <p className="mt-2 text-lg text-muted-foreground">
@@ -57,28 +57,31 @@ export default async function ManagerDashboardPage() {
                 </p>
             </div>
             
-             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {dashboardCards.map((card) => (
-                    <Card key={card.title}>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-                            <card.icon className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{card.count}</div>
-                            <p className="text-xs text-muted-foreground">
-                                {card.description}
-                            </p>
-                        </CardContent>
-                        <CardFooter>
-                             <Button asChild size="sm" variant="outline" className="w-full">
-                                <Link href={card.href}>
-                                    Manage <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                ))}
+            <div>
+                <h2 className="text-2xl font-semibold font-headline mb-4">Quick Management</h2>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    {dashboardCards.map((card) => (
+                        <Card key={card.title}>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
+                                <card.icon className="h-4 w-4 text-muted-foreground" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{card.count}</div>
+                                <p className="text-xs text-muted-foreground">
+                                    {card.description}
+                                </p>
+                            </CardContent>
+                            <CardFooter>
+                                <Button asChild size="sm" variant="outline" className="w-full">
+                                    <Link href={card.href}>
+                                        Manage <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
             </div>
         </div>
     );
