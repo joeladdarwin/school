@@ -59,7 +59,7 @@ export function AdminNav() {
   
   const enabledLinks = allAdminNavLinks.filter(link => {
       // Always show dashboard, configuration, and settings
-      if (['Configuration', 'Site Settings', 'Manage Manager', 'Manage Staff'].includes(link.label)) return true;
+      if (['Configuration', 'Site Settings', 'Manage Manager'].includes(link.label)) return true;
       const key = link.menuKey as keyof MenuConfig;
       return menuConfig[key]?.enabled;
   });
