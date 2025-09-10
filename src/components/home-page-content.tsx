@@ -29,6 +29,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
     if(isClient) {
         const lang = i18n.language;
         const messageKey = `message_${lang}`;
+        // Fallback to the default message if the translated one is empty or doesn't exist
         setCurrentWelcomeMessage(welcomeMessage[messageKey] || welcomeMessage.message);
     }
   }, [isClient, i18n.language, welcomeMessage]);
@@ -205,5 +206,3 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
     </div>
   );
 }
-
-    

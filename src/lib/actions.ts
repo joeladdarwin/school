@@ -24,13 +24,31 @@ const defaultAboutUsContent: AboutUsContent = {
     vision: "To be a leading educational institution recognized for our commitment to excellence and innovation in education.",
     values: "We value integrity, respect, collaboration, and a passion for learning.",
     history: "Founded in 1985, our school has a rich history of academic excellence and community service. We have grown from a small institution to a cornerstone of the community, continually adapting to provide the best possible education for our students.",
-    historyImage: 'https://picsum.photos/600/400'
+    historyImage: 'https://picsum.photos/600/400',
+    mission_hi: "हमारा मिशन छात्रों को आजीवन सीखने वाले और जिम्मेदार नागरिक बनने के लिए प्रोत्साहित करने वाला एक पोषण और चुनौतीपूर्ण वातावरण प्रदान करना है।",
+    vision_hi: "शिक्षा में उत्कृष्टता और नवीनता के प्रति हमारी प्रतिबद्धता के लिए मान्यता प्राप्त एक अग्रणी शैक्षणिक संस्थान बनना।",
+    values_hi: "हम ईमानदारी, सम्मान, सहयोग और सीखने के जुनून को महत्व देते हैं।",
+    history_hi: "1985 में स्थापित, हमारे स्कूल का अकादमिक उत्कृष्टता और सामुदायिक सेवा का एक समृद्ध इतिहास है। हम एक छोटी संस्था से समुदाय की आधारशिला बन गए हैं, जो हमारे छात्रों के लिए सर्वोत्तम संभव शिक्षा प्रदान करने के लिए लगातार अनुकूलन कर रहे हैं।",
+    mission_ta: "மாணவர்கள் வாழ்நாள் முழுவதும் கற்பவர்களாகவும் பொறுப்பான குடிமக்களாகவும் மாற ஊக்குவிக்கும் ஒரு வளமான மற்றும் சவாலான சூழலை வழங்குவதே எங்கள் நோக்கம்.",
+    vision_ta: "கல்வியில் சிறந்து விளங்குவதற்கும் புதுமைக்கும் எங்கள் அர்ப்பணிப்புக்காக அங்கீகரிக்கப்பட்ட ஒரு முன்னணி கல்வி நிறுவனமாக இருக்க வேண்டும்.",
+    values_ta: "நாங்கள் ஒருமைப்பாடு, மரியாதை, ஒத்துழைப்பு மற்றும் கற்றல் மீதான ஆர்வத்தை மதிக்கிறோம்.",
+    history_ta: "1985 இல் நிறுவப்பட்ட எங்கள் பள்ளி கல்விசார் சிறப்பு மற்றும் சமூக சேவையின் வளமான வரலாற்றைக் கொண்டுள்ளது. நாங்கள் ஒரு சிறிய நிறுவனத்திலிருந்து சமூகத்தின் మూలக்கல்லாக வளர்ந்துள்ளோம், எங்கள் மாணவர்களுக்கு சிறந்த கல்வியை வழங்க தொடர்ந்து மாற்றியமைத்து வருகிறோம்.",
+    mission_ml: "വിദ്യാർത്ഥികൾക്ക് ആജീവനാന്ത പഠിതാക്കളും ഉത്തരവാദിത്തമുള്ള പൗരന്മാരുമായി മാറാൻ പ്രോത്സാഹിപ്പിക്കുന്ന ഒരു പരിപോഷിപ്പിക്കുകയും വെല്ലുവിളിക്കുകയും ചെയ്യുന്ന അന്തരീക്ഷം നൽകുക എന്നതാണ് ഞങ്ങളുടെ ദൗത്യം.",
+    vision_ml: "വിദ്യാഭ്യാസത്തിലെ മികവിനും നൂതനത്വത്തിനുമുള്ള ഞങ്ങളുടെ പ്രതിബദ്ധതയ്ക്ക് അംഗീകാരം ലഭിച്ച ഒരു പ്രമുഖ വിദ്യാഭ്യാസ സ്ഥാപനമായി മാറുക.",
+    values_ml: "ഞങ്ങൾ സമഗ്രത, ബഹുമാനം, സഹകരണം, പഠനത്തോടുള്ള അഭിനിവേശം എന്നിവയെ വിലമതിക്കുന്നു.",
+    history_ml: "1985-ൽ സ്ഥാപിതമായ ഞങ്ങളുടെ സ്കൂളിന് അക്കാദമിക് മികവിന്റെയും സാമൂഹിക സേവനത്തിന്റെയും സമ്പന്നമായ ചരിത്രമുണ്ട്. ഞങ്ങൾ ഒരു ചെറിയ സ്ഥാപനത്തിൽ നിന്ന് സമൂഹത്തിന്റെ ഒരു മൂലക്കല്ലായി വളർന്നു, ഞങ്ങളുടെ വിദ്യാർത്ഥികൾക്ക് സാധ്യമായ ഏറ്റവും മികച്ച വിദ്യാഭ്യാസം നൽകുന്നതിന് നിരന്തരം പൊരുത്തപ്പെടുന്നു.",
 };
 const defaultContactInfo: ContactInfo = {
     name: "St. Lassalle School Office",
     email: "contact@stlassalle.edu",
     phone: "+91-123-456-7890",
-    address: "123 Education Lane, Thoothukudi, Tamil Nadu"
+    address: "123 Education Lane, Thoothukudi, Tamil Nadu",
+    name_hi: "सेंट लासेल स्कूल कार्यालय",
+    address_hi: "123 एजुकेशन लेन, தூத்துக்குடி, தமிழ்நாடு",
+    name_ta: "செயின்ட் லாசல்லே பள்ளி அலுவலகம்",
+    address_ta: "123 கல்விச் சாலை, தூத்துக்குடி, தமிழ்நாடு",
+    name_ml: "സെന്റ് ലസാലെ സ്കൂൾ ഓഫീസ്",
+    address_ml: "123 എഡ്യൂക്കേഷൻ ലെയ്ൻ, തൂത്തുക്കുടി, തമിഴ്നാട്",
 };
 const defaultAdministrator = {
     id: "admin",
@@ -329,13 +347,13 @@ const defaultWelcomeMessage = {
 };
 
 export async function getWelcomeMessage(): Promise<any> {
-    const welcomeDoc = await seedDocument('config', 'welcomeMessage', defaultWelcomeMessage);
-    return welcomeDoc;
+    return seedDocument('config', 'welcomeMessage', defaultWelcomeMessage);
 }
 
 export async function updateWelcomeMessageAction(prevState: any, formData: FormData) {
    const langConfig = await getLanguageConfig();
    const schemaEntries: any = { welcomeMessage: formData.get('welcomeMessage') };
+   
    if (langConfig.enabled && langConfig.secondLanguage) {
         const key = `welcomeMessage_${langConfig.secondLanguage}`;
         schemaEntries[key] = formData.get(key);
@@ -354,9 +372,12 @@ export async function updateWelcomeMessageAction(prevState: any, formData: FormD
     const dataToSave: { [key: string]: any } = { message: validatedFields.data.welcomeMessage };
 
     if (langConfig.enabled && langConfig.secondLanguage) {
-        const key = `message_${langConfig.secondLanguage}`;
+        const messageKey = `message_${langConfig.secondLanguage}`;
         const formKey = `welcomeMessage_${langConfig.secondLanguage}`;
-        dataToSave[key] = validatedFields.data[formKey as keyof typeof validatedFields.data];
+        const translatedMessage = validatedFields.data[formKey as keyof typeof validatedFields.data];
+        if (translatedMessage) {
+            dataToSave[messageKey] = translatedMessage;
+        }
     }
     
     await setDoc(doc(db, 'config', 'welcomeMessage'), dataToSave, { merge: true });
@@ -2547,5 +2568,3 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
-
-    
