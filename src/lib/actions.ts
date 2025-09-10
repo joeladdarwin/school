@@ -11,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -197,6 +197,11 @@ const defaultSupportStaffConfig: SupportStaffConfig = {
         shiftManagement: { enabled: true, label: "Shift Management", description: "View and manage work shifts." },
         emergencyProtocols: { enabled: true, label: "Emergency Protocols", description: "Access emergency contact lists and protocols." }
     }
+};
+
+const defaultLanguageConfig: LanguageConfig = {
+    enabled: false,
+    secondLanguage: null,
 };
 
 const defaultMetadata: { [key: string]: PageMetadata } = {
@@ -1162,6 +1167,29 @@ export async function updateSupportStaffConfigAction(newConfig: SupportStaffConf
         return { success: false, message: 'Failed to update configuration.' };
     }
 }
+
+// Language Configuration Actions
+export async function getLanguageConfig(): Promise<LanguageConfig> {
+    return seedDocument<LanguageConfig>('configuration', 'language', defaultLanguageConfig);
+}
+
+const languageConfigSchema = z.object({
+  enabled: z.boolean(),
+  secondLanguage: z.string().nullable(),
+});
+
+export async function updateLanguageConfigAction(config: LanguageConfig) {
+    try {
+        const validatedConfig = languageConfigSchema.parse(config);
+        await setDoc(doc(db, 'configuration', 'language'), validatedConfig);
+        revalidatePath('/admin/dashboard/settings');
+        revalidatePath('/', 'layout');
+        return { success: true, message: 'Language configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update language configuration.' };
+    }
+}
+
 
 // Menu Configuration Actions
 export async function getMenuConfig(): Promise<MenuConfig> {

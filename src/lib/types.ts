@@ -511,6 +511,11 @@ export type MenuConfig = {
     manageManager: MenuItemConfig;
 };
 
+export type LanguageConfig = {
+  enabled: boolean;
+  secondLanguage: string | null;
+};
+
 // SEO Types
 export type PageMetadata = {
     title: string;
