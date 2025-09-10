@@ -1,8 +1,7 @@
 
-
 "use client";
 
-import { useState, useEffect, useActionState, useTransition, ChangeEvent, useRef, useMemo } from 'react';
+import { useState, useEffect, useTransition, useMemo, useRef, ChangeEvent } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -48,16 +47,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useFormStatus } from 'react-dom';
-import { format, parse } from 'date-fns';
+import { useForm, Controller, useFormState } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useForm, Controller } from 'react-hook-form';
+import { format, parse } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Papa from 'papaparse';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
-
 
 const staffMemberSchema = z.object({
     id: z.string().optional(),
@@ -108,7 +105,7 @@ const staffFields: { key: keyof StaffMember; label: string }[] = [
 ];
 
 
-function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember | null, onFormSubmit: (data: FormData) => void }) {
+function StaffForm({ editingStaff, onFormSubmit, onFormCancel }: { editingStaff: StaffMember | null, onFormSubmit: (data: FormData) => void, onFormCancel: () => void }) {
     const { register, handleSubmit, formState: { errors }, setValue, watch, control } = useForm<StaffFormData>({
         resolver: zodResolver(staffMemberSchema),
         defaultValues: {
@@ -122,17 +119,18 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
             gender: editingStaff?.gender,
             maritalStatus: editingStaff?.maritalStatus,
             role: editingStaff?.role,
-            educationalQualification: editingStaff?.educationalQualification,
-            contactNumber: editingStaff?.contactNumber,
-            alternateContactNumber: editingStaff?.alternateContactNumber,
-            department: editingStaff?.department,
-            experienceInYears: editingStaff?.experienceInYears,
-            emergencyContactName: editingStaff?.emergencyContactName,
-            emergencyContactNumber: editingStaff?.emergencyContactNumber,
+            educationalQualification: editingStaff?.educationalQualification || '',
+            contactNumber: editingStaff?.contactNumber || '',
+            alternateContactNumber: editingStaff?.alternateContactNumber || '',
+            department: editingStaff?.department || '',
+            experienceInYears: editingStaff?.experienceInYears || 0,
+            emergencyContactName: editingStaff?.emergencyContactName || '',
+            emergencyContactNumber: editingStaff?.emergencyContactNumber || '',
         },
-        mode: 'onChange' // Validate on change
+        mode: 'onChange'
     });
-    const { pending } = useFormStatus();
+    
+    const { isSubmitting } = useFormState({ control });
     const { toast } = useToast();
 
     const firstName = watch("firstName");
@@ -172,7 +170,7 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
     return (
         <form onSubmit={handleSubmit(processSubmit)}>
             <div className="py-4 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-1">
                         <Label htmlFor="firstName">First Name</Label>
                         <Input id="firstName" {...register("firstName")} className={cn(errors.firstName && "border-destructive")} />
@@ -188,8 +186,7 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
                         {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
                     </div>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
                         <Label htmlFor="dateOfBirth">Date of Birth</Label>
                         <Input id="dateOfBirth" type="date" {...register("dateOfBirth")} className={cn(errors.dateOfBirth && "border-destructive")} />
@@ -210,75 +207,11 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
                         {errors.gender && <p className="text-sm text-destructive">{errors.gender.message}</p>}
                     </div>
                 </div>
-                
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                        <Label htmlFor="maritalStatus">Marital Status</Label>
-                        <Controller name="maritalStatus" control={control} render={({ field }) => (
-                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <SelectTrigger className={cn(errors.maritalStatus && "border-destructive")}><SelectValue placeholder="Select Status" /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Single">Single</SelectItem>
-                                    <SelectItem value="Married">Married</SelectItem>
-                                    <SelectItem value="Other">Other</SelectItem>
-                                </SelectContent>
-                            </Select>
-                         )} />
-                         {errors.maritalStatus && <p className="text-sm text-destructive">{errors.maritalStatus.message}</p>}
-                    </div>
-                    <div className="space-y-1">
-                        <Label htmlFor="role">Role</Label>
-                         <Controller name="role" control={control} render={({ field }) => (
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <SelectTrigger className={cn(errors.role && "border-destructive")}><SelectValue placeholder="Select a role" /></SelectTrigger>
-                                <SelectContent>
-                                    {schoolRoles.map(role => (
-                                        <SelectItem key={role} value={role}>{role}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                         )} />
-                        {errors.role && <p className="text-sm text-destructive">{errors.role.message}</p>}
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                        <Label htmlFor="department">Department</Label>
-                        <Input id="department" placeholder="e.g., Mathematics, Science" {...register("department")} className={cn(errors.department && "border-destructive")} />
-                        {errors.department && <p className="text-sm text-destructive">{errors.department.message}</p>}
-                    </div>
-                    <div className="space-y-1">
-                        <Label htmlFor="educationalQualification">Educational Qualification</Label>
-                        <Input id="educationalQualification" {...register("educationalQualification")} className={cn(errors.educationalQualification && "border-destructive")} />
-                        {errors.educationalQualification && <p className="text-sm text-destructive">{errors.educationalQualification.message}</p>}
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                        <Label htmlFor="contactNumber">Contact Number</Label>
-                        <Input id="contactNumber" type="tel" {...register("contactNumber")} className={cn(errors.contactNumber && "border-destructive")} />
-                        {errors.contactNumber && <p className="text-sm text-destructive">{errors.contactNumber.message}</p>}
-                    </div>
-                    <div className="space-y-1">
-                        <Label htmlFor="alternateContactNumber">Alternate Contact Number</Label>
-                        <Input id="alternateContactNumber" type="tel" {...register("alternateContactNumber")} />
-                    </div>
-                </div>
-
-                <div className="space-y-1">
-                    <Label htmlFor="experienceInYears">Experience (in years)</Label>
-                    <Input id="experienceInYears" type="number" {...register("experienceInYears")} className={cn(errors.experienceInYears && "border-destructive")} />
-                    {errors.experienceInYears && <p className="text-sm text-destructive">{errors.experienceInYears.message}</p>}
-                </div>
-                
                 <div className="space-y-1">
                     <Label htmlFor="email">Email</Label>
                     <Input id="email" type="email" placeholder="Used for notifications" {...register("email")} className={cn(errors.email && "border-destructive")} />
                     {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
                 </div>
-
                 <div className="border-t pt-4 mt-4 space-y-4">
                     <p className="text-sm font-semibold mb-2">Login Credentials</p>
                     <div className="space-y-1">
@@ -293,7 +226,6 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
                         <Input id="loginId" {...register("loginId")} readOnly={!!editingStaff} className={cn(errors.loginId && "border-destructive")} />
                         {errors.loginId && <p className="text-sm text-destructive">{errors.loginId.message}</p>}
                     </div>
-
                     <div className="space-y-1">
                         <div className="flex items-center justify-between">
                             <Label htmlFor="password">Password</Label>
@@ -307,31 +239,13 @@ function StaffForm({ editingStaff, onFormSubmit }: { editingStaff: StaffMember |
                         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
                     </div>
                 </div>
-
-                <div className="border-t pt-4 mt-4">
-                    <p className="text-sm font-semibold mb-2">Emergency Contact</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                            <Label htmlFor="emergencyContactName">Contact Name</Label>
-                            <Input id="emergencyContactName" {...register("emergencyContactName")} className={cn(errors.emergencyContactName && "border-destructive")} />
-                             {errors.emergencyContactName && <p className="text-sm text-destructive">{errors.emergencyContactName.message}</p>}
-                        </div>
-                        <div className="space-y-1">
-                            <Label htmlFor="emergencyContactNumber">Contact Number</Label>
-                            <Input id="emergencyContactNumber" type="tel" {...register("emergencyContactNumber")} className={cn(errors.emergencyContactNumber && "border-destructive")} />
-                            {errors.emergencyContactNumber && <p className="text-sm text-destructive">{errors.emergencyContactNumber.message}</p>}
-                        </div>
-                    </div>
-                </div>
             </div>
             <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline" type="button">Cancel</Button>
-                </DialogClose>
-                 <Button type="submit" disabled={pending}>
+                <Button variant="outline" type="button" onClick={onFormCancel}>Cancel</Button>
+                 <Button type="submit" disabled={isSubmitting}>
                     {editingStaff 
-                        ? (pending ? 'Saving...' : 'Save Changes')
-                        : (pending ? 'Adding Staff...' : 'Add Staff')
+                        ? (isSubmitting ? 'Saving...' : 'Save Changes')
+                        : (isSubmitting ? 'Adding Staff...' : 'Add Staff')
                     }
                 </Button>
             </DialogFooter>
@@ -355,12 +269,10 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         ];
         
         const csv = Papa.unparse([headers]);
-
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", "staff_upload_template.csv");
+        link.href = URL.createObjectURL(blob);
+        link.download = "staff_upload_template.csv";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -379,9 +291,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
             toast({ title: "No file selected", description: "Please select a CSV file to upload.", variant: "destructive" });
             return;
         }
-
         setIsProcessing(true);
-        
         Papa.parse(file, {
             header: true,
             skipEmptyLines: true,
@@ -427,7 +337,7 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
                 }
                 
                 onUploadSuccess();
-                setTimeout(() => resetDialog(), 2000);
+                setTimeout(resetDialog, 2000);
             },
             error: (error) => {
                 toast({ title: "Parsing Error", description: `Failed to parse CSV file: ${error.message}`, variant: "destructive" });
@@ -448,9 +358,8 @@ function BulkUploadDialog({ open, onOpenChange, onUploadSuccess }: { open: boole
         const csv = Papa.unparse(credentials);
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", "new_staff_credentials.csv");
+        link.href = URL.createObjectURL(blob);
+        link.download = "new_staff_credentials.csv";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -622,9 +531,8 @@ export default function ManageStaffPage() {
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", `staff_directory_export_${new Date().toISOString().split('T')[0]}.csv`);
+        link.href = URL.createObjectURL(blob);
+        link.download = `staff_directory_export_${new Date().toISOString().split('T')[0]}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -728,7 +636,11 @@ export default function ManageStaffPage() {
                             {editingStaff ? 'Update the details for this staff member.' : 'Enter the details for the new staff member.'}
                         </DialogDescription>
                     </DialogHeader>
-                    <StaffForm editingStaff={editingStaff} onFormSubmit={handleFormSubmit} />
+                    <StaffForm 
+                        editingStaff={editingStaff} 
+                        onFormSubmit={handleFormSubmit}
+                        onFormCancel={() => setIsModalOpen(false)}
+                    />
                 </DialogContent>
             </Dialog>
 

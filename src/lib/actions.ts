@@ -1237,11 +1237,8 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
     if (typeof window === 'undefined') {
-        // This is a server-side render, we can't access localStorage.
-        // In a real app, you would get this from the session/cookie.
         return null;
     }
-    
     const loginId = localStorage.getItem('teacherUsername');
     if (!loginId) return null;
     
@@ -1348,7 +1345,6 @@ const singleStaffMemberSchema = z.object({
 
 export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUploadData) {
     try {
-        // Prepare data for validation, allowing empty strings for optional fields
         const dataToValidate = {
             ...staffData,
             middleName: staffData.middleName || null,

@@ -1,6 +1,6 @@
 
 
-"use client";
+'use client';
 
 import { useState, useTransition } from "react";
 import type { ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig } from "@/lib/types";
