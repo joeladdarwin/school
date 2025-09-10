@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
-import { useEffect, useRef } from "react";
-import { addAchievementAction, updateAchievementAction } from "@/lib/actions";
+import { useEffect as useReactEffect, useRef } from "react";
+import { addAchievementAction, updateAchievementAction, getLanguageConfig } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Terminal } from "lucide-react";
-import type { Achievement, AchievementCategory } from "@/lib/types";
+import type { Achievement, AchievementCategory, LanguageConfig } from "@/lib/types";
 import Image from "next/image";
 
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
@@ -36,8 +36,13 @@ export function AchievementForm({ onFormSuccess, achievementToEdit }: { onFormSu
   const action = achievementToEdit ? updateAchievementAction : addAchievementAction;
   const [state, formAction] = useActionState(action, { message: "", errors: {} });
   const formRef = useRef<HTMLFormElement>(null);
+  const [langConfig, setLangConfig] = useState<LanguageConfig | null>(null);
 
   useEffect(() => {
+    getLanguageConfig().then(setLangConfig);
+  }, []);
+
+  useReactEffect(() => {
     if (state.message && !state.errors) {
       formRef.current?.reset();
       if (onFormSuccess) {
@@ -46,14 +51,31 @@ export function AchievementForm({ onFormSuccess, achievementToEdit }: { onFormSu
     }
   }, [state, onFormSuccess]);
 
+  const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;
+  const langKey = langConfig?.secondLanguage as keyof typeof achievementToEdit;
+  const languageMap: Record<string, string> = {
+    'hi': 'Hindi',
+    'ta': 'Tamil',
+    'ml': 'Malayalam',
+  };
+  const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
+
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
       {achievementToEdit && <input type="hidden" name="id" value={achievementToEdit.id} />}
       
-      <div className="space-y-2">
-        <Label htmlFor="title">Achievement Title</Label>
-        <Input id="title" name="title" defaultValue={achievementToEdit?.title} />
-        {state?.errors?.title && <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+            <Label htmlFor="title">Achievement Title {secondLanguageEnabled && '(English)'}</Label>
+            <Input id="title" name="title" defaultValue={achievementToEdit?.title} />
+            {state?.errors?.title && <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>}
+        </div>
+         {secondLanguageEnabled && (
+            <div className="space-y-2">
+                <Label htmlFor={`title_${langKey}`}>Achievement Title ({langName})</Label>
+                <Input id={`title_${langKey}`} name={`title_${langKey}`} defaultValue={achievementToEdit?.[`title_${langKey}`]} />
+            </div>
+         )}
       </div>
 
       <div className="space-y-2">
@@ -84,10 +106,18 @@ export function AchievementForm({ onFormSuccess, achievementToEdit }: { onFormSu
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
-        <Textarea id="description" name="description" rows={4} defaultValue={achievementToEdit?.description} />
-        {state?.errors?.description && <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+            <Label htmlFor="description">Description {secondLanguageEnabled && '(English)'}</Label>
+            <Textarea id="description" name="description" rows={4} defaultValue={achievementToEdit?.description} />
+            {state?.errors?.description && <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>}
+        </div>
+         {secondLanguageEnabled && (
+            <div className="space-y-2">
+                <Label htmlFor={`description_${langKey}`}>Description ({langName})</Label>
+                <Textarea id={`description_${langKey}`} name={`description_${langKey}`} rows={4} defaultValue={achievementToEdit?.[`description_${langKey}`]} />
+            </div>
+         )}
       </div>
 
       <div className="space-y-2">

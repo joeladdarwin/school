@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition, useEffect } from "react";
 import { useFormStatus } from "react-dom";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { addEventAction, updateEventAction } from "@/lib/actions";
+import { useEffect as useReactEffect, useRef } from "react";
+import { addEventAction, updateEventAction, getLanguageConfig } from "@/lib/actions";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal, Sparkles } from "lucide-react";
-import type { Event } from "@/lib/types";
+import type { Event, LanguageConfig } from "@/lib/types";
 import Image from "next/image";
 import { generateEventDescription } from "@/ai/flows/generate-event-description";
 
@@ -44,6 +44,11 @@ export function EventForm({
   const [title, setTitle] = useState(eventToEdit?.title || '');
   const [description, setDescription] = useState(eventToEdit?.description || '');
   const [isGenerating, startGeneratingTransition] = useTransition();
+  const [langConfig, setLangConfig] = useState<LanguageConfig | null>(null);
+
+  useEffect(() => {
+    getLanguageConfig().then(setLangConfig);
+  }, []);
 
   const handleGenerateDescription = () => {
     startGeneratingTransition(async () => {
@@ -54,7 +59,7 @@ export function EventForm({
     });
   };
 
-  useEffect(() => {
+  useReactEffect(() => {
     if (state.message && !state.errors) {
       formRef.current?.reset();
       if (onEventAdded) {
@@ -63,23 +68,38 @@ export function EventForm({
     }
   }, [state, onEventAdded]);
 
+  const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;
+  const langKey = langConfig?.secondLanguage as keyof typeof eventToEdit;
+  const languageMap: Record<string, string> = {
+    'hi': 'Hindi',
+    'ta': 'Tamil',
+    'ml': 'Malayalam',
+  };
+  const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
+
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
       {eventToEdit && <input type="hidden" name="id" value={eventToEdit.id} />}
-      <div className="space-y-2">
-        <Label htmlFor="title">Event Title</Label>
-        <Input 
-          id="title" 
-          name="title" 
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={100} 
-        />
-        <p className="text-xs text-muted-foreground text-right">Max 100 characters</p>
-        {state?.errors?.title && (
-          <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+            <Label htmlFor="title">Event Title {secondLanguageEnabled && '(English)'}</Label>
+            <Input 
+            id="title" 
+            name="title" 
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={100} 
+            />
+            {state?.errors?.title && <p className="text-sm text-destructive">{state.errors.title.join(", ")}</p>}
+        </div>
+        {secondLanguageEnabled && (
+            <div className="space-y-2">
+                <Label htmlFor={`title_${langKey}`}>Event Title ({langName})</Label>
+                <Input id={`title_${langKey}`} name={`title_${langKey}`} defaultValue={eventToEdit?.[`title_${langKey}`]} maxLength={100} />
+            </div>
         )}
       </div>
+      <p className="text-xs text-muted-foreground text-right -mt-4">Max 100 characters</p>
 
       <div className="space-y-2">
         <Label htmlFor="date">Event Date</Label>
@@ -88,34 +108,40 @@ export function EventForm({
           <p className="text-sm text-destructive">{state.errors.date.join(", ")}</p>
         )}
       </div>
-
-      <div className="space-y-2">
-        <div className="flex justify-between items-center">
-            <Label htmlFor="description">Event Description</Label>
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleGenerateDescription}
-                disabled={isGenerating || !title}
-            >
-                <Sparkles className="mr-2 h-4 w-4" />
-                {isGenerating ? 'Generating...' : 'Generate with AI'}
-            </Button>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+            <div className="flex justify-between items-center">
+                <Label htmlFor="description">Event Description {secondLanguageEnabled && '(English)'}</Label>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleGenerateDescription}
+                    disabled={isGenerating || !title}
+                >
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    {isGenerating ? 'Generating...' : 'Generate with AI'}
+                </Button>
+            </div>
+            <Textarea 
+                id="description" 
+                name="description" 
+                rows={5} 
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={500} 
+            />
+             {state?.errors?.description && <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>}
         </div>
-        <Textarea 
-            id="description" 
-            name="description" 
-            rows={5} 
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={500} 
-        />
-        <p className="text-xs text-muted-foreground text-right">Max 500 characters</p>
-        {state?.errors?.description && (
-          <p className="text-sm text-destructive">{state.errors.description.join(", ")}</p>
-        )}
+         {secondLanguageEnabled && (
+            <div className="space-y-2">
+                <Label htmlFor={`description_${langKey}`}>Event Description ({langName})</Label>
+                <Textarea id={`description_${langKey}`} name={`description_${langKey}`} rows={5} defaultValue={eventToEdit?.[`description_${langKey}`]} maxLength={500} />
+            </div>
+         )}
       </div>
+      <p className="text-xs text-muted-foreground text-right -mt-4">Max 500 characters</p>
       
       {showImageFields && (
         <>

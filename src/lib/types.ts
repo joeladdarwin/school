@@ -29,6 +29,8 @@ export type Event = {
   description_hi?: string;
   title_ta?: string;
   description_ta?: string;
+  title_ml?: string;
+  description_ml?: string;
 };
 
 export type Faculty = {
@@ -42,6 +44,8 @@ export type Faculty = {
   title_hi?: string;
   name_ta?: string;
   title_ta?: string;
+  name_ml?: string;
+  title_ml?: string;
 };
 
 export type Course = {
@@ -54,6 +58,8 @@ export type Course = {
   description_hi?: string;
   title_ta?: string;
   description_ta?: string;
+  title_ml?: string;
+  description_ml?: string;
 };
 
 export type Department = {
@@ -74,6 +80,8 @@ export type ContactInfo = {
     address_hi?: string;
     name_ta?: string;
     address_ta?: string;
+    name_ml?: string;
+    address_ml?: string;
 }
 
 export type AdmissionStep = {
@@ -109,6 +117,10 @@ export type AboutUsContent = {
     vision_ta?: string;
     values_ta?: string;
     history_ta?: string;
+    mission_ml?: string;
+    vision_ml?: string;
+    values_ml?: string;
+    history_ml?: string;
 }
 
 export type AchievementCategory = "Sports" | "Cultural" | "Educational";
@@ -126,6 +138,8 @@ export type Achievement = {
     description_hi?: string;
     title_ta?: string;
     description_ta?: string;
+    title_ml?: string;
+    description_ml?: string;
 };
 
 export type Resource = {
@@ -344,6 +358,8 @@ export type Announcement = {
     message_hi?: string;
     title_ta?: string;
     message_ta?: string;
+    title_ml?: string;
+    message_ml?: string;
 };
 
 

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Trash2, Edit } from "lucide-react";
-import type { Course, Faculty, StaffMember } from "@/lib/types";
+import type { Course, Faculty, StaffMember, LanguageConfig } from "@/lib/types";
 import {
   Table,
   TableHeader,
@@ -40,7 +40,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { addDepartmentAction, deleteDepartmentAction, saveStaffAction, deleteStaffAction, getAcademicsContent, getStaffDirectory } from "@/lib/actions";
+import { addDepartmentAction, deleteDepartmentAction, saveStaffAction, deleteStaffAction, getAcademicsContent, getStaffDirectory, getLanguageConfig } from "@/lib/actions";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
     Select,
@@ -49,21 +49,25 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "../ui/textarea";
 
 
 export function AcademicsPageClient({ initialDepartments }: { initialDepartments: Course[] }) {
     const [departments, setDepartments] = useState<Course[]>(initialDepartments);
     const [staffDirectory, setStaffDirectory] = useState<StaffMember[]>([]);
     const [isPending, startTransition] = useTransition();
+    const [langConfig, setLangConfig] = useState<LanguageConfig | null>(null);
 
     const refreshData = () => {
         startTransition(async () => {
-            const [updatedDepts, updatedStaff] = await Promise.all([
+            const [updatedDepts, updatedStaff, langConf] = await Promise.all([
                 getAcademicsContent(),
                 getStaffDirectory(),
+                getLanguageConfig(),
             ]);
             setDepartments(updatedDepts);
             setStaffDirectory(updatedStaff);
+            setLangConfig(langConf);
         });
     };
     
@@ -160,6 +164,15 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
             setDeletingStaff(null);
         });
     };
+    
+    const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;
+    const langKey = langConfig?.secondLanguage;
+    const languageMap: Record<string, string> = {
+        'hi': 'Hindi',
+        'ta': 'Tamil',
+        'ml': 'Malayalam',
+    };
+    const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
 
     return (
         <div className="space-y-8">
@@ -169,22 +182,30 @@ export function AcademicsPageClient({ initialDepartments }: { initialDepartments
                     <CardDescription>Create a new department to be displayed on the academics page.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form action={addDeptFormAction} className="flex flex-wrap items-end gap-4">
-                        <div className="flex-grow space-y-2 min-w-[200px]">
-                            <Label htmlFor="title">Department Name</Label>
-                            <Input 
-                                id="title" 
-                                name="title"
-                                placeholder="e.g., Department of History"
-                             />
+                    <form action={addDeptFormAction} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="title">Department Name {secondLanguageEnabled && '(English)'}</Label>
+                                <Input id="title" name="title" placeholder="e.g., Department of History" />
+                            </div>
+                            {secondLanguageEnabled && (
+                                <div className="space-y-2">
+                                    <Label htmlFor={`title_${langKey}`}>Department Name ({langName})</Label>
+                                    <Input id={`title_${langKey}`} name={`title_${langKey}`} />
+                                </div>
+                            )}
                         </div>
-                         <div className="flex-grow space-y-2 min-w-[200px]">
-                            <Label htmlFor="description">Department Description</Label>
-                            <Input 
-                                id="description" 
-                                name="description"
-                                placeholder="A brief description of the department."
-                             />
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="description">Department Description {secondLanguageEnabled && '(English)'}</Label>
+                                <Textarea id="description" name="description" placeholder="A brief description of the department." />
+                            </div>
+                             {secondLanguageEnabled && (
+                                <div className="space-y-2">
+                                    <Label htmlFor={`description_${langKey}`}>Department Description ({langName})</Label>
+                                    <Textarea id={`description_${langKey}`} name={`description_${langKey}`} />
+                                </div>
+                            )}
                         </div>
                         <Button type="submit" disabled={isPending}>
                             <PlusCircle className="mr-2 h-4 w-4" /> {isPending ? 'Adding...' : 'Add Department'}
