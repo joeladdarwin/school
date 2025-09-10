@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import Autoplay from "embla-carousel-autoplay";
 import type { Announcement } from '@/lib/types';
+import { getSchoolName } from '@/lib/actions';
 
 export function HomePageContent({ welcomeMessage, bannerImages, announcements }: { welcomeMessage: any, bannerImages: string[], announcements: Announcement[] }) {
   const { t, i18n } = useTranslation();
@@ -21,8 +22,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
 
   useEffect(() => {
     setIsClient(true);
-    // You might want to fetch school name dynamically as well
-    // getSchoolName().then(setSchoolName); 
+    getSchoolName().then(setSchoolName); 
   }, []);
 
   useEffect(() => {

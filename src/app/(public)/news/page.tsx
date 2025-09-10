@@ -11,12 +11,18 @@ import { useEffect, useState, useMemo } from "react";
 import type { Event } from "@/lib/types";
 
 export default function NewsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [events, setEvents] = useState<Event[]>([]);
+  const currentLang = i18n.language;
 
   useEffect(() => {
     getEvents().then(setEvents);
   }, []);
+
+  const getTranslated = (event: Event, field: keyof Event) => {
+    const translatedField = `${field}_${currentLang}` as keyof Event;
+    return event[translatedField] || event[field];
+  };
 
   const pastAndCurrentEvents = useMemo(() => {
     return events
@@ -37,26 +43,30 @@ export default function NewsPage() {
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {pastAndCurrentEvents.map((event) => (
-          <Card key={event.id} className="flex flex-col">
-            <CardHeader>
-              <div className="relative aspect-video mb-4">
-                <Image 
-                  src={event.image} 
-                  alt={event.title} 
-                  data-ai-hint={event.imageHint}
-                  fill
-                  className="rounded-md object-cover" 
-                />
-              </div>
-              <CardTitle className="font-headline">{t(event.title)}</CardTitle>
-              <CardDescription>{t(event.description)}</CardDescription> 
-            </CardHeader>
-            <CardFooter className="mt-auto">
-              <Badge variant="outline">{format(new Date(event.date), t('dateFormat'))}</Badge>
-            </CardFooter>
-          </Card>
-        ))}
+        {pastAndCurrentEvents.map((event) => {
+            const title = getTranslated(event, 'title') as string;
+            const description = getTranslated(event, 'description') as string;
+            return (
+              <Card key={event.id} className="flex flex-col">
+                <CardHeader>
+                  <div className="relative aspect-video mb-4">
+                    <Image 
+                      src={event.image} 
+                      alt={title} 
+                      data-ai-hint={event.imageHint}
+                      fill
+                      className="rounded-md object-cover" 
+                    />
+                  </div>
+                  <CardTitle className="font-headline">{title}</CardTitle>
+                  <CardDescription>{description}</CardDescription> 
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <Badge variant="outline">{format(new Date(event.date), t('dateFormat'))}</Badge>
+                </CardFooter>
+              </Card>
+            )
+        })}
          {pastAndCurrentEvents.length === 0 && (
           <div className="md:col-span-2 lg:col-span-3 text-center py-12">
             <p className="text-muted-foreground text-lg">No past or current events found.</p>

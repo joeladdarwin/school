@@ -1,28 +1,41 @@
 
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, Eye, BookOpen } from "lucide-react";
 import Image from "next/image";
 import { getAboutUsContent, getSchoolName } from "@/lib/actions";
-import type { Metadata } from 'next';
+import { useTranslation } from "react-i18next";
+import { useEffect, useState } from "react";
+import type { AboutUsContent } from "@/lib/types";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const schoolName = await getSchoolName();
-  const content = await getAboutUsContent();
-  return {
-    title: `About Us | ${schoolName}`,
-    description: content.mission,
+export default function AboutPage() {
+  const { t, i18n } = useTranslation();
+  const [content, setContent] = useState<AboutUsContent | null>(null);
+
+  useEffect(() => {
+    getAboutUsContent().then(setContent);
+  }, []);
+
+  const currentLang = i18n.language;
+  
+  const getTranslated = (field: keyof AboutUsContent, fallback: string) => {
+    if (!content) return fallback;
+    const translatedField = `${field}_${currentLang}` as keyof AboutUsContent;
+    return content[translatedField] || content[field] || fallback;
   };
-}
 
-export default async function AboutPage() {
-  const content = await getAboutUsContent();
+  if (!content) {
+    // You can return a loading skeleton here
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">About us</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('aboutUs')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          Dedicated to fostering a vibrant learning community where students can achieve their full potential.
+          {t('aboutPageDescription')}
         </p>
       </div>
 
@@ -32,11 +45,11 @@ export default async function AboutPage() {
             <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
               <Target className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="font-headline">Our Mission</CardTitle>
+            <CardTitle className="font-headline">{t('missionTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              {content.mission}
+              {getTranslated('mission', '')}
             </p>
           </CardContent>
         </Card>
@@ -45,11 +58,11 @@ export default async function AboutPage() {
             <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
               <Eye className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="font-headline">Our Vision</CardTitle>
+            <CardTitle className="font-headline">{t('visionTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              {content.vision}
+              {getTranslated('vision', '')}
             </p>
           </CardContent>
         </Card>
@@ -58,11 +71,11 @@ export default async function AboutPage() {
             <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
               <BookOpen className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="font-headline">Our Values</CardTitle>
+            <CardTitle className="font-headline">{t('valuesTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              {content.values}
+              {getTranslated('values', '')}
             </p>
           </CardContent>
         </Card>
@@ -71,9 +84,9 @@ export default async function AboutPage() {
       <Card className="overflow-hidden">
         <div className="grid md:grid-cols-2">
             <div className="p-8 md:p-12">
-                <h2 className="text-3xl font-bold font-headline mb-4">Our History</h2>
+                <h2 className="text-3xl font-bold font-headline mb-4">{t('historyTitle')}</h2>
                 <div className="space-y-4 text-muted-foreground whitespace-pre-wrap">
-                  {content.history}
+                  {getTranslated('history', '')}
                 </div>
             </div>
              <div className="relative min-h-[200px] md:min-h-0">

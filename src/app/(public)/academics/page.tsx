@@ -12,18 +12,26 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAcademicsContent } from "@/lib/actions";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import type { Course } from "@/lib/types";
-
-// This is now a client component, metadata needs to be in a parent layout or handled differently.
-// For this app structure, we will manage metadata in the parent layout or move it to a server component if needed.
+import type { Course, Faculty } from "@/lib/types";
 
 export default function AcademicsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);
+  const currentLang = i18n.language;
 
   useEffect(() => {
     getAcademicsContent().then(setCourses);
   }, []);
+
+  const getTranslatedCourse = (course: Course, field: keyof Course) => {
+    const translatedField = `${field}_${currentLang}` as keyof Course;
+    return course[translatedField] || course[field];
+  };
+
+  const getTranslatedFaculty = (faculty: Faculty, field: keyof Faculty) => {
+    const translatedField = `${field}_${currentLang}` as keyof Faculty;
+    return faculty[translatedField] || faculty[field];
+  };
 
   return (
     <div className="container py-12 md:py-24 space-y-16">
@@ -39,11 +47,11 @@ export default function AcademicsPage() {
           {courses.map((course) => (
             <AccordionItem key={course.id} value={course.id}>
               <AccordionTrigger className="text-xl font-headline hover:no-underline">
-                {course.title}
+                {getTranslatedCourse(course, 'title')}
               </AccordionTrigger>
               <AccordionContent>
                 <div className="p-4 bg-background rounded-b-md">
-                  <p className="text-base text-muted-foreground mb-6">{course.description}</p>
+                  <p className="text-base text-muted-foreground mb-6">{getTranslatedCourse(course, 'description')}</p>
                   
                   <h3 className="text-lg font-semibold mb-4 font-headline">{t('facultyTitle')}</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -55,8 +63,8 @@ export default function AcademicsPage() {
                               <AvatarFallback>{person.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="font-semibold">{person.name}</p>
-                                <p className="text-sm text-muted-foreground">{person.title}</p>
+                                <p className="font-semibold">{getTranslatedFaculty(person, 'name')}</p>
+                                <p className="text-sm text-muted-foreground">{getTranslatedFaculty(person, 'title')}</p>
                             </div>
                         </CardContent>
                       </Card>

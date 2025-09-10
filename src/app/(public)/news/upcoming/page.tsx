@@ -10,9 +10,10 @@ import { useTranslation } from 'react-i18next';
 import { format, addMonths, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
 
 export default function UpcomingEventsPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const today = new Date();
     const sixMonthsFromNow = addMonths(today, 6);
+    const currentLang = i18n.language;
 
     const [events, setEvents] = useState<Event[]>([]);
     const [date, setDate] = useState<Date | undefined>(today);
@@ -21,6 +22,11 @@ export default function UpcomingEventsPage() {
     useEffect(() => {
         getEvents().then(setEvents);
     }, []);
+
+    const getTranslated = (event: Event, field: keyof Event) => {
+        const translatedField = `${field}_${currentLang}` as keyof Event;
+        return event[translatedField] || event[field];
+    };
 
     const upcomingEvents = useMemo(() => {
         return events.filter(event => {
@@ -82,8 +88,8 @@ export default function UpcomingEventsPage() {
                             {eventsForSelectedDay.length > 0 ? (
                                 eventsForSelectedDay.map(event => (
                                     <div key={event.id} className="p-4 bg-muted rounded-lg">
-                                        <h3 className="font-semibold">{t(event.title)}</h3>
-                                        <p className="text-sm text-muted-foreground">{t(event.description)}</p>
+                                        <h3 className="font-semibold">{getTranslated(event, 'title')}</h3>
+                                        <p className="text-sm text-muted-foreground">{getTranslated(event, 'description')}</p>
                                     </div>
                                 ))
                             ) : (

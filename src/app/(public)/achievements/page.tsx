@@ -21,13 +21,19 @@ const categoryIcons: Record<AchievementCategory, React.ElementType> = {
 const categories: (AchievementCategory | 'All')[] = ["All", "Educational", "Sports", "Cultural"];
 
 export default function AchievementsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<AchievementCategory | 'All'>('All');
+  const currentLang = i18n.language;
 
   useEffect(() => {
     getAchievements().then(setAchievements);
   }, []);
+
+  const getTranslated = (achievement: Achievement, field: keyof Achievement) => {
+    const translatedField = `${field}_${currentLang}` as keyof Achievement;
+    return achievement[translatedField] || achievement[field];
+  };
 
   const filteredAchievements = useMemo(() => {
     const sorted = [...achievements].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -61,12 +67,15 @@ export default function AchievementsPage() {
       <div className="space-y-8">
         {filteredAchievements.map((achievement) => {
           const Icon = categoryIcons[achievement.category];
+          const title = getTranslated(achievement, 'title') as string;
+          const description = getTranslated(achievement, 'description') as string;
+
           return (
             <Card key={achievement.id} className="w-full max-w-4xl mx-auto overflow-hidden md:flex hover:shadow-lg transition-shadow">
                 <div className="md:w-1/3 relative min-h-[200px] md:min-h-0">
                     <Image 
                         src={achievement.image} 
-                        alt={achievement.title} 
+                        alt={title} 
                         data-ai-hint={`${achievement.category.toLowerCase()} achievement`}
                         fill 
                         className="object-cover" 
@@ -78,14 +87,14 @@ export default function AchievementsPage() {
                            <Badge variant="secondary">{achievement.category}</Badge>
                            <p className="text-sm text-muted-foreground">{format(new Date(achievement.date), t('dateFormat'))}</p>
                         </div>
-                        <CardTitle className="font-headline text-2xl">{achievement.title}</CardTitle>
+                        <CardTitle className="font-headline text-2xl">{title}</CardTitle>
                         <p className="font-semibold text-primary flex items-center gap-2">
                             <Award className="h-5 w-5" />
                             {achievement.studentName}
                         </p>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-muted-foreground">{achievement.description}</p>
+                        <p className="text-muted-foreground">{description}</p>
                     </CardContent>
                 </div>
             </Card>
