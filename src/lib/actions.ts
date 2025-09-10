@@ -11,7 +11,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -1719,7 +1719,7 @@ export async function getClasses(): Promise<TeacherClass[]> {
 const classSchema = z.object({
   name: z.string().min(3, "Standard name is required."),
   section: z.string().min(1, "Section is required."),
-  classTeacherId: z.string().optional(),
+  subjects: z.string().transform(val => JSON.parse(val) as SubjectTeacher[]),
 });
 
 const updateClassSchema = classSchema.extend({
@@ -1730,7 +1730,7 @@ export async function addClassAction(prevState: any, formData: FormData) {
     const rawData = {
         name: formData.get('name'),
         section: formData.get('section'),
-        classTeacherId: formData.get('classTeacherId'),
+        subjects: formData.get('subjects'),
     };
     const validatedFields = classSchema.safeParse(rawData);
 
@@ -1740,21 +1740,10 @@ export async function addClassAction(prevState: any, formData: FormData) {
 
     try {
         const id = `class-${Date.now()}`;
-        let teacherName: string | undefined = undefined;
-
-        if (validatedFields.data.classTeacherId && validatedFields.data.classTeacherId !== 'none') {
-            const allStaff = await getStaffDirectory();
-            const teacher = allStaff.find(s => s.id === validatedFields.data.classTeacherId);
-            if (teacher) {
-                teacherName = `${teacher.firstName} ${teacher.lastName}`;
-            }
-        }
-
         const newClass: Omit<TeacherClass, 'id'> = {
             name: validatedFields.data.name,
             section: validatedFields.data.section,
-            classTeacherId: validatedFields.data.classTeacherId,
-            classTeacherName: teacherName,
+            subjects: validatedFields.data.subjects,
             students: [],
         };
         await setDoc(doc(db, "Classroom", id), newClass);
@@ -1772,7 +1761,7 @@ export async function updateClassAction(prevState: any, formData: FormData) {
         id: formData.get('id'),
         name: formData.get('name'),
         section: formData.get('section'),
-        classTeacherId: formData.get('classTeacherId'),
+        subjects: formData.get('subjects'),
     };
     const validatedFields = updateClassSchema.safeParse(rawData);
 
@@ -1782,22 +1771,7 @@ export async function updateClassAction(prevState: any, formData: FormData) {
 
     try {
         const { id, ...dataToUpdate } = validatedFields.data;
-        let teacherName: string | undefined = undefined;
-
-        if (dataToUpdate.classTeacherId && dataToUpdate.classTeacherId !== 'none') {
-            const allStaff = await getStaffDirectory();
-            const teacher = allStaff.find(s => s.id === dataToUpdate.classTeacherId);
-            if (teacher) {
-                teacherName = `${teacher.firstName} ${teacher.lastName}`;
-            }
-        }
-        
-        const finalData = {
-            ...dataToUpdate,
-            classTeacherName: teacherName
-        }
-
-        await setDoc(doc(db, "Classroom", id), finalData, { merge: true });
+        await setDoc(doc(db, "Classroom", id), dataToUpdate, { merge: true });
         revalidatePath('/manager/dashboard/manage-class');
         return { message: `Class ${dataToUpdate.name} - ${dataToUpdate.section} updated successfully.`, errors: {} };
     } catch (error) {

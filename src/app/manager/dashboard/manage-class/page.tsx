@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect, useActionState, useTransition } from 'rea
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import type { TeacherClass, StaffMember } from "@/lib/types";
+import type { TeacherClass, StaffMember, SubjectTeacher } from "@/lib/types";
 import {
   Accordion,
   AccordionContent,
@@ -74,6 +74,12 @@ export default function ManageClassPage() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [classToDelete, setClassToDelete] = useState<TeacherClass | null>(null);
     
+    // State for subject management in the modal
+    const [subjects, setSubjects] = useState<SubjectTeacher[]>([]);
+    const [currentSubject, setCurrentSubject] = useState("");
+    const [currentTeacherId, setCurrentTeacherId] = useState("");
+    const [showAddSubject, setShowAddSubject] = useState(false);
+    
     // Action states for forms
     const [addActionState, addFormAction] = useActionState(addClassAction, { message: null, errors: {} });
     const [editActionState, editFormAction] = useActionState(updateClassAction, { message: null, errors: {} });
@@ -85,7 +91,7 @@ export default function ManageClassPage() {
                 getStaffDirectory(),
             ]);
             setClasses(fetchedClasses);
-            setStaff(fetchedStaff);
+            setStaff(fetchedStaff.filter(s => s.role === 'Teacher'));
         });
     };
 
@@ -93,31 +99,21 @@ export default function ManageClassPage() {
         fetchAllData();
     }, []);
     
-    useEffect(() => {
-        if(addActionState.message) {
-            if(addActionState.errors && Object.keys(addActionState.errors).length > 0) {
-                 toast({ title: 'Error', description: addActionState.message, variant: 'destructive' });
+    const handleFormSubmission = (state: { message: string | null, errors: any }) => {
+        if(state.message) {
+            if(state.errors && Object.keys(state.errors).length > 0) {
+                 toast({ title: 'Error', description: state.message, variant: 'destructive' });
             } else {
-                toast({ title: 'Success', description: addActionState.message });
-                setIsModalOpen(false);
-                fetchAllData();
-            }
-        }
-    }, [addActionState, toast]);
-
-    useEffect(() => {
-        if(editActionState.message) {
-            if(editActionState.errors && Object.keys(editActionState.errors).length > 0) {
-                 toast({ title: 'Error', description: editActionState.message, variant: 'destructive' });
-            } else {
-                toast({ title: 'Success', description: editActionState.message });
+                toast({ title: 'Success', description: state.message });
                 setIsModalOpen(false);
                 setEditingClass(null);
                 fetchAllData();
             }
         }
-    }, [editActionState, toast]);
+    }
 
+    useEffect(() => {if(addActionState.message) handleFormSubmission(addActionState)}, [addActionState]);
+    useEffect(() => {if(editActionState.message) handleFormSubmission(editActionState)}, [editActionState]);
 
     const groupedClasses = useMemo(() => {
         const groups: { [key: string]: TeacherClass[] } = {};
@@ -131,32 +127,23 @@ export default function ManageClassPage() {
         });
 
         return Object.entries(groups).sort((a,b) => {
-            const numA = parseInt(a[0].replace('Std ', ''), 10) || 0;
-            const numB = parseInt(b[0].replace('Std ', ''), 10) || 0;
+            const numA = parseInt(a[0].replace(/\D/g, ''), 10) || 0;
+            const numB = parseInt(b[0].replace(/\D/g, ''), 10) || 0;
             return numA - numB;
         });
     }, [classes]);
-
-    const availableTeachers = useMemo(() => {
-        const assignedTeacherIds = new Set(classes.map(c => c.classTeacherId).filter(Boolean));
-        return staff.filter(teacher => {
-            const isAssignableRole = teacher.role === 'Teacher' || teacher.role === 'Principal';
-            if (!isAssignableRole) return false;
-
-            const isAlreadyAssigned = assignedTeacherIds.has(teacher.id);
-            const isCurrentlyEditingThisTeacher = editingClass && teacher.id === editingClass.classTeacherId;
-
-            return !isAlreadyAssigned || isCurrentlyEditingThisTeacher;
-        });
-    }, [classes, staff, editingClass]);
     
     const openAddModal = () => {
         setEditingClass(null);
+        setSubjects([]);
+        setShowAddSubject(false);
         setIsModalOpen(true);
     }
     
     const openEditModal = (cls: TeacherClass) => {
         setEditingClass(cls);
+        setSubjects(cls.subjects || []);
+        setShowAddSubject(false);
         setIsModalOpen(true);
     }
 
@@ -176,6 +163,22 @@ export default function ManageClassPage() {
             setClassToDelete(null);
         });
     }
+
+    const handleAddSubject = () => {
+        if (currentSubject && currentTeacherId) {
+            const teacher = staff.find(s => s.id === currentTeacherId);
+            if (teacher) {
+                setSubjects(prev => [...prev, { subjectName: currentSubject, teacherId: currentTeacherId, teacherName: `${teacher.firstName} ${teacher.lastName}` }]);
+                setCurrentSubject("");
+                setCurrentTeacherId("");
+                setShowAddSubject(false);
+            }
+        }
+    };
+    
+    const handleDeleteSubject = (index: number) => {
+        setSubjects(prev => prev.filter((_, i) => i !== index));
+    };
 
     return (
         <div className="space-y-8">
@@ -199,7 +202,7 @@ export default function ManageClassPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {groupedClasses.length > 0 ? (
+                    {isPending ? <p>Loading...</p> : groupedClasses.length > 0 ? (
                         <Accordion type="multiple" className="w-full space-y-4">
                             {groupedClasses.map(([standard, sections]) => (
                                 <AccordionItem key={standard} value={standard} className="border rounded-lg">
@@ -211,7 +214,7 @@ export default function ManageClassPage() {
                                             <TableHeader>
                                                 <TableRow>
                                                     <TableHead>Section</TableHead>
-                                                    <TableHead>Class Teacher</TableHead>
+                                                    <TableHead>Subjects & Teachers</TableHead>
                                                     <TableHead className="text-right">Actions</TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -219,7 +222,13 @@ export default function ManageClassPage() {
                                                 {sections.map(section => (
                                                     <TableRow key={section.id}>
                                                         <TableCell className="font-medium">{section.section}</TableCell>
-                                                        <TableCell>{section.classTeacherName || 'Not Assigned'}</TableCell>
+                                                        <TableCell>
+                                                            {section.subjects && section.subjects.length > 0 ? (
+                                                                <ul className="list-disc pl-5">
+                                                                    {section.subjects.map((subj, i) => <li key={i}>{subj.subjectName} ({subj.teacherName})</li>)}
+                                                                </ul>
+                                                            ) : 'No subjects assigned'}
+                                                        </TableCell>
                                                         <TableCell className="text-right">
                                                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditModal(section)}>
                                                                 <Edit className="h-4 w-4"/>
@@ -245,7 +254,7 @@ export default function ManageClassPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <Dialog open={isModalOpen} onOpenChange={(isOpen) => { if (!isOpen) setEditingClass(null); setIsModalOpen(isOpen)}}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>{editingClass ? 'Edit Class' : 'Add New Class'}</DialogTitle>
@@ -255,6 +264,7 @@ export default function ManageClassPage() {
                     </DialogHeader>
                     <form action={editingClass ? editFormAction : addFormAction}>
                         {editingClass && <input type="hidden" name="id" value={editingClass.id} />}
+                        <input type="hidden" name="subjects" value={JSON.stringify(subjects)} />
                         <div className="py-4 space-y-4">
                             <div className="space-y-2">
                                <Label htmlFor="standard-name">Standard Name</Label>
@@ -267,20 +277,38 @@ export default function ManageClassPage() {
                                {(addActionState?.errors?.section || editActionState?.errors?.section) && <p className="text-sm text-destructive">Section is required.</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="class-teacher">Class Teacher</Label>
-                                <Select name="classTeacherId" defaultValue={editingClass?.classTeacherId}>
-                                    <SelectTrigger id="class-teacher">
-                                        <SelectValue placeholder="Select a teacher (optional)" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="none">None</SelectItem>
-                                        {availableTeachers.map((teacher) => (
-                                            <SelectItem key={teacher.id} value={teacher.id}>
-                                                {teacher.firstName} {teacher.lastName}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Label>Subjects & Teachers</Label>
+                                <div className="space-y-2 rounded-md border p-2">
+                                    {subjects.map((s, index) => (
+                                        <div key={index} className="flex items-center justify-between text-sm p-1 bg-muted rounded-md">
+                                            <span><strong>{s.subjectName}</strong> - {s.teacherName}</span>
+                                            <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleDeleteSubject(index)}><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                                        </div>
+                                    ))}
+                                    {subjects.length === 0 && <p className="text-xs text-muted-foreground text-center py-2">No subjects added yet.</p>}
+                                </div>
+                                {showAddSubject ? (
+                                    <div className="flex items-end gap-2 p-2 border rounded-md">
+                                        <div className="flex-grow space-y-1">
+                                            <Label htmlFor="subject-name" className="text-xs">Subject Name</Label>
+                                            <Input id="subject-name" value={currentSubject} onChange={e => setCurrentSubject(e.target.value)} />
+                                        </div>
+                                        <div className="flex-grow space-y-1">
+                                            <Label htmlFor="teacher-id" className="text-xs">Teacher</Label>
+                                            <Select value={currentTeacherId} onValueChange={setCurrentTeacherId}>
+                                                <SelectTrigger><SelectValue placeholder="Select teacher" /></SelectTrigger>
+                                                <SelectContent>
+                                                     {staff.map((t) => <SelectItem key={t.id} value={t.id}>{t.firstName} {t.lastName}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <Button type="button" onClick={handleAddSubject}>Add</Button>
+                                    </div>
+                                ) : (
+                                    <Button type="button" variant="outline" size="sm" onClick={() => setShowAddSubject(true)}>
+                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Subject
+                                    </Button>
+                                )}
                             </div>
                         </div>
                         <DialogFooter>

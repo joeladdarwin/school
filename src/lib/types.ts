@@ -149,6 +149,12 @@ export type Unit = {
   plannedEndDate: string;
 };
 
+export type SubjectTeacher = {
+  subjectName: string;
+  teacherId: string;
+  teacherName: string;
+};
+
 export type TeacherClass = {
   id: string;
   name: string; // e.g., "Std 10"
@@ -157,10 +163,7 @@ export type TeacherClass = {
   students: Student[];
   totalUnits?: number;
   units?: Unit[];
-  classTeacherId?: string;
-  classTeacherName?: string;
-  teacherId?: string;
-  teacherName?: string;
+  subjects?: SubjectTeacher[];
 };
 
 export type Remark = {
