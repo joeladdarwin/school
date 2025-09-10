@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users, FileCog} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '../logo';
 import { getMenuConfig } from '@/lib/actions';
@@ -22,7 +22,7 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/resources', label: 'Resources', icon: Library, menuKey: 'resources'},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager'},
-  {href: '/admin/dashboard/configuration', label: 'Configuration', icon: Settings, menuKey: 'configuration'},
+  {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration'},
   {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
 ];
 
@@ -61,7 +61,8 @@ export function AdminNav() {
       // Always show dashboard, configuration, and settings
       if (['Configuration', 'Site Settings', 'Manage Manager'].includes(link.label)) return true;
       const key = link.menuKey as keyof MenuConfig;
-      return menuConfig[key]?.enabled;
+      // If a key doesn't exist in the config, default to showing it.
+      return menuConfig[key]?.enabled ?? true;
   });
 
   return (

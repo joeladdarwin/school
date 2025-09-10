@@ -1170,7 +1170,7 @@ export async function updateSupportStaffConfigAction(newConfig: SupportStaffConf
 
 // Language Configuration Actions
 export async function getLanguageConfig(): Promise<LanguageConfig> {
-    return seedDocument<LanguageConfig>('configuration', 'language', defaultLanguageConfig);
+    return seedDocument<LanguageConfig>('config', 'language', defaultLanguageConfig);
 }
 
 const languageConfigSchema = z.object({
@@ -1181,7 +1181,7 @@ const languageConfigSchema = z.object({
 export async function updateLanguageConfigAction(config: LanguageConfig) {
     try {
         const validatedConfig = languageConfigSchema.parse(config);
-        await setDoc(doc(db, 'configuration', 'language'), validatedConfig);
+        await setDoc(doc(db, 'config', 'language'), validatedConfig);
         revalidatePath('/admin/dashboard/settings');
         revalidatePath('/', 'layout');
         return { success: true, message: 'Language configuration updated successfully.' };
