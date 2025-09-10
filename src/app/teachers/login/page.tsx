@@ -134,6 +134,10 @@ export default function StaffLoginPage() {
   const handleLoginSuccess = (role: string, staffData: DocumentData) => {
     let dashboardPath = '';
 
+    if (typeof window !== 'undefined') {
+        localStorage.setItem('teacherUsername', staffData.loginId);
+    }
+    
     switch (role) {
         case 'Manager':
             dashboardPath = '/manager/dashboard';
@@ -146,27 +150,18 @@ export default function StaffLoginPage() {
             break;
         case 'Teacher':
             dashboardPath = '/teachers/dashboard';
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('teacherUsername', staffData.loginId);
-            }
             break;
         case 'Librarian':
             dashboardPath = '/librarian/dashboard';
             break;
         case 'Lab Assistant':
             dashboardPath = '/lab-assistant/dashboard';
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('teacherUsername', staffData.loginId);
-            }
             break;
         case 'Office Staff':
             dashboardPath = '/office-staff/dashboard';
             break;
         case 'Sports Coach':
             dashboardPath = '/sports-coach/dashboard';
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('teacherUsername', staffData.loginId);
-            }
             break;
         case 'IT Administrator':
             dashboardPath = '/it-admin/dashboard';

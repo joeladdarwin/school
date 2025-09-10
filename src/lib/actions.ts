@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -1237,20 +1236,23 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
 }
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
-    const h = headers();
-    const loginId = h.get('x-user-login-id'); // This needs to be set in middleware
+    if (typeof window === 'undefined') {
+        // This is a server-side render, we can't access localStorage.
+        // In a real app, you would get this from the session/cookie.
+        return null;
+    }
     
-    // In a real scenario, you'd get the username from a secure session (e.g., JWT).
-    // For this prototype, we'll simulate it. This part needs a proper auth setup to work.
-    const simulatedLoginId = 'ramesh.kumar'; // Replace with dynamic logic when auth is added
-
-    const q = query(collection(db, "teachers"), where("loginId", "==", simulatedLoginId));
+    const loginId = localStorage.getItem('teacherUsername');
+    if (!loginId) return null;
+    
+    const q = query(collection(db, "teachers"), where("loginId", "==", loginId));
     const querySnapshot = await getDocs(q);
     if (!querySnapshot.empty) {
         return querySnapshot.docs[0].data() as StaffMember;
     }
     return null;
 }
+
 
 const staffMemberSchema = z.object({
     id: z.string().optional(),
@@ -1591,7 +1593,22 @@ export async function updateClassSubjectAction(prevState: any, formData: FormDat
 
     try {
         const { id, ...dataToUpdate } = validatedFields.data;
-        await setDoc(doc(db, "classSubjects", id), dataToUpdate, { merge: true });
+        let teacherName: string | undefined = undefined;
+
+        if (dataToUpdate.teacherId && dataToUpdate.teacherId !== 'none') {
+            const allStaff = await getStaffDirectory();
+            const teacher = allStaff.find(s => s.id === dataToUpdate.teacherId);
+            if (teacher) {
+                teacherName = `${teacher.firstName} ${teacher.lastName}`;
+            }
+        }
+        
+        const finalData = {
+            ...dataToUpdate,
+            teacherName: teacherName
+        }
+
+        await setDoc(doc(db, "classSubjects", id), finalData, { merge: true });
         revalidatePath('/teachers/dashboard/my-classes');
         return { message: `Class '${dataToUpdate.name}' updated successfully.`, errors: {} };
     } catch (error) {
