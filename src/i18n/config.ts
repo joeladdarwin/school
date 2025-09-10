@@ -19,6 +19,9 @@ i18n
       ta: {
         translation: require('./locales/ta.json'),
       },
+      hi: {
+        translation: require('./locales/hi.json'),
+      }
     },
   });
 

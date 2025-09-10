@@ -66,6 +66,16 @@ export function Header() {
       })
     : staticNavLinks;
 
+  const languageOptions = [
+    { value: 'en', label: 'English' },
+    { value: 'ta', label: 'தமிழ்' },
+    { value: 'hi', label: 'हिन्दी' },
+  ];
+
+  const secondaryLanguage = languageConfig?.secondLanguage
+    ? languageOptions.find(lang => lang.value === languageConfig.secondLanguage)
+    : null;
+
 
   const NavLink: React.FC<{ link: NavLinkType; isMobile?: boolean }> = ({ link, isMobile = false }) => {
     const hasSubLinks = link.subLinks && link.subLinks.length > 0;
@@ -159,7 +169,7 @@ export function Header() {
                   ))}
                 </nav>
                 <div className="mt-4">
-                   {isClient && languageConfig?.enabled && (
+                   {isClient && languageConfig?.enabled && secondaryLanguage && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                          <Button variant="outline">
@@ -168,7 +178,7 @@ export function Header() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
                          <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
-                         <DropdownMenuItem onClick={() => changeLanguage('ta')}>தமிழ்</DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => changeLanguage(secondaryLanguage.value)}>{secondaryLanguage.label}</DropdownMenuItem>
                       </DropdownMenuContent>
                    </DropdownMenu>
                    )}
@@ -188,7 +198,7 @@ export function Header() {
                 ))}
             </nav>
             <div className="hidden md:flex">
-               {isClient && languageConfig?.enabled && (
+               {isClient && languageConfig?.enabled && secondaryLanguage && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                      <Button variant="outline">
@@ -197,7 +207,7 @@ export function Header() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
                      <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
-                     <DropdownMenuItem onClick={() => changeLanguage('ta')}>தமிழ்</DropdownMenuItem>
+                     <DropdownMenuItem onClick={() => changeLanguage(secondaryLanguage.value)}>{secondaryLanguage.label}</DropdownMenuItem>
                   </DropdownMenuContent>
                </DropdownMenu>
                )}
