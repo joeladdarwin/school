@@ -34,6 +34,7 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: string 
   const languageMap: Record<string, string> = {
     'hi': 'Hindi',
     'ta': 'Tamil',
+    'ml': 'Malayalam',
   }
 
   const welcomeMessageKey = langConfig?.secondLanguage ? `welcomeMessage_${langConfig.secondLanguage}` : '';

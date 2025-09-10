@@ -21,6 +21,9 @@ i18n
       },
       hi: {
         translation: require('./locales/hi.json'),
+      },
+      ml: {
+        translation: require('./locales/ml.json'),
       }
     },
   });

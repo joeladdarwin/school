@@ -70,6 +70,7 @@ export function Header() {
     { value: 'en', label: 'English' },
     { value: 'ta', label: 'தமிழ்' },
     { value: 'hi', label: 'हिन्दी' },
+    { value: 'ml', label: 'മലയാളം' },
   ];
 
   const secondaryLanguage = languageConfig?.secondLanguage
