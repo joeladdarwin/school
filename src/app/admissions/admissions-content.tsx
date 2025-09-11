@@ -1,5 +1,6 @@
 'use client';
 
+import { getBrochureUrl } from "@/lib/actions";
 import {
   Accordion,
   AccordionContent,
@@ -48,7 +49,7 @@ const keyDates: KeyDate[] = [
   { date: "March 10, 2025", event: "Admission Decisions Released" },
 ];
 
-export default function AdmissionsPageContent({ brochureUrl }: { brochureUrl: string | null }) {
+function AdmissionsPageContent({ brochureUrl }: { brochureUrl: string | null }) {
   const { t, i18n } = useTranslation();
   const [isClient, setIsClient] = useState(false);
 
@@ -127,4 +128,12 @@ export default function AdmissionsPageContent({ brochureUrl }: { brochureUrl: st
       </section>
     </div>
   );
+}
+
+export default function AdmissionsPage() {
+    const [brochureUrl, setBrochureUrl] = useState<string | null>(null);
+    useEffect(() => {
+        getBrochureUrl().then(setBrochureUrl);
+    }, []);
+    return <AdmissionsPageContent brochureUrl={brochureUrl} />;
 }
