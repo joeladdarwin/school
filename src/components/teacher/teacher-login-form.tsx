@@ -46,9 +46,9 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const username = watch("username");
-  const password = watch("password");
   const role = watch("role");
+  const username = watch("username");
+  
 
   useEffect(() => {
     if (state.role) {
@@ -97,43 +97,47 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
         {errors.role && <p className="text-sm text-destructive">{errors.role.message}</p>}
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="username">Username</Label>
-        <Input
-          id="username"
-          placeholder="e.g., principal or teacher"
-          {...register("username")}
-        />
-        {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
-      </div>
-
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
-          <Button type="button" variant="link" className="p-0 h-auto text-sm" onClick={onForgotClick}>
-            Forgot password?
-          </Button>
-        </div>
-        <div className="relative">
+      {role && (
+        <div className="space-y-2">
+          <Label htmlFor="username">Username</Label>
           <Input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            placeholder="••••••••"
-            {...register("password")}
-            className="pr-10"
+            id="username"
+            placeholder="e.g., principal or teacher"
+            {...register("username")}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
-            onClick={() => setShowPassword((prev) => !prev)}
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
+          {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
         </div>
-        {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
-      </div>
+      )}
+
+      {username && (
+        <div className="space-y-2">
+            <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+            <Button type="button" variant="link" className="p-0 h-auto text-sm" onClick={onForgotClick}>
+                Forgot password?
+            </Button>
+            </div>
+            <div className="relative">
+            <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                {...register("password")}
+                className="pr-10"
+            />
+            <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                onClick={() => setShowPassword((prev) => !prev)}
+            >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
+            </div>
+            {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+        </div>
+      )}
 
       {state.message && !state.role && (
         <Alert variant="destructive">
@@ -143,7 +147,7 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
         </Alert>
       )}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" className="w-full" disabled={isSubmitting || !role || !username}>
         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {isSubmitting ? "Logging in..." : "Login"}
       </Button>
