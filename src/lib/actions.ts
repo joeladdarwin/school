@@ -1470,10 +1470,10 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         };
     }
     
-    const { loginId, password, ...data } = validatedFields.data;
+    const { password, ...data } = validatedFields.data;
     
     try {
-        const q = query(collection(db, 'staff'), where("loginId", "==", loginId));
+        const q = query(collection(db, 'staff'), where("loginId", "==", data.loginId));
         const querySnapshot = await getDocs(q);
         if (!querySnapshot.empty) {
             return { message: "This Login ID is already taken. Please choose another.", errors: { loginId: ["Login ID is already in use."] } };
@@ -1489,9 +1489,8 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         const id = `staff-${Date.now()}`;
         const newStaffMember: StaffMember = {
             id,
-            loginId,
-            password: hashedPassword,
             ...data,
+            password: hashedPassword,
             avatar: 'https://placehold.co/100x100.png',
         };
 
@@ -2615,3 +2614,5 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
+
+    
