@@ -277,17 +277,22 @@ export async function loginAction(prevState: any, formData: FormData) {
     const { role, username, password } = validatedFields.data;
     
     try {
-        const isAdministrator = role === 'Administrator';
-        const authCollectionName = isAdministrator ? 'administrator' : 'staff';
-        
-        const q = query(collection(db, authCollectionName), where("loginId", "==", username));
-        const querySnapshot = await getDocs(q);
+        const authCollections = ['staff', 'administrator'];
+        let userDoc;
 
-        if (querySnapshot.empty) {
+        for (const collectionName of authCollections) {
+            const q = query(collection(db, collectionName), where("loginId", "==", username));
+            const querySnapshot = await getDocs(q);
+            if (!querySnapshot.empty) {
+                userDoc = querySnapshot.docs[0];
+                break;
+            }
+        }
+        
+        if (!userDoc) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
 
-        const userDoc = querySnapshot.docs[0];
         const userData = userDoc.data() as StaffMember;
         
         if (!userData.password) {
@@ -1420,7 +1425,7 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
         password: await bcrypt.hash(defaultManager.password, 10),
     });
     const snapshot = await getDocs(collection(db, 'staff'));
-    return snapshot.docs.map(doc => doc.data() as StaffMember);
+    return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as StaffMember));
 }
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
@@ -1487,15 +1492,17 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(password, saltRounds);
         
-        const id = `staff-${Date.now()}`;
+        const staffCollectionRef = collection(db, 'staff');
+        const newStaffDocRef = doc(staffCollectionRef);
+        
         const newStaffMember: StaffMember = {
-            id,
             ...data,
+            id: newStaffDocRef.id,
             password: hashedPassword,
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        await setDoc(doc(db, 'staff', id), newStaffMember);
+        await setDoc(newStaffDocRef, newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
@@ -1552,9 +1559,11 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(password_raw, saltRounds);
         
-        const id = `staff-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+        const staffCollectionRef = collection(db, 'staff');
+        const staffDocRef = doc(staffCollectionRef);
+
         const newStaffMember: StaffMember & { password?: string } = {
-            id,
+            id: staffDocRef.id,
             loginId,
             password: hashedPassword,
             firstName,
@@ -1567,7 +1576,6 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        const staffDocRef = doc(db, 'staff', id);
         await setDoc(staffDocRef, newStaffMember);
         
         return { 
