@@ -261,6 +261,49 @@ async function seedCollection<T extends { id: string | number }>(collectionPath:
     return snapshot.docs.map(doc => doc.data() as T);
 }
 
+const loginSchema = z.object({
+  role: z.string().min(1, "Role is required"),
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export async function loginAction(prevState: any, formData: FormData) {
+    const validatedFields = loginSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { message: "Validation failed.", role: null };
+    }
+    
+    const { role, username, password } = validatedFields.data;
+    
+    try {
+        const authCollection = role === 'Administrator' ? 'administrator' : 'staff';
+        const docRef = doc(db, authCollection, username);
+        const docSnap = await getDoc(docRef);
+
+        if (!docSnap.exists()) {
+            return { message: "Invalid username or password.", role: null };
+        }
+
+        const userData = docSnap.data();
+        const isPasswordValid = await bcrypt.compare(password, userData.password);
+
+        if (!isPasswordValid) {
+            return { message: "Invalid username or password.", role: null };
+        }
+        
+        if (userData.role !== role) {
+            return { message: "Role does not match the provided username.", role: null };
+        }
+        
+        return { message: "Login successful!", role: userData.role, loginId: userData.loginId };
+
+    } catch (error) {
+        console.error("Login Error: ", error);
+        return { message: "An unexpected error occurred during login.", role: null };
+    }
+}
+
 
 // School Name Actions
 export async function getSchoolName(): Promise<string> {
