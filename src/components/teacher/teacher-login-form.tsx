@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useActionState } from 'react';
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -18,7 +18,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { loginAction } from '@/lib/actions';
-import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 
 const loginSchema = z.object({
@@ -33,7 +32,7 @@ const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teac
 
 export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void }) {
   const router = useRouter();
-  const [state, formAction] = useFormState(loginAction, { message: null, role: null });
+  const [state, formAction] = useActionState(loginAction, { message: null, role: null });
 
   const {
     register,
