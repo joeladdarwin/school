@@ -283,7 +283,7 @@ export async function loginAction(prevState: any, formData: FormData) {
         const querySnapshot = await getDocs(q);
 
         if (querySnapshot.empty) {
-            return { message: "Invalid username or password.", role: null };
+            return { message: "Invalid username or password.", role: null, loginId: null };
         }
 
         const userDoc = querySnapshot.docs[0];
@@ -292,18 +292,18 @@ export async function loginAction(prevState: any, formData: FormData) {
         const isPasswordValid = await bcrypt.compare(password, userData.password);
 
         if (!isPasswordValid) {
-            return { message: "Invalid username or password.", role: null };
+            return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
         if (userData.role !== role) {
-            return { message: "Role does not match the provided username.", role: null };
+            return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
         
         return { message: "Login successful!", role: userData.role, loginId: userData.loginId };
 
     } catch (error) {
         console.error("Login Error: ", error);
-        return { message: "An unexpected error occurred during login.", role: null };
+        return { message: "An unexpected error occurred during login.", role: null, loginId: null };
     }
 }
 
@@ -658,7 +658,7 @@ export async function saveStaffAction(prevState: any, formData: FormData) {
     let staffName = name;
 
     if (staffId) {
-        const staffDoc = await getDoc(doc(db, 'teachers', staffId));
+        const staffDoc = await getDoc(doc(db, 'staff', staffId));
         if (staffDoc.exists()) {
             const staffData = staffDoc.data() as StaffMember;
             staffName = `${staffData.firstName} ${staffData.lastName}`;
@@ -1408,7 +1408,7 @@ export async function saveRemarkAction(remark: Remark) {
 export async function getStaffDirectory(): Promise<StaffMember[]> {
     const administrator = await seedDocument('administrator', defaultAdministrator.id, defaultAdministrator);
     await seedDocument('staff', defaultManager.id, defaultManager);
-    return seedCollection<StaffMember>('teachers', []);
+    return seedCollection<StaffMember>('staff', []);
 }
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
@@ -1418,7 +1418,7 @@ export async function getLoggedInTeacher(): Promise<StaffMember | null> {
     const loginId = localStorage.getItem('teacherUsername');
     if (!loginId) return null;
     
-    const q = query(collection(db, "teachers"), where("loginId", "==", loginId));
+    const q = query(collection(db, "staff"), where("loginId", "==", loginId));
     const querySnapshot = await getDocs(q);
     if (!querySnapshot.empty) {
         return querySnapshot.docs[0].data() as StaffMember;
@@ -1490,7 +1490,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        await setDoc(doc(db, 'teachers', id), newStaffMember);
+        await setDoc(doc(db, authCollectionName, id), newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
@@ -1569,7 +1569,7 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        const staffDocRef = doc(db, 'teachers', id);
+        const staffDocRef = doc(db, 'staff', id);
         batch.set(staffDocRef, newStaffMember);
 
         await batch.commit();
@@ -1598,7 +1598,7 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
     const { id, password, ...dataToUpdate } = validatedFields.data;
 
     try {
-        const staffDocRef = doc(db, 'teachers', id);
+        const staffDocRef = doc(db, 'staff', id);
         const staffDoc = await getDoc(staffDocRef);
         if (!staffDoc.exists()) {
             return { message: "Staff member not found.", errors: null };
@@ -1626,7 +1626,7 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 
 export async function deleteStaffMemberAction(staffId: string, loginId: string) {
     try {
-        const staffDocRef = doc(db, 'teachers', staffId);
+        const staffDocRef = doc(db, 'staff', staffId);
         const staffDoc = await getDoc(staffDocRef);
 
         if (!staffDoc.exists()) {
@@ -1638,7 +1638,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         // Move to oldstaff collection
         await setDoc(doc(db, 'oldstaff', staffId), staffData);
 
-        // Delete from original teachers collection
+        // Delete from original staff collection
         await deleteDoc(staffDocRef);
 
         // Delete from auth collection
@@ -1647,6 +1647,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         await deleteDoc(authDocRef);
 
         revalidatePath('/manager/dashboard/manage-staff');
+        revalidatePath('/admin/dashboard/manage-manager');
         return { success: true, message: 'Staff member archived successfully.' };
 
     } catch (error) {
