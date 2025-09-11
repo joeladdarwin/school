@@ -1422,10 +1422,6 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
         ...defaultAdministrator,
         password: await bcrypt.hash(defaultAdministrator.password, 10),
     });
-    await seedDocument('staff', defaultManager.id, {
-        ...defaultManager,
-        password: await bcrypt.hash(defaultManager.password, 10),
-    });
     const snapshot = await getDocs(collection(db, 'staff'));
     return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as StaffMember));
 }
@@ -1636,12 +1632,6 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 export async function deleteStaffMemberAction(staffId: string, loginId: string) {
     try {
         const staffDocRef = doc(db, 'staff', staffId);
-        const staffDoc = await getDoc(staffDocRef);
-
-        if (!staffDoc.exists()) {
-            return { success: false, message: 'Staff member not found in Firestore.' };
-        }
-        
         await deleteDoc(staffDocRef);
         
         revalidatePath('/manager/dashboard/manage-staff');
