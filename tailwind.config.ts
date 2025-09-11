@@ -97,7 +97,15 @@ export default {
         'marquee-horizontal-2': {
             '0%': { transform: 'translateX(100%)' },
             '100%': { transform: 'translateX(0%)' },
-        }
+        },
+        'fade-in-up': {
+            '0%': { opacity: '0', transform: 'translateY(20px)' },
+            '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'fade-in-down': {
+            '0%': { opacity: '0', transform: 'translateY(-20px)' },
+            '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -105,8 +113,29 @@ export default {
         'marquee-long': 'marquee-long 25s linear infinite',
         'marquee-horizontal': 'marquee-horizontal 45s linear infinite',
         'marquee-horizontal-2': 'marquee-horizontal 45s linear infinite',
+        'fade-in-up': 'fade-in-up 0.8s ease-out forwards',
+        'fade-in-down': 'fade-in-down 0.8s ease-out forwards',
+      },
+      animationDelay: {
+        '100': '100ms',
+        '200': '200ms',
+        '300': '300ms',
+        '400': '400ms',
+        '500': '500ms',
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+      require('tailwindcss-animate'),
+      function ({ addUtilities }: { addUtilities: any }) {
+        const newUtilities: { [key: string]: any } = {};
+        const delays = ['100', '200', '300', '400', '500'];
+        delays.forEach(delay => {
+          newUtilities[`.animation-delay-${delay}`] = {
+            animationDelay: `${delay}ms`,
+          };
+        });
+        addUtilities(newUtilities, ['responsive', 'hover']);
+      },
+  ],
 } satisfies Config;

@@ -61,7 +61,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
 
   return (
     <div className="flex flex-col">
-      <section className="w-full relative">
+      <section className="w-full relative animate-fade-in-down">
         <Carousel 
             opts={{ loop: true }} 
             plugins={[Autoplay({ delay: 5000 })]}
@@ -88,7 +88,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
         </Carousel>
       </section>
 
-      <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
+      <section className="w-full py-12 md:py-24 lg:py-32 bg-background animate-fade-in-up">
           <div className="container px-4 md:px-6 text-center">
               <div className="flex flex-col justify-center space-y-4">
                   <div className="space-y-4">
@@ -144,7 +144,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements }:
           </section>
       )}
 
-      <section className="w-full py-12 md:py-24 lg:py-32">
+      <section className="w-full py-12 md:py-24 lg:py-32 animate-fade-in-up animation-delay-300">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center justify-center space-y-4 text-center">
             <div className="space-y-2">
