@@ -13,6 +13,7 @@ import type { MenuConfig, CmsConfig } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 
 const allAdminNavLinks = [
+  {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
   {href: '/admin/dashboard/home', label: 'Home Page', icon: Home, menuKey: 'home'},
   {href: '/admin/dashboard/about', label: 'About Us', icon: Info, menuKey: 'aboutUs'},
   {href: '/admin/dashboard/academics', label: 'Academics', icon: BookOpen, menuKey: 'academics'},
@@ -23,7 +24,6 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager', cmsFeature: true},
   {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
-  {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
 ];
 
 function NavSkeleton() {
