@@ -1,5 +1,4 @@
-
-"use client";
+'use client';
 
 import {
   Accordion,
@@ -50,14 +49,12 @@ const keyDates: KeyDate[] = [
   { date: "March 10, 2025", event: "Admission Decisions Released" },
 ];
 
-export default function AdmissionsPage() {
-  const { t } = useTranslation();
-  const [brochureUrl, setBrochureUrl] = useState<string | null>(null);
+function AdmissionsPageContent({ brochureUrl }: { brochureUrl: string | null }) {
+  const { t, i18n } = useTranslation();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
-    getBrochureUrl().then(setBrochureUrl);
   }, []);
 
   return (
@@ -131,4 +128,9 @@ export default function AdmissionsPage() {
       </section>
     </div>
   );
+}
+
+export default async function AdmissionsPage() {
+    const brochureUrl = await getBrochureUrl();
+    return <AdmissionsPageContent brochureUrl={brochureUrl} />;
 }

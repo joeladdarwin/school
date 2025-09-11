@@ -93,12 +93,7 @@ function AcademicsPageContent({ courses }: { courses: Course[] | null }) {
 }
 
 
-export default function AcademicsPage() {
-    const [courses, setCourses] = useState<Course[] | null>(null);
-
-    useEffect(() => {
-        getAcademicsContent().then(setCourses);
-    }, []);
-
+export default async function AcademicsPage() {
+    const courses = await getAcademicsContent();
     return <AcademicsPageContent courses={courses} />;
 }

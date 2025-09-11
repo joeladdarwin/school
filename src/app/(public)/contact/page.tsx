@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,12 +63,7 @@ function ContactPageContent({ contactInfo }: { contactInfo: ContactInfo | null }
 }
 
 
-export default function ContactPage() {
-  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
-
-  useEffect(() => {
-    getContactInfo().then(setContactInfo);
-  }, []);
-
+export default async function ContactPage() {
+  const contactInfo = await getContactInfo();
   return <ContactPageContent contactInfo={contactInfo} />;
 }

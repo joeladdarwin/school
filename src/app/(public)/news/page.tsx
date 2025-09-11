@@ -88,12 +88,7 @@ function NewsPageContent({ events }: { events: Event[] | null}) {
   );
 }
 
-export default function NewsPage() {
-    const [events, setEvents] = useState<Event[] | null>(null);
-
-    useEffect(() => {
-        getEvents().then(setEvents);
-    }, []);
-
+export default async function NewsPage() {
+    const events = await getEvents();
     return <NewsPageContent events={events} />;
 }

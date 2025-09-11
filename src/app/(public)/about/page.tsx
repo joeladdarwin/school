@@ -112,12 +112,7 @@ function AboutPageContent({ content }: { content: AboutUsContent | null }) {
 }
 
 
-export default function AboutPage() {
-    const [content, setContent] = useState<AboutUsContent | null>(null);
-
-    useEffect(() => {
-        getAboutUsContent().then(setContent);
-    }, []);
-
+export default async function AboutPage() {
+    const content = await getAboutUsContent();
     return <AboutPageContent content={content} />;
 }
