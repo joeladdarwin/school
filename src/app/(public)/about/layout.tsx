@@ -1,6 +1,7 @@
 
 import type { Metadata } from 'next';
-import { getSchoolName, getMetadataForPage } from '@/lib/actions';
+import { getSchoolName, getMetadataForPage, getMenuConfig } from '@/lib/actions';
+import { notFound } from 'next/navigation';
 
 export async function generateMetadata(): Promise<Metadata> {
   const schoolName = await getSchoolName();
@@ -12,6 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const menuConfig = await getMenuConfig();
+  if (!menuConfig.aboutUs.enabled) {
+    notFound();
+  }
   return children;
 }
