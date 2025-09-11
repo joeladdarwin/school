@@ -277,7 +277,8 @@ export async function loginAction(prevState: any, formData: FormData) {
     const { role, username, password } = validatedFields.data;
     
     try {
-        const authCollectionName = role === 'Administrator' ? 'administrator' : 'staff';
+        const isAdministrator = role === 'Administrator';
+        const authCollectionName = isAdministrator ? 'administrator' : 'staff';
         
         const q = query(collection(db, authCollectionName), where("loginId", "==", username));
         const querySnapshot = await getDocs(q);

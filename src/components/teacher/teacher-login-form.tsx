@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useActionState } from 'react';
@@ -32,7 +33,7 @@ const staffRoles = ["Administrator", "Principal", "Manager", "Accountant", "Teac
 
 export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void }) {
   const router = useRouter();
-  const [state, formAction] = useActionState(loginAction, { message: null, role: null });
+  const [state, formAction] = useActionState(loginAction, { message: null, role: null, loginId: null });
 
   const {
     register,
