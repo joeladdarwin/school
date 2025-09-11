@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -93,7 +94,10 @@ function AcademicsPageContent({ courses }: { courses: Course[] | null }) {
 }
 
 
-export default async function AcademicsPage() {
-    const courses = await getAcademicsContent();
+export default function AcademicsPage() {
+    const [courses, setCourses] = useState<Course[] | null>(null);
+    useEffect(() => {
+        getAcademicsContent().then(setCourses);
+    }, []);
     return <AcademicsPageContent courses={courses} />;
 }
