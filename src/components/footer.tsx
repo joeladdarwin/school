@@ -1,11 +1,11 @@
 
-"use client";
+'use client';
 
 import Link from "next/link";
 import { Logo } from "./logo";
 import { useState, useEffect } from "react";
-import { getMenuConfig, getStudentConfig } from "@/lib/actions";
-import type { MenuConfig, StudentConfig, NavLink as NavLinkType } from "@/lib/types";
+import { getMenuConfig, getStudentConfig, getCmsConfig } from "@/lib/actions";
+import type { MenuConfig, StudentConfig, NavLink as NavLinkType, CmsConfig } from "@/lib/types";
 import { useTranslation } from "react-i18next";
 
 const staticNavLinks: NavLinkType[] = [
@@ -32,11 +32,13 @@ export function Footer() {
   const [isClient, setIsClient] = useState(false);
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
   const [studentConfig, setStudentConfig] = useState<StudentConfig | null>(null);
+  const [cmsConfig, setCmsConfig] = useState<CmsConfig | null>(null);
 
   useEffect(() => {
     setIsClient(true);
     getMenuConfig().then(setMenuConfig);
     getStudentConfig().then(setStudentConfig);
+    getCmsConfig().then(setCmsConfig);
   }, []);
 
   const navLinks = menuConfig 
@@ -66,18 +68,22 @@ export function Footer() {
             {isClient ? t(link.labelKey) : link.label}
             </Link>
         ))}
-        <Link
-            href="/admin"
-            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-            Admin Login
-        </Link>
-        <Link
-            href="/teachers/login"
-            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-            Staff Login
-        </Link>
+        {cmsConfig?.enabled && (
+            <Link
+                href="/admin"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+                Admin Login
+            </Link>
+        )}
+        {cmsConfig?.enabled && (
+            <Link
+                href="/teachers/login"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+                Staff Login
+            </Link>
+        )}
          {studentConfig?.enabled && (
           <Link
               href="/student/login"
