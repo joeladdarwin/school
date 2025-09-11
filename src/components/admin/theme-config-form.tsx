@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "../ui/skeleton";
 
 const colorThemes = [
+    { name: 'Slate Blue', value: 'theme-slate_blue', primary: 'bg-slate-600', accent: 'bg-slate-200' },
     { name: 'Default', value: 'theme-default', primary: 'bg-blue-500', accent: 'bg-yellow-400' },
     { name: 'Ocean', value: 'theme-ocean', primary: 'bg-cyan-600', accent: 'bg-teal-500' },
     { name: 'Sunset', value: 'theme-sunset', primary: 'bg-orange-600', accent: 'bg-purple-600' },
@@ -27,7 +28,6 @@ const colorThemes = [
     { name: 'Onyx', value: 'theme-onyx', primary: 'bg-gray-900', accent: 'bg-gray-200' },
     { name: 'Citrine', value: 'theme-citrine', primary: 'bg-yellow-500', accent: 'bg-orange-400' },
     { name: 'Jade', value: 'theme-jade', primary: 'bg-green-600', accent: 'bg-green-100' },
-    { name: 'Slate Blue', value: 'theme-slate_blue', primary: 'bg-slate-600', accent: 'bg-slate-200' },
     { name: 'Coral', value: 'theme-coral', primary: 'bg-red-400', accent: 'bg-teal-100' },
     { name: 'Lavender', value: 'theme-lavender', primary: 'bg-indigo-400', accent: 'bg-purple-400' },
     { name: 'Mint', value: 'theme-mint', primary: 'bg-emerald-400', accent: 'bg-gray-200' },
