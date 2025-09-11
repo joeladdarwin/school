@@ -1634,8 +1634,6 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 }
 
 export async function deleteStaffMemberAction(staffId: string, loginId: string) {
-    const admin = initializeAdminApp();
-    
     try {
         const staffDocRef = doc(db, 'staff', staffId);
         const staffDoc = await getDoc(staffDocRef);
@@ -1644,26 +1642,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
             return { success: false, message: 'Staff member not found in Firestore.' };
         }
         
-        const staffData = staffDoc.data() as StaffMember;
-        const email = staffData.email;
-
-        // Step 1: Delete from Firestore
         await deleteDoc(staffDocRef);
-        
-        // Step 2: Delete from Firebase Auth
-        try {
-            const userRecord = await admin.auth().getUserByEmail(email);
-            await admin.auth().deleteUser(userRecord.uid);
-        } catch (authError: any) {
-            // If user not found in Auth, it's not a fatal error for this operation.
-            // Log it, but don't fail the entire deletion process.
-            if (authError.code === 'auth/user-not-found') {
-                console.warn(`User with email ${email} not found in Firebase Auth, but was deleted from Firestore.`);
-            } else {
-                // For other auth errors, re-throw to indicate a more serious problem.
-                throw authError;
-            }
-        }
         
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
@@ -1674,7 +1653,6 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         return { success: false, message: 'Failed to delete staff member.' };
     }
 }
-
 
 
 const resetPasswordSchema = z.object({
