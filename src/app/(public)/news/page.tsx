@@ -1,44 +1,34 @@
 
-"use client";
-
 import Image from "next/image";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getEvents } from "@/lib/actions"; 
 import { format, isPast, isToday } from "date-fns";
-import { useTranslation } from 'react-i18next';
-import { useEffect, useState, useMemo } from "react";
+import i18n from '@/i18n/config';
 import type { Event } from "@/lib/types";
 
-export default function NewsPage() {
-  const { t, i18n } = useTranslation();
-  const [events, setEvents] = useState<Event[]>([]);
+export default async function NewsPage() {
+  const events = await getEvents();
   const currentLang = i18n.language;
-
-  useEffect(() => {
-    getEvents().then(setEvents);
-  }, []);
 
   const getTranslated = (event: Event, field: keyof Event) => {
     const translatedField = `${field}_${currentLang}` as keyof Event;
     return event[translatedField] || event[field];
   };
 
-  const pastAndCurrentEvents = useMemo(() => {
-    return events
+  const pastAndCurrentEvents = events
       .filter(event => {
         const eventDate = new Date(event.date);
         return isPast(eventDate) || isToday(eventDate);
       })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [events]);
 
   return (
     <div className="container py-12 md:py-24">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('newsAndEvents')}</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{i18n.t('newsAndEvents')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          {t('newsAndEventsPageDescription')}
+          {i18n.t('newsAndEventsPageDescription')}
         </p>
       </div>
 
@@ -62,7 +52,7 @@ export default function NewsPage() {
                   <CardDescription>{description}</CardDescription> 
                 </CardHeader>
                 <CardFooter className="mt-auto">
-                  <Badge variant="outline">{format(new Date(event.date), t('dateFormat'))}</Badge>
+                  <Badge variant="outline">{format(new Date(event.date), i18n.t('dateFormat'))}</Badge>
                 </CardFooter>
               </Card>
             )

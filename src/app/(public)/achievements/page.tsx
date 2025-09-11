@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import Image from "next/image";
 import { Award, Heart, Brain, Trophy } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const categoryIcons: Record<AchievementCategory, React.ElementType> = {
     "Educational": Brain,
@@ -20,15 +21,10 @@ const categoryIcons: Record<AchievementCategory, React.ElementType> = {
 
 const categories: (AchievementCategory | 'All')[] = ["All", "Educational", "Sports", "Cultural"];
 
-export default function AchievementsPage() {
+function AchievementsContent({ achievements }: { achievements: Achievement[] }) {
   const { t, i18n } = useTranslation();
-  const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<AchievementCategory | 'All'>('All');
   const currentLang = i18n.language;
-
-  useEffect(() => {
-    getAchievements().then(setAchievements);
-  }, []);
 
   const getTranslated = (achievement: Achievement, field: keyof Achievement) => {
     const translatedField = `${field}_${currentLang}` as keyof Achievement;
@@ -108,4 +104,33 @@ export default function AchievementsPage() {
         )}
     </div>
   );
+}
+
+export default function AchievementsPage() {
+  const [achievements, setAchievements] = useState<Achievement[] | null>(null);
+  useEffect(() => {
+    getAchievements().then(setAchievements);
+  }, []);
+
+  if (!achievements) {
+    return (
+        <div className="container py-12 md:py-24">
+            <div className="text-center mb-12">
+                <Skeleton className="h-12 w-1/2 mx-auto" />
+                <Skeleton className="h-6 w-3/4 mx-auto mt-4" />
+            </div>
+            <div className="flex justify-center gap-2 mb-12">
+                <Skeleton className="h-10 w-24" />
+                <Skeleton className="h-10 w-24" />
+                <Skeleton className="h-10 w-24" />
+                <Skeleton className="h-10 w-24" />
+            </div>
+            <div className="space-y-8 max-w-4xl mx-auto">
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+    );
+  }
+  return <AchievementsContent achievements={achievements} />;
 }

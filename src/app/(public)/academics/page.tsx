@@ -1,6 +1,4 @@
 
-'use client';
-
 import {
   Accordion,
   AccordionContent,
@@ -10,18 +8,12 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAcademicsContent } from "@/lib/actions";
-import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import i18n from '@/i18n/config';
 import type { Course, Faculty } from "@/lib/types";
 
-export default function AcademicsPage() {
-  const { t, i18n } = useTranslation();
-  const [courses, setCourses] = useState<Course[]>([]);
+export default async function AcademicsPage() {
+  const courses = await getAcademicsContent();
   const currentLang = i18n.language;
-
-  useEffect(() => {
-    getAcademicsContent().then(setCourses);
-  }, []);
 
   const getTranslatedCourse = (course: Course, field: keyof Course) => {
     const translatedField = `${field}_${currentLang}` as keyof Course;
@@ -36,9 +28,9 @@ export default function AcademicsPage() {
   return (
     <div className="container py-12 md:py-24 space-y-16">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('academics')}</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{i18n.t('academics')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          {t('academicsPageDescription')}
+          {i18n.t('academicsPageDescription')}
         </p>
       </div>
       
@@ -53,7 +45,7 @@ export default function AcademicsPage() {
                 <div className="p-4 bg-background rounded-b-md">
                   <p className="text-base text-muted-foreground mb-6">{getTranslatedCourse(course, 'description')}</p>
                   
-                  <h3 className="text-lg font-semibold mb-4 font-headline">{t('facultyTitle')}</h3>
+                  <h3 className="text-lg font-semibold mb-4 font-headline">{i18n.t('facultyTitle')}</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {course.faculty.map((person) => (
                       <Card key={person.name}>
