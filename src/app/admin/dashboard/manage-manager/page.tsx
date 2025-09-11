@@ -79,8 +79,10 @@ export default function ManageManagerPage() {
     const [isPending, startTransition] = useTransition();
 
     const fetchManagers = async () => {
-        const allStaff = await getStaffDirectory();
-        setStaff(allStaff.filter(s => s.role === 'Manager'));
+        startTransition(async () => {
+            const allStaff = await getStaffDirectory();
+            setStaff(allStaff.filter(s => s.role === 'Manager'));
+        });
     };
 
     useEffect(() => {
@@ -192,7 +194,7 @@ export default function ManageManagerPage() {
                                     {staff.map((member) => {
                                         const fullName = [member.firstName, member.middleName, member.lastName].filter(Boolean).join(' ');
                                         return (
-                                            <TableRow key={member.id}>
+                                            <TableRow key={member.id || member.loginId}>
                                                 <TableCell className="font-medium">
                                                     <div className="flex items-center gap-3">
                                                         <Avatar>
