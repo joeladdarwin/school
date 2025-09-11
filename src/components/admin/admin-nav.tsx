@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -6,9 +7,9 @@ import {usePathname} from 'next/navigation';
 import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users, FileCog} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '../logo';
-import { getMenuConfig } from '@/lib/actions';
+import { getMenuConfig, getCmsConfig } from '@/lib/actions';
 import { useEffect, useState } from 'react';
-import type { MenuConfig } from '@/lib/types';
+import type { MenuConfig, CmsConfig } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 
 const allAdminNavLinks = [
@@ -20,8 +21,8 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/news', label: 'Existing Events', icon: Megaphone, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
-  {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager'},
-  {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration'},
+  {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager', cmsFeature: true},
+  {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
   {href: '/admin/dashboard/settings', label: 'Site Settings', icon: Settings, menuKey: 'settings'},
 ];
 
@@ -42,12 +43,18 @@ function NavSkeleton() {
 export function AdminNav() {
   const pathname = usePathname();
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
+  const [cmsConfig, setCmsConfig] = useState<CmsConfig | null>(null);
 
   useEffect(() => {
-    getMenuConfig().then(setMenuConfig);
+    const fetchConfigs = async () => {
+        const [menuData, cmsData] = await Promise.all([getMenuConfig(), getCmsConfig()]);
+        setMenuConfig(menuData);
+        setCmsConfig(cmsData);
+    };
+    fetchConfigs();
   }, []);
 
-  if (!menuConfig) {
+  if (!menuConfig || !cmsConfig) {
       return (
         <div className="h-full flex flex-col">
             <div className="p-4 border-b"><Logo /></div>
@@ -57,8 +64,15 @@ export function AdminNav() {
   }
   
   const enabledLinks = allAdminNavLinks.filter(link => {
-      // Always show dashboard, configuration, and settings
-      if (['Configuration', 'Site Settings', 'Manage Manager'].includes(link.label)) return true;
+      // CMS features are controlled by cmsConfig
+      if (link.cmsFeature) {
+          return cmsConfig.enabled;
+      }
+      
+      // Always show settings
+      if (link.menuKey === 'settings') return true;
+
+      // Other links are controlled by menuConfig
       const key = link.menuKey as keyof MenuConfig;
       // If a key doesn't exist in the config, default to showing it.
       return menuConfig[key as keyof MenuConfig]?.enabled ?? true;

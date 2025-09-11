@@ -1,10 +1,12 @@
 
-import { getMenuConfig, getSchoolName, getLogoUrl, getLanguageConfig } from "@/lib/actions";
+
+import { getMenuConfig, getSchoolName, getLogoUrl, getLanguageConfig, getCmsConfig } from "@/lib/actions";
 import { MenuConfigForm } from "@/components/admin/menu-config-form";
 import { ThemeConfigForm } from "@/components/admin/theme-config-form";
 import { SchoolNameForm } from "@/components/admin/school-name-form";
 import { LogoUploadForm } from "@/components/admin/logo-upload-form";
 import { MultiLanguageConfigForm } from "@/components/admin/multi-language-config-form";
+import { CmsConfigForm } from "@/components/admin/cms-config-form";
 import {
   Accordion,
   AccordionContent,
@@ -17,6 +19,7 @@ export default async function AdminSettingsPage() {
     const schoolName = await getSchoolName();
     const logoUrl = await getLogoUrl();
     const languageConfig = await getLanguageConfig();
+    const cmsConfig = await getCmsConfig();
 
     return (
         <div className="space-y-8">
@@ -27,7 +30,15 @@ export default async function AdminSettingsPage() {
                 </p>
             </div>
             
-            <Accordion type="multiple" className="w-full space-y-4" defaultValue={['language-config']}>
+            <Accordion type="multiple" className="w-full space-y-4" defaultValue={['cms-config']}>
+                 <AccordionItem value="cms-config" className="border rounded-lg bg-card">
+                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                        CMS Configuration
+                    </AccordionTrigger>
+                    <AccordionContent className="p-6 pt-0">
+                         <CmsConfigForm initialConfig={cmsConfig} />
+                    </AccordionContent>
+                </AccordionItem>
                 <AccordionItem value="language-config" className="border rounded-lg bg-card">
                     <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
                         Multi-Language Configuration

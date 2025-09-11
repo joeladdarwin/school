@@ -564,8 +564,10 @@ export type MenuConfig = {
     contact: MenuItemConfig;
     faq: MenuItemConfig;
     student: MenuItemConfig;
-    manageStaff: MenuItemConfig;
-    manageManager: MenuItemConfig;
+};
+
+export type CmsConfig = {
+    enabled: boolean;
 };
 
 export type LanguageConfig = {

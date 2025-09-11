@@ -14,7 +14,7 @@ import {
 } from 'firebase/storage';
 import * as admin from 'firebase-admin';
 import { initializeAdminApp } from './firebaseAdmin';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -76,8 +76,10 @@ const defaultMenuConfig: MenuConfig = {
     contact: { enabled: true, label: "Contact", description: "Shows school contact information and a contact form." },
     faq: { enabled: true, label: "FAQ", description: "A page for frequently asked questions." },
     student: { enabled: true, label: "Student Login", description: "The login portal for students." },
-    manageStaff: { enabled: true, label: "Manage Staff", description: "Allows administrators to manage staff accounts." },
-    manageManager: { enabled: true, label: "Manage Manager", description: "Allows administrators to manage manager accounts." },
+};
+
+const defaultCmsConfig: CmsConfig = {
+    enabled: true,
 };
 
 const defaultManagerConfig: ManagerConfig = {
@@ -1334,6 +1336,22 @@ export async function updateLanguageConfigAction(config: LanguageConfig) {
         return { success: true, message: 'Language configuration updated successfully.' };
     } catch (error) {
         return { success: false, message: 'Failed to update language configuration.' };
+    }
+}
+
+// CMS Configuration Actions
+export async function getCmsConfig(): Promise<CmsConfig> {
+    return seedDocument<CmsConfig>('configuration', 'cms', defaultCmsConfig);
+}
+
+export async function updateCmsConfigAction(newConfig: CmsConfig) {
+    try {
+        await setDoc(doc(db, 'configuration', 'cms'), newConfig);
+        revalidatePath('/admin/dashboard/settings');
+        revalidatePath('/admin/layout');
+        return { success: true, message: 'CMS configuration updated successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to update CMS configuration.' };
     }
 }
 
