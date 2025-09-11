@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from "next/link";
@@ -68,14 +67,12 @@ export function Footer() {
             {isClient ? t(link.labelKey) : link.label}
             </Link>
         ))}
-        {cmsConfig?.enabled && (
-            <Link
-                href="/admin"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-                Admin Login
-            </Link>
-        )}
+        <Link
+            href="/admin"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+            Admin Login
+        </Link>
         {cmsConfig?.enabled && (
             <Link
                 href="/teachers/login"

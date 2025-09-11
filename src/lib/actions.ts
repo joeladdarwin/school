@@ -59,12 +59,6 @@ const defaultAdministrator = {
     password: "password",
     role: "Administrator",
 };
-const defaultManager = {
-    id: "manager",
-    loginId: "manager",
-    password: "password",
-    role: "Manager",
-};
 
 const defaultMenuConfig: MenuConfig = {
     home: { enabled: true, label: "Home", description: "The main landing page of the website." },
@@ -1649,13 +1643,10 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 
 export async function deleteStaffMemberAction(staffId: string, loginId: string) {
     try {
-        const staffDocRef = doc(db, 'staff', staffId);
-        await deleteDoc(staffDocRef);
-        
+        await deleteDoc(doc(db, 'staff', staffId));
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
         return { success: true, message: 'Staff member deleted successfully.' };
-
     } catch (error) {
         console.error('Failed to delete staff member:', error);
         return { success: false, message: 'Failed to delete staff member.' };
