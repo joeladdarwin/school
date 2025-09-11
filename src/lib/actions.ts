@@ -12,7 +12,7 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, Student, Applicant, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -277,15 +277,18 @@ export async function loginAction(prevState: any, formData: FormData) {
     const { role, username, password } = validatedFields.data;
     
     try {
-        const authCollection = role === 'Administrator' ? 'administrator' : 'staff';
-        const docRef = doc(db, authCollection, username);
-        const docSnap = await getDoc(docRef);
+        const authCollectionName = role === 'Administrator' ? 'administrator' : 'staff';
+        
+        const q = query(collection(db, authCollectionName), where("loginId", "==", username));
+        const querySnapshot = await getDocs(q);
 
-        if (!docSnap.exists()) {
+        if (querySnapshot.empty) {
             return { message: "Invalid username or password.", role: null };
         }
 
-        const userData = docSnap.data();
+        const userDoc = querySnapshot.docs[0];
+        const userData = userDoc.data();
+        
         const isPasswordValid = await bcrypt.compare(password, userData.password);
 
         if (!isPasswordValid) {
