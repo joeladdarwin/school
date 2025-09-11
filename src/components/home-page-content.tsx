@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -12,17 +12,14 @@ import { useTranslation } from 'react-i18next';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import Autoplay from "embla-carousel-autoplay";
 import type { Announcement } from '@/lib/types';
-import { getSchoolName } from '@/lib/actions';
 
-export function HomePageContent({ welcomeMessage, bannerImages, announcements }: { welcomeMessage: any, bannerImages: string[], announcements: Announcement[] }) {
+export function HomePageContent({ welcomeMessage, bannerImages, announcements, schoolName }: { welcomeMessage: any, bannerImages: string[], announcements: Announcement[], schoolName: string }) {
   const { t, i18n } = useTranslation();
   const [isClient, setIsClient] = useState(false);
   const [currentWelcomeMessage, setCurrentWelcomeMessage] = useState('');
-  const [schoolName, setSchoolName] = useState('St. Lassalle Thoothukudi'); // Fallback
 
   useEffect(() => {
     setIsClient(true);
-    getSchoolName().then(setSchoolName); 
   }, []);
 
   useEffect(() => {
