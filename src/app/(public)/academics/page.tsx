@@ -1,3 +1,4 @@
+'use client';
 
 import {
   Accordion,
@@ -8,11 +9,14 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAcademicsContent } from "@/lib/actions";
-import i18n from '@/i18n/config';
+import { useTranslation } from 'react-i18next';
 import type { Course, Faculty } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function AcademicsPage() {
-  const courses = await getAcademicsContent();
+
+function AcademicsPageContent({ courses }: { courses: Course[] | null }) {
+  const { t, i18n } = useTranslation();
   const currentLang = i18n.language;
 
   const getTranslatedCourse = (course: Course, field: keyof Course) => {
@@ -24,13 +28,29 @@ export default async function AcademicsPage() {
     const translatedField = `${field}_${currentLang}` as keyof Faculty;
     return faculty[translatedField] || faculty[field];
   };
+  
+  if (!courses) {
+    return (
+        <div className="container py-12 md:py-24 space-y-16">
+            <div className="text-center mb-12">
+                <Skeleton className="h-12 w-1/2 mx-auto" />
+                <Skeleton className="h-6 w-3/4 mx-auto mt-4" />
+            </div>
+             <div className="max-w-4xl mx-auto space-y-4">
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+            </div>
+        </div>
+    )
+  }
 
   return (
     <div className="container py-12 md:py-24 space-y-16">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">{i18n.t('academics')}</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('academics')}</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          {i18n.t('academicsPageDescription')}
+          {t('academicsPageDescription')}
         </p>
       </div>
       
@@ -45,7 +65,7 @@ export default async function AcademicsPage() {
                 <div className="p-4 bg-background rounded-b-md">
                   <p className="text-base text-muted-foreground mb-6">{getTranslatedCourse(course, 'description')}</p>
                   
-                  <h3 className="text-lg font-semibold mb-4 font-headline">{i18n.t('facultyTitle')}</h3>
+                  <h3 className="text-lg font-semibold mb-4 font-headline">{t('facultyTitle')}</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {course.faculty.map((person) => (
                       <Card key={person.name}>
@@ -70,4 +90,15 @@ export default async function AcademicsPage() {
       </div>
     </div>
   );
+}
+
+
+export default function AcademicsPage() {
+    const [courses, setCourses] = useState<Course[] | null>(null);
+
+    useEffect(() => {
+        getAcademicsContent().then(setCourses);
+    }, []);
+
+    return <AcademicsPageContent courses={courses} />;
 }
