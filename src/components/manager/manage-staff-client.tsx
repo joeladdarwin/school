@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useTransition, useMemo } from 'react';
@@ -135,7 +136,6 @@ function StaffForm({ editingStaff, onFormSubmit, onFormCancel }: { editingStaff:
 
     const firstName = watch("firstName");
     const lastName = watch("lastName");
-    const dateOfBirth = watch("dateOfBirth");
     
     const handleGenerateLoginId = () => {
         if (firstName && lastName) {
@@ -147,14 +147,26 @@ function StaffForm({ editingStaff, onFormSubmit, onFormCancel }: { editingStaff:
     };
 
     const handleGeneratePassword = () => {
-        if (firstName && dateOfBirth) {
-            const namePart = firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a');
-            const dobPart = format(new Date(dateOfBirth), 'ddMM');
-            const generatedPassword = `${namePart.charAt(0).toUpperCase()}${namePart.slice(1)}${dobPart}@!`;
-            setValue("password", generatedPassword, { shouldValidate: true });
-        } else {
-            toast({ title: "Cannot Generate Password", description: "Please enter a first name and date of birth.", variant: "destructive" });
+        const lower = 'abcdefghijklmnopqrstuvwxyz';
+        const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const numbers = '0123456789';
+        const specials = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+        
+        const allChars = lower + upper + numbers + specials;
+        
+        let password = '';
+        password += lower[Math.floor(Math.random() * lower.length)];
+        password += upper[Math.floor(Math.random() * upper.length)];
+        password += numbers[Math.floor(Math.random() * numbers.length)];
+        password += specials[Math.floor(Math.random() * specials.length)];
+        
+        for (let i = 4; i < 8; i++) {
+            password += allChars[Math.floor(Math.random() * allChars.length)];
         }
+        
+        const shuffledPassword = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+        setValue("password", shuffledPassword, { shouldValidate: true });
     };
     
     const processSubmit = (data: StaffFormData) => {
