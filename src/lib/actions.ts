@@ -271,7 +271,7 @@ export async function loginAction(prevState: any, formData: FormData) {
     const validatedFields = loginSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
-        return { message: "Validation failed.", role: null };
+        return { message: "Validation failed.", role: null, loginId: null };
     }
     
     const { role, username, password } = validatedFields.data;
@@ -289,6 +289,10 @@ export async function loginAction(prevState: any, formData: FormData) {
         const userDoc = querySnapshot.docs[0];
         const userData = userDoc.data() as StaffMember;
         
+        if (!userData.password) {
+            return { message: "User account is not properly configured. Please contact admin.", role: null, loginId: null };
+        }
+
         const isPasswordValid = await bcrypt.compare(password, userData.password);
 
         if (!isPasswordValid) {
@@ -1483,7 +1487,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         const hashedPassword = await bcrypt.hash(password, saltRounds);
         
         const id = `staff-${Date.now()}`;
-        const newStaffMember: StaffMember & { password?: string } = {
+        const newStaffMember: StaffMember = {
             id,
             loginId,
             password: hashedPassword,
