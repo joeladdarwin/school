@@ -49,7 +49,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useFormStatus } from 'react-dom';
 import { format, parse } from 'date-fns';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useFormState } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
@@ -357,7 +357,7 @@ export default function ManageManagerPage() {
                                     ) : staff.map((member) => {
                                         const fullName = [member.firstName, member.middleName, member.lastName].filter(Boolean).join(' ');
                                         return (
-                                            <TableRow key={member.id || member.loginId}>
+                                            <TableRow key={member.id}>
                                                 <TableCell className="font-medium">
                                                     <div className="flex items-center gap-3">
                                                         <Avatar>
@@ -438,3 +438,4 @@ export default function ManageManagerPage() {
         </div>
     );
 }
+
