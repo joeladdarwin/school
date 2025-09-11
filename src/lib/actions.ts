@@ -12,6 +12,8 @@ import {
     getDownloadURL,
     deleteObject
 } from 'firebase/storage';
+import * as admin from 'firebase-admin';
+import { initializeAdminApp } from './firebaseAdmin';
 import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
@@ -277,12 +279,12 @@ export async function loginAction(prevState: any, formData: FormData) {
     const { role, username, password } = validatedFields.data;
     
     try {
-        const authCollections = ['staff', 'administrator'];
-        let userDoc;
+        const collectionsToSearch = ['staff', 'administrator'];
+        let userDoc: admin.firestore.DocumentSnapshot | undefined;
 
-        for (const collectionName of authCollections) {
-            const q = query(collection(db, collectionName), where("loginId", "==", username));
-            const querySnapshot = await getDocs(q);
+        for (const collectionName of collectionsToSearch) {
+             const q = query(collection(db, collectionName), where("loginId", "==", username));
+             const querySnapshot = await getDocs(q);
             if (!querySnapshot.empty) {
                 userDoc = querySnapshot.docs[0];
                 break;
@@ -1632,15 +1634,36 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
 }
 
 export async function deleteStaffMemberAction(staffId: string, loginId: string) {
+    const admin = initializeAdminApp();
+    
     try {
         const staffDocRef = doc(db, 'staff', staffId);
         const staffDoc = await getDoc(staffDocRef);
 
         if (!staffDoc.exists()) {
-            return { success: false, message: 'Staff member not found.' };
+            return { success: false, message: 'Staff member not found in Firestore.' };
         }
         
+        const staffData = staffDoc.data() as StaffMember;
+        const email = staffData.email;
+
+        // Step 1: Delete from Firestore
         await deleteDoc(staffDocRef);
+        
+        // Step 2: Delete from Firebase Auth
+        try {
+            const userRecord = await admin.auth().getUserByEmail(email);
+            await admin.auth().deleteUser(userRecord.uid);
+        } catch (authError: any) {
+            // If user not found in Auth, it's not a fatal error for this operation.
+            // Log it, but don't fail the entire deletion process.
+            if (authError.code === 'auth/user-not-found') {
+                console.warn(`User with email ${email} not found in Firebase Auth, but was deleted from Firestore.`);
+            } else {
+                // For other auth errors, re-throw to indicate a more serious problem.
+                throw authError;
+            }
+        }
         
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
@@ -1651,6 +1674,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         return { success: false, message: 'Failed to delete staff member.' };
     }
 }
+
 
 
 const resetPasswordSchema = z.object({
