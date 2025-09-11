@@ -197,7 +197,7 @@ export default function ManageManagerPage() {
                                                     <div className="flex items-center gap-3">
                                                         <Avatar>
                                                             <AvatarImage src={member.avatar} alt={fullName} />
-                                                            <AvatarFallback>{member.firstName.charAt(0)}</AvatarFallback>
+                                                            <AvatarFallback>{member.firstName ? member.firstName.charAt(0) : 'M'}</AvatarFallback>
                                                         </Avatar>
                                                         <span>{fullName}</span>
                                                     </div>
