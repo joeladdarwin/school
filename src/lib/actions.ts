@@ -1630,8 +1630,6 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         if (!staffDoc.exists()) {
             return { success: false, message: 'Staff member not found.' };
         }
-
-        const staffData = staffDoc.data() as StaffMember;
         
         await deleteDoc(staffDocRef);
         
