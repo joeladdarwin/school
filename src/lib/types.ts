@@ -122,7 +122,7 @@ export type AboutUsContent = {
     vision_ml?: string;
     values_ml?: string;
     history_ml?: string;
-}
+};
 
 export type AchievementCategory = "Sports" | "Cultural" | "Educational";
 
@@ -297,6 +297,7 @@ export type StaffMember = {
     emergencyContactName: string;
     emergencyContactNumber: string;
     avatar: string;
+    password?: string;
 };
 
 export type BulkStaffUploadData = Omit<StaffMember, 'id' | 'loginId' | 'avatar'>;

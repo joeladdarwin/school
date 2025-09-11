@@ -287,7 +287,7 @@ export async function loginAction(prevState: any, formData: FormData) {
         }
 
         const userDoc = querySnapshot.docs[0];
-        const userData = userDoc.data();
+        const userData = userDoc.data() as StaffMember;
         
         const isPasswordValid = await bcrypt.compare(password, userData.password);
 
@@ -1406,9 +1406,16 @@ export async function saveRemarkAction(remark: Remark) {
 
 // Staff Directory Actions
 export async function getStaffDirectory(): Promise<StaffMember[]> {
-    const administrator = await seedDocument('administrator', defaultAdministrator.id, defaultAdministrator);
-    await seedDocument('staff', defaultManager.id, defaultManager);
-    return seedCollection<StaffMember>('staff', []);
+    await seedDocument('administrator', defaultAdministrator.id, {
+        ...defaultAdministrator,
+        password: await bcrypt.hash(defaultAdministrator.password, 10),
+    });
+    await seedDocument('staff', defaultManager.id, {
+        ...defaultManager,
+        password: await bcrypt.hash(defaultManager.password, 10),
+    });
+    const snapshot = await getDocs(collection(db, 'staff'));
+    return snapshot.docs.map(doc => doc.data() as StaffMember);
 }
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
@@ -1460,13 +1467,12 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
     }
     
     const { loginId, password, ...data } = validatedFields.data;
-    const authCollectionName = 'staff';
     
     try {
-        const staffAuthDocRef = doc(db, authCollectionName, loginId);
-        const staffAuthDoc = await getDoc(staffAuthDocRef);
-        if (staffAuthDoc.exists()) {
-            return { message: "This Login ID is already taken. Please choose another.", errors: null };
+        const q = query(collection(db, 'staff'), where("loginId", "==", loginId));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+            return { message: "This Login ID is already taken. Please choose another.", errors: { loginId: ["Login ID is already in use."] } };
         }
 
         if (!password) {
@@ -1476,21 +1482,16 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(password, saltRounds);
         
-        await setDoc(staffAuthDocRef, {
-            loginId,
-            password: hashedPassword,
-            role: data.role
-        });
-        
         const id = `staff-${Date.now()}`;
-        const newStaffMember: StaffMember = {
+        const newStaffMember: StaffMember & { password?: string } = {
             id,
             loginId,
+            password: hashedPassword,
             ...data,
             avatar: 'https://placehold.co/100x100.png',
         };
 
-        await setDoc(doc(db, authCollectionName, id), newStaffMember);
+        await setDoc(doc(db, 'staff', id), newStaffMember);
 
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
@@ -1538,27 +1539,20 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
         const loginId = `${firstName.toLowerCase().replace(/\s/g, '')}.${lastName.toLowerCase().charAt(0)}`;
         const password_raw = `${firstName.slice(0, 4).toLowerCase().replace(/[^a-z]/g, 'a')}${format(new Date(dateOfBirth), 'ddMM')}@!`;
         
-        const staffAuthDocRef = doc(db, 'staff', loginId);
-        const staffAuthDoc = await getDoc(staffAuthDocRef);
-        if (staffAuthDoc.exists()) {
+        const q = query(collection(db, 'staff'), where("loginId", "==", loginId));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
             return { success: false, message: `Login ID ${loginId} already exists.` };
         }
         
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(password_raw, saltRounds);
         
-        const batch = writeBatch(db);
-
-        batch.set(staffAuthDocRef, {
-            loginId,
-            password: hashedPassword,
-            role: rest.role
-        });
-        
         const id = `staff-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-        const newStaffMember: StaffMember = {
+        const newStaffMember: StaffMember & { password?: string } = {
             id,
             loginId,
+            password: hashedPassword,
             firstName,
             lastName,
             dateOfBirth,
@@ -1570,9 +1564,7 @@ export async function addSingleStaffMemberFromBulkAction(staffData: BulkStaffUpl
         };
 
         const staffDocRef = doc(db, 'staff', id);
-        batch.set(staffDocRef, newStaffMember);
-
-        await batch.commit();
+        await setDoc(staffDocRef, newStaffMember);
         
         return { 
             success: true, 
@@ -1603,17 +1595,20 @@ export async function updateStaffMemberAction(prevState: any, formData: FormData
         if (!staffDoc.exists()) {
             return { message: "Staff member not found.", errors: null };
         }
+        
+        const existingData = staffDoc.data() as StaffMember;
 
-        await setDoc(staffDocRef, dataToUpdate, { merge: true });
+        const updatePayload: Partial<StaffMember> & { password?: string } = { ...dataToUpdate };
 
-        // Update password only if a new one is provided
         if (password) {
-            const authCollectionName = 'staff';
-            const authDocRef = doc(db, authCollectionName, dataToUpdate.loginId);
             const saltRounds = 10;
-            const hashedPassword = await bcrypt.hash(password, saltRounds);
-            await setDoc(authDocRef, { password: hashedPassword }, { merge: true });
+            updatePayload.password = await bcrypt.hash(password, saltRounds);
+        } else {
+            // Keep the old password if a new one isn't provided
+            updatePayload.password = existingData.password;
         }
+
+        await setDoc(staffDocRef, updatePayload, { merge: true });
         
         revalidatePath('/manager/dashboard/manage-staff');
         return { message: `Successfully updated ${dataToUpdate.firstName} ${dataToUpdate.lastName}.`, errors: null };
@@ -1634,21 +1629,12 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         }
 
         const staffData = staffDoc.data() as StaffMember;
-
-        // Move to oldstaff collection
-        await setDoc(doc(db, 'oldstaff', staffId), staffData);
-
-        // Delete from original staff collection
+        
         await deleteDoc(staffDocRef);
-
-        // Delete from auth collection
-        const authCollectionName = 'staff';
-        const authDocRef = doc(db, authCollectionName, loginId);
-        await deleteDoc(authDocRef);
-
+        
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
-        return { success: true, message: 'Staff member archived successfully.' };
+        return { success: true, message: 'Staff member deleted successfully.' };
 
     } catch (error) {
         console.error('Failed to delete staff member:', error);
@@ -1677,32 +1663,34 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
 
     try {
         let userDocRef;
-        let foundIn = '';
-        
-        // Check in 'staff' collection first
-        userDocRef = doc(db, 'staff', username);
-        let userDoc = await getDoc(userDocRef);
+        let userDoc;
+        let userFound = false;
 
-        if (userDoc.exists()) {
-            foundIn = 'staff';
+        const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
+        const staffSnapshot = await getDocs(staffQuery);
+
+        if (!staffSnapshot.empty) {
+            userDoc = staffSnapshot.docs[0];
+            userDocRef = userDoc.ref;
+            userFound = true;
         } else {
-            // If not found, check in 'administrator' collection
-            userDocRef = doc(db, 'administrator', username);
-            userDoc = await getDoc(userDocRef);
-            if (userDoc.exists()) {
-                foundIn = 'administrator';
+            const adminDocRef = doc(db, "administrator", username);
+            const adminDoc = await getDoc(adminDocRef);
+            if (adminDoc.exists()) {
+                userDoc = adminDoc;
+                userDocRef = adminDocRef;
+                userFound = true;
             }
         }
 
-        if (!foundIn) {
+        if (!userFound || !userDocRef) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
         
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
         
-        const finalDocRef = doc(db, foundIn, username);
-        await setDoc(finalDocRef, { password: hashedPassword }, { merge: true });
+        await updateDoc(userDocRef, { password: hashedPassword });
 
         return { message: "Password has been reset successfully. You can now close this window and log in." };
     } catch (error) {
