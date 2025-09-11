@@ -7,6 +7,9 @@ import { SupportStaffHeader } from '@/components/support-staff/support-staff-hea
 import { SupportStaffNav } from '@/components/support-staff/support-staff-nav';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DashboardFooter } from '@/components/dashboard-footer';
+import { useEffect, useState } from 'react';
+import { getCmsConfig } from '@/lib/actions';
+import { notFound } from 'next/navigation';
 
 export default function SupportStaffLayout({
   children,
@@ -14,7 +17,25 @@ export default function SupportStaffLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isLoginPage = pathname === '/teachers/login'; // Support Staff uses the same login page
+  const [cmsEnabled, setCmsEnabled] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getCmsConfig().then(config => {
+      setCmsEnabled(config.enabled);
+      setLoading(false);
+    });
+  }, []);
+
+  const isLoginPage = pathname === '/teachers/login';
+
+  if (loading && !isLoginPage) {
+    return <div>Loading...</div>; // Or a proper skeleton loader
+  }
+  
+  if (!cmsEnabled && !isLoginPage) {
+    notFound();
+  }
 
   if (isLoginPage) {
     return (
