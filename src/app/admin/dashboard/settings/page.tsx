@@ -13,9 +13,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { WelcomeMessageForm } from "@/components/admin/welcome-message-form";
-import { BannerUploadForm } from "@/components/admin/banner-upload-form";
-import { getWelcomeMessage, getMetadataForPage } from "@/lib/actions";
 
 export default async function AdminSettingsPage() {
     const menuConfig = await getMenuConfig();
@@ -23,7 +20,6 @@ export default async function AdminSettingsPage() {
     const logoUrl = await getLogoUrl();
     const languageConfig = await getLanguageConfig();
     const cmsConfig = await getCmsConfig();
-    const currentMessage = await getWelcomeMessage();
 
     return (
         <div className="space-y-8">
@@ -52,7 +48,7 @@ export default async function AdminSettingsPage() {
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="menu-config" className="border rounded-lg bg-card">
-                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                    <AccordionTrigger className="p-6 hover-no-underline text-lg font-semibold">
                         Navigation Menu Configuration
                     </AccordionTrigger>
                     <AccordionContent className="p-6 pt-0">
@@ -60,20 +56,8 @@ export default async function AdminSettingsPage() {
                     </AccordionContent>
                 </AccordionItem>
 
-                 {menuConfig.home.enabled && (
-                    <AccordionItem value="home-page-content" className="border rounded-lg bg-card">
-                         <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
-                            Home Page Content
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-6">
-                            <WelcomeMessageForm currentMessage={currentMessage} />
-                            <BannerUploadForm />
-                        </AccordionContent>
-                    </AccordionItem>
-                 )}
-
                 <AccordionItem value="theme-config" className="border rounded-lg bg-card">
-                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                    <AccordionTrigger className="p-6 hover-no-underline text-lg font-semibold">
                         Site Appearance Configuration
                     </AccordionTrigger>
                     <AccordionContent className="p-6 pt-0">
@@ -82,7 +66,7 @@ export default async function AdminSettingsPage() {
                 </AccordionItem>
 
                 <AccordionItem value="school-name-config" className="border rounded-lg bg-card">
-                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                    <AccordionTrigger className="p-6 hover-no-underline text-lg font-semibold">
                         School Name Configuration
                     </AccordionTrigger>
                     <AccordionContent className="p-6 pt-0">
@@ -91,7 +75,7 @@ export default async function AdminSettingsPage() {
                 </AccordionItem>
 
                 <AccordionItem value="logo-config" className="border rounded-lg bg-card">
-                    <AccordionTrigger className="p-6 hover:no-underline text-lg font-semibold">
+                    <AccordionTrigger className="p-6 hover-no-underline text-lg font-semibold">
                         Logo Configuration
                     </AccordionTrigger>
                     <AccordionContent className="p-6 pt-0">
