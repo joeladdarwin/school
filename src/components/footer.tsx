@@ -33,12 +33,23 @@ export function Footer() {
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
   const [studentConfig, setStudentConfig] = useState<StudentConfig | null>(null);
   const [cmsConfig, setCmsConfig] = useState<CmsConfig | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setIsClient(true);
-    getMenuConfig().then(setMenuConfig);
-    getStudentConfig().then(setStudentConfig);
-    getCmsConfig().then(setCmsConfig);
+    const fetchConfigs = async () => {
+      setLoading(true);
+      const [menuData, studentData, cmsData] = await Promise.all([
+        getMenuConfig(),
+        getStudentConfig(),
+        getCmsConfig()
+      ]);
+      setMenuConfig(menuData);
+      setStudentConfig(studentData);
+      setCmsConfig(cmsData);
+      setLoading(false);
+    };
+    fetchConfigs();
   }, []);
 
   const navLinks = menuConfig 
@@ -47,15 +58,6 @@ export function Footer() {
         return menuConfig[key]?.enabled ?? true;
       })
     : [];
-
-  if (!isClient) {
-      return (
-          <footer className="border-t">
-              <div className="container flex flex-col items-center justify-between gap-6 py-10 md:h-24 md:flex-row md:py-0">
-              </div>
-          </footer>
-      );
-  }
 
   return (
     <footer className="border-t">
@@ -76,27 +78,31 @@ export function Footer() {
             {isClient ? t(link.labelKey) : link.label}
             </Link>
         ))}
-        <Link
-            href="/admin"
-            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-            Admin Login
-        </Link>
-        {cmsConfig?.enabled && (
+        {!loading && (
+          <>
             <Link
-                href="/teachers/login"
+                href="/admin"
                 className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-                Staff Login
+                Admin Login
             </Link>
-        )}
-         {studentConfig?.enabled && (
-          <Link
-              href="/student/login"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-              Student Login
-          </Link>
+            {cmsConfig?.enabled && (
+                <Link
+                    href="/teachers/login"
+                    className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                    Staff Login
+                </Link>
+            )}
+             {studentConfig?.enabled && (
+              <Link
+                  href="/student/login"
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                  Student Login
+              </Link>
+            )}
+          </>
         )}
         </nav>
       </div>
