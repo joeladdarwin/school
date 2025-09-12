@@ -130,7 +130,7 @@ export function HomePageContent({ welcomeMessage, bannerImages, announcements, s
                           </Link>
                           </Button>
                           <Button asChild size="lg" variant="secondary">
-                          <Link href="/about">
+                          <Link href="/about" aria-label={`Learn more about ${schoolName}`}>
                               {isClient ? t('learnMore') : 'Learn More'}
                           </Link>
                           </Button>

@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -228,7 +227,8 @@ const defaultMetadata: { [key: string]: PageMetadata } = {
   admissions: { title: 'Admissions | St. Lassalle School', description: 'Begin your journey with St. Lassalle School. Find information on our admission process, key dates, and download our brochure.' },
   contact: { title: 'Contact Us | St. Lassalle School', description: 'Get in touch with St. Lassalle School. Find our address, phone number, email, and contact details for various departments.' },
   news: { title: 'News & Events | St. Lassalle School', description: 'Stay updated with the latest news, events, and happenings at St. Lassalle School. See what our students and faculty are up to.' },
-  'upcoming-events': { title: 'Upcoming Events | St. Lassalle School', description: 'View our school calendar for upcoming events, holidays, and important academic dates at St. Lassalle School.' }
+  'upcoming-events': { title: 'Upcoming Events | St. Lassalle School', description: 'View our school calendar for upcoming events, holidays, and important academic dates at St. Lassalle School.' },
+  faq: { title: 'FAQ | St. Lassalle School', description: 'Find answers to common questions about our school, admissions, academic programs, and more.'}
 };
 
 // Helper function to seed a single document if it doesn't exist
