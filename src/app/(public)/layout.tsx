@@ -1,6 +1,6 @@
 
 import { PublicLayout } from '@/components/public-layout';
-import { getMetadataForPage, getSchoolName, getMenuConfig } from '@/lib/actions';
+import { getMetadataForPage, getSchoolName, getLogoUrl, getMenuConfig } from '@/lib/actions';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -28,5 +28,8 @@ export default async function PublicPagesLayout({
     redirect('/under-construction');
   }
 
-  return <PublicLayout>{children}</PublicLayout>;
+  const schoolName = await getSchoolName();
+  const logoUrl = await getLogoUrl();
+
+  return <PublicLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</PublicLayout>;
 }
