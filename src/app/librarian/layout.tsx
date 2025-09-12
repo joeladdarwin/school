@@ -8,8 +8,8 @@ import { LibrarianNav } from '@/components/librarian/librarian-nav';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DashboardFooter } from '@/components/dashboard-footer';
 import { useEffect, useState } from 'react';
-import { getCmsConfig } from '@/lib/actions';
-import { notFound } from 'next/navigation';
+import { getCmsConfig, getMenuConfig } from '@/lib/actions';
+import { notFound, redirect } from 'next/navigation';
 
 export default function LibrarianLayout({
   children,
@@ -21,10 +21,22 @@ export default function LibrarianLayout({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getCmsConfig().then(config => {
-      setCmsEnabled(config.enabled);
+    async function checkConfig() {
+      const [cmsConf, menuConf] = await Promise.all([
+        getCmsConfig(),
+        getMenuConfig()
+      ]);
+      
+      const allPublicDisabled = Object.values(menuConf).every(item => !item.enabled);
+      if (allPublicDisabled) {
+        redirect('/under-construction');
+        return;
+      }
+      
+      setCmsEnabled(cmsConf.enabled);
       setLoading(false);
-    });
+    }
+    checkConfig();
   }, []);
 
   const isLoginPage = pathname === '/teachers/login';
