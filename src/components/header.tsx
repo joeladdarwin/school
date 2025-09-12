@@ -62,7 +62,7 @@ export function Header() {
         const key = link.labelKey as keyof MenuConfig;
         return menuConfig[key]?.enabled ?? true;
       })
-    : staticNavLinks;
+    : [];
 
   const languageOptions = [
     { value: 'en', label: 'English' },
