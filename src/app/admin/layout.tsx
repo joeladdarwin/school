@@ -1,6 +1,3 @@
-
-'use client';
-
 import { usePathname } from 'next/navigation';
 import { Toaster } from '@/components/ui/toaster';
 import { AdminHeader } from '@/components/admin/admin-header';
