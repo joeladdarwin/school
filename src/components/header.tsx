@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import type { NavLink as NavLinkType, MenuConfig, LanguageConfig } from "@/lib/types";
-import { getMenuConfig, getLanguageConfig } from "@/lib/actions";
+import { getLanguageConfig } from "@/lib/actions";
 
 import { useTranslation } from 'react-i18next';
 import { 
@@ -39,12 +39,11 @@ const staticNavLinks: NavLinkType[] = [
     { href: "/faq", label: "FAQ", labelKey: "faq" },
 ];
 
-export function Header({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
+export function Header({ schoolName, logoUrl, menuConfig }: { schoolName: string, logoUrl: string | null, menuConfig: MenuConfig }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const { i18n, t } = useTranslation();
   const [isClient, setIsClient] = useState(false);
-  const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
   const [languageConfig, setLanguageConfig] = useState<LanguageConfig | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -52,11 +51,7 @@ export function Header({ schoolName, logoUrl }: { schoolName: string, logoUrl: s
     setIsClient(true);
     const fetchConfigs = async () => {
         setLoading(true);
-        const [menuData, langData] = await Promise.all([
-            getMenuConfig(),
-            getLanguageConfig()
-        ]);
-        setMenuConfig(menuData);
+        const langData = await getLanguageConfig();
         setLanguageConfig(langData);
         setLoading(false);
     };

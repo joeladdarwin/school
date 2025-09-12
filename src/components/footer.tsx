@@ -4,8 +4,7 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { useState, useEffect } from "react";
-import { getMenuConfig, getStudentConfig, getCmsConfig } from "@/lib/actions";
-import type { MenuConfig, StudentConfig, NavLink as NavLinkType, CmsConfig } from "@/lib/types";
+import type { MenuConfig, NavLink as NavLinkType, StudentConfig, CmsConfig } from "@/lib/types";
 import { useTranslation } from "react-i18next";
 
 const staticNavLinks: NavLinkType[] = [
@@ -27,29 +26,24 @@ const staticNavLinks: NavLinkType[] = [
     { href: "/faq", label: "FAQ", labelKey: "faq" },
 ];
 
-export function Footer({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
+export function Footer({ 
+  schoolName, 
+  logoUrl,
+  menuConfig,
+  studentConfig,
+  cmsConfig,
+}: { 
+  schoolName: string, 
+  logoUrl: string | null,
+  menuConfig: MenuConfig,
+  studentConfig: StudentConfig,
+  cmsConfig: CmsConfig,
+}) {
   const { t } = useTranslation();
   const [isClient, setIsClient] = useState(false);
-  const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
-  const [studentConfig, setStudentConfig] = useState<StudentConfig | null>(null);
-  const [cmsConfig, setCmsConfig] = useState<CmsConfig | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setIsClient(true);
-    const fetchConfigs = async () => {
-      setLoading(true);
-      const [menuData, studentData, cmsData] = await Promise.all([
-        getMenuConfig(),
-        getStudentConfig(),
-        getCmsConfig()
-      ]);
-      setMenuConfig(menuData);
-      setStudentConfig(studentData);
-      setCmsConfig(cmsData);
-      setLoading(false);
-    };
-    fetchConfigs();
   }, []);
 
   const navLinks = menuConfig 
@@ -69,7 +63,7 @@ export function Footer({ schoolName, logoUrl }: { schoolName: string, logoUrl: s
           </p>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-        {!loading && navLinks.map((link) => (
+        {navLinks.map((link) => (
             <Link
             key={link.href}
             href={link.href}
@@ -78,7 +72,6 @@ export function Footer({ schoolName, logoUrl }: { schoolName: string, logoUrl: s
             {isClient ? t(link.labelKey) : link.label}
             </Link>
         ))}
-        {!loading && (
           <>
             <Link
                 href="/admin"
@@ -103,7 +96,6 @@ export function Footer({ schoolName, logoUrl }: { schoolName: string, logoUrl: s
               </Link>
             )}
           </>
-        )}
         </nav>
       </div>
     </footer>

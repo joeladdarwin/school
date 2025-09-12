@@ -1,6 +1,6 @@
 
 import { PublicLayout } from '@/components/public-layout';
-import { getMetadataForPage, getSchoolName, getLogoUrl, getMenuConfig } from '@/lib/actions';
+import { getMetadataForPage, getSchoolName, getLogoUrl, getMenuConfig, getStudentConfig, getCmsConfig } from '@/lib/actions';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -21,15 +21,29 @@ export default async function PublicPagesLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const menuConfig = await getMenuConfig();
+  const [schoolName, logoUrl, menuConfig, studentConfig, cmsConfig] = await Promise.all([
+    getSchoolName(),
+    getLogoUrl(),
+    getMenuConfig(),
+    getStudentConfig(),
+    getCmsConfig(),
+  ]);
+
   const allDisabled = Object.values(menuConfig).every(item => !item.enabled);
 
   if (allDisabled) {
     redirect('/under-construction');
   }
 
-  const schoolName = await getSchoolName();
-  const logoUrl = await getLogoUrl();
-
-  return <PublicLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</PublicLayout>;
+  return (
+    <PublicLayout 
+      schoolName={schoolName} 
+      logoUrl={logoUrl}
+      menuConfig={menuConfig}
+      studentConfig={studentConfig}
+      cmsConfig={cmsConfig}
+    >
+      {children}
+    </PublicLayout>
+  );
 }
