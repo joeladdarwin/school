@@ -48,7 +48,7 @@ export function Footer() {
       })
     : [];
 
-  if (!menuConfig || !studentConfig || !cmsConfig) {
+  if (!isClient) {
       return (
           <footer className="border-t">
               <div className="container flex flex-col items-center justify-between gap-6 py-10 md:h-24 md:flex-row md:py-0">
