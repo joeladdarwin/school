@@ -7,21 +7,37 @@ import { AdminHeader } from '@/components/admin/admin-header';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DashboardFooter } from '@/components/dashboard-footer';
+import { useEffect, useState } from 'react';
+import { getSchoolName, getLogoUrl } from '@/lib/actions';
 
 export default function AdminLayout({
-  children,
-  schoolName,
-  logoUrl
+  children
 }: {
   children: React.ReactNode;
-  schoolName: string;
-  logoUrl: string | null;
 }) {
   const pathname = usePathname();
+  const [schoolName, setSchoolName] = useState('');
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+      async function fetchData() {
+          const [name, url] = await Promise.all([getSchoolName(), getLogoUrl()]);
+          setSchoolName(name);
+          setLogoUrl(url);
+          setLoading(false);
+      }
+      fetchData();
+  }, []);
+
   const isLoginPage = pathname === '/admin';
 
   if (isLoginPage) {
     return <div className="bg-muted/40 flex flex-col min-h-screen justify-center">{children}</div>;
+  }
+  
+  if (loading) {
+      return <div>Loading...</div>; // Or a proper skeleton loader
   }
 
   return (

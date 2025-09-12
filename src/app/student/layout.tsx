@@ -6,18 +6,29 @@ import { Toaster } from '@/components/ui/toaster';
 import { StudentHeader } from '@/components/student/student-header';
 import { StudentNav } from '@/components/student/student-nav';
 import { ThemeProvider } from '@/components/theme-provider';
+import { useEffect, useState } from 'react';
+import { getSchoolName, getLogoUrl } from '@/lib/actions';
 
 export default function StudentLayout({
   children,
-  schoolName,
-  logoUrl,
 }: {
   children: React.ReactNode;
-  schoolName: string;
-  logoUrl: string | null;
 }) {
   const pathname = usePathname();
   const isLoginPage = pathname === '/student/login';
+  const [schoolName, setSchoolName] = useState('');
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+      async function fetchData() {
+          const [name, url] = await Promise.all([getSchoolName(), getLogoUrl()]);
+          setSchoolName(name);
+          setLogoUrl(url);
+          setLoading(false);
+      }
+      fetchData();
+  }, []);
 
   if (isLoginPage) {
     return (
@@ -26,6 +37,10 @@ export default function StudentLayout({
             <Toaster />
         </div>
     );
+  }
+  
+  if (loading) {
+      return <div>Loading...</div>; // Or a skeleton loader
   }
 
   return (

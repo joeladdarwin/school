@@ -2,13 +2,17 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { Inter, Lora } from 'next/font/google';
 
 import { cn } from '@/lib/utils';
-import { getThemeConfig, getSchoolName, getLogoUrl } from '@/lib/actions';
+import { getThemeConfig } from '@/lib/actions';
 import { LayoutProvider } from '@/components/layout-provider';
 
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const lora = Lora({ subsets: ['latin'], variable: '--font-lora', display: 'swap' });
 
 export async function generateMetadata(): Promise<Metadata> {
+  const { getSchoolName } = await import('@/lib/actions');
   const schoolName = await getSchoolName();
   return {
     title: schoolName,
@@ -22,18 +26,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const { colorTheme, backgroundTheme } = await getThemeConfig();
-  const schoolName = await getSchoolName();
-  const logoUrl = await getLogoUrl();
   
   return (
     <html lang="en" suppressHydrationWarning className={cn(colorTheme, backgroundTheme)}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className={cn("font-body antialiased flex flex-col min-h-screen")}>
-          <LayoutProvider schoolName={schoolName} logoUrl={logoUrl}>
+      <body className={cn("font-body antialiased flex flex-col min-h-screen", inter.variable, lora.variable)}>
+          <LayoutProvider>
             {children}
           </LayoutProvider>
       </body>

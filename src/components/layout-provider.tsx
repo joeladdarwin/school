@@ -18,55 +18,49 @@ import { Toaster } from './ui/toaster';
 
 export function LayoutProvider({
   children,
-  schoolName,
-  logoUrl,
 }: {
   children: React.ReactNode;
-  schoolName: string;
-  logoUrl: string | null;
 }) {
   const pathname = usePathname();
 
   const getLayout = () => {
     if (pathname.startsWith('/admin')) {
-      return <AdminLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</AdminLayout>;
+      return <AdminLayout>{children}</AdminLayout>;
     }
     if (pathname.startsWith('/principal')) {
-      return <PrincipalLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</PrincipalLayout>;
+      return <PrincipalLayout>{children}</PrincipalLayout>;
     }
     if (pathname.startsWith('/manager')) {
-      return <ManagerLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</ManagerLayout>;
+      return <ManagerLayout>{children}</ManagerLayout>;
     }
     if (pathname.startsWith('/accountant')) {
-      return <AccountantLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</AccountantLayout>;
+      return <AccountantLayout>{children}</AccountantLayout>;
     }
     if (pathname.startsWith('/teachers')) {
-      return <TeacherLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</TeacherLayout>;
+      return <TeacherLayout>{children}</TeacherLayout>;
     }
     if (pathname.startsWith('/librarian')) {
-      return <LibrarianLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</LibrarianLayout>;
+      return <LibrarianLayout>{children}</LibrarianLayout>;
     }
     if (pathname.startsWith('/student')) {
-      return <StudentLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</StudentLayout>;
+      return <StudentLayout>{children}</StudentLayout>;
     }
     if (pathname.startsWith('/lab-assistant')) {
-      return <LabAssistantLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</LabAssistantLayout>;
+      return <LabAssistantLayout>{children}</LabAssistantLayout>;
     }
     if (pathname.startsWith('/office-staff')) {
-        return <OfficeStaffLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</OfficeStaffLayout>;
+        return <OfficeStaffLayout>{children}</OfficeStaffLayout>;
     }
     if (pathname.startsWith('/sports-coach')) {
-        return <SportsCoachLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</SportsCoachLayout>;
+        return <SportsCoachLayout>{children}</SportsCoachLayout>;
     }
     if (pathname.startsWith('/it-admin')) {
-        return <ItAdminLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</ItAdminLayout>;
+        return <ItAdminLayout>{children}</ItAdminLayout>;
     }
     if (pathname.startsWith('/support-staff')) {
-        return <SupportStaffLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</SupportStaffLayout>;
+        return <SupportStaffLayout>{children}</SupportStaffLayout>;
     }
     
-    // For public pages, the layout is handled by the (public) group layout.
-    // We just need to render the children.
     return <>{children}</>;
   };
 

@@ -9,27 +9,27 @@ import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DashboardFooter } from '@/components/dashboard-footer';
 import { useEffect, useState } from 'react';
-import { getCmsConfig, getMenuConfig } from '@/lib/actions';
+import { getCmsConfig, getMenuConfig, getSchoolName, getLogoUrl } from '@/lib/actions';
 import { notFound, redirect } from 'next/navigation';
 
 export default function TeachersLayout({
   children,
-  schoolName,
-  logoUrl
 }: {
   children: React.ReactNode;
-  schoolName: string;
-  logoUrl: string | null;
 }) {
   const pathname = usePathname();
   const [cmsEnabled, setCmsEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [schoolName, setSchoolName] = useState('');
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     async function checkConfig() {
-      const [cmsConf, menuConf] = await Promise.all([
+      const [cmsConf, menuConf, name, url] = await Promise.all([
         getCmsConfig(),
-        getMenuConfig()
+        getMenuConfig(),
+        getSchoolName(),
+        getLogoUrl()
       ]);
       
       const allPublicDisabled = Object.values(menuConf).every(item => !item.enabled);
@@ -39,6 +39,8 @@ export default function TeachersLayout({
       }
       
       setCmsEnabled(cmsConf.enabled);
+      setSchoolName(name);
+      setLogoUrl(url);
       setLoading(false);
     }
     checkConfig();
