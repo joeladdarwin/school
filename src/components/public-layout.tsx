@@ -6,12 +6,12 @@ import { Footer } from '@/components/footer';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
+export function PublicLayout({ children, schoolName, logoUrl }: { children: React.ReactNode, schoolName: string, logoUrl: string | null }) {
   return (
     <I18nextProvider i18n={i18n}>
-      <Header />
+      <Header schoolName={schoolName} logoUrl={logoUrl} />
       <main className="flex-grow">{children}</main>
-      <Footer />
+      <Footer schoolName={schoolName} logoUrl={logoUrl} />
     </I18nextProvider>
   );
 }

@@ -20,7 +20,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function StudentHeader() {
+export function StudentHeader({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const handleLogout = () => {
@@ -41,10 +41,10 @@ export function StudentHeader() {
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
                       <div className="p-4 border-b">
-                        <Logo />
+                        <Logo schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                       <div onClick={() => setIsSheetOpen(false)}>
-                        <StudentNav />
+                        <StudentNav schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                     </SheetContent>
                   </Sheet>

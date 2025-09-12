@@ -45,7 +45,7 @@ function NavSkeleton() {
     )
 }
 
-export function PrincipalNav() {
+export function PrincipalNav({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const pathname = usePathname();
   const [config, setConfig] = useState<PrincipalConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,7 +60,7 @@ export function PrincipalNav() {
   if (loading) {
     return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <NavSkeleton />
         </div>
     );
@@ -69,7 +69,7 @@ export function PrincipalNav() {
   if (!config || !config.enabled) {
       return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <div className="p-4 text-sm text-muted-foreground">Principal role is disabled.</div>
         </div>
       );
@@ -84,7 +84,7 @@ export function PrincipalNav() {
   return (
     <div className="h-full flex flex-col">
         <div className="p-4 border-b">
-            <Logo />
+            <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
         <nav className="p-4 flex-grow overflow-y-auto">
             <ul className="space-y-1">

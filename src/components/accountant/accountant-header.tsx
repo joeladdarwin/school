@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
 
-export function AccountantHeader() {
+export function AccountantHeader({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [date, setDate] = useState<DateRange | undefined>();
   const [leaveDuration, setLeaveDuration] = useState<string | undefined>();
@@ -79,10 +79,10 @@ export function AccountantHeader() {
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
                       <div className="p-4 border-b">
-                        <Logo />
+                        <Logo schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                       <div onClick={() => setIsSheetOpen(false)}>
-                        <AccountantNav />
+                        <AccountantNav schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                     </SheetContent>
                   </Sheet>

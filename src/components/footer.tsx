@@ -27,7 +27,7 @@ const staticNavLinks: NavLinkType[] = [
     { href: "/faq", label: "FAQ", labelKey: "faq" },
 ];
 
-export function Footer() {
+export function Footer({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const { t } = useTranslation();
   const [isClient, setIsClient] = useState(false);
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
@@ -63,13 +63,13 @@ export function Footer() {
     <footer className="border-t">
       <div className="container flex flex-col items-center justify-between gap-6 py-10 md:h-24 md:flex-row md:py-0">
         <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
-          <Logo />
+          <Logo schoolName={schoolName} logoUrl={logoUrl} />
           <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-            © {new Date().getFullYear()} St. Lassalle. All Rights Reserved.
+            © {new Date().getFullYear()} {schoolName}. All Rights Reserved.
           </p>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-        {navLinks.map((link) => (
+        {!loading && navLinks.map((link) => (
             <Link
             key={link.href}
             href={link.href}

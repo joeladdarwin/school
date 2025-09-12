@@ -36,7 +36,7 @@ function NavSkeleton() {
     )
 }
 
-export function AccountantNav() {
+export function AccountantNav({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const pathname = usePathname();
   const [config, setConfig] = useState<AccountantConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +51,7 @@ export function AccountantNav() {
   if (loading) {
     return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <NavSkeleton />
         </div>
     );
@@ -60,7 +60,7 @@ export function AccountantNav() {
   if (!config || !config.enabled) {
       return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <div className="p-4 text-sm text-muted-foreground">Accountant role is disabled.</div>
         </div>
       );
@@ -75,7 +75,7 @@ export function AccountantNav() {
   return (
     <div className="h-full flex flex-col">
         <div className="p-4 border-b">
-            <Logo />
+            <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">

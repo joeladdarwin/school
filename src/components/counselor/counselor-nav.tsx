@@ -31,13 +31,13 @@ function NavSkeleton() {
     )
 }
 
-export function CounselorNav() {
+export function CounselorNav({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const pathname = usePathname();
 
   return (
     <div className="h-full flex flex-col">
         <div className="p-4 border-b">
-            <Logo />
+            <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">

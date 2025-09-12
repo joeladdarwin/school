@@ -13,8 +13,12 @@ import { notFound, redirect } from 'next/navigation';
 
 export default function OfficeStaffLayout({
   children,
+  schoolName,
+  logoUrl,
 }: {
   children: React.ReactNode;
+  schoolName: string;
+  logoUrl: string | null;
 }) {
   const pathname = usePathname();
   const [cmsEnabled, setCmsEnabled] = useState(true);
@@ -67,10 +71,10 @@ export default function OfficeStaffLayout({
     >
         <div className="flex min-h-screen">
             <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
-                <OfficeStaffNav />
+                <OfficeStaffNav schoolName={schoolName} logoUrl={logoUrl} />
             </aside>
             <div className="md:pl-[220px] flex flex-col flex-1">
-                <OfficeStaffHeader />
+                <OfficeStaffHeader schoolName={schoolName} logoUrl={logoUrl} />
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>

@@ -48,7 +48,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
 
-export function TeacherHeader() {
+export function TeacherHeader({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   
   // State for leave modal
@@ -102,10 +102,10 @@ export function TeacherHeader() {
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
                       <div className="p-4 border-b">
-                        <Logo />
+                        <Logo schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                       <div onClick={() => setIsSheetOpen(false)}>
-                        <TeacherNav />
+                        <TeacherNav schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                     </SheetContent>
                   </Sheet>

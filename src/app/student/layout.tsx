@@ -9,8 +9,12 @@ import { ThemeProvider } from '@/components/theme-provider';
 
 export default function StudentLayout({
   children,
+  schoolName,
+  logoUrl,
 }: {
   children: React.ReactNode;
+  schoolName: string;
+  logoUrl: string | null;
 }) {
   const pathname = usePathname();
   const isLoginPage = pathname === '/student/login';
@@ -33,10 +37,10 @@ export default function StudentLayout({
     >
         <div className="flex min-h-screen">
             <aside className="hidden md:block h-full fixed w-[220px] bg-background border-r">
-                <StudentNav />
+                <StudentNav schoolName={schoolName} logoUrl={logoUrl} />
             </aside>
             <div className="md:pl-[220px] flex flex-col flex-1">
-                <StudentHeader />
+                <StudentHeader schoolName={schoolName} logoUrl={logoUrl} />
                 <main className="flex-grow p-4 md:p-8 bg-muted/50">
                 {children}
                 </main>

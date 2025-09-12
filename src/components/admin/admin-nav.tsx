@@ -40,24 +40,27 @@ function NavSkeleton() {
     )
 }
 
-export function AdminNav() {
+export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const pathname = usePathname();
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
   const [cmsConfig, setCmsConfig] = useState<CmsConfig | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchConfigs = async () => {
+        setLoading(true);
         const [menuData, cmsData] = await Promise.all([getMenuConfig(), getCmsConfig()]);
         setMenuConfig(menuData);
         setCmsConfig(cmsData);
+        setLoading(false);
     };
     fetchConfigs();
   }, []);
 
-  if (!menuConfig || !cmsConfig) {
+  if (loading) {
       return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <NavSkeleton />
         </div>
       );
@@ -65,7 +68,7 @@ export function AdminNav() {
   
   const enabledLinks = allAdminNavLinks.filter(link => {
       // CMS features are controlled by cmsConfig
-      if (link.cmsFeature) {
+      if (link.cmsFeature && cmsConfig) {
           return cmsConfig.enabled;
       }
       
@@ -73,15 +76,18 @@ export function AdminNav() {
       if (link.menuKey === 'settings') return true;
 
       // Other links are controlled by menuConfig
-      const key = link.menuKey as keyof MenuConfig;
-      // If a key doesn't exist in the config, default to showing it.
-      return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
+      if (menuConfig) {
+        const key = link.menuKey as keyof MenuConfig;
+        return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
+      }
+      
+      return true; // Default to showing if configs not loaded yet
   });
 
   return (
     <div className="h-full flex flex-col">
         <div className="p-4 border-b">
-            <Logo />
+            <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">

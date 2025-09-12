@@ -33,7 +33,7 @@ function NavSkeleton() {
     )
 }
 
-export function LibrarianNav() {
+export function LibrarianNav({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const pathname = usePathname();
   const [config, setConfig] = useState<LibrarianConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -48,7 +48,7 @@ export function LibrarianNav() {
   if (loading) {
     return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <NavSkeleton />
         </div>
     );
@@ -57,7 +57,7 @@ export function LibrarianNav() {
   if (!config || !config.enabled) {
       return (
         <div className="h-full flex flex-col">
-            <div className="p-4 border-b"><Logo /></div>
+            <div className="p-4 border-b"><Logo schoolName={schoolName} logoUrl={logoUrl} /></div>
             <div className="p-4 text-sm text-muted-foreground">Librarian role is disabled.</div>
         </div>
       );
@@ -72,7 +72,7 @@ export function LibrarianNav() {
   return (
     <div className="h-full flex flex-col">
         <div className="p-4 border-b">
-            <Logo />
+            <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
         <nav className="p-4 flex-grow">
             <ul className="space-y-1">

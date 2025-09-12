@@ -4,7 +4,9 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 import { cn } from '@/lib/utils';
-import { getThemeConfig, getSchoolName } from '@/lib/actions';
+import { getThemeConfig, getSchoolName, getLogoUrl } from '@/lib/actions';
+import { LayoutProvider } from '@/components/layout-provider';
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const schoolName = await getSchoolName();
@@ -20,7 +22,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const { colorTheme, backgroundTheme } = await getThemeConfig();
-
+  const schoolName = await getSchoolName();
+  const logoUrl = await getLogoUrl();
+  
   return (
     <html lang="en" suppressHydrationWarning className={cn(colorTheme, backgroundTheme)}>
       <head>
@@ -29,8 +33,9 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased flex flex-col min-h-screen")}>
-          {children}
-          <Toaster />
+          <LayoutProvider schoolName={schoolName} logoUrl={logoUrl}>
+            {children}
+          </LayoutProvider>
       </body>
     </html>
   );

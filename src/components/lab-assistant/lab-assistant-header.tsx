@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
 
-export function LabAssistantHeader() {
+export function LabAssistantHeader({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [department, setDepartment] = useState<string>("");
   const [date, setDate] = useState<DateRange | undefined>();
@@ -97,10 +97,10 @@ export function LabAssistantHeader() {
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 w-64 bg-background border-r-0">
                       <div className="p-4 border-b">
-                        <Logo />
+                        <Logo schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                       <div onClick={() => setIsSheetOpen(false)}>
-                        <LabAssistantNav />
+                        <LabAssistantNav schoolName={schoolName} logoUrl={logoUrl} />
                       </div>
                     </SheetContent>
                   </Sheet>

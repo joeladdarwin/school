@@ -39,18 +39,28 @@ const staticNavLinks: NavLinkType[] = [
     { href: "/faq", label: "FAQ", labelKey: "faq" },
 ];
 
-export function Header() {
+export function Header({ schoolName, logoUrl }: { schoolName: string, logoUrl: string | null }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const { i18n, t } = useTranslation();
   const [isClient, setIsClient] = useState(false);
   const [menuConfig, setMenuConfig] = useState<MenuConfig | null>(null);
   const [languageConfig, setLanguageConfig] = useState<LanguageConfig | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setIsClient(true);
-    getMenuConfig().then(setMenuConfig);
-    getLanguageConfig().then(setLanguageConfig);
+    const fetchConfigs = async () => {
+        setLoading(true);
+        const [menuData, langData] = await Promise.all([
+            getMenuConfig(),
+            getLanguageConfig()
+        ]);
+        setMenuConfig(menuData);
+        setLanguageConfig(langData);
+        setLoading(false);
+    };
+    fetchConfigs();
   }, []);
 
   const changeLanguage = (lng: string) => {
@@ -146,7 +156,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         <div className="mr-4 hidden md:flex">
-          <Logo />
+          <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
         
         <div className="md:hidden">
@@ -160,15 +170,15 @@ export function Header() {
             <SheetContent side="left">
               <div className="p-4">
                 <div className="mb-8">
-                  <Logo />
+                  <Logo schoolName={schoolName} logoUrl={logoUrl} />
                 </div>
                 <nav className="flex flex-col space-y-4">
-                  {navLinks.map((link) => (
+                  {!loading && navLinks.map((link) => (
                     <NavLink key={link.href} link={link} isMobile />
                   ))}
                 </nav>
                 <div className="mt-4">
-                   {isClient && languageConfig?.enabled && secondaryLanguage && (
+                   {!loading && languageConfig?.enabled && secondaryLanguage && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                          <Button variant="outline">
@@ -189,15 +199,15 @@ export function Header() {
         
         <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
             <div className="md:hidden flex-1">
-                <Logo />
+                <Logo schoolName={schoolName} logoUrl={logoUrl} />
             </div>
             <nav className="hidden md:flex md:items-center md:gap-6">
-                {navLinks.map((link) => (
+                {!loading && navLinks.map((link) => (
                     <NavLink key={link.href} link={link} />
                 ))}
             </nav>
             <div className="hidden md:flex">
-               {isClient && languageConfig?.enabled && secondaryLanguage && (
+               {!loading && languageConfig?.enabled && secondaryLanguage && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                      <Button variant="outline">
