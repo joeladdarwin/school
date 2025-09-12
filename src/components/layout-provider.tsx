@@ -14,7 +14,6 @@ import OfficeStaffLayout from '@/app/office-staff/layout';
 import SportsCoachLayout from '@/app/sports-coach/layout';
 import ItAdminLayout from '@/app/it-admin/layout';
 import SupportStaffLayout from '@/app/support-staff/layout';
-import { PublicLayout } from '@/components/public-layout';
 import { Toaster } from './ui/toaster';
 
 export function LayoutProvider({
@@ -66,8 +65,9 @@ export function LayoutProvider({
         return <SupportStaffLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</SupportStaffLayout>;
     }
     
-    // Default to public layout
-    return <PublicLayout schoolName={schoolName} logoUrl={logoUrl}>{children}</PublicLayout>;
+    // For public pages, the layout is handled by the (public) group layout.
+    // We just need to render the children.
+    return <>{children}</>;
   };
 
   return (
