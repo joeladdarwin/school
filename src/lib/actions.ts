@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1229,13 +1230,25 @@ export async function getStudentConfig(): Promise<StudentConfig> {
     return seedDocument<StudentConfig>('configuration', 'student', defaultStudentConfig);
 }
 
+const studentConfigSchema = z.object({
+  enabled: z.boolean(),
+  features: z.object({
+    personal: z.object({ enabled: z.boolean(), label: z.string(), description: z.string() }),
+    todaysHomework: z.object({ enabled: z.boolean(), label: z.string(), description: z.string() }),
+    applyLeave: z.object({ enabled: z.boolean(), label: z.string(), description: z.string() }),
+  })
+});
+
 export async function updateStudentConfigAction(newConfig: StudentConfig) {
     try {
-        await setDoc(doc(db, 'configuration', 'student'), newConfig);
+        const validatedConfig = studentConfigSchema.parse(newConfig);
+        await setDoc(doc(db, 'configuration', 'student'), validatedConfig);
         revalidatePath('/admin/dashboard/configuration');
+        revalidatePath('/'); // Revalidate footer on all pages
         return { success: true, message: 'Student configuration updated successfully.' };
     } catch (error) {
-        return { success: false, message: 'Failed to update configuration.' };
+        console.error('Failed to update student config:', error);
+        return { success: false, message: 'Failed to update student configuration.' };
     }
 }
 
