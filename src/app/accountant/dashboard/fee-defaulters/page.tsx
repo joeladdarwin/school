@@ -29,30 +29,26 @@ import { getClasses } from '@/lib/actions';
 type FeeStatus = 'Paid' | 'Due' | 'Overdue';
 type StudentFee = Student & { feeStatus: FeeStatus, amount: number, className: string };
 
-export default function FeeDefaultersPage() {
+function FeeDefaultersContent({ classes }: { classes: TeacherClass[] }) {
     const { toast } = useToast();
     const [filterClass, setFilterClass] = useState<string>('All');
     const [allStudentFeeData, setAllStudentFeeData] = useState<StudentFee[]>([]);
-    const [isPending, startTransition] = useTransition();
 
     useEffect(() => {
-        startTransition(async () => {
-            const classes = await getClasses();
-            const feeData = classes.flatMap(c => 
-                c.students.map(student => {
-                    const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
-                    const status = statuses[student.rollNumber % statuses.length];
-                    return {
-                        ...student,
-                        feeStatus: status,
-                        amount: 15000, // Mock fee amount
-                        className: c.name,
-                    };
-                })
-            );
-            setAllStudentFeeData(feeData);
-        });
-    }, []);
+        const feeData = classes.flatMap(c => 
+            c.students.map(student => {
+                const statuses: FeeStatus[] = ['Paid', 'Due', 'Overdue'];
+                const status = statuses[student.rollNumber % statuses.length];
+                return {
+                    ...student,
+                    feeStatus: status,
+                    amount: 15000, // Mock fee amount
+                    className: c.name,
+                };
+            })
+        );
+        setAllStudentFeeData(feeData);
+    }, [classes]);
 
     const defaulters = useMemo(() => {
         let filtered = allStudentFeeData.filter(s => s.feeStatus === 'Overdue');
@@ -115,9 +111,7 @@ export default function FeeDefaultersPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {isPending ? (
-                                    <TableRow><TableCell colSpan={6} className="h-24 text-center">Loading...</TableCell></TableRow>
-                                ) : defaulters.map((student) => (
+                                {defaulters.map((student) => (
                                     <TableRow key={student.id}>
                                         <TableCell>{student.className}</TableCell>
                                         <TableCell>{student.rollNumber}</TableCell>
@@ -132,7 +126,7 @@ export default function FeeDefaultersPage() {
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                {!isPending && defaulters.length === 0 && (
+                                {defaulters.length === 0 && (
                                      <TableRow>
                                         <TableCell colSpan={6} className="h-24 text-center">
                                             No overdue payments found for the selected filter.
@@ -146,4 +140,9 @@ export default function FeeDefaultersPage() {
             </Card>
         </div>
     );
+}
+
+export default async function FeeDefaultersPage() {
+    const classes = await getClasses();
+    return <FeeDefaultersContent classes={classes} />;
 }

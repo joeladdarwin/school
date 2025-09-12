@@ -44,13 +44,6 @@ export default function AccountantDashboardPage() {
                     </CardContent>
                 </Card>
             </div>
-
-             <Card>
-                <CardHeader>
-                    <CardTitle>Getting Started</CardTitle>
-                    <CardDescription>Use the navigation on the left to collect fees, process salaries, and manage expenses.</CardDescription>
-                </CardHeader>
-            </Card>
         </div>
     );
 }

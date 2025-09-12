@@ -131,10 +131,7 @@ function AdmissionsPageContent({ brochureUrl }: { brochureUrl: string | null }) 
   );
 }
 
-export default function AdmissionsPage() {
-    const [brochureUrl, setBrochureUrl] = useState<string | null>(null);
-    useEffect(() => {
-        getBrochureUrl().then(setBrochureUrl);
-    }, []);
+export default async function AdmissionsPage() {
+    const brochureUrl = await getBrochureUrl();
     return <AdmissionsPageContent brochureUrl={brochureUrl} />;
 }

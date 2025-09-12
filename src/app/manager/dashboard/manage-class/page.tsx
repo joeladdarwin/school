@@ -62,9 +62,9 @@ function SubmitButton({ isEditing }: { isEditing: boolean }) {
     )
 }
 
-export default function ManageClassPage() {
-    const [classes, setClasses] = useState<TeacherClass[]>([]);
-    const [staff, setStaff] = useState<StaffMember[]>([]);
+function ManageClassContent({ initialClasses, initialStaff }: { initialClasses: TeacherClass[], initialStaff: StaffMember[] }) {
+    const [classes, setClasses] = useState<TeacherClass[]>(initialClasses);
+    const [staff, setStaff] = useState<StaffMember[]>(initialStaff);
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
 
@@ -84,7 +84,7 @@ export default function ManageClassPage() {
     const [addActionState, addFormAction] = useActionState(addClassAction, { message: null, errors: {} });
     const [editActionState, editFormAction] = useActionState(updateClassAction, { message: null, errors: {} });
 
-    const fetchAllData = () => {
+    const refreshData = () => {
         startTransition(async () => {
             const [fetchedClasses, fetchedStaff] = await Promise.all([
                 getClasses(),
@@ -94,10 +94,6 @@ export default function ManageClassPage() {
             setStaff(fetchedStaff.filter(s => s.role === 'Teacher'));
         });
     };
-
-    useEffect(() => {
-        fetchAllData();
-    }, []);
     
     const handleFormSubmission = (state: { message: string | null, errors: any }) => {
         if(state.message) {
@@ -107,7 +103,7 @@ export default function ManageClassPage() {
                 toast({ title: 'Success', description: state.message });
                 setIsModalOpen(false);
                 setEditingClass(null);
-                fetchAllData();
+                refreshData();
             }
         }
     }
@@ -158,7 +154,7 @@ export default function ManageClassPage() {
         startTransition(async () => {
             await deleteClassAction(classToDelete.id);
             toast({ title: 'Success', description: `Class ${classToDelete.name}, Section ${classToDelete.section} deleted.` });
-            fetchAllData();
+            refreshData();
             setIsDeleteModalOpen(false);
             setClassToDelete(null);
         });
@@ -339,4 +335,13 @@ export default function ManageClassPage() {
             </AlertDialog>
         </div>
     );
+}
+
+
+export default async function ManageClassPage() {
+    const initialClasses = await getClasses();
+    const staffDirectory = await getStaffDirectory();
+    const initialStaff = staffDirectory.filter(s => s.role === 'Teacher');
+
+    return <ManageClassContent initialClasses={initialClasses} initialStaff={initialStaff} />;
 }

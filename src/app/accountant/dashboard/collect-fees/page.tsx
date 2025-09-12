@@ -32,19 +32,9 @@ import { getSchoolName, getClasses } from '@/lib/actions';
 type FeeStatus = 'Paid' | 'Due' | 'Overdue';
 type StudentFee = Student & { feeStatus: FeeStatus, amount: number, lastPaidDate?: string };
 
-export default function CollectFeesPage() {
-    const [selectedClassId, setSelectedClassId] = useState<string | undefined>();
+function CollectFeesContent({ classes, schoolName }: { classes: TeacherClass[], schoolName: string }) {
+    const [selectedClassId, setSelectedClassId] = useState<string | undefined>(classes[0]?.id);
     const { toast } = useToast();
-    const [schoolName, setSchoolName] = useState("St. Lassalle School");
-    const [classes, setClasses] = useState<TeacherClass[]>([]);
-    const [isPending, startTransition] = useTransition();
-
-    useEffect(() => {
-        getSchoolName().then(setSchoolName);
-        startTransition(() => {
-            getClasses().then(setClasses);
-        });
-    }, []);
 
     // In a real app, fee status would come from a database. Here we'll generate it.
     const [studentFeeData, setStudentFeeData] = useState<StudentFee[]>([]);
@@ -179,9 +169,7 @@ export default function CollectFeesPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {isPending ? (
-                                    <TableRow><TableCell colSpan={5} className="text-center h-24">Loading...</TableCell></TableRow>
-                                ) : studentFeeData.length > 0 ? studentFeeData.map((student) => (
+                                {studentFeeData.length > 0 ? studentFeeData.map((student) => (
                                     <TableRow key={student.id}>
                                         <TableCell>{student.rollNumber}</TableCell>
                                         <TableCell className="font-medium">{student.name}</TableCell>
@@ -214,4 +202,10 @@ export default function CollectFeesPage() {
             </Card>
         </div>
     );
+}
+
+export default async function CollectFeesPage() {
+    const classes = await getClasses();
+    const schoolName = await getSchoolName();
+    return <CollectFeesContent classes={classes} schoolName={schoolName} />;
 }

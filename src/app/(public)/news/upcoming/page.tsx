@@ -9,19 +9,15 @@ import type { Event } from '@/lib/types';
 import { useTranslation } from 'react-i18next';
 import { format, addMonths, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
 
-export default function UpcomingEventsPage() {
+function UpcomingEventsContent({ initialEvents }: { initialEvents: Event[] }) {
     const { t, i18n } = useTranslation();
     const today = new Date();
     const sixMonthsFromNow = addMonths(today, 6);
     const currentLang = i18n.language;
 
-    const [events, setEvents] = useState<Event[]>([]);
+    const [events, setEvents] = useState<Event[]>(initialEvents);
     const [date, setDate] = useState<Date | undefined>(today);
     const [currentMonth, setCurrentMonth] = useState(startOfMonth(today));
-
-    useEffect(() => {
-        getEvents().then(setEvents);
-    }, []);
 
     const getTranslated = (event: Event, field: keyof Event) => {
         const translatedField = `${field}_${currentLang}` as keyof Event;
@@ -101,4 +97,9 @@ export default function UpcomingEventsPage() {
             </div>
         </div>
     );
+}
+
+export default async function UpcomingEventsPage() {
+    const events = await getEvents();
+    return <UpcomingEventsContent initialEvents={events} />;
 }

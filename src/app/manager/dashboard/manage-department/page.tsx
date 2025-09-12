@@ -25,15 +25,8 @@ function DepartmentSkeleton() {
     )
 }
 
-export default function ManageDepartmentPage() {
-    const [departments, setDepartments] = useState<Course[]>([]);
-    const [isPending, startTransition] = useTransition();
-
-    useEffect(() => {
-        startTransition(() => {
-            getAcademicsContent().then(setDepartments);
-        });
-    }, []);
+function ManageDepartmentContent({ initialDepartments }: { initialDepartments: Course[] }) {
+    const [departments, setDepartments] = useState<Course[]>(initialDepartments);
 
     return (
         <div className="space-y-8">
@@ -60,13 +53,7 @@ export default function ManageDepartmentPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {isPending ? (
-                                    <TableRow>
-                                        <TableCell colSpan={3}>
-                                            <DepartmentSkeleton />
-                                        </TableCell>
-                                    </TableRow>
-                                ) : departments.length > 0 ? (
+                                {departments.length > 0 ? (
                                     departments.map((dept) => (
                                         <TableRow key={dept.id}>
                                             <TableCell className="font-medium">{dept.title}</TableCell>
@@ -90,4 +77,9 @@ export default function ManageDepartmentPage() {
             </Card>
         </div>
     );
+}
+
+export default async function ManageDepartmentPage() {
+    const departments = await getAcademicsContent();
+    return <ManageDepartmentContent initialDepartments={departments} />;
 }
