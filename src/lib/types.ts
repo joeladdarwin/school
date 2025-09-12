@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from "lucide-react";
 
 export type NavLink = {
@@ -83,7 +82,7 @@ export type ContactInfo = {
     address_ta?: string;
     name_ml?: string;
     address_ml?: string;
-}
+};
 
 export type AdmissionStep = {
   step: number;
