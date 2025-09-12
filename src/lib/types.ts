@@ -563,7 +563,6 @@ export type MenuConfig = {
     newsAndEvents: MenuItemConfig;
     contact: MenuItemConfig;
     faq: MenuItemConfig;
-    student: MenuItemConfig;
 };
 
 export type CmsConfig = {

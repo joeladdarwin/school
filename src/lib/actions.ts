@@ -69,7 +69,6 @@ const defaultMenuConfig: MenuConfig = {
     newsAndEvents: { enabled: true, label: "News & Events", description: "Displays latest news and upcoming events." },
     contact: { enabled: true, label: "Contact", description: "Shows school contact information and a contact form." },
     faq: { enabled: true, label: "FAQ", description: "A page for frequently asked questions." },
-    student: { enabled: true, label: "Student Login", description: "The login portal for students." },
 };
 
 const defaultCmsConfig: CmsConfig = {
