@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users, FileCog} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users, FileCog, MessageSquare} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '../logo';
 import { getMenuConfig, getCmsConfig } from '@/lib/actions';
@@ -22,6 +22,7 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/news', label: 'Existing Events', icon: Megaphone, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/upcoming-events', label: 'Upcoming Events', icon: Calendar, menuKey: 'newsAndEvents'},
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
+  {href: '/admin/dashboard/faq', label: 'FAQ', icon: MessageSquare, menuKey: 'faq'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager', cmsFeature: true},
   {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
 ];
