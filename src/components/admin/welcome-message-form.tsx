@@ -35,6 +35,7 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: any }) 
     'hi': 'Hindi',
     'ta': 'Tamil',
     'ml': 'Malayalam',
+    'mr': 'Marathi',
   };
 
   const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;

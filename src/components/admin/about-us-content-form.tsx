@@ -35,6 +35,7 @@ export function AboutUsContentForm({ content }: { content: AboutUsContent }) {
     'hi': 'Hindi',
     'ta': 'Tamil',
     'ml': 'Malayalam',
+    'mr': 'Marathi',
   };
   const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
 

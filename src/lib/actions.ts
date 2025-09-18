@@ -298,6 +298,8 @@ const faqSchema = z.object({
   answer_hi: z.string().optional(),
   question_ml: z.string().optional(),
   answer_ml: z.string().optional(),
+  question_mr: z.string().optional(),
+  answer_mr: z.string().optional(),
 });
 
 export async function addFaqAction(prevState: any, formData: FormData) {
@@ -480,6 +482,7 @@ const welcomeMessageSchema = z.object({
   welcomeMessage_ta: z.string().optional(),
   welcomeMessage_hi: z.string().optional(),
   welcomeMessage_ml: z.string().optional(),
+  welcomeMessage_mr: z.string().optional(),
 });
 
 const defaultWelcomeMessage = {
@@ -607,6 +610,10 @@ const aboutUsSchema = z.object({
   vision_ml: z.string().optional(),
   values_ml: z.string().optional(),
   history_ml: z.string().optional(),
+  mission_mr: z.string().optional(),
+  vision_mr: z.string().optional(),
+  values_mr: z.string().optional(),
+  history_mr: z.string().optional(),
 });
 
 const aboutUsImageSchema = z.object({
@@ -1065,6 +1072,8 @@ const contactInfoSchema = z.object({
   address_ta: z.string().optional(),
   name_ml: z.string().optional(),
   address_ml: z.string().optional(),
+  name_mr: z.string().optional(),
+  address_mr: z.string().optional(),
 });
 
 export async function updateContactInfoAction(prevState: any, formData: FormData) {

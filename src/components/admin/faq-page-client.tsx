@@ -60,6 +60,7 @@ export function FaqPageClient({ initialFaqs, langConfig }: { initialFaqs: FaqIte
     'hi': 'Hindi',
     'ta': 'Tamil',
     'ml': 'Malayalam',
+    'mr': 'Marathi',
   };
   const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
 

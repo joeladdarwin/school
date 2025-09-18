@@ -74,6 +74,7 @@ export function EventForm({
     'hi': 'Hindi',
     'ta': 'Tamil',
     'ml': 'Malayalam',
+    'mr': 'Marathi',
   };
   const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
 
