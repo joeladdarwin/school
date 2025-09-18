@@ -92,12 +92,12 @@ export function AdminHeader({ schoolName, logoUrl }: { schoolName: string, logoU
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/dashboard/settings">
+                  <Link href="/admin/dashboard/settings" passHref>
+                    <DropdownMenuItem>
                       <Settings className="mr-2 h-4 w-4" />
                       Admin Settings
-                    </Link>
-                  </DropdownMenuItem>
+                    </DropdownMenuItem>
+                  </Link>
                   <DropdownMenuSeparator />
                   <AlertDialogTrigger asChild>
                     <DropdownMenuItem className="text-destructive">
