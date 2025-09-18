@@ -24,6 +24,7 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
   {href: '/admin/dashboard/faq', label: 'FAQ', icon: MessageSquare, menuKey: 'faq'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager', cmsFeature: true},
+  {href: '/admin/dashboard/admin-settings', label: 'Admin Settings', icon: Users, menuKey: 'adminSettings', cmsFeature: true},
   {href: '/admin/dashboard/configuration', label: 'Administration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
 ];
 
@@ -69,7 +70,7 @@ export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl:
   
   const enabledLinks = allAdminNavLinks.filter(link => {
       // Always show settings and CMS configuration.
-      if (link.menuKey === 'settings' || link.menuKey === 'configuration') return true;
+      if (link.menuKey === 'settings' || link.menuKey === 'configuration' || link.menuKey === 'adminSettings') return true;
 
       // Other CMS features are controlled by cmsConfig
       if (link.cmsFeature && cmsConfig) {

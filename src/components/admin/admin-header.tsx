@@ -92,7 +92,7 @@ export function AdminHeader({ schoolName, logoUrl }: { schoolName: string, logoU
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <Link href="/admin/dashboard/settings" passHref>
+                  <Link href="/admin/dashboard/admin-settings" passHref>
                     <DropdownMenuItem>
                       <Settings className="mr-2 h-4 w-4" />
                       Admin Settings

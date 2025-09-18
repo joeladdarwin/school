@@ -1658,6 +1658,7 @@ export async function addStaffMemberAction(prevState: any, formData: FormData) {
 
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
+        revalidatePath('/admin/dashboard/admin-settings');
         return { message: `Successfully added ${newStaffMember.firstName} ${newStaffMember.lastName}.`, errors: null };
     } catch (error: any) {
         console.error("Failed to add staff member:", error);
@@ -1788,6 +1789,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
         await deleteDoc(doc(db, 'staff', staffId));
         revalidatePath('/manager/dashboard/manage-staff');
         revalidatePath('/admin/dashboard/manage-manager');
+        revalidatePath('/admin/dashboard/admin-settings');
         return { success: true, message: 'Staff member deleted successfully.' };
     } catch (error) {
         console.error('Failed to delete staff member:', error);
