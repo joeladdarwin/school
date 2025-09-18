@@ -88,13 +88,47 @@ export type AdmissionStep = {
   step: number;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: 'Pencil' | 'FileText' | 'Users' | 'UserCheck';
+  title_hi?: string;
+  description_hi?: string;
+  title_ta?: string;
+  description_ta?: string;
+  title_ml?: string;
+  description_ml?: string;
 };
 
 export type KeyDate = {
   date: string;
   event: string;
+  event_hi?: string;
+  event_ta?: string;
+  event_ml?: string;
 };
+
+export type AdmissionsContent = {
+    description: string;
+    processTitle: string;
+    keyDatesTitle: string;
+    readyToApplyTitle: string;
+    readyToApplyDescription: string;
+    admissionSteps: AdmissionStep[];
+    keyDates: KeyDate[];
+    description_hi?: string;
+    processTitle_hi?: string;
+    keyDatesTitle_hi?: string;
+    readyToApplyTitle_hi?: string;
+    readyToApplyDescription_hi?: string;
+    description_ta?: string;
+    processTitle_ta?: string;
+    keyDatesTitle_ta?: string;
+    readyToApplyTitle_ta?: string;
+    readyToApplyDescription_ta?: string;
+    description_ml?: string;
+    processTitle_ml?: string;
+    keyDatesTitle_ml?: string;
+    readyToApplyTitle_ml?: string;
+    readyToApplyDescription_ml?: string;
+}
 
 export type FaqItem = {
   id: string;

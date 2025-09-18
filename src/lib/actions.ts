@@ -13,7 +13,7 @@ import {
 } from 'firebase/storage';
 import * as admin from 'firebase-admin';
 import { initializeAdminApp } from './firebaseAdmin';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig, FaqItem } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig, FaqItem, AdmissionsContent } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -229,6 +229,26 @@ const defaultMetadata: { [key: string]: PageMetadata } = {
   news: { title: 'News & Events | St. Lassalle School', description: 'Stay updated with the latest news, events, and happenings at St. Lassalle School. See what our students and faculty are up to.' },
   'upcoming-events': { title: 'Upcoming Events | St. Lassalle School', description: 'View our school calendar for upcoming events, holidays, and important academic dates at St. Lassalle School.' },
   faq: { title: 'FAQ | St. Lassalle School', description: 'Find answers to common questions about our school, admissions, academic programs, and more.'}
+};
+
+const defaultAdmissionsContent: AdmissionsContent = {
+    description: "Join our vibrant community. Discover the application process, key dates, and what makes our school unique.",
+    processTitle: "Our Admissions Process",
+    keyDatesTitle: "Key Dates",
+    readyToApplyTitle: "Ready to Apply?",
+    readyToApplyDescription: "We look forward to welcoming you to our community. Begin your journey with us today.",
+    admissionSteps: [
+        { step: 1, icon: "Pencil", title: "Submit Application", description: "Complete and submit the online application form with all required documents." },
+        { step: 2, icon: "FileText", title: "Entrance Assessment", description: "Prospective students will be scheduled for an age-appropriate entrance assessment." },
+        { step: 3, icon: "Users", title: "Family Interview", description: "A meeting with the admissions team to discuss your child's needs and our school's philosophy." },
+        { step: 4, icon: "UserCheck", title: "Admission Decision", description: "Families will be notified of the admission decision via email within two weeks of the interview." },
+    ],
+    keyDates: [
+        { date: "October 1, 2024", event: "Application Period Opens" },
+        { date: "January 15, 2025", event: "Application Deadline" },
+        { date: "February 2025", event: "Assessments & Interviews" },
+        { date: "March 10, 2025", event: "Admission Decisions Released" },
+    ]
 };
 
 // Helper function to seed a single document if it doesn't exist
@@ -769,6 +789,24 @@ export async function deleteStaffAction(deptId: string, staffName: string) {
     revalidatePath('/academics');
     revalidatePath('/admin/dashboard/academics');
 }
+
+// Admissions Page Actions
+export async function getAdmissionsContent(): Promise<AdmissionsContent> {
+  return seedDocument<AdmissionsContent>('pages', 'admissionsContent', defaultAdmissionsContent);
+}
+
+export async function updateAdmissionsContent(content: AdmissionsContent): Promise<{ success: boolean; message: string }> {
+  try {
+    await setDoc(doc(db, 'pages', 'admissionsContent'), content, { merge: true });
+    revalidatePath('/admissions');
+    revalidatePath('/admin/dashboard/admissions');
+    return { success: true, message: 'Admissions content updated successfully.' };
+  } catch (error) {
+    console.error('Error updating admissions content:', error);
+    return { success: false, message: 'Failed to update admissions content.' };
+  }
+}
+
 
 // News & Events Actions
 export async function getEvents(): Promise<Event[]> {
