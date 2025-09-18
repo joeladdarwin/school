@@ -24,7 +24,7 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/contact', label: 'Contact', icon: Mail, menuKey: 'contact'},
   {href: '/admin/dashboard/faq', label: 'FAQ', icon: MessageSquare, menuKey: 'faq'},
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager', cmsFeature: true},
-  {href: '/admin/dashboard/configuration', label: 'Configuration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
+  {href: '/admin/dashboard/configuration', label: 'Administration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
 ];
 
 function NavSkeleton() {
