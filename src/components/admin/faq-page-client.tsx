@@ -154,19 +154,19 @@ export function FaqPageClient({ initialFaqs, langConfig }: { initialFaqs: FaqIte
           <Accordion type="single" collapsible className="w-full">
             {faqs.map(faq => (
               <AccordionItem key={faq.id} value={faq.id}>
-                <AccordionTrigger className="hover:no-underline">
-                  <div className="flex justify-between items-center w-full pr-4">
-                     <span className="text-left font-semibold">{faq.question}</span>
-                     <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleOpenEditModal(faq); }}>
+                <div className="flex items-center w-full">
+                    <AccordionTrigger className="flex-grow hover:no-underline text-left font-semibold">
+                        {faq.question}
+                    </AccordionTrigger>
+                    <div className="flex items-center gap-1 pl-2">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEditModal(faq)}>
                             <Edit className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={(e) => { e.stopPropagation(); handleOpenDeleteAlert(faq); }}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleOpenDeleteAlert(faq)}>
                             <Trash2 className="h-4 w-4" />
                         </Button>
-                     </div>
-                  </div>
-                </AccordionTrigger>
+                    </div>
+                </div>
                 <AccordionContent className="whitespace-pre-wrap">{faq.answer}</AccordionContent>
               </AccordionItem>
             ))}
