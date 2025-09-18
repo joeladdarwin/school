@@ -75,6 +75,11 @@ export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl:
       // Always show settings
       if (link.menuKey === 'settings') return true;
 
+      // For Home page link, show it if ANY other menu item is enabled.
+      if (link.menuKey === 'home') {
+          return Object.values(menuConfig || {}).some(item => item.enabled);
+      }
+
       // Other links are controlled by menuConfig
       if (menuConfig) {
         const key = link.menuKey as keyof MenuConfig;
