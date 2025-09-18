@@ -100,6 +100,12 @@ export type FaqItem = {
   id: string;
   question: string;
   answer: string;
+  question_hi?: string;
+  answer_hi?: string;
+  question_ta?: string;
+  answer_ta?: string;
+  question_ml?: string;
+  answer_ml?: string;
 };
 
 export type AboutUsContent = {

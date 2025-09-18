@@ -1,4 +1,5 @@
-"use client";
+
+'use client';
 
 import {
   Accordion,
@@ -8,28 +9,37 @@ import {
 } from "@/components/ui/accordion";
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
+import { getFaqs } from '@/lib/actions';
+import type { FaqItem } from '@/lib/types';
+import { Skeleton } from "@/components/ui/skeleton";
 
-const generalFaqs: { id: string; question: string; answer: string }[] = [
-    {id: "faq-gen-1", question: "admissionsFaq1Question", answer: "admissionsFaq1Answer"},
-    {id: "faq-gen-2", question: "admissionsFaq2Question", answer: "admissionsFaq2Answer"},
-    {id: "faq-gen-3", question: "admissionsFaq3Question", answer: "admissionsFaq3Answer"},
-    {id: "faq-gen-4", question: "admissionsFaq4Question", answer: "admissionsFaq4Answer"},
-    {id: "faq-acad-1", question: "academicsFaq1Question", answer: "academicsFaq1Answer"},
-    {id: "faq-acad-2", question: "academicsFaq2Question", answer: "academicsFaq2Answer"},
-    {id: "faq-acad-3", question: "academicsFaq3Question", answer: "academicsFaq3Answer"},
-    {id: "faq-acad-4", question: "academicsFaq4Question", answer: "academicsFaq4Answer"},
-];
+function FaqSkeleton() {
+    return (
+        <div className="max-w-4xl mx-auto space-y-4">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+        </div>
+    )
+}
 
 export default function FaqPage() {
-  const { t } = useTranslation();
-  const [isClient, setIsClient] = useState(false);
+  const { t, i18n } = useTranslation();
+  const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setIsClient(true);
+    getFaqs().then(data => {
+        setFaqs(data);
+        setLoading(false);
+    })
   }, []);
   
-  if (!isClient) {
-      return null;
+  const getTranslated = (faq: FaqItem, field: 'question' | 'answer') => {
+      const lang = i18n.language;
+      const translatedField = `${field}_${lang}` as keyof FaqItem;
+      return (faq[translatedField] as string) || faq[field];
   }
 
   return (
@@ -42,21 +52,23 @@ export default function FaqPage() {
       </div>
 
       <section className="max-w-4xl mx-auto">
-        <Accordion type="single" collapsible className="w-full">
-            {generalFaqs.map((faq) => (
-                <AccordionItem key={faq.id} value={faq.id}>
-                    <AccordionTrigger className="text-lg text-left font-semibold hover:no-underline">{t(faq.question)}</AccordionTrigger>
-                    <AccordionContent className="text-base text-muted-foreground pb-4">
-                        {t(faq.answer)}
-                    </AccordionContent>
-                </AccordionItem>
-            ))}
-             {generalFaqs.length === 0 && (
-                <div className="text-center py-12 text-muted-foreground">
-                    <p>No frequently asked questions have been added yet.</p>
-                </div>
-            )}
-        </Accordion>
+        {loading ? <FaqSkeleton /> : (
+            <Accordion type="single" collapsible className="w-full">
+                {faqs.map((faq) => (
+                    <AccordionItem key={faq.id} value={faq.id}>
+                        <AccordionTrigger className="text-lg text-left font-semibold hover:no-underline">{getTranslated(faq, 'question')}</AccordionTrigger>
+                        <AccordionContent className="text-base text-muted-foreground pb-4 whitespace-pre-wrap">
+                            {getTranslated(faq, 'answer')}
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+                {faqs.length === 0 && (
+                    <div className="text-center py-12 text-muted-foreground">
+                        <p>No frequently asked questions have been added yet.</p>
+                    </div>
+                )}
+            </Accordion>
+        )}
       </section>
     </div>
   );
