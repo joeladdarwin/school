@@ -6,7 +6,6 @@ import { Inter, Lora } from 'next/font/google';
 
 import { cn } from '@/lib/utils';
 import { getThemeConfig } from '@/lib/actions';
-import { LayoutProvider } from '@/components/layout-provider';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const lora = Lora({ subsets: ['latin'], variable: '--font-lora', display: 'swap' });
@@ -30,9 +29,8 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={cn(colorTheme, backgroundTheme)}>
       <body className={cn("font-body antialiased flex flex-col min-h-screen", inter.variable, lora.variable)}>
-          <LayoutProvider>
-            {children}
-          </LayoutProvider>
+          {children}
+          <Toaster />
       </body>
     </html>
   );

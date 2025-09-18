@@ -33,7 +33,12 @@ export default function AdminLayout({
   const isLoginPage = pathname === '/admin';
 
   if (isLoginPage) {
-    return <div className="bg-muted/40 flex flex-col min-h-screen justify-center">{children}</div>;
+    return (
+        <div className="bg-muted/40 flex flex-col min-h-screen justify-center">
+            {children}
+            <Toaster />
+        </div>
+    );
   }
   
   if (loading) {
