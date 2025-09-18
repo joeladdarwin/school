@@ -30,6 +30,7 @@ export function MenuConfigForm({ initialConfig }: { initialConfig: MenuConfig })
             const result = await updateMenuConfigAction(config);
             if (result.success) {
                 toast({ title: "Success", description: result.message });
+                window.location.reload();
             } else {
                 toast({ title: "Error", description: result.message, variant: "destructive" });
             }
