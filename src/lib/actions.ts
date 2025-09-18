@@ -13,7 +13,7 @@ import {
 } from 'firebase/storage';
 import * as admin from 'firebase-admin';
 import { initializeAdminApp } from './firebaseAdmin';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig, FaqItem } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -256,6 +256,75 @@ async function seedCollection<T extends { id: string | number }>(collectionPath:
         return defaultData;
     }
     return snapshot.docs.map(doc => doc.data() as T);
+}
+
+// FAQ Actions
+export async function getFaqs(): Promise<FaqItem[]> {
+  const defaultFaqs: FaqItem[] = [
+    { id: '1', question: 'What are the school hours?', answer: 'The school operates from 8:30 AM to 3:30 PM, Monday to Friday.' },
+    { id: '2', question: 'What is the student-teacher ratio?', answer: 'Our average student-teacher ratio is 15:1, ensuring personalized attention for every student.' },
+    { id: '3', question: 'Do you offer financial aid?', answer: 'Yes, we offer need-based financial aid. Please visit our financial aid page for more information and to apply.'},
+    { id: '4', question: 'What extracurricular activities are available?', answer: 'We offer a wide range of extracurriculars, including sports teams, arts clubs, music programs, and academic competitions. A full list is available in our student handbook.'}
+  ];
+  return seedCollection<FaqItem>('faq', defaultFaqs);
+}
+
+const faqSchema = z.object({
+  question: z.string().min(1, 'Question is required.'),
+  answer: z.string().min(1, 'Answer is required.'),
+  question_ta: z.string().optional(),
+  answer_ta: z.string().optional(),
+  question_hi: z.string().optional(),
+  answer_hi: z.string().optional(),
+  question_ml: z.string().optional(),
+  answer_ml: z.string().optional(),
+});
+
+export async function addFaqAction(prevState: any, formData: FormData) {
+  const validatedFields = faqSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!validatedFields.success) {
+    return { errors: validatedFields.error.flatten().fieldErrors, message: 'Validation failed.' };
+  }
+  try {
+    const id = `faq-${Date.now()}`;
+    await setDoc(doc(db, 'faq', id), { id, ...validatedFields.data });
+    revalidatePath('/admin/dashboard/faq');
+    revalidatePath('/faq');
+    return { message: 'FAQ added successfully.', errors: null };
+  } catch (e) {
+    return { message: 'Failed to add FAQ.', errors: null };
+  }
+}
+
+const updateFaqSchema = faqSchema.extend({
+  id: z.string().min(1, 'ID is required.'),
+});
+
+export async function updateFaqAction(prevState: any, formData: FormData) {
+  const validatedFields = updateFaqSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!validatedFields.success) {
+    return { errors: validatedFields.error.flatten().fieldErrors, message: 'Validation failed.' };
+  }
+  const { id, ...dataToUpdate } = validatedFields.data;
+  try {
+    await setDoc(doc(db, 'faq', id), dataToUpdate, { merge: true });
+    revalidatePath('/admin/dashboard/faq');
+    revalidatePath('/faq');
+    return { message: 'FAQ updated successfully.', errors: null };
+  } catch (e) {
+    return { message: 'Failed to update FAQ.', errors: null };
+  }
+}
+
+export async function deleteFaqAction(id: string) {
+  try {
+    await deleteDoc(doc(db, 'faq', id));
+    revalidatePath('/admin/dashboard/faq');
+    revalidatePath('/faq');
+    return { success: true };
+  } catch (e) {
+    return { success: false };
+  }
 }
 
 const loginSchema = z.object({
