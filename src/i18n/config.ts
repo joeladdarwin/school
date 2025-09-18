@@ -27,6 +27,21 @@ i18n
       },
       mr: {
         translation: require('./locales/mr.json'),
+      },
+      te: {
+        translation: require('./locales/te.json'),
+      },
+      kn: {
+        translation: require('./locales/kn.json'),
+      },
+      bn: {
+        translation: require('./locales/bn.json'),
+      },
+      gu: {
+        translation: require('./locales/gu.json'),
+      },
+      pa: {
+        translation: require('./locales/pa.json'),
       }
     },
   });

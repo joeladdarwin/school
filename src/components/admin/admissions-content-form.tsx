@@ -32,7 +32,17 @@ export function AdmissionsContentForm({ initialContent }: { initialContent: Admi
 
     const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;
     const langKey = langConfig?.secondLanguage || '';
-    const languageMap: Record<string, string> = { 'hi': 'Hindi', 'ta': 'Tamil', 'ml': 'Malayalam', 'mr': 'Marathi' };
+    const languageMap: Record<string, string> = {
+      'hi': 'Hindi',
+      'ta': 'Tamil',
+      'ml': 'Malayalam',
+      'mr': 'Marathi',
+      'te': 'Telugu',
+      'kn': 'Kannada',
+      'bn': 'Bengali',
+      'gu': 'Gujarati',
+      'pa': 'Punjabi',
+    };
     const langName = secondLanguageEnabled ? languageMap[langKey] : '';
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

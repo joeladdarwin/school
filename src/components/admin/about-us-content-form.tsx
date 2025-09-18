@@ -36,6 +36,11 @@ export function AboutUsContentForm({ content }: { content: AboutUsContent }) {
     'ta': 'Tamil',
     'ml': 'Malayalam',
     'mr': 'Marathi',
+    'te': 'Telugu',
+    'kn': 'Kannada',
+    'bn': 'Bengali',
+    'gu': 'Gujarati',
+    'pa': 'Punjabi',
   };
   const langName = secondLanguageEnabled ? languageMap[langConfig.secondLanguage as string] : '';
 

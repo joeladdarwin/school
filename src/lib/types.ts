@@ -31,6 +31,18 @@ export type Event = {
   description_ta?: string;
   title_ml?: string;
   description_ml?: string;
+  title_mr?: string;
+  description_mr?: string;
+  title_te?: string;
+  description_te?: string;
+  title_kn?: string;
+  description_kn?: string;
+  title_bn?: string;
+  description_bn?: string;
+  title_gu?: string;
+  description_gu?: string;
+  title_pa?: string;
+  description_pa?: string;
 };
 
 export type Faculty = {
@@ -46,6 +58,18 @@ export type Faculty = {
   title_ta?: string;
   name_ml?: string;
   title_ml?: string;
+  name_mr?: string;
+  title_mr?: string;
+  name_te?: string;
+  title_te?: string;
+  name_kn?: string;
+  title_kn?: string;
+  name_bn?: string;
+  title_bn?: string;
+  name_gu?: string;
+  title_gu?: string;
+  name_pa?: string;
+  title_pa?: string;
 };
 
 export type Course = {
@@ -60,6 +84,18 @@ export type Course = {
   description_ta?: string;
   title_ml?: string;
   description_ml?: string;
+  title_mr?: string;
+  description_mr?: string;
+  title_te?: string;
+  description_te?: string;
+  title_kn?: string;
+  description_kn?: string;
+  title_bn?: string;
+  description_bn?: string;
+  title_gu?: string;
+  description_gu?: string;
+  title_pa?: string;
+  description_pa?: string;
 };
 
 export type Department = {
@@ -82,6 +118,18 @@ export type ContactInfo = {
     address_ta?: string;
     name_ml?: string;
     address_ml?: string;
+    name_mr?: string;
+    address_mr?: string;
+    name_te?: string;
+    address_te?: string;
+    name_kn?: string;
+    address_kn?: string;
+    name_bn?: string;
+    address_bn?: string;
+    name_gu?: string;
+    address_gu?: string;
+    name_pa?: string;
+    address_pa?: string;
 };
 
 export type AdmissionStep = {
@@ -95,6 +143,18 @@ export type AdmissionStep = {
   description_ta?: string;
   title_ml?: string;
   description_ml?: string;
+  title_mr?: string;
+  description_mr?: string;
+  title_te?: string;
+  description_te?: string;
+  title_kn?: string;
+  description_kn?: string;
+  title_bn?: string;
+  description_bn?: string;
+  title_gu?: string;
+  description_gu?: string;
+  title_pa?: string;
+  description_pa?: string;
 };
 
 export type KeyDate = {
@@ -103,6 +163,12 @@ export type KeyDate = {
   event_hi?: string;
   event_ta?: string;
   event_ml?: string;
+  event_mr?: string;
+  event_te?: string;
+  event_kn?: string;
+  event_bn?: string;
+  event_gu?: string;
+  event_pa?: string;
 };
 
 export type AdmissionsContent = {
@@ -128,6 +194,36 @@ export type AdmissionsContent = {
     keyDatesTitle_ml?: string;
     readyToApplyTitle_ml?: string;
     readyToApplyDescription_ml?: string;
+    description_mr?: string;
+    processTitle_mr?: string;
+    keyDatesTitle_mr?: string;
+    readyToApplyTitle_mr?: string;
+    readyToApplyDescription_mr?: string;
+    description_te?: string;
+    processTitle_te?: string;
+    keyDatesTitle_te?: string;
+    readyToApplyTitle_te?: string;
+    readyToApplyDescription_te?: string;
+    description_kn?: string;
+    processTitle_kn?: string;
+    keyDatesTitle_kn?: string;
+    readyToApplyTitle_kn?: string;
+    readyToApplyDescription_kn?: string;
+    description_bn?: string;
+    processTitle_bn?: string;
+    keyDatesTitle_bn?: string;
+    readyToApplyTitle_bn?: string;
+    readyToApplyDescription_bn?: string;
+    description_gu?: string;
+    processTitle_gu?: string;
+    keyDatesTitle_gu?: string;
+    readyToApplyTitle_gu?: string;
+    readyToApplyDescription_gu?: string;
+    description_pa?: string;
+    processTitle_pa?: string;
+    keyDatesTitle_pa?: string;
+    readyToApplyTitle_pa?: string;
+    readyToApplyDescription_pa?: string;
 }
 
 export type FaqItem = {
@@ -140,6 +236,18 @@ export type FaqItem = {
   answer_ta?: string;
   question_ml?: string;
   answer_ml?: string;
+  question_mr?: string;
+  answer_mr?: string;
+  question_te?: string;
+  answer_te?: string;
+  question_kn?: string;
+  answer_kn?: string;
+  question_bn?: string;
+  answer_bn?: string;
+  question_gu?: string;
+  answer_gu?: string;
+  question_pa?: string;
+  answer_pa?: string;
 };
 
 export type AboutUsContent = {
@@ -161,6 +269,30 @@ export type AboutUsContent = {
     vision_ml?: string;
     values_ml?: string;
     history_ml?: string;
+    mission_mr?: string;
+    vision_mr?: string;
+    values_mr?: string;
+    history_mr?: string;
+    mission_te?: string;
+    vision_te?: string;
+    values_te?: string;
+    history_te?: string;
+    mission_kn?: string;
+    vision_kn?: string;
+    values_kn?: string;
+    history_kn?: string;
+    mission_bn?: string;
+    vision_bn?: string;
+    values_bn?: string;
+    history_bn?: string;
+    mission_gu?: string;
+    vision_gu?: string;
+    values_gu?: string;
+    history_gu?: string;
+    mission_pa?: string;
+    vision_pa?: string;
+    values_pa?: string;
+    history_pa?: string;
 };
 
 export type AchievementCategory = "Sports" | "Cultural" | "Educational";
@@ -180,6 +312,18 @@ export type Achievement = {
     description_ta?: string;
     title_ml?: string;
     description_ml?: string;
+    title_mr?: string;
+    description_mr?: string;
+    title_te?: string;
+    description_te?: string;
+    title_kn?: string;
+    description_kn?: string;
+    title_bn?: string;
+    description_bn?: string;
+    title_gu?: string;
+    description_gu?: string;
+    title_pa?: string;
+    description_pa?: string;
 };
 
 export type Resource = {
@@ -401,6 +545,18 @@ export type Announcement = {
     message_ta?: string;
     title_ml?: string;
     message_ml?: string;
+    title_mr?: string;
+    message_mr?: string;
+    title_te?: string;
+    message_te?: string;
+    title_kn?: string;
+    message_kn?: string;
+    title_bn?: string;
+    message_bn?: string;
+    title_gu?: string;
+    message_gu?: string;
+    title_pa?: string;
+    message_pa?: string;
 };
 
 

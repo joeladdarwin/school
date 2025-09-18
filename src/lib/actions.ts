@@ -483,6 +483,11 @@ const welcomeMessageSchema = z.object({
   welcomeMessage_hi: z.string().optional(),
   welcomeMessage_ml: z.string().optional(),
   welcomeMessage_mr: z.string().optional(),
+  welcomeMessage_te: z.string().optional(),
+  welcomeMessage_kn: z.string().optional(),
+  welcomeMessage_bn: z.string().optional(),
+  welcomeMessage_gu: z.string().optional(),
+  welcomeMessage_pa: z.string().optional(),
 });
 
 const defaultWelcomeMessage = {
@@ -1065,7 +1070,7 @@ const contactInfoSchema = z.object({
   name: z.string().min(3, 'Office name is required.'),
   email: z.string().email('Invalid email address.'),
   phone: z.string().min(10, 'Phone number is required.'),
-  address: z.string().min(10, 'Address is required.'),
+  address: z.string().min(10, 'Address is required'),
   name_hi: z.string().optional(),
   address_hi: z.string().optional(),
   name_ta: z.string().optional(),
@@ -1074,6 +1079,16 @@ const contactInfoSchema = z.object({
   address_ml: z.string().optional(),
   name_mr: z.string().optional(),
   address_mr: z.string().optional(),
+  name_te: z.string().optional(),
+  address_te: z.string().optional(),
+  name_kn: z.string().optional(),
+  address_kn: z.string().optional(),
+  name_bn: z.string().optional(),
+  address_bn: z.string().optional(),
+  name_gu: z.string().optional(),
+  address_gu: z.string().optional(),
+  name_pa: z.string().optional(),
+  address_pa: z.string().optional(),
 });
 
 export async function updateContactInfoAction(prevState: any, formData: FormData) {
@@ -2749,5 +2764,3 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
-
-    

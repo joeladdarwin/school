@@ -36,6 +36,11 @@ export function WelcomeMessageForm({ currentMessage }: { currentMessage: any }) 
     'ta': 'Tamil',
     'ml': 'Malayalam',
     'mr': 'Marathi',
+    'te': 'Telugu',
+    'kn': 'Kannada',
+    'bn': 'Bengali',
+    'gu': 'Gujarati',
+    'pa': 'Punjabi',
   };
 
   const secondLanguageEnabled = langConfig?.enabled && langConfig.secondLanguage;
