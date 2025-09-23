@@ -1841,7 +1841,12 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         }
         
         const userData = userDoc.data() as StaffMember;
-        const isOldPasswordValid = await bcrypt.compare(oldPassword, userData.password || '');
+        
+        if (!userData.password) {
+            return { message: "Password is not set for this user.", errors: { oldPassword: ["Password not set."] } };
+        }
+        
+        const isOldPasswordValid = await bcrypt.compare(oldPassword, userData.password);
         
         if (!isOldPasswordValid) {
             return { message: "Incorrect old password.", errors: { oldPassword: ["Old password does not match."] } };
