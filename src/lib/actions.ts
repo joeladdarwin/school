@@ -56,7 +56,7 @@ const defaultContactInfo: ContactInfo = {
 const defaultAdministrator = {
     id: "admin",
     loginId: "admin",
-    password: "password",
+    password: "Admin@<p>123!</p>",
     role: "Administrator",
 };
 
@@ -1586,16 +1586,15 @@ export async function getStaffDirectory(): Promise<StaffMember[]> {
 }
 
 export async function getLoggedInTeacher(): Promise<StaffMember | null> {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-    const loginId = localStorage.getItem('teacherUsername');
-    if (!loginId) return null;
-    
-    const q = query(collection(db, "staff"), where("loginId", "==", loginId));
-    const querySnapshot = await getDocs(q);
-    if (!querySnapshot.empty) {
-        return querySnapshot.docs[0].data() as StaffMember;
+    if (typeof window !== 'undefined') {
+        const loginId = localStorage.getItem('teacherUsername');
+        if (!loginId) return null;
+        
+        const q = query(collection(db, "staff"), where("loginId", "==", loginId));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+            return querySnapshot.docs[0].data() as StaffMember;
+        }
     }
     return null;
 }
