@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1572,10 +1573,14 @@ export async function saveRemarkAction(remark: Remark) {
 
 // Staff Directory Actions
 export async function getStaffDirectory(): Promise<StaffMember[]> {
-    await seedDocument('administrator', defaultAdministrator.id, {
-        ...defaultAdministrator,
-        password: await bcrypt.hash(defaultAdministrator.password, 10),
-    });
+    const adminDocRef = doc(db, 'administrator', defaultAdministrator.id);
+    const adminDoc = await getDoc(adminDocRef);
+
+    if (!adminDoc.exists()) {
+        const hashedPassword = await bcrypt.hash(defaultAdministrator.password, 10);
+        await setDoc(adminDocRef, { ...defaultAdministrator, password: hashedPassword });
+    }
+    
     const snapshot = await getDocs(collection(db, 'staff'));
     return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as StaffMember));
 }
