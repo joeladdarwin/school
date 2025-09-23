@@ -56,7 +56,7 @@ const defaultContactInfo: ContactInfo = {
 const defaultAdministrator = {
     id: "admin",
     loginId: "admin",
-    password: "Admin@<p>123!</p>",
+    password: "Admin@<p>123!",
     role: "Administrator",
 };
 
@@ -484,11 +484,6 @@ const welcomeMessageSchema = z.object({
   welcomeMessage_hi: z.string().optional(),
   welcomeMessage_ml: z.string().optional(),
   welcomeMessage_mr: z.string().optional(),
-  welcomeMessage_te: z.string().optional(),
-  welcomeMessage_kn: z.string().optional(),
-  welcomeMessage_bn: z.string().optional(),
-  welcomeMessage_gu: z.string().optional(),
-  welcomeMessage_pa: z.string().optional(),
 });
 
 const defaultWelcomeMessage = {
@@ -1080,16 +1075,6 @@ const contactInfoSchema = z.object({
   address_ml: z.string().optional(),
   name_mr: z.string().optional(),
   address_mr: z.string().optional(),
-  name_te: z.string().optional(),
-  address_te: z.string().optional(),
-  name_kn: z.string().optional(),
-  address_kn: z.string().optional(),
-  name_bn: z.string().optional(),
-  address_bn: z.string().optional(),
-  name_gu: z.string().optional(),
-  address_gu: z.string().optional(),
-  name_pa: z.string().optional(),
-  address_pa: z.string().optional(),
 });
 
 export async function updateContactInfoAction(prevState: any, formData: FormData) {
@@ -1804,7 +1789,8 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
 
 const resetPasswordSchema = z.object({
   username: z.string().min(1, 'Username is required.'),
-  newPassword: z.string().min(6, 'Password must be at least 6 characters.'),
+  oldPassword: z.string().min(1, 'Old password is required.'),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters.'),
   confirmPassword: z.string(),
 }).refine(data => data.newPassword === data.confirmPassword, {
   message: "Passwords do not match.",
@@ -1818,7 +1804,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
     }
 
-    const { username, newPassword } = validatedFields.data;
+    const { username, oldPassword, newPassword } = validatedFields.data;
 
     try {
         let userDocRef;
@@ -1846,12 +1832,19 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
         
+        const userData = userDoc.data() as StaffMember;
+        const isOldPasswordValid = await bcrypt.compare(oldPassword, userData.password || '');
+        
+        if (!isOldPasswordValid) {
+            return { message: "Incorrect old password.", errors: { oldPassword: ["Old password does not match."] } };
+        }
+        
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
         
         await updateDoc(userDocRef, { password: hashedPassword });
 
-        return { message: "Password has been reset successfully. You can now close this window and log in." };
+        return { message: "Password has been reset successfully.", errors: null };
     } catch (error) {
         console.error("Password reset error:", error);
         return { message: "An unexpected error occurred during password reset.", errors: null };
