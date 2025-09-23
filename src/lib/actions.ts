@@ -1788,10 +1788,13 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
 
 
 const resetPasswordSchema = z.object({
-  username: z.string().min(1, 'Username is required.'),
-  oldPassword: z.string().min(1, 'Old password is required.'),
-  newPassword: z.string().min(6, 'New password must be at least 6 characters.'),
-  confirmPassword: z.string(),
+    username: z.string().min(1, 'Username is required.'),
+    oldPassword: z.string().min(1, 'Old password is required.'),
+    newPassword: z.string()
+        .min(8, 'Password must be at least 8 characters long.')
+        .refine(data => /[A-Z]/.test(data), 'Password must contain at least one uppercase letter.')
+        .refine(data => /[!@#$%^&*(),.?":{}|<>]/.test(data), 'Password must contain at least one special character.'),
+    confirmPassword: z.string(),
 }).refine(data => data.newPassword === data.confirmPassword, {
   message: "Passwords do not match.",
   path: ['confirmPassword'],

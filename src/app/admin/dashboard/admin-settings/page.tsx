@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { Terminal, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -27,6 +28,14 @@ export default function AdminSettingsPage() {
     const formRef = useRef<HTMLFormElement>(null);
     const [adminUsername, setAdminUsername] = useState<string | null>(null);
 
+    // State for password validation
+    const [newPassword, setNewPassword] = useState('');
+    const [validations, setValidations] = useState({
+        minLength: false,
+        hasCapital: false,
+        hasSpecial: false,
+    });
+
     useEffect(() => {
         // In a real app, you would get the logged-in user's info from a session.
         // For this mock, we assume the admin username is 'admin'.
@@ -40,9 +49,27 @@ export default function AdminSettingsPage() {
             } else {
                 toast({ title: "Success", description: state.message });
                 formRef.current?.reset();
+                setNewPassword('');
             }
         }
     }, [state, toast]);
+    
+    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setNewPassword(value);
+        setValidations({
+            minLength: value.length >= 8,
+            hasCapital: /[A-Z]/.test(value),
+            hasSpecial: /[!@#$%^&*(),.?":{}|<>]/.test(value),
+        });
+    };
+
+    const PasswordRequirement = ({ label, met }: { label: string, met: boolean }) => (
+        <div className={cn("flex items-center text-sm", met ? "text-green-600" : "text-muted-foreground")}>
+            <Check className={cn("mr-2 h-4 w-4 transition-opacity", met ? "opacity-100" : "opacity-30")} />
+            {label}
+        </div>
+    );
 
     return (
         <div className="space-y-8">
@@ -70,8 +97,20 @@ export default function AdminSettingsPage() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="newPassword">New Password</Label>
-                            <Input id="newPassword" name="newPassword" type="password" required />
-                             {state?.errors?.newPassword && <p className="text-sm text-destructive">{state.errors.newPassword.join(', ')}</p>}
+                            <Input 
+                                id="newPassword" 
+                                name="newPassword" 
+                                type="password" 
+                                required 
+                                value={newPassword}
+                                onChange={handlePasswordChange}
+                             />
+                             <div className="pt-2 space-y-1">
+                                <PasswordRequirement label="At least 8 characters long" met={validations.minLength} />
+                                <PasswordRequirement label="Contains at least one capital letter" met={validations.hasCapital} />
+                                <PasswordRequirement label="Contains at least one special character" met={validations.hasSpecial} />
+                            </div>
+                             {state?.errors?.newPassword && <p className="text-sm text-destructive mt-2">{state.errors.newPassword.join(', ')}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="confirmPassword">Confirm New Password</Label>
