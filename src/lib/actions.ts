@@ -381,7 +381,7 @@ export async function loginAction(prevState: any, formData: FormData) {
         let userDocData: any = null;
         let userRole: string | null = null;
         
-        if (providedRole === 'administrator' && username === 'admin') {
+        if (username === 'admin') {
             const adminDoc = await getDoc(doc(db, 'administrator', 'admin'));
             if (adminDoc.exists()) {
                 userDocData = adminDoc.data();
@@ -1826,44 +1826,6 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-export async function verifyOldPasswordAction(username: string, oldPasswordProvided: string): Promise<{ success: boolean; message: string; username?: string }> {
-    try {
-        let userDocData: any;
-        let finalUsername: string | null = null;
-
-        if (username === 'admin') {
-            const adminDoc = await getDoc(doc(db, "administrator", username));
-            if (adminDoc.exists()) {
-                userDocData = adminDoc.data();
-                finalUsername = userDocData.loginId;
-            }
-        } else {
-            const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
-            const staffSnapshot = await getDocs(staffQuery);
-
-            if (!staffSnapshot.empty) {
-                userDocData = staffSnapshot.docs[0].data();
-                finalUsername = userDocData.loginId;
-            }
-        }
-
-        if (!userDocData || !finalUsername) {
-            return { success: false, message: "User not found." };
-        }
-
-        const isOldPasswordValid = await bcrypt.compare(oldPasswordProvided, userDocData.password || "");
-
-        if (!isOldPasswordValid) {
-            return { success: false, message: "Incorrect old password." };
-        }
-
-        return { success: true, message: "Password verified.", username: finalUsername };
-    } catch (error) {
-        console.error("Password verification error:", error);
-        return { success: false, message: "An unexpected error occurred during verification." };
-    }
-}
-
 const resetPasswordSchema = z.object({
   username: z.string().min(1, "Username is required"),
   newPassword: z
@@ -2837,6 +2799,7 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
     
+
 
 
 
