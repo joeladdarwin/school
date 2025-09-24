@@ -14,7 +14,7 @@ import {
 } from 'firebase/storage';
 import * as admin from 'firebase-admin';
 import { initializeAdminApp } from './firebaseAdmin';
-import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig, FaqItem, AdmissionsContent } from "./types";
+import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCategory, ContactInfo, Resource, ManagerConfig, PrincipalConfig, AccountantConfig, TeacherConfig, LibrarianConfig, StudentConfig, MenuConfig, PageMetadata, Book, BookIssuance, Remark, StaffMember, TeacherClass, BudgetRequest, OnDutyRequest, ClassTimetable, MasterTimetable, LabAssistantConfig, OfficeStaffConfig, SportsCoachConfig, ItAdminConfig, SupportStaffConfig, InventoryItem, LabExperiment, LabMaintenance, PracticeSchedule, Announcement, Unit, LeaveApplication, BulkStaffUploadData, SubjectTeacher, LanguageConfig, CmsConfig, FaqItem, AdmissionsContent, GtmConfig } from "./types";
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
@@ -218,6 +218,17 @@ const defaultSupportStaffConfig: SupportStaffConfig = {
 const defaultLanguageConfig: LanguageConfig = {
     enabled: false,
     secondLanguage: null,
+};
+
+const defaultGtmConfig: GtmConfig = {
+    enabled: false,
+    headScript: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MJKSTW32');`,
+    bodyScript: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MJKSTW32"
+height="0" width="0" style="display:none;visibility:hidden"></iframe>`
 };
 
 const defaultMetadata: { [key: string]: PageMetadata } = {
@@ -1538,6 +1549,35 @@ export async function updateMetadataAction(prevState: any, formData: FormData) {
     }
 }
 
+// GTM Actions
+export async function getGtmConfig(): Promise<GtmConfig> {
+    return seedDocument('config', 'gtm', defaultGtmConfig);
+}
+
+const gtmSchema = z.object({
+    headScript: z.string().optional(),
+    bodyScript: z.string().optional(),
+});
+
+export async function updateGtmConfig(config: Partial<GtmConfig>) {
+    const validatedFields = gtmSchema.safeParse(config);
+    if (!validatedFields.success) {
+        return { success: false, message: 'Validation failed.' };
+    }
+    
+    try {
+        const dataToSave = {
+            enabled: !!(validatedFields.data.headScript || validatedFields.data.bodyScript),
+            ...validatedFields.data
+        };
+        await setDoc(doc(db, 'config', 'gtm'), dataToSave);
+        revalidatePath('/', 'layout');
+        return { success: true, message: 'GTM configuration updated successfully.' };
+    } catch (e) {
+        return { success: false, message: 'Failed to update GTM configuration.' };
+    }
+}
+
 // Remarks/Homework Actions
 export async function getTodaysRemarks(): Promise<Remark[]> {
     const today = new Date().toISOString().split('T')[0];
@@ -2797,6 +2837,7 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
     
+
 
 
 

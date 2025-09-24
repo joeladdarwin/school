@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users, FileCog, MessageSquare} from 'lucide-react';
+import {Home, Info, BookOpen, GraduationCap, Megaphone, Mail, Trophy, Calendar, Library, Settings, Users, FileCog, MessageSquare, LineChart} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import { Logo } from '../logo';
 import { getMenuConfig, getCmsConfig } from '@/lib/actions';
@@ -26,6 +26,7 @@ const allAdminNavLinks = [
   {href: '/admin/dashboard/manage-manager', label: 'Manage Manager', icon: Users, menuKey: 'manageManager', cmsFeature: true},
   {href: '/admin/dashboard/admin-settings', label: 'Admin Settings', icon: Users, menuKey: 'adminSettings', cmsFeature: true},
   {href: '/admin/dashboard/configuration', label: 'Administration', icon: FileCog, menuKey: 'configuration', cmsFeature: true},
+  {href: '/admin/dashboard/seo', label: 'SEO', icon: LineChart, menuKey: 'seo', cmsFeature: true},
 ];
 
 function NavSkeleton() {
@@ -70,7 +71,9 @@ export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl:
   
   const enabledLinks = allAdminNavLinks.filter(link => {
       // Always show settings and CMS configuration.
-      if (link.menuKey === 'settings' || link.menuKey === 'configuration' || link.menuKey === 'adminSettings') return true;
+      if (['settings', 'configuration', 'adminSettings', 'seo'].includes(link.menuKey)) {
+        return true;
+      }
 
       // Other CMS features are controlled by cmsConfig
       if (link.cmsFeature && cmsConfig) {
