@@ -584,7 +584,7 @@ export async function uploadBannerImageAction(prevState: any, formData: FormData
 }
 
 export async function getBannerImages(): Promise<string[]> {
-    const docSnap = await getDoc(doc(db, 'config', 'bannerImages'));
+    const docSnap = await getDoc(db, 'config', 'bannerImages');
     if (docSnap.exists()) {
         return docSnap.data().urls || [];
     }
@@ -1785,6 +1785,40 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     } catch (error) {
         console.error('Failed to delete staff member:', error);
         return { success: false, message: 'Failed to delete staff member.' };
+    }
+}
+
+export async function verifyOldPasswordAction(username: string, oldPasswordProvided: string) {
+    try {
+        let userDoc: admin.firestore.DocumentData | undefined;
+
+        const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
+        const staffSnapshot = await getDocs(staffQuery);
+
+        if (!staffSnapshot.empty) {
+            userDoc = staffSnapshot.docs[0].data();
+        } else {
+            const adminDoc = await getDoc(doc(db, "administrator", username));
+            if (adminDoc.exists()) {
+                userDoc = adminDoc.data();
+            }
+        }
+
+        if (!userDoc) {
+            return { success: false, message: "User not found." };
+        }
+
+        const userData = userDoc as StaffMember;
+        const isOldPasswordValid = await bcrypt.compare(oldPasswordProvided, userData.password || "");
+
+        if (!isOldPasswordValid) {
+            return { success: false, message: "Incorrect old password." };
+        }
+
+        return { success: true, message: "Password verified." };
+    } catch (error) {
+        console.error("Password verification error:", error);
+        return { success: false, message: "An unexpected error occurred during verification." };
     }
 }
 
