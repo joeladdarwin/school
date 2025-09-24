@@ -1827,6 +1827,7 @@ export async function verifyOldPasswordAction(username: string, oldPasswordProvi
 
 const resetPasswordSchema = z.object({
   username: z.string().min(1, "Username is required"),
+  oldPassword: z.string().min(1, "Old password is required"),
   newPassword: z
     .string()
     .min(8, "Password must be at least 8 characters long.")
@@ -1849,26 +1850,35 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
     }
 
-    const { username, newPassword } = validatedFields.data;
+    const { username, oldPassword, newPassword } = validatedFields.data;
 
     try {
         let userDocRef: any;
+        let userDoc: any;
         
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
 
         if (!staffSnapshot.empty) {
             userDocRef = staffSnapshot.docs[0].ref;
+            userDoc = staffSnapshot.docs[0].data();
         } else {
             const adminDocRef = doc(db, "administrator", username);
             const adminDoc = await getDoc(adminDocRef);
             if (adminDoc.exists()) {
                 userDocRef = adminDoc.ref;
+                userDoc = adminDoc.data();
             }
         }
-
-        if (!userDocRef) {
+        
+        if (!userDocRef || !userDoc) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
+        }
+        
+        const isOldPasswordValid = await bcrypt.compare(oldPassword, userDoc.password || "");
+
+        if (!isOldPasswordValid) {
+            return { message: "Incorrect old password.", errors: { oldPassword: ["Incorrect old password."] } };
         }
         
         const saltRounds = 10;
