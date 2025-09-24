@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1790,7 +1791,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
 
 export async function verifyOldPasswordAction(username: string, oldPasswordProvided: string) {
     try {
-        let userDoc: admin.firestore.DocumentData | undefined;
+        let userDoc: any; // Can be DocumentSnapshot or regular doc data
 
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
@@ -1851,7 +1852,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     const { username, oldPassword, newPassword } = validatedFields.data;
 
     try {
-        let userDoc: admin.firestore.DocumentSnapshot | undefined;
+        let userDoc: any;
         
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
@@ -2802,6 +2803,8 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
+
+    
 
     
 
