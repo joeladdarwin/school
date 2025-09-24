@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useActionState } from 'react';
@@ -57,18 +56,18 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
       if (typeof window !== 'undefined' && state.loginId) {
         localStorage.setItem('teacherUsername', state.loginId);
       }
-      switch (state.role) {
-        case 'Manager': dashboardPath = '/manager/dashboard'; break;
-        case 'Principal': dashboardPath = '/principal/dashboard'; break;
-        case 'Accountant': dashboardPath = '/accountant/dashboard'; break;
-        case 'Teacher': dashboardPath = '/teachers/dashboard'; break;
-        case 'Librarian': dashboardPath = '/librarian/dashboard'; break;
-        case 'Lab Assistant': dashboardPath = '/lab-assistant/dashboard'; break;
-        case 'Office Staff': dashboardPath = '/office-staff/dashboard'; break;
-        case 'Sports Coach': dashboardPath = '/sports-coach/dashboard'; break;
-        case 'IT Administrator': dashboardPath = '/it-admin/dashboard'; break;
-        case 'Support Staff': dashboardPath = '/support-staff/dashboard'; break;
-        case 'Administrator': dashboardPath = '/admin/dashboard'; break;
+      switch (state.role.toLowerCase()) {
+        case 'manager': dashboardPath = '/manager/dashboard'; break;
+        case 'principal': dashboardPath = '/principal/dashboard'; break;
+        case 'accountant': dashboardPath = '/accountant/dashboard'; break;
+        case 'teacher': dashboardPath = '/teachers/dashboard'; break;
+        case 'librarian': dashboardPath = '/librarian/dashboard'; break;
+        case 'lab assistant': dashboardPath = '/lab-assistant/dashboard'; break;
+        case 'office staff': dashboardPath = '/office-staff/dashboard'; break;
+        case 'sports coach': dashboardPath = '/sports-coach/dashboard'; break;
+        case 'it administrator': dashboardPath = '/it-admin/dashboard'; break;
+        case 'support staff': dashboardPath = '/support-staff/dashboard'; break;
+        case 'administrator': dashboardPath = '/admin/dashboard'; break;
         default: router.push('/'); // Fallback
       }
       router.push(dashboardPath);

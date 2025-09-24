@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -397,7 +396,7 @@ export async function loginAction(prevState: any, formData: FormData) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
-        if (userData.role !== role) {
+        if (userData.role.toLowerCase() !== role.toLowerCase()) {
             return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
         
@@ -1818,32 +1817,30 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     const { username, oldPassword, newPassword } = validatedFields.data;
 
     try {
+        let userDoc: admin.firestore.DocumentData | undefined;
         let userDocRef;
-        let userDoc;
-        let userFound = false;
-
+        
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
 
         if (!staffSnapshot.empty) {
-            userDoc = staffSnapshot.docs[0];
-            userDocRef = userDoc.ref;
-            userFound = true;
+            const doc = staffSnapshot.docs[0];
+            userDoc = doc.data();
+            userDocRef = doc.ref;
         } else {
             const adminDocRef = doc(db, "administrator", username);
             const adminDoc = await getDoc(adminDocRef);
             if (adminDoc.exists()) {
-                userDoc = adminDoc;
-                userDocRef = adminDocRef;
-                userFound = true;
+                userDoc = adminDoc.data();
+                userDocRef = adminDoc.ref;
             }
         }
 
-        if (!userFound || !userDocRef || !userDoc) {
+        if (!userDoc || !userDocRef) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
         
-        const userData = userDoc.data() as StaffMember;
+        const userData = userDoc as StaffMember;
         
         if (!userData.password) {
             return { message: "Password is not set for this user.", errors: { oldPassword: ["Password not set."] } };
