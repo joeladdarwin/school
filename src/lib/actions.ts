@@ -367,8 +367,7 @@ export async function loginAction(prevState: any, formData: FormData) {
     
     try {
         let userDoc: admin.firestore.DocumentSnapshot | undefined;
-        let userFound = false;
-
+        
         const collectionsToSearch = ['staff', 'administrator'];
         
         for (const collectionName of collectionsToSearch) {
@@ -376,12 +375,11 @@ export async function loginAction(prevState: any, formData: FormData) {
              const querySnapshot = await getDocs(q);
             if (!querySnapshot.empty) {
                 userDoc = querySnapshot.docs[0];
-                userFound = true;
                 break;
             }
         }
         
-        if (!userDoc || !userFound) {
+        if (!userDoc) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
 
@@ -390,7 +388,7 @@ export async function loginAction(prevState: any, formData: FormData) {
         if (!userData.password) {
             return { message: "User account is not properly configured. Please contact admin.", role: null, loginId: null };
         }
-
+        
         const isPasswordValid = await bcrypt.compare(password, userData.password);
 
         if (!isPasswordValid) {
@@ -1789,23 +1787,26 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-export async function verifyOldPasswordAction(username: string, oldPasswordProvided: string) {
+export async function verifyOldPasswordAction(username: string, oldPasswordProvided: string): Promise<{ success: boolean, message: string, username?: string }> {
     try {
-        let userDoc: any; // Can be DocumentSnapshot or regular doc data
+        let userDoc: any;
+        let finalUsername: string | null = null;
 
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
 
         if (!staffSnapshot.empty) {
             userDoc = staffSnapshot.docs[0].data();
+            finalUsername = userDoc.loginId;
         } else {
             const adminDoc = await getDoc(doc(db, "administrator", username));
             if (adminDoc.exists()) {
                 userDoc = adminDoc.data();
+                finalUsername = userDoc.loginId;
             }
         }
 
-        if (!userDoc) {
+        if (!userDoc || !finalUsername) {
             return { success: false, message: "User not found." };
         }
 
@@ -1816,7 +1817,7 @@ export async function verifyOldPasswordAction(username: string, oldPasswordProvi
             return { success: false, message: "Incorrect old password." };
         }
 
-        return { success: true, message: "Password verified." };
+        return { success: true, message: "Password verified.", username: finalUsername };
     } catch (error) {
         console.error("Password verification error:", error);
         return { success: false, message: "An unexpected error occurred during verification." };
@@ -1826,7 +1827,6 @@ export async function verifyOldPasswordAction(username: string, oldPasswordProvi
 
 const resetPasswordSchema = z.object({
   username: z.string().min(1, "Username is required"),
-  oldPassword: z.string().min(1, 'Old password is required.'),
   newPassword: z
     .string()
     .min(8, "Password must be at least 8 characters long.")
@@ -1849,43 +1849,32 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
     }
 
-    const { username, oldPassword, newPassword } = validatedFields.data;
+    const { username, newPassword } = validatedFields.data;
 
     try {
-        let userDoc: any;
+        let userDocRef: any;
         
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
 
         if (!staffSnapshot.empty) {
-            userDoc = staffSnapshot.docs[0];
+            userDocRef = staffSnapshot.docs[0].ref;
         } else {
-            const adminDoc = await getDoc(doc(db, "administrator", username));
+            const adminDocRef = doc(db, "administrator", username);
+            const adminDoc = await getDoc(adminDocRef);
             if (adminDoc.exists()) {
-                userDoc = adminDoc;
+                userDocRef = adminDoc.ref;
             }
         }
 
-        if (!userDoc) {
+        if (!userDocRef) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
-        }
-        
-        const userData = userDoc.data() as StaffMember;
-        
-        if (!userData.password) {
-            return { message: "Password is not set for this user.", errors: { oldPassword: ["Password not set."] } };
-        }
-        
-        const isOldPasswordValid = await bcrypt.compare(oldPassword, userData.password);
-        
-        if (!isOldPasswordValid) {
-            return { message: "Incorrect old password.", errors: { oldPassword: ["Old password does not match."] } };
         }
         
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
         
-        await updateDoc(userDoc.ref, { password: hashedPassword });
+        await updateDoc(userDocRef, { password: hashedPassword });
 
         return { message: "Password has been reset successfully.", errors: null };
     } catch (error) {

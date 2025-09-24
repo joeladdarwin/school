@@ -26,13 +26,14 @@ export default function AdminSettingsPage() {
     const [resetState, resetFormAction] = useActionState(resetStaffPasswordAction, { message: null, errors: null });
     const { toast } = useToast();
     const formRef = useRef<HTMLFormElement>(null);
-    const [adminUsername, setAdminUsername] = useState<string | null>(null);
-
+    
     // State for the two-step verification process
     const [oldPassword, setOldPassword] = useState('');
     const [isOldPasswordVerified, setIsOldPasswordVerified] = useState(false);
     const [verificationError, setVerificationError] = useState<string | null>(null);
     const [isVerifying, startVerificationTransition] = useTransition();
+    const [verifiedUsername, setVerifiedUsername] = useState<string | null>(null);
+
 
     // State for new password validation and visibility
     const [newPassword, setNewPassword] = useState('');
@@ -46,11 +47,6 @@ export default function AdminSettingsPage() {
     });
 
     useEffect(() => {
-        // In a real app, you would get the logged-in user's info from a session.
-        setAdminUsername('admin');
-    }, []);
-
-    useEffect(() => {
         if (resetState.message) {
             if (resetState.errors) {
                 toast({ title: "Error", description: resetState.message, variant: "destructive" });
@@ -62,23 +58,27 @@ export default function AdminSettingsPage() {
                 setOldPassword('');
                 setIsOldPasswordVerified(false);
                 setVerificationError(null);
+                setVerifiedUsername(null);
             }
         }
     }, [resetState, toast]);
 
     const handleVerifyOldPassword = () => {
-        if (!adminUsername || !oldPassword) {
+        const username = localStorage.getItem('teacherUsername');
+        if (!username || !oldPassword) {
             setVerificationError("Old password cannot be empty.");
             return;
         }
         startVerificationTransition(async () => {
-            const result = await verifyOldPasswordAction(adminUsername, oldPassword);
-            if (result.success) {
+            const result = await verifyOldPasswordAction(username, oldPassword);
+            if (result.success && result.username) {
                 setIsOldPasswordVerified(true);
+                setVerifiedUsername(result.username);
                 setVerificationError(null);
             } else {
                 setVerificationError(result.message || "An unknown error occurred.");
                 setIsOldPasswordVerified(false);
+                setVerifiedUsername(null);
             }
         });
     };
@@ -118,7 +118,7 @@ export default function AdminSettingsPage() {
                 </CardHeader>
                  <form ref={formRef} action={resetFormAction}>
                     <CardContent className="space-y-4">
-                        <input type="hidden" name="username" value={adminUsername || ''} />
+                        {verifiedUsername && <input type="hidden" name="username" value={verifiedUsername} />}
                         
                         <div className="space-y-2">
                             <Label htmlFor="oldPassword">Old Password</Label>
