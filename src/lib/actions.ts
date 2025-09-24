@@ -377,23 +377,22 @@ export async function loginAction(prevState: any, formData: FormData) {
     const providedRole = role.toLowerCase();
 
     try {
+        const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
         let userRole: string | null = null;
-        
-        const adminDb = initializeAdminApp().firestore();
 
+        // Unified user search
         const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
+        const adminDoc = await adminDb.collection('administrator').doc(username).get();
+        
         if (!staffQuery.empty) {
             userDoc = staffQuery.docs[0];
             userRole = userDoc.data()?.role.toLowerCase();
-        } else if (username === 'admin') {
-            const adminDoc = await adminDb.collection('administrator').doc('admin').get();
-            if (adminDoc.exists) {
-                userDoc = adminDoc;
-                userRole = 'administrator';
-            }
+        } else if (adminDoc.exists) {
+            userDoc = adminDoc;
+            userRole = adminDoc.data()?.role.toLowerCase();
         }
-        
+
         if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
@@ -1848,7 +1847,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     }).safeParse({ newPassword, confirmPassword });
 
     if (!validatedFields.success) {
-        return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
+        return { message: "Validation failed.", errors: validatedFields.error.flatten().fieldErrors };
     }
 
     try {

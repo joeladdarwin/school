@@ -70,7 +70,7 @@ export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl:
   }
   
   const enabledLinks = allAdminNavLinks.filter(link => {
-      // Always show settings and CMS configuration.
+      // Always show settings, SEO, and CMS configuration.
       if (['settings', 'configuration', 'adminSettings', 'seo'].includes(link.menuKey)) {
         return true;
       }
