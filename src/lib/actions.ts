@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {z} from 'zod';
@@ -381,22 +380,20 @@ export async function loginAction(prevState: any, formData: FormData) {
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
         let userRole: string | null = null;
         
-        // Use Admin SDK to bypass security rules for authentication checks
         const adminDb = initializeAdminApp().firestore();
 
-        if (username === 'admin') {
-            userDoc = await adminDb.collection('administrator').doc('admin').get();
-            if (userDoc.exists) {
+        const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
+        if (!staffQuery.empty) {
+            userDoc = staffQuery.docs[0];
+            userRole = userDoc.data()?.role.toLowerCase();
+        } else if (username === 'admin') {
+            const adminDoc = await adminDb.collection('administrator').doc('admin').get();
+            if (adminDoc.exists) {
+                userDoc = adminDoc;
                 userRole = 'administrator';
             }
-        } else {
-            const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
-            if (!staffQuery.empty) {
-                userDoc = staffQuery.docs[0];
-                userRole = userDoc.data()?.role.toLowerCase();
-            }
         }
-
+        
         if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
@@ -1604,12 +1601,13 @@ export async function saveRemarkAction(remark: Remark) {
 
 // Staff Directory Actions
 export async function getStaffDirectory(): Promise<StaffMember[]> {
-    const adminDocRef = doc(db, 'administrator', defaultAdministrator.id);
-    const adminDoc = await getDoc(adminDocRef);
+    const adminDb = initializeAdminApp().firestore();
+    const adminDocRef = adminDb.collection('administrator').doc(defaultAdministrator.id);
+    const adminDoc = await adminDocRef.get();
 
     if (!adminDoc.exists()) {
         const hashedPassword = await bcrypt.hash(defaultAdministrator.password, 10);
-        await setDoc(adminDocRef, { ...defaultAdministrator, password: hashedPassword });
+        await adminDocRef.set({ ...defaultAdministrator, password: hashedPassword });
     }
     
     const snapshot = await getDocs(collection(db, 'staff'));
@@ -2356,7 +2354,7 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
             fatherGuardianName: applicantData.fatherGuardianName,
             motherName: applicantData.motherName,
             fatherOccupation: applicantData.fatherOccupation,
-            motherSalary: applicantData.fatherSalary,
+            motherSalary: applicantData.motherSalary,
             motherEducationalQualification: applicantData.fatherEducationalQualification,
             dateOfBirth: applicantData.dateOfBirth,
             contactNumber: applicantData.contactNumber,
@@ -2794,5 +2792,6 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
+    
 
     
