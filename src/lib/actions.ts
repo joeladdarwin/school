@@ -362,50 +362,44 @@ export async function loginAction(prevState: any, formData: FormData) {
     if (!validatedFields.success) {
         return { message: "Validation failed.", role: null, loginId: null };
     }
-    
+
     const { role, username, password } = validatedFields.data;
-    
+
     try {
         const collectionsToSearch = ['staff', 'administrator'];
-        let userDoc: any;
+        let userDocData: StaffMember | null = null;
         
         for (const collectionName of collectionsToSearch) {
              const q = query(collection(db, collectionName), where("loginId", "==", username));
              const querySnapshot = await getDocs(q);
             if (!querySnapshot.empty) {
-                userDoc = querySnapshot.docs[0].data();
+                userDocData = querySnapshot.docs[0].data() as StaffMember;
                 break;
             }
         }
         
-        if (!userDoc) {
+        if (!userDocData) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
-
-        const userData = userDoc as StaffMember;
         
-        if (!userData.password) {
+        if (!userDocData.password) {
             return { message: "User account is not properly configured. Please contact admin.", role: null, loginId: null };
         }
         
-        const isPasswordValid = await bcrypt.compare(password, userData.password);
+        const isPasswordValid = await bcrypt.compare(password, userDocData.password);
 
         if (!isPasswordValid) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
-        const userRole = userData.role.toLowerCase();
+        const userRole = userDocData.role.toLowerCase();
         const providedRole = role.toLowerCase();
         
         if (userRole !== providedRole) {
-             if (userRole === 'administrator' && providedRole === 'admin') {
-                // Special case for admin login
-             } else {
-                return { message: "Role does not match the provided username.", role: null, loginId: null };
-             }
+            return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
         
-        return { message: "Login successful!", role: userRole, loginId: userData.loginId };
+        return { message: "Login successful!", role: userRole, loginId: userDocData.loginId };
 
     } catch (error) {
         console.error("Login Error: ", error);
@@ -1793,10 +1787,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-export async function verifyOldPasswordAction(prevState: any, formData: FormData): Promise<{ success: boolean, message: string, username?: string }> {
-    const username = formData.get('username') as string;
-    const oldPasswordProvided = formData.get('oldPassword') as string;
-
+export async function verifyOldPasswordAction(username: string, oldPasswordProvided: string): Promise<{ success: boolean; message: string; username?: string }> {
     try {
         let userDocData: any;
         let finalUsername: string | null = null;
@@ -1860,7 +1851,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     const { username, newPassword } = validatedFields.data;
 
     try {
-        let userDocRef: any;
+        let userDocRef;
         
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
@@ -2806,4 +2797,5 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
     
+
 
