@@ -56,7 +56,7 @@ const defaultContactInfo: ContactInfo = {
 const defaultAdministrator = {
     id: "admin",
     loginId: "admin",
-    password: "password", // Changed default password for consistency
+    password: "password", // This will be hashed on first creation
     role: "Administrator",
 };
 
@@ -378,33 +378,39 @@ export async function loginAction(prevState: any, formData: FormData) {
     const providedRole = role.toLowerCase();
 
     try {
-        let userDocData: any = null;
+        let userDoc: admin.firestore.DocumentSnapshot | null = null;
         let userRole: string | null = null;
         
+        // Use Admin SDK to bypass security rules for authentication checks
+        const adminDb = initializeAdminApp().firestore();
+
         if (username === 'admin') {
-            const adminDoc = await getDoc(doc(db, 'administrator', 'admin'));
-            if (adminDoc.exists()) {
-                userDocData = adminDoc.data();
+            userDoc = await adminDb.collection('administrator').doc('admin').get();
+            if (userDoc.exists) {
                 userRole = 'administrator';
             }
         } else {
-            const q = query(collection(db, "staff"), where("loginId", "==", username));
-            const querySnapshot = await getDocs(q);
-            if (!querySnapshot.empty) {
-                userDocData = querySnapshot.docs[0].data();
-                userRole = userDocData.role.toLowerCase();
+            const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
+            if (!staffQuery.empty) {
+                userDoc = staffQuery.docs[0];
+                userRole = userDoc.data()?.role.toLowerCase();
             }
         }
 
-        if (!userDocData) {
+        if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
         if (userRole !== providedRole) {
             return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
-
-        const isPasswordValid = await bcrypt.compare(password, userDocData.password || "");
+        
+        const userDocData = userDoc.data();
+        if (!userDocData || !userDocData.password) {
+            return { message: "Invalid user data.", role: null, loginId: null };
+        }
+        
+        const isPasswordValid = await bcrypt.compare(password, userDocData.password);
         if (!isPasswordValid) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
@@ -1826,56 +1832,51 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-const resetPasswordSchema = z.object({
-  username: z.string().min(1, "Username is required"),
-  newPassword: z
-    .string()
-    .min(8, "Password must be at least 8 characters long.")
-    .refine((data) => /[A-Z]/.test(data), {
-      message: "Password must contain at least one uppercase letter.",
-    })
-    .refine((data) => /[!@#$%^&*(),.?":{}|<>]/.test(data), {
-      message: "Password must contain at least one special character.",
-    }),
-  confirmPassword: z.string(),
-}).refine(data => data.newPassword === data.confirmPassword, {
-  message: "Passwords do not match.",
-  path: ['confirmPassword'],
-});
-
 export async function resetStaffPasswordAction(prevState: any, formData: FormData) {
-    const validatedFields = resetPasswordSchema.safeParse(Object.fromEntries(formData.entries()));
+    const newPassword = formData.get('newPassword') as string;
+    const confirmPassword = formData.get('confirmPassword') as string;
+    const username = formData.get('username') as string;
     
+    const validatedFields = z.object({
+      newPassword: z
+        .string()
+        .min(8, "Password must be at least 8 characters long.")
+        .refine((data) => /[A-Z]/.test(data), "Password must contain at least one uppercase letter.")
+        .refine((data) => /[!@#$%^&*(),.?":{}|<>]/.test(data), "Password must contain at least one special character."),
+      confirmPassword: z.string(),
+    }).refine(data => data.newPassword === data.confirmPassword, {
+      message: "Passwords do not match.",
+      path: ['confirmPassword'],
+    }).safeParse({ newPassword, confirmPassword });
+
     if (!validatedFields.success) {
         return { errors: validatedFields.error.flatten().fieldErrors, message: "Validation failed." };
     }
 
-    const { username, newPassword } = validatedFields.data;
-
     try {
-        let userDocRef;
-        
-        const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
-        const staffSnapshot = await getDocs(staffQuery);
+        let userDocRef: admin.firestore.DocumentReference | undefined;
+        const adminDb = initializeAdminApp().firestore();
 
-        if (!staffSnapshot.empty) {
-            userDocRef = staffSnapshot.docs[0].ref;
-        } else {
-            const adminDocRef = doc(db, "administrator", username);
-            const adminDoc = await getDoc(adminDocRef);
-            if (adminDoc.exists()) {
+        if (username === 'admin') {
+            const adminDoc = await adminDb.collection('administrator').doc('admin').get();
+            if (adminDoc.exists) {
                 userDocRef = adminDoc.ref;
             }
+        } else {
+            const staffQuery = await adminDb.collection('staff').where("loginId", "==", username).limit(1).get();
+            if (!staffQuery.empty) {
+                userDocRef = staffQuery.docs[0].ref;
+            }
         }
-        
+
         if (!userDocRef) {
-            return { message: "No account found with this username.", errors: { username: ["User not found."] } };
+            return { message: "User not found.", errors: { username: ["User not found."] } };
         }
         
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
         
-        await updateDoc(userDocRef, { password: hashedPassword });
+        await userDocRef.update({ password: hashedPassword });
 
         return { message: "Password has been reset successfully.", errors: null };
     } catch (error) {
@@ -2795,12 +2796,3 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
 }
 
     
-
-    
-
-    
-
-
-
-
-

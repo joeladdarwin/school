@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useActionState } from 'react';
@@ -102,7 +103,7 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
           <Label htmlFor="username">Username</Label>
           <Input
             id="username"
-            placeholder="e.g., principal or teacher"
+            placeholder="e.g., admin or teacher.lastname"
             {...register("username")}
           />
           {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
