@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal, Check } from "lucide-react";
+import { Terminal, Check, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function SubmitButton() {
@@ -28,8 +28,11 @@ export default function AdminSettingsPage() {
     const formRef = useRef<HTMLFormElement>(null);
     const [adminUsername, setAdminUsername] = useState<string | null>(null);
 
-    // State for password validation
+    // State for password validation and visibility
     const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [validations, setValidations] = useState({
         minLength: false,
         hasCapital: false,
@@ -50,6 +53,7 @@ export default function AdminSettingsPage() {
                 toast({ title: "Success", description: state.message });
                 formRef.current?.reset();
                 setNewPassword('');
+                setConfirmPassword('');
             }
         }
     }, [state, toast]);
@@ -97,14 +101,25 @@ export default function AdminSettingsPage() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="newPassword">New Password</Label>
-                            <Input 
-                                id="newPassword" 
-                                name="newPassword" 
-                                type="password" 
-                                required 
-                                value={newPassword}
-                                onChange={handlePasswordChange}
-                             />
+                             <div className="relative">
+                                <Input 
+                                    id="newPassword" 
+                                    name="newPassword" 
+                                    type={showNewPassword ? "text" : "password"} 
+                                    required 
+                                    value={newPassword}
+                                    onChange={handlePasswordChange}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                                    onClick={() => setShowNewPassword((prev) => !prev)}
+                                >
+                                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </Button>
+                             </div>
                              <div className="pt-2 space-y-1">
                                 <PasswordRequirement label="At least 8 characters long" met={validations.minLength} />
                                 <PasswordRequirement label="Contains at least one capital letter" met={validations.hasCapital} />
@@ -114,7 +129,28 @@ export default function AdminSettingsPage() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                            <Input id="confirmPassword" name="confirmPassword" type="password" required />
+                             <div className="relative">
+                                <Input 
+                                    id="confirmPassword" 
+                                    name="confirmPassword" 
+                                    type={showConfirmPassword ? "text" : "password"} 
+                                    required 
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                                >
+                                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </Button>
+                            </div>
+                             {confirmPassword && newPassword !== confirmPassword && (
+                                <p className="text-sm text-destructive">Passwords do not match.</p>
+                             )}
                              {state?.errors?.confirmPassword && <p className="text-sm text-destructive">{state.errors.confirmPassword.join(', ')}</p>}
                         </div>
                         {state.message && state.errors === null && (
