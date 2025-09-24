@@ -366,19 +366,22 @@ export async function loginAction(prevState: any, formData: FormData) {
     const { role, username, password } = validatedFields.data;
     
     try {
-        const collectionsToSearch = ['staff', 'administrator'];
         let userDoc: admin.firestore.DocumentSnapshot | undefined;
+        let userFound = false;
 
+        const collectionsToSearch = ['staff', 'administrator'];
+        
         for (const collectionName of collectionsToSearch) {
              const q = query(collection(db, collectionName), where("loginId", "==", username));
              const querySnapshot = await getDocs(q);
             if (!querySnapshot.empty) {
                 userDoc = querySnapshot.docs[0];
+                userFound = true;
                 break;
             }
         }
         
-        if (!userDoc) {
+        if (!userDoc || !userFound) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
 
@@ -1836,7 +1839,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
             }
         }
 
-        if (!userFound || !userDocRef) {
+        if (!userFound || !userDocRef || !userDoc) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
         
@@ -2776,3 +2779,5 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
+
+    
