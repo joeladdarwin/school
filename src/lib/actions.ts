@@ -34,7 +34,7 @@ const defaultAboutUsContent: AboutUsContent = {
     mission_ta: "மாணவர்கள் வாழ்நாள் முழுவதும் கற்பவர்களாகவும் பொறுப்பான குடிமக்களாகவும் மாற ஊக்குவிக்கும் ஒரு வளமான மற்றும் சவாலான சூழலை வழங்குவதே எங்கள் நோக்கம்.",
     vision_ta: "கல்வியில் சிறந்து விளங்குவதற்கும் புதுமைக்கும் எங்கள் அர்ப்பணிப்புக்காக அங்கீகரிக்கப்பட்ட ஒரு முன்னணி கல்வி நிறுவனமாக இருக்க வேண்டும்.",
     values_ta: "நாங்கள் ஒருமைப்பாடு, மரியாதை, ஒத்துழைப்பு மற்றும் கற்றல் மீதான ஆர்வத்தை மதிக்கிறோம்.",
-    history_ta: "1985 இல் நிறுவப்பட்ட எங்கள் பள்ளி கல்விசார் சிறப்பு மற்றும் சமூக சேவையின் வளமான வரலாற்றைக் கொண்டுள்ளது. நாங்கள் ஒரு சிறிய நிறுவனத்திலிருந்து சமூகத்தின் మూలக்கல்லாக வளர்ந்துள்ளோம், எங்கள் மாணவர்களுக்கு சிறந்த கல்வியை வழங்க தொடர்ந்து மாற்றியமைத்து வருகிறோம்.",
+    history_ta: "1985 இல் நிறுவப்பட்ட எங்கள் பள்ளி கல்விசார் சிறப்பு மற்றும் சமூக சேவையின் வளமான வரலாற்றைக் கொண்டுள்ளது. நாங்கள் ஒரு சிறிய நிறுவனத்திலிருந்து சமூகத்தின் மூலக்கல்லாக வளர்ந்துள்ளோம், எங்கள் மாணவர்களுக்கு சிறந்த கல்வியை வழங்க தொடர்ந்து மாற்றியமைத்து வருகிறோம்.",
     mission_ml: "വിദ്യാർത്ഥികൾക്ക് ആജീവനാന്ത പഠിതാക്കളും ഉത്തരവാദിത്തമുള്ള പൗരന്മാരുമായി മാറാൻ പ്രോത്സാഹിപ്പിക്കുന്ന ഒരു പരിപോഷിപ്പിക്കുകയും വെല്ലുവിളിക്കുകയും ചെയ്യുന്ന അന്തരീക്ഷം നൽകുക എന്നതാണ് ഞങ്ങളുടെ ദൗത്യം.",
     vision_ml: "വിദ്യാഭ്യാസത്തിലെ മികവിനും നൂതനത്വത്തിനുമുള്ള ഞങ്ങളുടെ പ്രതിബദ്ധതയ്ക്ക് അംഗീകാരം ലഭിച്ച ഒരു പ്രമുഖ വിദ്യാഭ്യാസ സ്ഥാപനമായി മാറുക.",
     values_ml: "ഞങ്ങൾ സമഗ്രത, ബഹുമാനം, സഹകരണം, പഠനത്തോടുള്ള അഭിനിവേശം എന്നിവയെ വിലമതിക്കുന്നു.",
@@ -400,7 +400,7 @@ export async function loginAction(prevState: any, formData: FormData) {
             return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
         
-        return { message: "Login successful!", role: userData.role, loginId: userData.loginId };
+        return { message: "Login successful!", role: userData.role.toLowerCase(), loginId: userData.loginId };
 
     } catch (error) {
         console.error("Login Error: ", error);
@@ -1851,30 +1851,25 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     const { username, oldPassword, newPassword } = validatedFields.data;
 
     try {
-        let userDoc: admin.firestore.DocumentData | undefined;
-        let userDocRef;
+        let userDoc: admin.firestore.DocumentSnapshot | undefined;
         
         const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
         const staffSnapshot = await getDocs(staffQuery);
 
         if (!staffSnapshot.empty) {
-            const doc = staffSnapshot.docs[0];
-            userDoc = doc.data();
-            userDocRef = doc.ref;
+            userDoc = staffSnapshot.docs[0];
         } else {
-            const adminDocRef = doc(db, "administrator", username);
-            const adminDoc = await getDoc(adminDocRef);
+            const adminDoc = await getDoc(doc(db, "administrator", username));
             if (adminDoc.exists()) {
-                userDoc = adminDoc.data();
-                userDocRef = adminDoc.ref;
+                userDoc = adminDoc;
             }
         }
 
-        if (!userDoc || !userDocRef) {
+        if (!userDoc) {
             return { message: "No account found with this username.", errors: { username: ["User not found."] } };
         }
         
-        const userData = userDoc as StaffMember;
+        const userData = userDoc.data() as StaffMember;
         
         if (!userData.password) {
             return { message: "Password is not set for this user.", errors: { oldPassword: ["Password not set."] } };
@@ -1889,7 +1884,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         const saltRounds = 10;
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
         
-        await updateDoc(userDocRef, { password: hashedPassword });
+        await updateDoc(userDoc.ref, { password: hashedPassword });
 
         return { message: "Password has been reset successfully.", errors: null };
     } catch (error) {
@@ -2369,11 +2364,8 @@ export async function moveApplicantToStudentAction(prevState: any, formData: For
             fatherGuardianName: applicantData.fatherGuardianName,
             motherName: applicantData.motherName,
             fatherOccupation: applicantData.fatherOccupation,
-            motherOccupation: applicantData.motherOccupation,
-            fatherSalary: applicantData.fatherSalary,
-            motherSalary: applicantData.motherSalary,
-            fatherEducationalQualification: applicantData.fatherEducationalQualification,
-            motherEducationalQualification: applicantData.motherEducationalQualification,
+            motherSalary: applicantData.fatherSalary,
+            motherEducationalQualification: applicantData.fatherEducationalQualification,
             dateOfBirth: applicantData.dateOfBirth,
             contactNumber: applicantData.contactNumber,
             contactName: applicantData.contactName,
@@ -2810,5 +2802,7 @@ export async function deleteAnnouncementAction(id: string) {
 export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     return seedCollection<LeaveApplication>('leaveApplications', []);
 }
+
+    
 
     

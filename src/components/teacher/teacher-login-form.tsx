@@ -56,7 +56,7 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
       if (typeof window !== 'undefined' && state.loginId) {
         localStorage.setItem('teacherUsername', state.loginId);
       }
-      switch (state.role.toLowerCase()) {
+      switch (state.role) {
         case 'manager': dashboardPath = '/manager/dashboard'; break;
         case 'principal': dashboardPath = '/principal/dashboard'; break;
         case 'accountant': dashboardPath = '/accountant/dashboard'; break;
@@ -154,3 +154,5 @@ export function TeacherLoginForm({ onForgotClick }: { onForgotClick: () => void 
     </form>
   );
 }
+
+    
