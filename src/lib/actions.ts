@@ -56,7 +56,7 @@ const defaultContactInfo: ContactInfo = {
 const defaultAdministrator = {
     id: "admin",
     loginId: "admin",
-    password: "Admin@<p>123!",
+    password: "password", // Changed default password for consistency
     role: "Administrator",
 };
 
@@ -364,39 +364,38 @@ export async function loginAction(prevState: any, formData: FormData) {
     }
 
     const { role, username, password } = validatedFields.data;
+    const providedRole = role.toLowerCase();
 
     try {
-        const collectionsToSearch = ['staff', 'administrator'];
-        let userDocData: StaffMember | null = null;
+        let userDocData: any = null;
+        let userRole: string | null = null;
         
-        for (const collectionName of collectionsToSearch) {
-             const q = query(collection(db, collectionName), where("loginId", "==", username));
-             const querySnapshot = await getDocs(q);
+        if (providedRole === 'administrator' && username === 'admin') {
+            const adminDoc = await getDoc(doc(db, 'administrator', 'admin'));
+            if (adminDoc.exists()) {
+                userDocData = adminDoc.data();
+                userRole = 'administrator';
+            }
+        } else {
+            const q = query(collection(db, "staff"), where("loginId", "==", username));
+            const querySnapshot = await getDocs(q);
             if (!querySnapshot.empty) {
-                userDocData = querySnapshot.docs[0].data() as StaffMember;
-                break;
+                userDocData = querySnapshot.docs[0].data();
+                userRole = userDocData.role.toLowerCase();
             }
         }
-        
+
         if (!userDocData) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
-        if (!userDocData.password) {
-            return { message: "User account is not properly configured. Please contact admin.", role: null, loginId: null };
-        }
-        
-        const isPasswordValid = await bcrypt.compare(password, userDocData.password);
-
-        if (!isPasswordValid) {
-            return { message: "Invalid username or password.", role: null, loginId: null };
-        }
-        
-        const userRole = userDocData.role.toLowerCase();
-        const providedRole = role.toLowerCase();
-        
         if (userRole !== providedRole) {
             return { message: "Role does not match the provided username.", role: null, loginId: null };
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, userDocData.password || "");
+        if (!isPasswordValid) {
+            return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
         return { message: "Login successful!", role: userRole, loginId: userDocData.loginId };
@@ -1792,16 +1791,18 @@ export async function verifyOldPasswordAction(username: string, oldPasswordProvi
         let userDocData: any;
         let finalUsername: string | null = null;
 
-        const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
-        const staffSnapshot = await getDocs(staffQuery);
-
-        if (!staffSnapshot.empty) {
-            userDocData = staffSnapshot.docs[0].data();
-            finalUsername = userDocData.loginId;
-        } else {
+        if (username === 'admin') {
             const adminDoc = await getDoc(doc(db, "administrator", username));
             if (adminDoc.exists()) {
                 userDocData = adminDoc.data();
+                finalUsername = userDocData.loginId;
+            }
+        } else {
+            const staffQuery = query(collection(db, "staff"), where("loginId", "==", username));
+            const staffSnapshot = await getDocs(staffQuery);
+
+            if (!staffSnapshot.empty) {
+                userDocData = staffSnapshot.docs[0].data();
                 finalUsername = userDocData.loginId;
             }
         }
@@ -1822,7 +1823,6 @@ export async function verifyOldPasswordAction(username: string, oldPasswordProvi
         return { success: false, message: "An unexpected error occurred during verification." };
     }
 }
-
 
 const resetPasswordSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -2797,5 +2797,6 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
     
+
 
 
