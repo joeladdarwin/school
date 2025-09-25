@@ -381,13 +381,22 @@ export async function loginAction(prevState: any, formData: FormData) {
     try {
         const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
-        
+        let userDocPath: string | null = null;
+        let userLoginId: string | null = null;
+
         if (providedRole === 'administrator' && username === 'admin') {
-            userDoc = await adminDb.collection('administrator').doc('admin').get();
+            userDocPath = 'administrator/admin';
+            userDoc = await adminDb.doc(userDocPath).get();
+            if (userDoc.exists) {
+                userLoginId = userDoc.data()?.loginId;
+            }
         } else {
             const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
             if (!staffQuery.empty) {
                 userDoc = staffQuery.docs[0];
+                if (userDoc.exists) {
+                    userLoginId = userDoc.data()?.loginId;
+                }
             }
         }
         
@@ -410,7 +419,7 @@ export async function loginAction(prevState: any, formData: FormData) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
-        return { message: "Login successful!", role: userRole, loginId: userDocData.loginId };
+        return { message: "Login successful!", role: userRole, loginId: userLoginId };
 
     } catch (error) {
         console.error("Login Error: ", error);
@@ -1828,7 +1837,8 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-export async function resetStaffPasswordAction(prevState: any, formData: FormData) {
+export async function resetStaffPasswordAction(formData: FormData): Promise<{ errors: { [key: string]: string[] } | null, message: string | null }> {
+    const username = formData.get('username') as string;
     const validatedFields = z.object({
         username: z.string().min(1, "Username is required."),
         newPassword: z
@@ -1840,18 +1850,22 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     }).refine(data => data.newPassword === data.confirmPassword, {
         message: "Passwords do not match.",
         path: ['confirmPassword'],
-    }).safeParse(Object.fromEntries(formData.entries()));
-
+    }).safeParse({
+        username,
+        newPassword: formData.get('newPassword'),
+        confirmPassword: formData.get('confirmPassword'),
+    });
+    
     if (!validatedFields.success) {
         return { message: "Validation failed.", errors: validatedFields.error.flatten().fieldErrors };
     }
     
-    const { username, newPassword } = validatedFields.data;
+    const { newPassword } = validatedFields.data;
 
     try {
-        let userDocRef;
         const adminDb = initializeAdminApp().firestore();
-
+        let userDocRef;
+        
         if (username === 'admin') {
             userDocRef = adminDb.collection('administrator').doc('admin');
         } else {
@@ -1870,11 +1884,13 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         
         await userDocRef.update({ password: hashedPassword });
 
-        return { message: "Password has been reset successfully.", errors: null };
     } catch (error) {
         console.error("Password reset error:", error);
         return { message: "An unexpected error occurred during password reset.", errors: { form: ["An unexpected error occurred."] } };
     }
+    
+    revalidatePath('/admin/dashboard/admin-settings');
+    redirect('/admin/dashboard/admin-settings?reset=success');
 }
 
 
@@ -2789,4 +2805,5 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
     
+
 
