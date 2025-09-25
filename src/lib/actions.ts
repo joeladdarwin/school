@@ -380,23 +380,25 @@ export async function loginAction(prevState: any, formData: FormData) {
         const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
         let userRole: string | null = null;
-
-        // Unified user search
-        const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
-        const adminDoc = await adminDb.collection('administrator').doc(username).get();
         
-        if (!staffQuery.empty) {
-            userDoc = staffQuery.docs[0];
-            userRole = userDoc.data()?.role.toLowerCase();
-        } else if (adminDoc.exists) {
-            userDoc = adminDoc;
-            userRole = adminDoc.data()?.role.toLowerCase();
+        if (providedRole === 'administrator' && username === 'admin') {
+            const adminDocRef = adminDb.collection('administrator').doc('admin');
+            userDoc = await adminDocRef.get();
+            if (userDoc.exists) {
+                userRole = userDoc.data()?.role.toLowerCase();
+            }
+        } else {
+            const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
+            if (!staffQuery.empty) {
+                userDoc = staffQuery.docs[0];
+                userRole = userDoc.data()?.role.toLowerCase();
+            }
         }
 
         if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
-        
+
         if (userRole !== providedRole) {
             return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
@@ -1851,14 +1853,11 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     }
 
     try {
-        let userDocRef: admin.firestore.DocumentReference | undefined;
+        let userDocRef;
         const adminDb = initializeAdminApp().firestore();
 
         if (username === 'admin') {
-            const adminDoc = await adminDb.collection('administrator').doc('admin').get();
-            if (adminDoc.exists) {
-                userDocRef = adminDoc.ref;
-            }
+            userDocRef = adminDb.collection('administrator').doc('admin');
         } else {
             const staffQuery = await adminDb.collection('staff').where("loginId", "==", username).limit(1).get();
             if (!staffQuery.empty) {
