@@ -381,29 +381,23 @@ export async function loginAction(prevState: any, formData: FormData) {
     try {
         const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
-        let userDocPath: string | null = null;
         let userLoginId: string | null = null;
 
+        // Special handling for the administrator
         if (providedRole === 'administrator' && username === 'admin') {
-            userDocPath = 'administrator/admin';
-            userDoc = await adminDb.doc(userDocPath).get();
-            if (userDoc.exists) {
-                userLoginId = userDoc.data()?.loginId;
-            }
+            userDoc = await adminDb.collection('administrator').doc('admin').get();
         } else {
+            // For all other roles, query the 'staff' collection
             const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
             if (!staffQuery.empty) {
                 userDoc = staffQuery.docs[0];
-                if (userDoc.exists) {
-                    userLoginId = userDoc.data()?.loginId;
-                }
             }
         }
         
         if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
-
+        
         const userDocData = userDoc.data();
         if (!userDocData || !userDocData.password || !userDocData.role) {
             return { message: "Invalid user data.", role: null, loginId: null };
@@ -419,7 +413,7 @@ export async function loginAction(prevState: any, formData: FormData) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
         
-        return { message: "Login successful!", role: userRole, loginId: userLoginId };
+        return { message: "Login successful!", role: userRole, loginId: userDocData.loginId };
 
     } catch (error) {
         console.error("Login Error: ", error);
@@ -1837,7 +1831,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-export async function resetStaffPasswordAction(formData: FormData): Promise<{ errors: { [key: string]: string[] } | null, message: string | null }> {
+export async function resetStaffPasswordAction(prevState: any, formData: FormData): Promise<{ errors: { [key: string]: string[] } | null, message: string | null }> {
     const username = formData.get('username') as string;
     const validatedFields = z.object({
         username: z.string().min(1, "Username is required."),
@@ -1883,14 +1877,14 @@ export async function resetStaffPasswordAction(formData: FormData): Promise<{ er
         const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
         
         await userDocRef.update({ password: hashedPassword });
+        
+        revalidatePath('/admin/dashboard/admin-settings');
+        return { message: "Password has been reset successfully.", errors: null };
 
     } catch (error) {
         console.error("Password reset error:", error);
         return { message: "An unexpected error occurred during password reset.", errors: { form: ["An unexpected error occurred."] } };
     }
-    
-    revalidatePath('/admin/dashboard/admin-settings');
-    redirect('/admin/dashboard/admin-settings?reset=success');
 }
 
 
@@ -2807,3 +2801,6 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
 
+
+
+    
