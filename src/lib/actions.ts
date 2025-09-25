@@ -381,21 +381,23 @@ export async function loginAction(prevState: any, formData: FormData) {
     try {
         const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
-        let userDocData: admin.firestore.DocumentData | undefined;
         
         if (providedRole === 'administrator' && username === 'admin') {
             userDoc = await adminDb.collection('administrator').doc('admin').get();
-            userDocData = userDoc.data();
         } else {
             const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
             if (!staffQuery.empty) {
                 userDoc = staffQuery.docs[0];
-                userDocData = userDoc.data();
             }
         }
         
-        if (!userDoc || !userDocData) {
+        if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
+        }
+
+        const userDocData = userDoc.data();
+        if (!userDocData) {
+            return { message: "User data not found.", role: null, loginId: null };
         }
         
         const userRole = userDocData.role.toLowerCase();
@@ -1848,7 +1850,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
 
     try {
         const adminDb = initializeAdminApp().firestore();
-        let userDocRef;
+        let userDocRef: admin.firestore.DocumentReference | undefined;
         
         if (username === 'admin') {
             userDocRef = adminDb.collection('administrator').doc('admin');
