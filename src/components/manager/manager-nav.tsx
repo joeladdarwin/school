@@ -77,7 +77,7 @@ export function ManagerNav({ schoolName, logoUrl }: { schoolName: string, logoUr
         <div className="p-4 border-b">
             <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
-        <nav className="p-4 flex-grow">
+        <nav className="p-4 flex-grow overflow-y-auto">
             <ul className="space-y-1">
             {enabledLinks.map(link => {
                 const isActive = link.exact

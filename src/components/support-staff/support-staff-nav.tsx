@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -41,7 +42,7 @@ export function SupportStaffNav({ schoolName, logoUrl }: { schoolName: string, l
         <div className="p-4 border-b">
             <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
-        <nav className="p-4 flex-grow">
+        <nav className="p-4 flex-grow overflow-y-auto">
             <ul className="space-y-1">
             {allSupportStaffNavLinks.map(link => {
                 const isActive = link.exact

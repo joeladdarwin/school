@@ -70,28 +70,24 @@ export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl:
   }
   
   const enabledLinks = allAdminNavLinks.filter(link => {
-      // Always show settings, SEO, and CMS configuration.
       if (['settings', 'configuration', 'adminSettings', 'seo'].includes(link.menuKey)) {
         return true;
       }
 
-      // Other CMS features are controlled by cmsConfig
       if (link.cmsFeature && cmsConfig) {
           return cmsConfig.enabled;
       }
       
-      // For Home page link, show it if ANY other menu item is enabled.
       if (link.menuKey === 'home') {
           return Object.values(menuConfig || {}).some(item => item.enabled);
       }
 
-      // Other links are controlled by menuConfig
       if (menuConfig) {
         const key = link.menuKey as keyof MenuConfig;
         return menuConfig[key as keyof MenuConfig]?.enabled ?? true;
       }
       
-      return true; // Default to showing if configs not loaded yet
+      return true;
   });
 
   return (
@@ -99,7 +95,7 @@ export function AdminNav({ schoolName, logoUrl }: { schoolName: string, logoUrl:
         <div className="p-4 border-b">
             <Logo schoolName={schoolName} logoUrl={logoUrl} />
         </div>
-        <nav className="p-4 flex-grow">
+        <nav className="p-4 flex-grow overflow-y-auto">
             <ul className="space-y-1">
             {enabledLinks.map(link => {
                 const isActive = pathname.startsWith(link.href);
