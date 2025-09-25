@@ -18,6 +18,7 @@ import type { AboutUsContent, Course, Faculty, Event, Achievement, AchievementCa
 import * as bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { format } from 'date-fns';
+import { redirect } from 'next/navigation';
 
 // Default data for seeding
 const defaultSchoolName = 'St. Lassalle School';
@@ -380,33 +381,28 @@ export async function loginAction(prevState: any, formData: FormData) {
     try {
         const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
-        let userRole: string | null = null;
         
         if (providedRole === 'administrator' && username === 'admin') {
-            const adminDocRef = adminDb.collection('administrator').doc('admin');
-            userDoc = await adminDocRef.get();
-            if (userDoc.exists) {
-                userRole = userDoc.data()?.role.toLowerCase();
-            }
+            userDoc = await adminDb.collection('administrator').doc('admin').get();
         } else {
             const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
             if (!staffQuery.empty) {
                 userDoc = staffQuery.docs[0];
-                userRole = userDoc.data()?.role.toLowerCase();
             }
         }
-
+        
         if (!userDoc || !userDoc.exists) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
 
-        if (userRole !== providedRole) {
-            return { message: "Role does not match the provided username.", role: null, loginId: null };
+        const userDocData = userDoc.data();
+        if (!userDocData || !userDocData.password || !userDocData.role) {
+            return { message: "Invalid user data.", role: null, loginId: null };
         }
         
-        const userDocData = userDoc.data();
-        if (!userDocData || !userDocData.password) {
-            return { message: "Invalid user data.", role: null, loginId: null };
+        const userRole = userDocData.role.toLowerCase();
+        if (userRole !== providedRole) {
+            return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
         
         const isPasswordValid = await bcrypt.compare(password, userDocData.password);
@@ -1844,11 +1840,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
     }).refine(data => data.newPassword === data.confirmPassword, {
         message: "Passwords do not match.",
         path: ['confirmPassword'],
-    }).safeParse({
-        username: formData.get('username'),
-        newPassword: formData.get('newPassword'),
-        confirmPassword: formData.get('confirmPassword'),
-    });
+    }).safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
         return { message: "Validation failed.", errors: validatedFields.error.flatten().fieldErrors };
@@ -2797,3 +2789,4 @@ export async function getLeaveApplications(): Promise<LeaveApplication[]> {
     
 
     
+

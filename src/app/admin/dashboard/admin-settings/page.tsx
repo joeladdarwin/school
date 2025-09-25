@@ -13,6 +13,7 @@ import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal, Check, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSearchParams } from "next/navigation";
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -24,10 +25,11 @@ function SubmitButton() {
 }
 
 export default function AdminSettingsPage() {
-    const [resetState, resetFormAction] = useActionState(resetStaffPasswordAction, { message: null, errors: null });
+    const [state, formAction] = useActionState(resetStaffPasswordAction, { message: null, errors: null });
     const { toast } = useToast();
     const formRef = useRef<HTMLFormElement>(null);
     const [username, setUsername] = useState<string | null>(null);
+    const searchParams = useSearchParams();
 
     // State for new password validation and visibility
     const [newPassword, setNewPassword] = useState('');
@@ -46,17 +48,22 @@ export default function AdminSettingsPage() {
     }, []);
 
     useEffect(() => {
-        if (resetState.message) {
-            if (resetState.errors) {
-                toast({ title: "Error", description: resetState.message, variant: "destructive" });
-            } else {
-                toast({ title: "Success", description: resetState.message });
-                formRef.current?.reset();
-                setNewPassword('');
-                setConfirmPassword('');
-            }
+        if (searchParams.get('reset') === 'success') {
+            toast({
+                title: "Success",
+                description: "Password has been reset successfully.",
+            });
+            formRef.current?.reset();
+            setNewPassword('');
+            setConfirmPassword('');
         }
-    }, [resetState, toast]);
+    }, [searchParams, toast]);
+
+    useEffect(() => {
+        if (state?.message && state.errors) {
+            toast({ title: "Error", description: state.message, variant: "destructive" });
+        }
+    }, [state, toast]);
 
     const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
@@ -91,9 +98,9 @@ export default function AdminSettingsPage() {
                         Update the password for your administrator account.
                     </CardDescription>
                 </CardHeader>
-                 <form ref={formRef} action={resetFormAction}>
+                 <form ref={formRef} action={formAction}>
                     <CardContent className="space-y-4">
-                        {username && <input type="hidden" name="username" value={username} />}
+                        <input type="hidden" name="username" value={username || ''} />
                         
                         <div className="space-y-2">
                             <Label htmlFor="newPassword">New Password</Label>
@@ -121,7 +128,7 @@ export default function AdminSettingsPage() {
                                 <PasswordRequirement label="Contains at least one capital letter" met={validations.hasCapital} />
                                 <PasswordRequirement label="Contains at least one special character" met={validations.hasSpecial} />
                             </div>
-                            {resetState?.errors?.newPassword && <p className="text-sm text-destructive mt-2">{resetState.errors.newPassword.join(', ')}</p>}
+                            {state?.errors?.newPassword && <p className="text-sm text-destructive mt-2">{state.errors.newPassword.join(', ')}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="confirmPassword">Confirm New Password</Label>
@@ -147,21 +154,14 @@ export default function AdminSettingsPage() {
                             {confirmPassword && newPassword !== confirmPassword && (
                                 <p className="text-sm text-destructive">Passwords do not match.</p>
                             )}
-                            {resetState?.errors?.confirmPassword && <p className="text-sm text-destructive">{resetState.errors.confirmPassword.join(', ')}</p>}
+                            {state?.errors?.confirmPassword && <p className="text-sm text-destructive">{state.errors.confirmPassword.join(', ')}</p>}
                         </div>
                         
-                        {resetState.message && resetState.errors === null && (
-                            <Alert>
-                                <Terminal className="h-4 w-4" />
-                                <AlertTitle>Success</AlertTitle>
-                                <AlertDescription>{resetState.message}</AlertDescription>
-                            </Alert>
-                        )}
-                        {resetState.message && resetState.errors && (
+                        {state?.message && state.errors && (
                             <Alert variant="destructive">
                                 <Terminal className="h-4 w-4" />
                                 <AlertTitle>Error</AlertTitle>
-                                <AlertDescription>{resetState.message}</AlertDescription>
+                                <AlertDescription>{state.message}</AlertDescription>
                             </Alert>
                         )}
                     </CardContent>
@@ -173,3 +173,4 @@ export default function AdminSettingsPage() {
         </div>
     );
 }
+
