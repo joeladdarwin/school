@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {z} from 'zod';
@@ -1877,7 +1878,7 @@ export async function resetStaffPasswordAction(prevState: any, formData: FormDat
         return { message: "Password has been reset successfully.", errors: null };
     } catch (error) {
         console.error("Password reset error:", error);
-        return { message: "An unexpected error occurred during password reset.", errors: null };
+        return { message: "An unexpected error occurred during password reset.", errors: { form: ["An unexpected error occurred."] } };
     }
 }
 

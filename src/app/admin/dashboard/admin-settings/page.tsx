@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -149,15 +150,15 @@ export default function AdminSettingsPage() {
                             {resetState?.errors?.confirmPassword && <p className="text-sm text-destructive">{resetState.errors.confirmPassword.join(', ')}</p>}
                         </div>
                         
-                        {resetState.message && resetState.errors === null && (
-                                <Alert>
+                        {resetState.message && !resetState.errors && (
+                            <Alert>
                                 <Terminal className="h-4 w-4" />
                                 <AlertTitle>Success</AlertTitle>
                                 <AlertDescription>{resetState.message}</AlertDescription>
                             </Alert>
                         )}
-                            {resetState.message && resetState.errors && (
-                                <Alert variant="destructive">
+                        {resetState.message && resetState.errors && (
+                            <Alert variant="destructive">
                                 <Terminal className="h-4 w-4" />
                                 <AlertTitle>Error</AlertTitle>
                                 <AlertDescription>{resetState.message}</AlertDescription>
