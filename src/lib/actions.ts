@@ -381,28 +381,34 @@ export async function loginAction(prevState: any, formData: FormData) {
     try {
         const adminDb = initializeAdminApp().firestore();
         let userDoc: admin.firestore.DocumentSnapshot | null = null;
+        let userRole: string | null = null;
         
         if (providedRole === 'administrator' && username === 'admin') {
             userDoc = await adminDb.collection('administrator').doc('admin').get();
-        } else {
-            const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
-            if (!staffQuery.empty) {
-                userDoc = staffQuery.docs[0];
+            if (userDoc.exists) {
+                userRole = 'administrator';
             }
         }
         
         if (!userDoc || !userDoc.exists) {
+            const staffQuery = await adminDb.collection('staff').where('loginId', '==', username).limit(1).get();
+            if (!staffQuery.empty) {
+                userDoc = staffQuery.docs[0];
+                userRole = userDoc.data()?.role.toLowerCase();
+            }
+        }
+        
+        if (!userDoc || !userDoc.exists || !userRole) {
             return { message: "Invalid username or password.", role: null, loginId: null };
         }
 
+        if (userRole !== providedRole) {
+            return { message: "Role does not match the provided username.", role: null, loginId: null };
+        }
+        
         const userDocData = userDoc.data();
         if (!userDocData) {
             return { message: "User data not found.", role: null, loginId: null };
-        }
-        
-        const userRole = userDocData.role.toLowerCase();
-        if (userRole !== providedRole) {
-            return { message: "Role does not match the provided username.", role: null, loginId: null };
         }
         
         const isPasswordValid = await bcrypt.compare(password, userDocData.password);
@@ -1828,7 +1834,7 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
     }
 }
 
-export async function resetStaffPasswordAction(prevState: any, formData: FormData) {
+export async function resetStaffPasswordAction(prevState: any, formData: FormData): Promise<{ errors: { [key: string]: string[] } | null, message: string | null }> {
     const validatedFields = z.object({
         username: z.string().min(1, "Username is required."),
         newPassword: z
