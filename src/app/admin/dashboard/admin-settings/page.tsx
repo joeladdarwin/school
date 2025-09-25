@@ -150,7 +150,7 @@ export default function AdminSettingsPage() {
                             {resetState?.errors?.confirmPassword && <p className="text-sm text-destructive">{resetState.errors.confirmPassword.join(', ')}</p>}
                         </div>
                         
-                        {resetState.message && !resetState.errors && (
+                        {resetState.message && resetState.errors === null && (
                             <Alert>
                                 <Terminal className="h-4 w-4" />
                                 <AlertTitle>Success</AlertTitle>

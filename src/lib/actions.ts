@@ -1833,25 +1833,28 @@ export async function deleteStaffMemberAction(staffId: string, loginId: string) 
 }
 
 export async function resetStaffPasswordAction(prevState: any, formData: FormData) {
-    const newPassword = formData.get('newPassword') as string;
-    const confirmPassword = formData.get('confirmPassword') as string;
-    const username = formData.get('username') as string;
-    
     const validatedFields = z.object({
-      newPassword: z
-        .string()
-        .min(8, "Password must be at least 8 characters long.")
-        .refine((data) => /[A-Z]/.test(data), "Password must contain at least one uppercase letter.")
-        .refine((data) => /[!@#$%^&*(),.?":{}|<>]/.test(data), "Password must contain at least one special character."),
-      confirmPassword: z.string(),
+        username: z.string().min(1, "Username is required."),
+        newPassword: z
+            .string()
+            .min(8, "Password must be at least 8 characters long.")
+            .refine((data) => /[A-Z]/.test(data), "Password must contain at least one uppercase letter.")
+            .refine((data) => /[!@#$%^&*(),.?":{}|<>]/.test(data), "Password must contain at least one special character."),
+        confirmPassword: z.string(),
     }).refine(data => data.newPassword === data.confirmPassword, {
-      message: "Passwords do not match.",
-      path: ['confirmPassword'],
-    }).safeParse({ newPassword, confirmPassword });
+        message: "Passwords do not match.",
+        path: ['confirmPassword'],
+    }).safeParse({
+        username: formData.get('username'),
+        newPassword: formData.get('newPassword'),
+        confirmPassword: formData.get('confirmPassword'),
+    });
 
     if (!validatedFields.success) {
         return { message: "Validation failed.", errors: validatedFields.error.flatten().fieldErrors };
     }
+    
+    const { username, newPassword } = validatedFields.data;
 
     try {
         let userDocRef;
